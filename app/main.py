@@ -10927,6 +10927,26 @@ MUSIC_HIPHOP_STATIONS = [
               "draws three records blind and builds a beat from them.",
      "meta": "Rhythm Roulette · Havoc · 7:01"},
 ]
+# Above the ZombieSquad feature (Dan, Nov 28): two aurorawave videos he
+# sent, placed at the very top of /music in this order, pushing the
+# existing featured sets down — nothing removed. oEmbed-verified
+# 2026-11-28 (title + channel match, embeddable); each card uses the
+# video's own hqdefault thumbnail, as served by oEmbed.
+MUSIC_SPOTLIGHT_TOP = [
+    {"id": "cCqGvVXazn8",
+     "title": "There’s something whispering in the pines… #aurorawave",
+     "channel": "aurorawave",
+     "intro": "First, the newest sound at the top of the page — "
+              "aurorawave, and something whispering in the pines. "
+              "Tap the cover to play.",
+     "meta": "Just added to the top of the page"},
+    {"id": "_VNS9mL50v4",
+     "title": "aurorawave - Vex (Official Video)",
+     "channel": "aurorawaveVEVO",
+     "intro": "And right below it, the official video for "
+              "aurorawave's \"Vex\". Tap the cover to play.",
+     "meta": "The official video"},
+]
 # Top-of-page featured set (Dan, Oct 23): his friends' ZombieSquad mix on
 # the Dead On Pictures channel, featured at the top of /music by request.
 # Verified via yt-dlp 2026-10-23: public, playable_in_embed, maxres thumb.
@@ -11221,6 +11241,7 @@ def music_page(request: Request):
          "hiphop_stations": MUSIC_HIPHOP_STATIONS,
          "yt_spotlight": MUSIC_SPOTLIGHT,
          "yt_spotlight_next": MUSIC_SPOTLIGHT_NEXT,
+         "yt_spotlight_top": MUSIC_SPOTLIGHT_TOP,
          "yt_trending": MUSIC_TRENDING,
          "yt_featured": MUSIC_YOUTUBE_FEATURED, "yt_grid": MUSIC_YOUTUBE_GRID,
          "yt_performances": MUSIC_PERFORMANCES, "yt_dj_sets": MUSIC_DJ_SETS,
