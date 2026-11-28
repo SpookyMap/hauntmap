@@ -1664,7 +1664,11 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
   background: radial-gradient(1100px 480px at 50% -8%, rgba(88, 40, 140, 0.38), transparent 62%), linear-gradient(180deg, #0d0716, #060310);
   border: 1px solid rgba(150, 110, 220, 0.22);
 }
-.mqx-universe .mqx-eyebrow { color: #c9a7ff; }
+/* Reveal eyebrow +80% (Dan, Nov 26, 2026): ONLY the purple
+   "The reveal begins Nov 30" line scales — 12px -> 21.6px (x1.8);
+   tracking is em-based so it grows in proportion; headline,
+   portraits, labels and the lines below are untouched. */
+.mqx-universe .mqx-eyebrow { color: #c9a7ff; font-size: 21.6px; }
 .mqx-lineup {
   display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin-top: 10px;
   padding: 22px 12px 6px; position: relative; z-index: 3;
