@@ -41,7 +41,7 @@
          twice). The handler passes cd_launch / cd_santa from
          _countdown_parts(); the JS below only updates the digits,
          and the done flags render the zero state directly. #}
-      <div class="mqx-bigcd" role="timer" aria-label="Countdown to the November 25 launch"{% if cd_launch.done %} hidden{% endif %}>
+      <div class="mqx-bigcd" role="timer" aria-label="Countdown to the Chapter 1 premiere"{% if cd_launch.done %} hidden{% endif %}>
         <div class="mqx-bigcd-cell"><span id="mqx-cd-d">{{ cd_launch.d | default('00', true) }}</span><label>Days</label></div>
         <div class="mqx-bigcd-cell"><span id="mqx-cd-h">{{ cd_launch.h | default('00', true) }}</span><label>Hours</label></div>
         <div class="mqx-bigcd-cell"><span id="mqx-cd-m">{{ cd_launch.m | default('00', true) }}</span><label>Minutes</label></div>
@@ -191,7 +191,7 @@
         {% for chip in cast_chips %}<span{% if chip.cls %} class="{{ chip.cls }}"{% endif %}>{{ chip.label }}</span>{% endfor %}
       </div>
     </div>
-    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — Aurora Bitfrost begins November 25th</a>{% endif %}
+    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Aurora Bitfrost Quest has begun</a>{% endif %}
   </section>
   {% if tonight %}
   <a class="mqx-quest-card" href="/d/{{ tonight.id }}">
