@@ -236,6 +236,7 @@ def _brand_of(request) -> str:
     try:
         host = (request.headers.get("host") or "").lower()
         if "gomerryquest" in host or \
+                "aurorabitfrost" in host or \
                 request.query_params.get("brand") == "merryquest":
             return "merryquest"
     except Exception:
@@ -405,7 +406,7 @@ def _branded_template_response(request, name, context=None, **kwargs):
     ctx.setdefault("brand", brand)
     ctx.setdefault("quest_enabled", _quest_on(request))
     if brand == "merryquest":
-        ctx["site_name"] = "MerryQuest"
+        ctx["site_name"] = "Aurora Bitfrost"
     return _orig_template_response(request, name, ctx, **kwargs)
 
 
