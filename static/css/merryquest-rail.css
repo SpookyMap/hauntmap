@@ -1708,8 +1708,14 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
      full size, and the lineup becomes a poster grid — Santa large on
      top, the other four in pairs — so every character is big and
      nothing is cut off. */
-  .mqx-universe { zoom: 1; position: relative; left: 50%; transform: translateX(-50%);
-    width: calc(100vw - 12px); padding: 44px 14px 40px; min-height: 0; }
+  /* Centering fix (Dan, Nov 28, 2026): the bleed margins + left:50% /
+     translateX(-50%) + 100vw stack shifted the block off-center on
+     iPhone Safari — headings clipped on both sides, portraits running
+     off the right edge. One mechanism only: widen past the wrap's
+     14px side padding by exact percentages, no vw, no transform. */
+  .mqx-universe { zoom: 1; position: relative; left: auto; transform: none;
+    width: calc(100% + 16px); margin-left: -8px; margin-right: -8px;
+    padding: 44px 14px 40px; min-height: 0; }
   .mqx-lineup { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px;
     align-items: start; overflow: visible; padding-bottom: 0; }
   .mqx-fig { width: auto; }
