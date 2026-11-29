@@ -31,7 +31,7 @@
          screen-blend CSS experiment for the baked art was staged
          and reverted the same day in favor of this keyed build.) #}
       <div class="mqx-epic-art">
-        <img src="/static/img/aurorabitfrost-logo.webp?v=20261128ab1" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
+        <img src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
       </div>
       <h1 class="mqx-h1">A guide to the best Christmas displays <span class="mqx-grad">in your city</span></h1>
       <p class="mqx-begins">The quest begins November 25th</p>
@@ -178,7 +178,7 @@
   <section class="mqx-split mqx-haunted" id="mqx-quest">
     <div class="mqx-split-copy">
       <p class="mqx-eyebrow">✦ The quest ✦</p>
-      <h2 class="mqx-h2 mqx-h2-magic">Capture the Magic</h2>
+      <h2 class="mqx-h2 mqx-h2-magic">Assemble the Guardians of the Glow</h2>
       <p class="mqx-p">Capture characters at real displays in your city. Arrive, check in, and whoever’s hiding there lands in your Sack — build the whole cast of 32 before the season ends.</p>
       <ol class="mqx-steps">
         <li><b>1</b> Watch a two-minute chapter</li>
@@ -192,7 +192,7 @@
         {% for chip in cast_chips %}<span{% if chip.cls %} class="{{ chip.cls }}"{% endif %}>{{ chip.label }}</span>{% endfor %}
       </div>
     </div>
-    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — MerryQuest begins November 25th</a>{% endif %}
+    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — Aurora Bitfrost begins November 25th</a>{% endif %}
   </section>
   {% if tonight %}
   <a class="mqx-quest-card" href="/d/{{ tonight.id }}">

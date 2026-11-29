@@ -566,6 +566,8 @@ body.brand-merryquest { overflow-x: clip; }
    immersive-g.com flower fields Dan referenced. */
 .mqx-haunted { position: relative; }
 .mqx-haunted > :not(.mqx-spirit-field) { position: relative; z-index: 1; }
+/* Faded Aurora crest watermark behind the quest section (Dan, Nov 28, 2026). */
+.mqx-haunted::before { content: ""; position: absolute; inset: 0; z-index: 0; background: url("/static/img/aurorabitfrost-icon.webp") right 4% center / auto 118% no-repeat; opacity: 0.13; pointer-events: none; }
 .mqx-spirit-field { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
 .mqx-spirit {
   position: absolute; width: min(44vmin, 400px); aspect-ratio: 1 / 1;
