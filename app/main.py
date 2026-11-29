@@ -19808,9 +19808,11 @@ def _quest_is_golden_night(d) -> bool:
 
 # Character of the Day (Dan approved Nov 18, 2026 — roadmap #1): one
 # spotlight character per US-Eastern day, the same for every visitor.
-# The reveal-drip week (Nov 24-30) leads with each day's headline
-# reveal, Dec 1 belongs to Santa, and after launch the full cast
-# cycles daily. Before Nov 24 the card runs in teaser mode with Pip.
+# The reveal run starts Dec 1 (Dan, Nov 26, 2026; the whole drip
+# moved +1 day on Nov 29, 2026): before Dec 1 the card runs in
+# teaser mode with Pip, Dec 1-Dec 6 lead with the
+# first-named character of each day's reveal batch, and after that
+# the full cast cycles daily.
 # (slug, name, tier, flavor) — mirrors the reveal-kit cast exactly.
 _QUEST_CAST = [
     ("christmas-caroler", "Christmas Caroler", "common", "Her song drifts from the brightest porch on the block."),
@@ -19846,8 +19848,39 @@ _QUEST_CAST = [
     ("santa-claus", "Santa Claus", "legendary", "The legend himself. Golden nights only."),
     ("pip-the-star-pin", "Pip the Star Pin", "original", "Your guide, your mascot — the star on top of the quest."),
 ]
-_QUEST_COTD_DRIP = ["christmas-caroler", "tiny-tim", "dasher", "comet",
-                    "mrs-claus", "nutcracker-prince", "ebenezer-scrooge"]
+# Reveal batches (Dan, Nov 26, 2026: "Let's start the new
+# characters reveals Dec 1st — 5 from Nov 25th['s chapter order]
+# and onward"): the 26 unrevealed catchable characters step out in
+# CHAPTER ORDER (_QUEST_CHAPTER_ORDER positions 6-31), five a day
+# from Tuesday Dec 1, 2026, with Pinecone Imp alone on Dec 6. This
+# table supersedes the Nov 25 drip calendar (Caroler Dec 1, Tiny
+# Tim Dec 2, Dasher Dec 3, Comet Dec 4, Mrs. Claus Dec 5,
+# Nutcracker Prince Dec 6, Ghosts Dec 7, everyone else Dec 1) and
+# is the single source for the name gate (_quest_name_public via
+# _quest_reveal_date), the story-half calendar, the cast chips,
+# and the Character of the Day leaders.
+_QUEST_REVEAL_BATCHES = [
+    (date(2026, 12, 1), ["jacob-marley", "ghost-of-christmas-past",
+                          "ghost-of-christmas-present",
+                          "ghost-of-christmas-yet-to-come",
+                          "sugar-plum-fairy"]),
+    (date(2026, 12, 2), ["mouse-king", "dasher", "dancer",
+                         "prancer", "vixen"]),
+    (date(2026, 12, 3), ["comet", "cupid", "donner", "blitzen",
+                         "mrs-claus"]),
+    (date(2026, 12, 4), ["jack-frost", "nutcracker-prince",
+                         "belsnickel", "tiny-tim", "toy-soldier"]),
+    (date(2026, 12, 5), ["christmas-caroler", "elf-helper",
+                         "gingerbread-scout", "snow-sprite",
+                         "candy-cane-sprite"]),
+    (date(2026, 12, 6), ["pinecone-imp"]),
+]
+_QUEST_REVEAL_DATES = {slug: d for d, slugs in _QUEST_REVEAL_BATCHES
+                       for slug in slugs}
+# Character of the Day during the reveal run: the first-named
+# character of each day's batch takes the single spotlight slot.
+_QUEST_COTD_LEADERS = {d: slugs[0] for d, slugs in
+                       _QUEST_REVEAL_BATCHES}
 _QUEST_TIER_LABEL = {"legendary": "LEGENDARY", "epic": "EPIC", "rare": "RARE",
                      "common": "COMMON", "original": "THE GUIDE"}
 
@@ -19877,7 +19910,7 @@ _QUEST_STORIES = {
     "ded-moroz": "Grandfather Frost strides out of the Siberian snow with a staff that freezes the ground it touches, delivering gifts in the deepest cold of the year. He respects one thing: endurance. If you're out hunting on the coldest night, so is he.",
     "ebenezer-scrooge": "The hardest catch in the cast, because his heart thaws slowly and he trusts no one — not even Christmas. He starts the season hiding from all of it. Catch him anyway. Everybody in this story gets a second chance; that's the entire point of him.",
     "la-befana": "Italy's gift-bearing witch sweeps in on her broom every January 6th, leaving sweets for the good and coal for the rest — centuries before anyone thought to check a map. She hides at the displays with old-world soul. Leave the kitchen window open. Old habits.",
-    "pip-the-star-pin": "Your guide, your mascot — the star on top of the quest. Pip was the first light placed this season and will be the last one taken down, and in between, Pip rides along on every hunt, pointing the way.\n\nYou don't catch Pip. Pip catches you. Welcome to MerryQuest.",
+    "pip-the-star-pin": "Your guide, your mascot — the star on top of the quest. Pip was the first light placed this season and will be the last one taken down, and in between, Pip rides along on every hunt, pointing the way.\n\nYou don't catch Pip. Pip catches you. Welcome to Aurora Bitfrost.",
 }
 _QUEST_PORTRAITS = {
     "santa-claus": "/static/img/neon/santa.jpg",
@@ -19886,7 +19919,106 @@ _QUEST_PORTRAITS = {
     "ebenezer-scrooge": "/static/img/neon/scrooge-v2.jpg",
     "la-befana": "/static/img/neon/la-befana-v2.jpg",
     "pip-the-star-pin": "/static/img/pip-tech.jpg",
+    # The 26 drip characters (Dan, Nov 26, 2026: "Wire them in
+    # but only reveal on their reveal day"). Art source: the
+    # static/img/cotd/ set — those files are byte-identical to
+    # the cast-portraits archive for the 21 archive-covered
+    # characters, and cotd is the only art that exists for the
+    # five reindeer (Prancer, Vixen, Cupid, Donner, Blitzen).
+    # The -v2 picks match the Character of the Day mapping.
+    # Wiring a portrait here does NOT publish it: every surface
+    # that renders one gates on _quest_name_public / the reveal
+    # calendar, and pre-reveal the Sack shows only the darkened
+    # silhouette treatment (see templates/sack.html).
+    "jacob-marley": "/static/img/cotd/jacob-marley-v2.jpg",
+    "ghost-of-christmas-past": "/static/img/cotd/ghost-of-christmas-past.jpg",
+    "ghost-of-christmas-present": "/static/img/cotd/ghost-of-christmas-present.jpg",
+    "ghost-of-christmas-yet-to-come": "/static/img/cotd/ghost-of-christmas-yet-to-come.jpg",
+    "sugar-plum-fairy": "/static/img/cotd/sugar-plum-fairy-v2.jpg",
+    "mouse-king": "/static/img/cotd/mouse-king.jpg",
+    "dasher": "/static/img/cotd/dasher.jpg",
+    "dancer": "/static/img/cotd/dancer.jpg",
+    "prancer": "/static/img/cotd/prancer.jpg",
+    "vixen": "/static/img/cotd/vixen.jpg",
+    "comet": "/static/img/cotd/comet.jpg",
+    "cupid": "/static/img/cotd/cupid.jpg",
+    "donner": "/static/img/cotd/donner.jpg",
+    "blitzen": "/static/img/cotd/blitzen.jpg",
+    "mrs-claus": "/static/img/cotd/mrs-claus.jpg",
+    "jack-frost": "/static/img/cotd/jack-frost.jpg",
+    "nutcracker-prince": "/static/img/cotd/nutcracker-prince.jpg",
+    "belsnickel": "/static/img/cotd/belsnickel.jpg",
+    "tiny-tim": "/static/img/cotd/tiny-tim.jpg",
+    "toy-soldier": "/static/img/cotd/toy-soldier.jpg",
+    "christmas-caroler": "/static/img/cotd/christmas-caroler.jpg",
+    "elf-helper": "/static/img/cotd/elf-helper.jpg",
+    "gingerbread-scout": "/static/img/cotd/gingerbread-scout.jpg",
+    "snow-sprite": "/static/img/cotd/snow-sprite-v2.jpg",
+    "candy-cane-sprite": "/static/img/cotd/candy-cane-sprite.jpg",
+    "pinecone-imp": "/static/img/cotd/pinecone-imp.jpg",
 }
+
+# Chapter titles for the Sack's chapter treatment (Dan, Nov 25,
+# 2026): the only chapter titles that exist anywhere in the data
+# are the three the homepage chapter cards carry — Santa, Krampus,
+# Ded Moroz. Scrooge (Chapter 4) and La Befana (Chapter 5) have
+# NO chapter title in the data; their Sack cells show name +
+# chapter + premiere line without one. Do not invent titles here.
+_QUEST_CHAPTER_TITLES = {
+    "santa-claus": "The Night the Grid Went Dark",
+    "krampus": "The List Is Wrong",
+    "ded-moroz": "One Flake",
+}
+
+# Sack chapter numbering (Dan, Nov 25, 2026): an EXPLICIT ordered
+# list — a character's chapter is its position here (1-based), so
+# a reshuffle is a one-line move in this list. Chapter N premieres
+# Dec N. La Befana sits at Chapter 5 (Dan: "Move her to Dec 5th")
+# so her premiere day matches her Dec 5 story day; the cast that
+# followed her in the old sort order shifted down one. Pip is the
+# guide, not a numbered chapter, and is deliberately absent.
+_QUEST_CHAPTER_ORDER = [
+    "santa-claus",                  # 1
+    "krampus",                      # 2
+    "ded-moroz",                    # 3
+    "ebenezer-scrooge",             # 4
+    "la-befana",                    # 5
+    "jacob-marley",                 # 6
+    "ghost-of-christmas-past",      # 7
+    "ghost-of-christmas-present",   # 8
+    "ghost-of-christmas-yet-to-come",  # 9
+    "sugar-plum-fairy",             # 10
+    "mouse-king",                   # 11
+    "dasher",                       # 12
+    "dancer",                       # 13
+    "prancer",                      # 14
+    "vixen",                        # 15
+    "comet",                        # 16
+    "cupid",                        # 17
+    "donner",                       # 18
+    "blitzen",                      # 19
+    "mrs-claus",                    # 20
+    "jack-frost",                   # 21
+    "nutcracker-prince",            # 22
+    "belsnickel",                   # 23
+    "tiny-tim",                     # 24
+    "toy-soldier",                  # 25
+    "christmas-caroler",            # 26
+    "elf-helper",                   # 27
+    "gingerbread-scout",            # 28
+    "snow-sprite",                  # 29
+    "candy-cane-sprite",            # 30
+    "pinecone-imp",                 # 31
+]
+
+
+def _dec_ordinal(n: int) -> str:
+    """1 -> '1st', 2 -> '2nd', 4 -> '4th', 20 -> '20th'."""
+    if 10 <= n % 100 <= 20:
+        suf = "th"
+    else:
+        suf = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
 
 
 @app.get("/characters/{slug}")
@@ -19916,18 +20048,14 @@ async def merryquest_character(request: Request, slug: str):
 def _quest_cast_chips(today=None) -> list:
     """Cast panel chips (Dan, Nov 19, 2026): names only for characters
     already public; everyone else is a "?" bubble that flips to its
-    name on its reveal day — the COTD drip, the Ghosts on Nov 30,
-    and the whole cast at the Dec 1 launch."""
+    name on its reveal day. Reveal days come straight from
+    _quest_reveal_date (the Dec 1-Dec 6 batch calendar, Dan,
+    Nov 26, 2026 (moved +1 day Nov 29)) so the chips can never diverge from the name gate."""
     today = today or _quest_today()
-    drip_start = date(2026, 11, 24)
     revealed = set(_QUEST_PUBLIC_SLUGS)
-    for i, slug in enumerate(_QUEST_COTD_DRIP):
-        if today >= drip_start + timedelta(days=i):
+    for slug, _n, _t, _f in _QUEST_CAST:
+        if today >= _quest_reveal_date(slug):
             revealed.add(slug)
-    if today >= date(2026, 11, 30):
-        revealed |= _QUEST_GHOST_SLUGS
-    if today >= date(2026, 12, 1):
-        revealed |= {c[0] for c in _QUEST_CAST}
     tier_rank = {"legendary": 0, "epic": 1, "rare": 2, "common": 3,
                  "original": 4}
     named, mystery = [], []
@@ -19960,14 +20088,21 @@ def _quest_cotd(today=None) -> dict:
                 "tier_label": _QUEST_TIER_LABEL[tier], "flavor": flavor,
                 "img": f"/static/img/cotd/{img_slug}.jpg", "mode": mode}
 
-    drip_start = date(2026, 11, 24)
-    if today < drip_start:
-        return mk("pip-the-star-pin", "teaser")
+    # Reveal run (Dan, Nov 26, 2026; +1 day Nov 29, 2026): teaser
+    # with Pip until Dec 1, then Dec 1-Dec 6 each day spotlights
+    # the first-named character of that day's reveal batch.
+    # After Dec 6 every
+    # reveal day has passed and the full cast cycles daily.
+    # NOTE: this supersedes the staged "Dec 1 belongs to Santa"
+    # card — Dec 1's batch leader is Jacob Marley (the Mouse King
+    # leads Dec 2). Santa's
+    # Chapter 1 premiere on Dec 1 is the separate chapter track
+    # (homepage chapter cards + Sack premiere lines), untouched.
     if today < date(2026, 12, 1):
-        return mk(_QUEST_COTD_DRIP[(today - drip_start).days], "drip")
-    if today == date(2026, 12, 1):
-        return mk("santa-claus", "live")
-    return mk(_QUEST_CAST[(today - date(2026, 12, 2)).days % len(_QUEST_CAST)][0], "live")
+        return mk("pip-the-star-pin", "teaser")
+    if today <= date(2026, 12, 6):
+        return mk(_QUEST_COTD_LEADERS[today], "drip")
+    return mk(_QUEST_CAST[(today - date(2026, 12, 3)).days % len(_QUEST_CAST)][0], "live")
 
 
 # Display of the Day (Dan, Nov 26, 2026): a homepage feature slot on
@@ -20671,28 +20806,59 @@ _QUEST_CAPSTONE_TITLE = "Keeper of the Aurora"  # PROPOSED
 
 
 def _quest_reveal_date(slug: str):
-    """The day a character's story first half drops (DB slugs).
-    Follows the site's own reveal calendar: the character-of-the-
-    day drip, the Ghosts on Nov 30, the full cast on Dec 1 — with
-    Dan's overrides: Santa's reveal day is his Dec 1 premiere, and
-    the already-revealed five follow their Meet the Luminaries
-    days."""
+    """The day a character's name/details go public and their
+    story first half drops (DB slugs). The 26 unrevealed
+    catchables follow the batch calendar in _QUEST_REVEAL_BATCHES
+    (Dan, Nov 26, 2026: chapter order, five a day from Dec 1,
+    Pinecone Imp alone on Dec 6), which supersedes the Nov 25
+    drip calendar.
+
+    COUPLING NOTE: this one function drives BOTH the name gate
+    and the story calendar, and the already-public five + Pip
+    ride it too (Santa Dec 1, Krampus Dec 2, Ded Moroz Dec 3,
+    La Befana Dec 5, Pip Dec 1). Scrooge was the odd one: as
+    first staged, his date here was Dec 7 (he rode the old drip
+    list) while his chapter premiere — the separate display
+    track on the homepage cards and the Sack's "Premiering
+    Dec Nth" lines, derived from chapter number — is Dec 4.
+    Dan ruled Nov 26, 2026: "Scrooge's date is Dec 4 — the
+    chapter-premiere date wins," so his story/name track now
+    aligns with his Chapter 4 premiere card below."""
+    if slug in _QUEST_REVEAL_DATES:
+        return _QUEST_REVEAL_DATES[slug]
     if slug == "santa-claus":
         return date(2026, 12, 1)
-    if slug in _QUEST_COTD_DRIP:
-        return date(2026, 11, 24) + timedelta(
-            days=_QUEST_COTD_DRIP.index(slug))
-    if slug in _QUEST_GHOST_SLUGS:
-        return date(2026, 11, 30)
     if slug == "krampus":
-        return date(2026, 11, 25)
+        return date(2026, 12, 2)
     if slug == "ded-moroz":
-        return date(2026, 11, 26)
+        return date(2026, 12, 3)
+    if slug == "ebenezer-scrooge":
+        return date(2026, 12, 4)
     if slug == "la-befana":
-        return date(2026, 11, 28)
+        return date(2026, 12, 5)
     if slug == "pip":
-        return date(2026, 11, 24)
+        return date(2026, 12, 1)
     return date(2026, 12, 1)
+
+
+# Reveal discipline (Dan, Nov 25, 2026): "We have to hide every
+# character's name and details that aren't the first 5" — until that
+# character's reveal day, NO player-facing surface may name or
+# describe anyone beyond the revealed five + Pip, owners included:
+# an early capture does not unmask the Sack, the hint API, the
+# county quest stops, or the capture moment itself. Slugs here are
+# DB slugs ("pip", not the code slug "pip-the-star-pin").
+_QUEST_PUBLIC_DB_SLUGS = {"santa-claus", "krampus", "ded-moroz",
+                          "ebenezer-scrooge", "la-befana", "pip"}
+
+
+def _quest_name_public(slug: str, today=None) -> bool:
+    """May players see this character's name/details today? True
+    for the revealed five + Pip at all times, and for everyone else
+    once their reveal day (the site's own calendar) arrives."""
+    if slug in _QUEST_PUBLIC_DB_SLUGS:
+        return True
+    return (today or _quest_today()) >= _quest_reveal_date(slug)
 
 
 def _quest_story_halves(slug: str) -> tuple:
@@ -20876,7 +21042,7 @@ def _quest_county_tonight(request, conn) -> dict | None:
     pick["quest_county_name"] = (
         scope["county"]["name"] if scope["county"] else None)
     pick["quest_golden"] = _quest_is_golden_night(today)
-    if char["slug"] in _QUEST_PUBLIC_SLUGS:
+    if _quest_name_public(char["slug"], today):
         pick["quest_character"] = char["name"]
     else:
         pick["quest_character"] = (
@@ -21111,15 +21277,30 @@ async def quest_checkin(request: Request):
                 "aurora_eligible": _snap["aurora_eligible"],
             }
         conn.commit()
+    # Reveal discipline (Dan, Nov 25, 2026): the capture moment
+    # itself stays dark for an unrevealed character — the response
+    # carries no name and no slug until the reveal day, just the
+    # tier and the day the name unlocks.
+    _char_resp = None
+    if character is not None:
+        if _quest_name_public(character["slug"]):
+            _char_resp = {"slug": character["slug"],
+                          "name": character["name"],
+                          "tier": character["tier"],
+                          "hidden": False}
+        else:
+            _rd = _quest_reveal_date(character["slug"])
+            _char_resp = {"slug": None, "name": None,
+                          "tier": character["tier"],
+                          "hidden": True,
+                          "reveal_label": _rd.strftime("%B ")
+                          + str(_rd.day)}
     resp = {
         "ok": True,
         "distance_ft": round(distance),
         "pin": {"id": entry["id"], "title": entry["title"],
                 "town": entry["town"]},
-        "character": ({"slug": character["slug"],
-                       "name": character["name"],
-                       "tier": character["tier"]}
-                      if character else None),
+        "character": _char_resp,
         "duplicate": duplicate,
         "sack_count": sack_count}
     if QUEST_COUNTY_ENABLED:
@@ -21239,7 +21420,17 @@ async def quest_hint(request: Request, character: str = "",
             return JSONResponse(
                 {"ok": False, "error": "no_such_character"},
                 status_code=404)
-        if char["slug"] == "pip-the-star-pin":
+        # Reveal discipline (Dan, Nov 25, 2026): hints never name
+        # an unrevealed character — the API answers with a mystery
+        # until the character's reveal day, whoever asks.
+        if not _quest_name_public(char["slug"], today):
+            return JSONResponse({
+                "ok": True, "character": "?",
+                "available_tonight": False,
+                "note": "This legend is still in the dark — "
+                        "their name and hints unlock on their "
+                        "reveal day."})
+        if char["slug"] == "pip":
             return JSONResponse({
                 "ok": True, "character": char["name"],
                 "available_tonight": False,
@@ -21303,9 +21494,10 @@ def _quest_scope_payload(conn, scope, today, ulat=None, ulng=None,
                          member=None) -> dict:
     """The quest-surface view of a scope: tonight's stops nearest
     first, the anchor featured, and (for a logged-in hunter) their
-    progress in the scope. Character names follow the public reveal
-    rules for guests; hunters who are logged in see names, as with
-    hints."""
+    progress in the scope. Character names follow the reveal rules
+    for everyone (Dan, Nov 25, 2026): beyond the five + Pip a
+    character is named only on/after its reveal day — hunters
+    included, exactly as in the Sack and the hint API."""
     assigns = _quest_assignments_v2(conn, scope, today,
                                     ulat=ulat, ulng=ulng)
     plat = ulat if ulat is not None else scope["clat"]
@@ -21332,7 +21524,7 @@ def _quest_scope_payload(conn, scope, today, ulat=None, ulng=None,
         p = by_id.get(eid)
         if p is None or char is None:
             continue
-        named = member is not None or char["slug"] in _QUEST_PUBLIC_SLUGS
+        named = _quest_name_public(char["slug"], today)
         stops.append({
             "id": p["id"], "title": p["title"], "town": p["town"],
             "category": p["category"],
@@ -21450,6 +21642,27 @@ def quest_page(request: Request, town: str = "", county: str = "",
     })
 
 
+# Unlock media (spec: merryquest-tomte-and-unlocks-spec-2026-11-19):
+# each character's unlock video/GIF is DAN-SOURCED and drops into
+# unlock_media/ at the repo root — deliberately OUTSIDE static/ and
+# the /media mount, so the bytes are reachable ONLY through the
+# owner-gated route below (no public/guessable URLs). Drop-in
+# contract: the filename is the character's DB slug, .mp4 preferred,
+# .gif accepted — either plugs into the same gated slot:
+#   unlock_media/santa-claus.mp4   unlock_media/ebenezer-scrooge.gif
+UNLOCK_MEDIA_DIR = BASE_DIR / "unlock_media"
+
+
+def _unlock_media(slug: str):
+    """(path, kind) for a character's dropped-in unlock file, or
+    None when Dan hasn't delivered one yet. kind: 'mp4' | 'gif'."""
+    for ext in ("mp4", "gif"):
+        p = UNLOCK_MEDIA_DIR / f"{slug}.{ext}"
+        if p.is_file():
+            return p, ext
+    return None
+
+
 @app.get("/sack", response_class=HTMLResponse)
 def sack_page(request: Request):
     """Santa's Sack — the collection view. MerryQuest brand +
@@ -21504,11 +21717,33 @@ def sack_page(request: Request):
                     "character_id": _pip["id"], "count": 1,
                     "first_at": member.get("created_at") or "",
                     "last_at": member.get("created_at") or ""}
+    # Chapter numbering (Dan, Nov 25, 2026): the Sack presents the
+    # cast as chapters per the explicit _QUEST_CHAPTER_ORDER list
+    # (Santa 1, Krampus 2, Ded Moroz 3, Scrooge 4, La Befana 5 —
+    # matching the homepage chapter cards and the Dec 1/2/3/4/5
+    # premieres). Pip is the guide, not a numbered chapter, so
+    # the numbering covers the 31 catchable characters. The wall
+    # itself still iterates the cast in its own sort order; only
+    # the numbers come from the list.
+    _chapter_num_by_slug = {
+        slug: i + 1 for i, slug in enumerate(_QUEST_CHAPTER_ORDER)}
+    _chapter_by_id = {
+        _c["id"]: _chapter_num_by_slug[_c["slug"]]
+        for _c in cast if _c["slug"] in _chapter_num_by_slug}
     cast_out = []
     collected = []
     for c in cast:
         h = held.get(c["id"])
         row = {**c, "count": h["count"] if h else 0}
+        row["chapter"] = _chapter_by_id.get(c["id"])
+        # The revealed five also carry their chapter title (where
+        # one exists) and their premiere line, following the
+        # chapter cadence: Chapter N premieres Dec N.
+        if c["slug"] in _QUEST_PUBLIC_DB_SLUGS and c["slug"] != "pip":
+            row["chapter_title"] = _QUEST_CHAPTER_TITLES.get(c["slug"])
+            if row["chapter"]:
+                row["chapter_premiere"] = (
+                    "Premiering Dec " + _dec_ordinal(row["chapter"]))
         if completion is not None:
             state = completion["states"].get(c["id"], "locked")
             row["story_state"] = state
@@ -21523,9 +21758,37 @@ def sack_page(request: Request):
                 row["story_first"] = first
                 if state == "complete":
                     row["story_second"] = second
+        # Reveal discipline (Dan, Nov 25, 2026): the Sack template
+        # may name/describe a character only once they are public
+        # — the five + Pip always, everyone else from their reveal
+        # day. Story halves ride along only when public (the state
+        # machine already withholds them pre-reveal; this is the
+        # belt to its suspenders).
+        row["revealed"] = _quest_name_public(c["slug"])
+        if not row["revealed"]:
+            row.pop("story_first", None)
+            row.pop("story_second", None)
+        # Unlock video/GIF (spec, Nov 19, 2026): the play affordance
+        # exists only for a character this player holds AND may see
+        # named, and only once Dan's file has dropped in — otherwise
+        # the card renders exactly as before.
+        if h and row["revealed"]:
+            _um = _unlock_media(c["slug"])
+            if _um is not None:
+                row["unlock_video"] = {
+                    "kind": _um[1],
+                    "url": f"/sack/unlock-video/{c['slug']}"}
         cast_out.append(row)
         if h:
             collected.append({**row, "first_at": h["first_at"]})
+    # Present both lists in chapter sequence (Pip, unnumbered,
+    # last) — the wall read 1, 2, 3… when chapter order matched
+    # the cast sort order, and it still should now that the two
+    # orders differ (La Befana at Chapter 5).
+    cast_out.sort(key=lambda r: (r["chapter"] is None,
+                                 r["chapter"] or 0))
+    collected.sort(key=lambda r: (r["chapter"] is None,
+                                  r["chapter"] or 0))
     return templates.TemplateResponse(request, "sack.html", {
         "member": member,
         "collected": collected,
@@ -21538,3 +21801,42 @@ def sack_page(request: Request):
         "completion": completion,
         "aurora_enabled": QUEST_AURORA_ENABLED,
     })
+
+
+@app.get("/sack/unlock-video/{slug}")
+def sack_unlock_video(request: Request, slug: str):
+    """Owner-only unlock media (spec, Nov 19, 2026): a character's
+    unlock video/GIF streams ONLY to a signed-in player who has
+    captured that character, and only once the character is public
+    (reveal discipline, Dan, Nov 25, 2026 — an early capture does
+    not unmask the video either). The files live in unlock_media/,
+    which no static mount serves, so this route is the only door."""
+    if not _quest_on(request) or _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    member = current_member(request)
+    if member is None:
+        raise HTTPException(status_code=401)
+    with get_conn(DB_PATH) as conn:
+        char = conn.execute(
+            "SELECT * FROM quest_characters WHERE slug = ?",
+            (slug,)).fetchone()
+        if char is None:
+            raise HTTPException(status_code=404)
+        held = conn.execute(
+            "SELECT 1 FROM quest_sack WHERE user_id = ? "
+            "AND character_id = ?",
+            (member["id"], char["id"])).fetchone()
+    if not _quest_name_public(slug):
+        raise HTTPException(status_code=403)
+    # Pip rides along with every hunter from the start (canon), so
+    # Pip counts as held for every signed-in player.
+    if held is None and slug != "pip":
+        raise HTTPException(status_code=403)
+    found = _unlock_media(slug)
+    if found is None:
+        raise HTTPException(status_code=404)
+    path, kind = found
+    return FileResponse(
+        path,
+        media_type="video/mp4" if kind == "mp4" else "image/gif",
+        headers={"Cache-Control": "private, no-store"})

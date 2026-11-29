@@ -693,6 +693,7 @@ body.brand-merryquest { overflow-x: clip; }
    join. Pure front-end; nothing is posted or saved. */
 .mqx-try { max-width: 900px; margin: 0 auto; padding: 54px 20px 10px; text-align: center; }
 .mqx-try-intro { margin-top: 2px; }
+.mqx-try-lead { max-width: 640px; margin-left: auto; margin-right: auto; }
 .mqx-try-h { margin: 30px 0 12px; font-family: "Bebas Neue", sans-serif; font-size: 26px; letter-spacing: 0.05em; color: #ffe9b0; text-align: left; }
 .mqx-chapters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .mqx-chapter {
@@ -1287,7 +1288,12 @@ body.brand-merryquest .mqx-h2 {
      Second pass (Dan, Nov 25, 2026, later): tightened further to match
      the Build My Tour block's phone footprint — denser steps, chips
      and "?" grid. No content or copy changed. */
-  body.brand-merryquest .mqx-split .mqx-h2 { font-size: 16px; margin-bottom: 6px; }
+  /* One line on phone (Dan, Nov 29, 2026): "Assemble the Guardians
+     of the Glow" measured 346.3px wide at 16px in Russo One against
+     the split's 350px phone content box — borderline enough to wrap
+     on real phones. 15px measures 324.7px (fits 375px phones too);
+     nowrap pins it to the single line. This heading only. */
+  body.brand-merryquest .mqx-split .mqx-h2 { font-size: 15px; margin-bottom: 6px; white-space: nowrap; }
   .mqx-split .mqx-eyebrow { margin-bottom: 4px; }
   .mqx-split .mqx-p { font-size: 13px; line-height: 1.42; margin-bottom: 9px; }
   .mqx-steps { gap: 6px; margin-bottom: 10px; }

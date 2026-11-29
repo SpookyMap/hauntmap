@@ -2,16 +2,100 @@
 {% block title %}Santa's Sack · {{ site_name }}{% endblock %}
 {% block content %}
 <section class="sack-wrap">
-  <h1 class="sack-title">&#x1F384; Santa's Sack</h1>
+  {% set wall_portraits = {"santa-claus": "/static/img/neon/santa.jpg", "krampus": "/static/img/neon/krampus-v2.jpg", "ded-moroz": "/static/img/neon/ded-moroz-v2.jpg", "ebenezer-scrooge": "/static/img/neon/scrooge-v2.jpg", "la-befana": "/static/img/neon/la-befana-v2.jpg", "pip": "/static/img/pip-tech.jpg", "jacob-marley": "/static/img/cotd/jacob-marley-v2.jpg", "ghost-of-christmas-past": "/static/img/cotd/ghost-of-christmas-past.jpg", "ghost-of-christmas-present": "/static/img/cotd/ghost-of-christmas-present.jpg", "ghost-of-christmas-yet-to-come": "/static/img/cotd/ghost-of-christmas-yet-to-come.jpg", "sugar-plum-fairy": "/static/img/cotd/sugar-plum-fairy-v2.jpg", "mouse-king": "/static/img/cotd/mouse-king.jpg", "dasher": "/static/img/cotd/dasher.jpg", "dancer": "/static/img/cotd/dancer.jpg", "prancer": "/static/img/cotd/prancer.jpg", "vixen": "/static/img/cotd/vixen.jpg", "comet": "/static/img/cotd/comet.jpg", "cupid": "/static/img/cotd/cupid.jpg", "donner": "/static/img/cotd/donner.jpg", "blitzen": "/static/img/cotd/blitzen.jpg", "mrs-claus": "/static/img/cotd/mrs-claus.jpg", "jack-frost": "/static/img/cotd/jack-frost.jpg", "nutcracker-prince": "/static/img/cotd/nutcracker-prince.jpg", "belsnickel": "/static/img/cotd/belsnickel.jpg", "tiny-tim": "/static/img/cotd/tiny-tim.jpg", "toy-soldier": "/static/img/cotd/toy-soldier.jpg", "christmas-caroler": "/static/img/cotd/christmas-caroler.jpg", "elf-helper": "/static/img/cotd/elf-helper.jpg", "gingerbread-scout": "/static/img/cotd/gingerbread-scout.jpg", "snow-sprite": "/static/img/cotd/snow-sprite-v2.jpg", "candy-cane-sprite": "/static/img/cotd/candy-cane-sprite.jpg", "pinecone-imp": "/static/img/cotd/pinecone-imp.jpg"} %}
+  {% set wall_revealed = ["santa-claus", "krampus", "ded-moroz", "ebenezer-scrooge", "la-befana"] %}
+  <div class="sack-hero">
+  <p class="mqx-eyebrow">✦ Your collection ✦</p>
+  <h1 class="sack-title mqx-h2">&#x1F384; Santa's Sack</h1>
   <p class="sack-sub">{{ collected_count }} of {{ total_collectible }} characters collected</p>
+  <style>
+  /* Sack restyle — Build My Tour card family (Dan, Nov 25, 2026):
+     gold-line card, radial glow, Russo One headings, gradient pills. */
+  body.brand-merryquest .sack-hero {
+    border: 1px solid rgba(255, 200, 44, .3); border-radius: 22px;
+    padding: 30px 20px 22px; text-align: center; margin: 0 auto 26px; max-width: 720px;
+    background:
+      radial-gradient(90% 160% at 50% 0%, rgba(255, 200, 44, .13), transparent 60%),
+      linear-gradient(180deg, #0c1a10, #060d08);
+  }
+  body.brand-merryquest .sack-title { font-size: clamp(30px, 8vw, 44px); margin: 0 0 8px; }
+  body.brand-merryquest .sack-sub { color: #b9c8ba; font-size: 15px; margin: 0 0 20px; }
+  body.brand-merryquest .hunt-title {
+    font-family: "Russo One", "Inter", sans-serif; font-weight: 400;
+    text-transform: uppercase; letter-spacing: .03em; transform: skewX(-3deg);
+    font-size: clamp(20px, 5.4vw, 26px); color: #ffffff;
+  }
+  body.brand-merryquest .sack-cast-title {
+    font-family: "Russo One", "Inter", sans-serif; font-weight: 400;
+    text-transform: uppercase; letter-spacing: .03em; transform: skewX(-3deg);
+    font-size: clamp(20px, 5.4vw, 26px);
+  }
+  body.brand-merryquest .track-card { background: var(--mqx-glass, rgba(255,255,255,.04)); }
+  body.brand-merryquest .county-row { background: var(--mqx-glass, rgba(255,255,255,.04)); }
+  body.brand-merryquest .sack-card { border-radius: 16px; background: var(--mqx-glass, rgba(255,255,255,.04)); padding: 12px 10px 14px; }
+  body.brand-merryquest .sack-card-face { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 50% 15%; border-radius: 10px; display: block; margin-bottom: 4px; }
+  /* Pre-reveal mystery treatment for a collected card (Dan,
+     Nov 25-26, 2026): the character's own portrait under the
+     approved darkened-silhouette filter — shape only, the face
+     is not recognizable, and no name/tier/story renders. */
+  body.brand-merryquest .sack-card-face.sil { filter: grayscale(1) brightness(.34) contrast(1.18); }
+  /* The cast wall: captured in full color, the revealed five as named
+     silhouettes, everyone else a "?" — plus one secret slot. */
+  .sack-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 10px; }
+  .sack-wall-cell { border: 1px solid var(--mqx-line, rgba(255,255,255,.1)); border-radius: 16px; background: var(--mqx-glass, rgba(255,255,255,.04)); padding: 8px; text-align: center; position: relative; font: inherit; color: inherit; width: 100%; }
+  button.sack-wall-cell { cursor: pointer; }
+  .sack-wall-face { aspect-ratio: 4/5; border-radius: 10px; overflow: hidden; background: #0d1710; display: flex; align-items: center; justify-content: center; margin-bottom: 7px; }
+  .sack-wall-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
+  .sack-wall-cell.sil .sack-wall-face { background: radial-gradient(120% 130% at 50% 0%, rgba(196, 208, 255, .22), rgba(13, 23, 16, 1) 72%); }
+  .sack-wall-silimg { filter: grayscale(1) brightness(.34) contrast(1.18); }
+  .sack-wall-emblem { font-size: 42px; line-height: 1; color: #ffc82c; text-shadow: 0 0 16px rgba(255, 200, 44, .55); }
+  .sack-wall-q { font-family: "Russo One", "Inter", sans-serif; font-size: 46px; line-height: 1; color: #8fa294; }
+  .sack-wall-name { font-weight: 600; font-size: 13px; line-height: 1.25; color: #ffffff; }
+  .sack-wall-cell.mystery .sack-wall-name { color: #8fa294; font-size: 15px; }
+  .sack-wall-tier { text-transform: uppercase; letter-spacing: .12em; font-size: .6rem; font-weight: 700; color: var(--muted, #8fa294); margin-top: 2px; }
+  .sack-wall-cell.sack-tier-legendary { border-color: rgba(255, 200, 44, .65); box-shadow: 0 0 18px rgba(255, 170, 50, .22); }
+  .sack-wall-cell.sack-tier-epic { border-color: rgba(255, 107, 94, .55); }
+  .sack-wall-cell.sack-tier-rare { border-color: rgba(255, 200, 44, .35); }
+  .sack-wall-cell.mystery { border-style: dashed; border-color: rgba(255, 255, 255, .14); box-shadow: none; }
+  .sack-wall-cell.sack-tier-mythic { border: 1px solid rgba(178, 132, 255, .55); box-shadow: 0 0 18px rgba(150, 100, 255, .25); }
+  .sack-wall-cell.sack-tier-mythic .sack-wall-tier { color: #cfa9ff; }
+  .sack-wall-count { position: absolute; top: 12px; right: 12px; background: rgba(7, 11, 8, .85); color: #ffc82c; border: 1px solid rgba(255, 200, 44, .45); border-radius: 999px; padding: 0 8px; font-weight: 700; font-size: .78rem; }
+  /* Reveal discipline (Dan, Nov 25, 2026): a captured-but-unrevealed
+     character shows as a captured mystery — "?" face, no name, no
+     tier, just the marker that it is yours. */
+  .sack-wall-gotmark { color: #ffc82c; font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+  .sack-wall-cell.mystery.got { border-style: solid; border-color: rgba(255, 200, 44, .45); }
+  .sack-card-qface { font-family: "Russo One", "Inter", sans-serif; font-size: 44px; line-height: 1; color: #8fa294; background: #0d1710; border-radius: 10px; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .sack-card-sealed { color: #ffc82c; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+  /* Chapter labels (Dan, Nov 25, 2026): the cast presented as
+     Chapter 1..N — a small gold eyebrow; the revealed five also
+     carry their chapter title and premiere line. */
+  .sack-wall-chapter { text-transform: uppercase; letter-spacing: .12em; font-size: .6rem; font-weight: 700; color: #ffc82c; margin-bottom: 2px; }
+  .sack-wall-storytitle { font-style: italic; font-size: .72rem; line-height: 1.3; color: #cfd8cf; margin-top: 2px; }
+  .sack-wall-premiere { font-size: .68rem; font-weight: 700; color: #ffc82c; margin-top: 2px; }
+  .sack-wall-drop { font-size: .68rem; color: #b9c8ba; margin-top: 3px; }
+  .sack-card-chapter { text-transform: uppercase; letter-spacing: .12em; font-size: .62rem; font-weight: 700; color: #ffc82c; margin-bottom: 2px; }
+  .sack-card-storytitle { font-style: italic; font-size: .85rem; line-height: 1.3; color: #cfd8cf; margin-top: 1px; }
+  .sack-card-premiere { font-size: .78rem; font-weight: 700; color: #ffc82c; margin-top: 2px; }
+  /* Unlock video/GIF playback (owner-only, served by the gated
+     /sack/unlock-video route — the button exists only when a file
+     has dropped in for a held, revealed character). */
+  .sack-unlock-btn { margin-top: 9px; background: linear-gradient(180deg, #ffd34d, #f5a623); color: #231a02; border: 0; border-radius: 999px; padding: 7px 15px; font-weight: 700; font-size: .82rem; cursor: pointer; }
+  .unlock-modal { position: fixed; inset: 0; z-index: 1200; background: rgba(4, 8, 6, .9); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .unlock-modal[hidden] { display: none; }
+  .unlock-modal-box { width: min(92vw, 430px); text-align: center; }
+  .unlock-modal-box video, .unlock-modal-box img { width: 100%; border-radius: 16px; display: block; background: #000; }
+  .unlock-modal-name { color: #ffffff; font-weight: 700; font-size: 1.05rem; margin: 0 0 10px; }
+  .unlock-modal-close { margin-top: 12px; background: rgba(255, 255, 255, .12); color: #ffffff; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; padding: 8px 22px; font-weight: 700; cursor: pointer; }
+  </style>
   <div class="sack-share-card">
     <p class="sack-share-line">&#x1F384; <b>{{ collected_count }} of {{ total_collectible }}</b> — {% if collected_count %}my hunt is on. Golden Night every Friday.{% else %}the quest begins Dec 1. Golden Night every Friday.{% endif %}</p>
     <button type="button" class="sack-share-btn" id="sackShareBtn">Share my Sack</button>
   </div>
   <style>
-  .sack-share-card { border: 1px solid rgba(255, 200, 44, .45); border-radius: 14px; padding: 12px 16px; margin: 0 auto 14px; max-width: 520px; text-align: center; background: rgba(255,255,255,.03); }
-  .sack-share-line { margin: 0 0 10px; }
-  .sack-share-btn { cursor: pointer; }
+  .sack-share-card { border: 1px solid rgba(255, 200, 44, .45); border-radius: 16px; padding: 16px; margin: 0 auto 14px; max-width: 520px; text-align: center; background: var(--mqx-glass, rgba(255,255,255,.04)); }
+  .sack-share-line { margin: 0 0 12px; }
+  body.brand-merryquest .sack-share-btn { cursor: pointer; background: var(--mqx-grad, linear-gradient(92deg, #ffc82c, #eb7a2c 55%, #d32f2f)); color: #131313; border: none; font-weight: 800; font-size: 14.5px; padding: 11px 26px; border-radius: 999px; box-shadow: 0 6px 26px rgba(235, 122, 44, .38); }
   </style>
   <script>
   (function () {
@@ -32,11 +116,17 @@
     <p class="sack-points-sub">Points are capped at {{ quest_points.cap }} a night &mdash; captures past the cap still land in your Sack, they just don&rsquo;t add points until tomorrow.</p>
   </div>
   <style>
-  .sack-points-card { border: 1px solid rgba(120, 200, 255, .4); border-radius: 14px; padding: 12px 16px; margin: 0 auto 14px; max-width: 520px; text-align: center; background: rgba(255,255,255,.03); }
+  .sack-points-card { border: 1px solid rgba(120, 200, 255, .4); border-radius: 16px; padding: 16px; margin: 0 auto 14px; max-width: 520px; text-align: center; background: var(--mqx-glass, rgba(255,255,255,.04)); }
   .sack-points-line { margin: 0 0 6px; }
   .sack-points-sub { margin: 0; opacity: .8; font-size: .92em; }
   </style>
   {% endif %}
+
+  <p class="sack-fairplay">No purchase, no prizes to win.</p>
+  <style>
+  .sack-fairplay { text-align: center; opacity: .65; font-size: .85em; margin: 0 auto 14px; max-width: 520px; }
+  </style>
+  </div>
 
   {% if completion %}
   <section class="tracks-box">
@@ -64,9 +154,9 @@
     {% endif %}
   </section>
   <style>
-  .tracks-box { max-width: 640px; margin: 0 auto 14px; text-align: center; }
+  .tracks-box { max-width: 720px; margin: 0 auto 14px; text-align: center; }
   .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
-  .track-card { border: 1px solid rgba(255,215,94,.35); border-radius: 14px; padding: 12px 14px; background: rgba(255,255,255,.03); }
+  .track-card { border: 1px solid rgba(255,215,94,.35); border-radius: 16px; padding: 14px 16px; background: rgba(255,255,255,.03); }
   .track-name { font-weight: 800; margin: 0 0 4px; }
   .track-count { margin: 0 0 4px; }
   .track-title { margin: 0 0 6px; color: #ffd75e; }
@@ -117,10 +207,14 @@
   {% if collected %}
   <div class="sack-grid">
     {% for c in collected %}
+    {% if c.revealed %}
     <div class="sack-card sack-tier-{{ c.tier }}">
-      <div class="sack-card-star" aria-hidden="true">&#x2605;</div>
+      {% if wall_portraits.get(c.slug) %}<img class="sack-card-face" src="{{ wall_portraits[c.slug] }}" alt="{{ c.name }}" loading="lazy">{% else %}<div class="sack-card-star" aria-hidden="true">&#x2605;</div>{% endif %}
+      {% if c.chapter %}<div class="sack-card-chapter">Chapter {{ c.chapter }}</div>{% endif %}
       <div class="sack-card-name">{{ c.name }}</div>
+      {% if c.chapter_title %}<div class="sack-card-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-card-tier">{{ c.tier }}</div>
+      {% if c.chapter_premiere %}<div class="sack-card-premiere">{{ c.chapter_premiere }}</div>{% endif %}
       {% if c.count > 1 %}<div class="sack-card-count">&times; {{ c.count }}</div>{% endif %}
       {% if c.story_state == 'complete' %}
       <div class="sack-story sack-story-done">&#x2605; Story Complete</div>
@@ -137,7 +231,17 @@
       {% elif c.story_state == 'pending' %}
       <div class="sack-story">&#x1F4D6; First half drops {{ c.story_reveal_label }}</div>
       {% endif %}
+      {% if c.unlock_video %}<button type="button" class="sack-unlock-btn" data-unlock-url="{{ c.unlock_video.url }}" data-unlock-kind="{{ c.unlock_video.kind }}" data-unlock-name="{{ c.name }}">&#x25B6; Watch my unlock</button>{% endif %}
     </div>
+    {% else %}
+    <div class="sack-card sack-card-mystery">
+      {% if wall_portraits.get(c.slug) %}<img class="sack-card-face sil" src="{{ wall_portraits[c.slug] }}" alt="" loading="lazy">{% else %}<div class="sack-card-qface" aria-hidden="true">?</div>{% endif %}
+      <div class="sack-card-name">{% if c.chapter %}Chapter {{ c.chapter }}{% else %}?{% endif %}</div>
+      <div class="sack-card-sealed">&#x2713; Captured &middot; still in the dark</div>
+      {% if c.count > 1 %}<div class="sack-card-count">&times; {{ c.count }}</div>{% endif %}
+      {% if c.story_reveal_label %}<div class="sack-story">&#x1F4D6; First half drops {{ c.story_reveal_label }}</div>{% endif %}
+    </div>
+    {% endif %}
     {% endfor %}
   </div>
   {% else %}
@@ -152,10 +256,54 @@
 
   <h2 class="sack-cast-title">The whole cast</h2>
   <p class="sack-cast-note">Greyed-out friends are still out there waiting at a display.</p>
-  <div class="sack-cast">
+  <div class="sack-wall">
     {% for c in cast %}
-    {% if c.count %}<span class="sack-cast-chip sack-tier-{{ c.tier }} got">{{ c.name }}</span>{% else %}<button type="button" class="sack-cast-chip sack-tier-{{ c.tier }} hunt-chip" data-slug="{{ c.slug }}" title="Get a hint for {{ c.name }}">{{ c.name }}</button>{% endif %}
+    {% set portrait = wall_portraits.get(c.slug) %}
+    {% if c.count and c.revealed %}
+    <div class="sack-wall-cell got sack-tier-{{ c.tier }}">
+      <div class="sack-wall-face">{% if portrait %}<img src="{{ portrait }}" alt="{{ c.name }}" loading="lazy">{% else %}<span class="sack-wall-emblem" aria-hidden="true">&#x2605;</span>{% endif %}</div>
+      {% if c.chapter %}<div class="sack-wall-chapter">Chapter {{ c.chapter }}</div>{% endif %}
+      <div class="sack-wall-name">{{ c.name }}</div>
+      {% if c.chapter_title %}<div class="sack-wall-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
+      <div class="sack-wall-tier">{{ c.tier }}</div>
+      {% if c.chapter_premiere %}<div class="sack-wall-premiere">{{ c.chapter_premiere }}</div>{% endif %}
+      {% if c.count > 1 %}<div class="sack-wall-count">&times; {{ c.count }}</div>{% endif %}
+    </div>
+    {% elif c.count %}
+    <div class="sack-wall-cell mystery got">
+      <div class="sack-wall-face">{% if portrait %}<img class="sack-wall-silimg" src="{{ portrait }}" alt="" loading="lazy">{% else %}<span class="sack-wall-q" aria-hidden="true">?</span>{% endif %}</div>
+      <div class="sack-wall-name">{% if c.chapter %}Chapter {{ c.chapter }}{% else %}?{% endif %}</div>
+      <div class="sack-wall-gotmark">&#x2713; Captured &middot; Still in the Dark</div>
+      {% if c.story_reveal_label %}<div class="sack-wall-drop">&#x1F4D6; First half drops {{ c.story_reveal_label }}</div>{% endif %}
+      {% if c.count > 1 %}<div class="sack-wall-count">&times; {{ c.count }}</div>{% endif %}
+    </div>
+    {% elif c.slug == "pip" %}
+    <div class="sack-wall-cell got sack-tier-{{ c.tier }}">
+      <div class="sack-wall-face">{% if portrait %}<img src="{{ portrait }}" alt="{{ c.name }}" loading="lazy">{% else %}<span class="sack-wall-emblem" aria-hidden="true">&#x2605;</span>{% endif %}</div>
+      <div class="sack-wall-name">{{ c.name }}</div>
+      <div class="sack-wall-tier">{{ c.tier }}</div>
+    </div>
+    {% elif c.revealed %}
+    <button type="button" class="sack-wall-cell sil hunt-chip sack-tier-{{ c.tier }}" data-slug="{{ c.slug }}" title="Get a hint for {{ c.name }}">
+      <div class="sack-wall-face">{% if portrait %}<img class="sack-wall-silimg" src="{{ portrait }}" alt="" loading="lazy">{% else %}<span class="sack-wall-emblem" aria-hidden="true">&#x2605;</span>{% endif %}</div>
+      {% if c.chapter %}<div class="sack-wall-chapter">Chapter {{ c.chapter }}</div>{% endif %}
+      <div class="sack-wall-name">{{ c.name }}</div>
+      {% if c.chapter_title %}<div class="sack-wall-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
+      <div class="sack-wall-tier">{{ c.tier }}</div>
+      {% if c.chapter_premiere %}<div class="sack-wall-premiere">{{ c.chapter_premiere }}</div>{% endif %}
+    </button>
+    {% else %}
+    <div class="sack-wall-cell mystery">
+      <div class="sack-wall-face">{% if portrait %}<img class="sack-wall-silimg" src="{{ portrait }}" alt="" loading="lazy">{% else %}<span class="sack-wall-q" aria-hidden="true">?</span>{% endif %}</div>
+      <div class="sack-wall-name">{% if c.chapter %}Chapter {{ c.chapter }}{% else %}?{% endif %}</div>
+    </div>
+    {% endif %}
     {% endfor %}
+    <div class="sack-wall-cell mystery sack-tier-mythic">
+      <div class="sack-wall-face"><span class="sack-wall-q" aria-hidden="true">?</span></div>
+      <div class="sack-wall-name">???</div>
+      <div class="sack-wall-tier">Mythic</div>
+    </div>
   </div>
 </section>
 <script>
@@ -204,6 +352,46 @@
       }).catch(function () {
         showHint('Hmm', [{kind: 'Hint', text: 'No connection \u2014 try again in a moment.'}], null);
       });
+    });
+  });
+})();
+</script>
+<div class="unlock-modal" id="unlockModal" hidden>
+  <div class="unlock-modal-box">
+    <p class="unlock-modal-name" id="unlockModalName"></p>
+    <div id="unlockModalStage"></div>
+    <button type="button" class="unlock-modal-close" id="unlockModalClose">Close</button>
+  </div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById('unlockModal');
+  var stage = document.getElementById('unlockModalStage');
+  var nameEl = document.getElementById('unlockModalName');
+  function closeUnlock() {
+    modal.hidden = true;
+    stage.innerHTML = '';
+  }
+  document.getElementById('unlockModalClose').addEventListener('click', closeUnlock);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeUnlock(); });
+  document.querySelectorAll('.sack-unlock-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var url = btn.dataset.unlockUrl;
+      var qs = window.location.search;
+      if (qs) url += (url.indexOf('?') === -1 ? '?' : '&') + qs.replace(/^\?/, '');
+      nameEl.textContent = btn.dataset.unlockName + ' — your unlock';
+      stage.innerHTML = '';
+      if (btn.dataset.unlockKind === 'mp4') {
+        var v = document.createElement('video');
+        v.src = url; v.controls = true; v.autoplay = true; v.loop = true;
+        v.setAttribute('playsinline', '');
+        stage.appendChild(v);
+      } else {
+        var img = document.createElement('img');
+        img.src = url; img.alt = btn.dataset.unlockName + ' unlock animation';
+        stage.appendChild(img);
+      }
+      modal.hidden = false;
     });
   });
 })();
