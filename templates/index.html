@@ -38,12 +38,12 @@ function hmFullHomepage() {
    per viewport (style.css, strip-fit block). #}
 <div class="vt-tv-strip vt-tv-strip-top">
   <a class="vt-btn" href="/virtual-tour"><span class="vt-ic">&#x25B6;&#xFE0F;</span><span class="vt-label"><span class="vt-l1">Virtual</span> <span class="vt-l2">Tour</span></span></a>
-  <a class="tv-btn" href="/virtual-tour?mode=tv"><span class="vt-ic">&#x1F4FA;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">TV</span></span></a>
+  <a class="tv-btn" href="/virtual-tour?mode=tv"><span class="vt-ic">&#x1F4FA;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">TV</span></span></a>
   <a class="pop-btn" href="/pop-haunt-culture"><span class="vt-ic">&#x1F37F;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Pop Christmas{% else %}Pop Haunt{% endif %}</span> <span class="vt-l2">Culture</span></span></a>
   <a class="makeup-btn" href="/makeup"><span class="vt-ic">&#x1F484;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Holiday{% else %}Haunted{% endif %}</span> <span class="vt-l2">Makeup</span></span></a>
-  <a class="music-btn" href="/music"><span class="vt-ic">&#x1F3B5;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Music</span></span></a>
-  <a class="movies-btn" href="/movies"><span class="vt-ic">&#x1F3AC;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Movies</span></span></a>
-  <a class="art-btn" href="/fan-art"><span class="vt-ic">&#x1F3A8;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Art</span></span></a>
+  <a class="music-btn" href="/music"><span class="vt-ic">&#x1F3B5;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Music</span></span></a>
+  <a class="movies-btn" href="/movies"><span class="vt-ic">&#x1F3AC;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Movies</span></span></a>
+  <a class="art-btn" href="/fan-art"><span class="vt-ic">&#x1F3A8;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Art</span></span></a>
   <a class="top100-btn" href="/leaderboard/top-100"><span class="vt-ic">&#x1F3C6;</span><span class="vt-label"><span class="vt-l1">Top 100</span> <span class="vt-l2">Nationwide</span></span></a>
 </div>
 {# Just-added ticker / update bar (Dan Oct 23; live Oct 25, leading with
@@ -137,7 +137,7 @@ function hmFullHomepage() {
   })();
   </script>
 </div>
-{# MerryQuest cross-promo ABOVE the HauntMart banner (Dan, Nov 19, 2026):
+{# Aurora Bitfrost cross-promo ABOVE the HauntMart banner (Dan, Nov 19, 2026):
    the banner holds the hero-split grid's top row on desktop, so the
    promo sits directly under the hero panel, before the split. #}
 {% include "_mq_app_promo.html" %}
@@ -521,12 +521,12 @@ function hmFullHomepage() {
    stacked .hero-split layouts (style.css, strip-fit block). #}
 <div class="vt-tv-strip vt-tv-strip-phone">
   <a class="vt-btn" href="/virtual-tour"><span class="vt-ic">&#x25B6;&#xFE0F;</span><span class="vt-label"><span class="vt-l1">Virtual</span> <span class="vt-l2">Tour</span></span></a>
-  <a class="tv-btn" href="/virtual-tour?mode=tv"><span class="vt-ic">&#x1F4FA;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">TV</span></span></a>
+  <a class="tv-btn" href="/virtual-tour?mode=tv"><span class="vt-ic">&#x1F4FA;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">TV</span></span></a>
   <a class="pop-btn" href="/pop-haunt-culture"><span class="vt-ic">&#x1F37F;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Pop Christmas{% else %}Pop Haunt{% endif %}</span> <span class="vt-l2">Culture</span></span></a>
   <a class="makeup-btn" href="/makeup"><span class="vt-ic">&#x1F484;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Holiday{% else %}Haunted{% endif %}</span> <span class="vt-l2">Makeup</span></span></a>
-  <a class="music-btn" href="/music"><span class="vt-ic">&#x1F3B5;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Music</span></span></a>
-  <a class="movies-btn" href="/movies"><span class="vt-ic">&#x1F3AC;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Movies</span></span></a>
-  <a class="art-btn" href="/fan-art"><span class="vt-ic">&#x1F3A8;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Art</span></span></a>
+  <a class="music-btn" href="/music"><span class="vt-ic">&#x1F3B5;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Music</span></span></a>
+  <a class="movies-btn" href="/movies"><span class="vt-ic">&#x1F3AC;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Movies</span></span></a>
+  <a class="art-btn" href="/fan-art"><span class="vt-ic">&#x1F3A8;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">Art</span></span></a>
   <a class="top100-btn" href="/leaderboard/top-100"><span class="vt-ic">&#x1F3C6;</span><span class="vt-label"><span class="vt-l1">Top 100</span> <span class="vt-l2">Nationwide</span></span></a>
 </div>
 
@@ -628,12 +628,12 @@ function hmFullHomepage() {
    Tiles link to /shop, never straight to Amazon — the store page
    carries the Associates disclosure. Prices mirror PICKS data in
    app/main.py; gear tiles show no price, matching /shop. #}
-<section class="hm-shop-banner" aria-label="{% if brand | default('haunt') == 'merryquest'%}MerryMart — the MerryQuest shop{% else %}HauntMart — the HauntMap shop{% endif %}">
+<section class="hm-shop-banner" aria-label="{% if brand | default('haunt') == 'merryquest'%}MerryMart — the Aurora Bitfrost shop{% else %}HauntMart — the HauntMap shop{% endif %}">
   <div class="hm-shop-banner-top">
     <img class="hm-shop-banner-badge" src="/static/img/nav2_shop.webp" alt="" aria-hidden="true">
     <div class="hm-shop-banner-copy">
       <h2 class="hm-shop-banner-title">{% if brand | default('haunt') == 'merryquest' %}MerryMart{% else %}HauntMart{% endif %} is OPEN</h2>
-      <p class="hm-shop-banner-sub">Horror comics, costumes, props &amp; gear for your haunt &mdash; hand-picked by {% if brand | default('haunt') == 'merryquest' %}MerryQuest{% else %}HauntMap{% endif %}.</p>
+      <p class="hm-shop-banner-sub">Horror comics, costumes, props &amp; gear for your haunt &mdash; hand-picked by {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}.</p>
     </div>
     <a class="hm-shop-banner-btn" href="/shop">Shop {% if brand | default('haunt') == 'merryquest' %}MerryMart{% else %}HauntMart{% endif %}</a>
   </div>
@@ -1086,7 +1086,7 @@ document.addEventListener('click', function (ev) {
 
 {% if entries %}
 {# Display facelift (Dan, Nov 26, 2026): the feed renders the shared
-   display_card component — same card as MerryQuest's grid. The old
+   display_card component — same card as Aurora Bitfrost's grid. The old
    inline .card markup differed from the macro only in details the
    component covers (sample pill, votes, views); the "New this week"
    line is now the card's ✨ New pill. #}

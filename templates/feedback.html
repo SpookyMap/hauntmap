@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Feedback · {{ site_name }}{% endblock %}
-{% block head %}<meta name="description" content="{% if brand | default('haunt') == 'merryquest' %}Tell MerryQuest how we can improve the site — and what we can do to make your Christmas brighter and your experience here merrier.{% else %}Tell HauntMap how we can improve the site — and what we can do to make your Halloween spookier and your experience here creepier.{% endif %}">{% endblock %}
+{% block head %}<meta name="description" content="{% if brand | default('haunt') == 'merryquest' %}Tell Aurora Bitfrost how we can improve the site — and what we can do to make your Christmas brighter and your experience here merrier.{% else %}Tell HauntMap how we can improve the site — and what we can do to make your Halloween spookier and your experience here creepier.{% endif %}">{% endblock %}
 {% block content %}
 <h1>{% if brand | default('haunt') == 'merryquest' %}&#x1F384; Help Us Glow Better{% else %}&#x1F383; Help Us Haunt Better{% endif %}</h1>
 {% if request.query_params.get('sent') %}
@@ -10,7 +10,7 @@
   <p class="fb-thanks-links"><a href="/" class="btn">{% if brand | default('haunt') == 'merryquest' %}Back to the displays{% else %}Back to the haunts{% endif %} &rarr;</a> <a href="/tour" class="btn">Build a tour &rarr;</a></p>
 </div>
 {% else %}
-<p class="fb-intro">{% if brand | default('haunt') == 'merryquest' %}MerryQuest is built by Christmas lovers, for Christmas lovers — and nobody knows better than the questers using it. Tell us how we can improve the site, and what we could do to make your Christmas brighter and your experience here merrier. Every note gets read.{% else %}HauntMap is built by Halloween lovers, for Halloween lovers — and nobody knows better than the haunters using it. Tell us how we can improve the site, and what we could do to make your Halloween spookier and your experience here creepier. Every note gets read.{% endif %}</p>
+<p class="fb-intro">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost is built by Christmas lovers, for Christmas lovers — and nobody knows better than the questers using it. Tell us how we can improve the site, and what we could do to make your Christmas brighter and your experience here merrier. Every note gets read.{% else %}HauntMap is built by Halloween lovers, for Halloween lovers — and nobody knows better than the haunters using it. Tell us how we can improve the site, and what we could do to make your Halloween spookier and your experience here creepier. Every note gets read.{% endif %}</p>
 {% if request.query_params.get('error') == 'empty' %}
 <p class="form-error">Tell us at least one thing — either box below is fine.</p>
 {% elif request.query_params.get('error') == 'email' %}

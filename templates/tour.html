@@ -170,7 +170,7 @@ function openAMaps() {
 document.getElementById('btn-gmaps').onclick = openGMaps;
 document.getElementById('btn-amaps').onclick = openAMaps;
 document.getElementById('btn-copy-addr').onclick = async () => {
-  const text = `{% if brand | default('haunt') == 'merryquest' %}My MerryQuest Tour 🎄{% else %}My HauntMap Tour 🎃{% endif %}\n\n` + tour.map((e, i) => `${i+1}. ${e.title}\n   📍 ${e.town}`).join('\n\n');
+  const text = `{% if brand | default('haunt') == 'merryquest' %}My Aurora Bitfrost Tour 🎄{% else %}My HauntMap Tour 🎃{% endif %}\n\n` + tour.map((e, i) => `${i+1}. ${e.title}\n   📍 ${e.town}`).join('\n\n');
   try { await navigator.clipboard.writeText(text); alert('Addresses copied!'); }
   catch(e) { prompt('Copy these addresses:', text); }
 };
@@ -254,7 +254,7 @@ document.getElementById('btn-share').onclick = async () => {
   document.getElementById('social-row').style.display = 'flex';
 };
 function shareUrl() { return document.getElementById('share-link').value; }
-function shareText() { return `{% if brand | default('haunt') == 'merryquest' %}Check out my Christmas lights tour on MerryQuest! 🎄{% else %}Check out my Halloween haunt tour on HauntMap! 🎃{% endif %} ${tour.length} stops`; }
+function shareText() { return `{% if brand | default('haunt') == 'merryquest' %}Check out my Christmas lights tour on Aurora Bitfrost! 🎄{% else %}Check out my Halloween haunt tour on HauntMap! 🎃{% endif %} ${tour.length} stops`; }
 document.getElementById('btn-fb').onclick = () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl())}`, '_blank');
 document.getElementById('btn-x').onclick = () => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText())}&url=${encodeURIComponent(shareUrl())}`, '_blank');
 document.getElementById('btn-wa').onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(shareText() + ' ' + shareUrl())}`, '_blank');

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{% if brand == 'merryquest' %}Christmas lights in {{ label }} · {{ site_name }}{% else %}Halloween displays in {{ label }} · {{ site_name }}{% endif %}{% endblock %}
-{% block head %}<meta name="description" content="{% if brand == 'merryquest' %}The best Christmas lights and displays in {{ label }} — photos, directions, ready-made routes, and 32 legends hiding among them on MerryQuest.{% else %}The best Halloween displays, haunted houses and events in {{ label }} — photos, directions and custom tours on HauntMap.{% endif %}">{% endblock %}
+{% block head %}<meta name="description" content="{% if brand == 'merryquest' %}The best Christmas lights and displays in {{ label }} — photos, directions, ready-made routes, and 32 legends hiding among them on Aurora Bitfrost.{% else %}The best Halloween displays, haunted houses and events in {{ label }} — photos, directions and custom tours on HauntMap.{% endif %}">{% endblock %}
 {% block content %}
 <h1>{% if brand == 'merryquest' %}&#x1F384; Christmas lights{% else %}&#x1F383; Halloween displays{% endif %} in {{ label }}</h1>
 <p class="town-sub">{{ entries|length }} {% if brand == 'merryquest' %}festive{% else %}spooky{% endif %} stop{{ 's' if entries|length != 1 }} in {{ label }} — tap any card for directions, or add a few to a custom tour.</p>
@@ -21,7 +21,7 @@
   b.addEventListener('click', function () {
     var url = location.origin + b.getAttribute('data-share-url');
     var text = b.getAttribute('data-share-text');
-    if (navigator.share) { navigator.share({ title: 'MerryQuest route', text: text, url: url }).catch(function () {}); }
+    if (navigator.share) { navigator.share({ title: 'Aurora Bitfrost route', text: text, url: url }).catch(function () {}); }
     else if (navigator.clipboard) { navigator.clipboard.writeText(text + ' ' + url).then(function () { b.textContent = 'Link copied — paste it in the chat'; }); }
   });
 })();

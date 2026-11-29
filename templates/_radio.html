@@ -11,17 +11,17 @@
   <div class="hmr-chip" id="hmrChip" hidden>
     <button type="button" class="hmr-main" id="hmrOpen" aria-expanded="false" aria-controls="hmrPanel">
       <span class="hmr-ico" aria-hidden="true">{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %}&#x1F3B5;</span>
-      <span class="hmr-name">{% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %}</span>
+      <span class="hmr-name">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %}</span>
       <span class="hmr-play" aria-hidden="true">&#x25B6;</span>
     </button>
-    <button type="button" class="hmr-x" id="hmrOff" aria-label="Turn off {% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %}">&times;</button>
+    <button type="button" class="hmr-x" id="hmrOff" aria-label="Turn off {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %}">&times;</button>
   </div>
-  <div class="hmr-panel" id="hmrPanel" role="region" aria-label="{% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %} player" hidden>
+  <div class="hmr-panel" id="hmrPanel" role="region" aria-label="{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %} player" hidden>
     <div class="hmr-head">
-      <span class="hmr-title">{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %}&#x1F3B5; {% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %}</span>
+      <span class="hmr-title">{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %}&#x1F3B5; {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %}</span>
       <span class="hmr-head-btns">
         <button type="button" id="hmrCollapse" aria-label="Collapse player">&ndash;</button>
-        <button type="button" id="hmrOff2" aria-label="Turn off {% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %}">&times;</button>
+        <button type="button" id="hmrOff2" aria-label="Turn off {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %}">&times;</button>
       </span>
     </div>
     <div class="hmr-picks" role="group" aria-label="Stations">
@@ -37,7 +37,7 @@
     </div>
     {# Brand separation (Nov 25, 2026): the Halloween station picks
        and the Halloween-staples mix catalog do not render on
-       MerryQuest. No verified Christmas playlist exists in the
+       Aurora Bitfrost. No verified Christmas playlist exists in the
        catalog yet, so the MQ player carries the two brand-neutral
        Spotify flagships (EDM / Hip Hop) + the visitor's own music
        until Christmas stations are added. The JS below also refuses
@@ -73,9 +73,9 @@
     </form>
     <p class="hmr-note">Log in inside the player to play full songs with Spotify Premium. Free accounts hear previews &mdash; that&rsquo;s Spotify&rsquo;s rule, not ours.</p>
     {% if brand | default('haunt') != 'merryquest' %}<p class="hmr-music-row"><a class="hmr-music-link" href="/music">&#x1F3B5; Full music page &rarr;</a></p>{% endif %}
-    <p class="hmr-reset-row"><button type="button" class="hmr-reset" id="hmrReset">&#x21A9; {% if brand | default('haunt') == 'merryquest' %}Back to MerryQuest Christmas{% else %}Back to HauntMap Halloween{% endif %}</button></p>
+    <p class="hmr-reset-row"><button type="button" class="hmr-reset" id="hmrReset">&#x21A9; {% if brand | default('haunt') == 'merryquest' %}Back to Aurora Bitfrost Christmas{% else %}Back to HauntMap Halloween{% endif %}</button></p>
   </div>
-  <button type="button" class="hmr-tab" id="hmrTab" aria-label="Turn on {% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %}" hidden>&#x1F3B5;</button>
+  <button type="button" class="hmr-tab" id="hmrTab" aria-label="Turn on {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %}" hidden>&#x1F3B5;</button>
 </div>
 <script>
 // HauntMap Radio (Spotify) — chip / panel / off-tab with localStorage
@@ -96,7 +96,7 @@
     edm:    { kind: 'playlist', id: '37i9dQZF1DX4dyzvuaRJ0n' }, // "mint" — Spotify (Spotify's flagship EDM playlist; id verified via Spotify oEmbed, exact title match, Oct 26)
     hiphop: { kind: 'playlist', id: '37i9dQZF1DX0XUsuxWHRQd' }  // "RapCaviar" — Spotify (Spotify's flagship hip hop playlist; id verified via Spotify oEmbed, exact title match, Oct 26)
   };
-  // Brand separation (Nov 25, 2026): on MerryQuest the Halloween
+  // Brand separation (Nov 25, 2026): on Aurora Bitfrost the Halloween
   // stations are not offered (their picks don't render server-side)
   // and a station stored by an earlier HauntMap visit must never
   // load there either — the player falls back to the neutral EDM
@@ -208,7 +208,7 @@
   function ensureFrame() {
     if (iframe) return;
     iframe = document.createElement('iframe');
-    iframe.title = 'Spotify player — {% if brand | default('haunt') == 'merryquest' %}MerryQuest Radio{% else %}HauntMap Radio{% endif %}';
+    iframe.title = 'Spotify player — {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Radio{% else %}HauntMap Radio{% endif %}';
     iframe.width = '100%';
     iframe.height = '152';
     iframe.frameBorder = '0';

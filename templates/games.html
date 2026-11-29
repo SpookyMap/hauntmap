@@ -45,7 +45,7 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
 </style>
 {% endblock %}
 {% block content %}
-<h1 class="games-sr-only">{% if brand | default('haunt') == 'merryquest' %}MerryQuest Games{% else %}HauntMap Games{% endif %}</h1>
+<h1 class="games-sr-only">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Games{% else %}HauntMap Games{% endif %}</h1>
 
 {# SECTION NAV (Dan, Oct 26; sleek restyle z217, Oct 28) — the eight
    category buttons now wear the homepage VT/TV strip's sleek
@@ -98,7 +98,7 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
 </section>
 
 <script>
-// Christmas shelf click-to-load (MerryQuest only) — mirrors
+// Christmas shelf click-to-load (Aurora Bitfrost only) — mirrors
 // portal_games.js for GamePix: facade first, the real iframe is
 // created on tap, one game plays at a time across BOTH systems
 // (opening one closes the other via its .portal-close chip).
@@ -403,7 +403,7 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
    parents can judge at a glance. #}
 <section class="games-sec" id="roblox-games">
 <h2 class="games-sec-head">&#x1F7E5; Roblox Games</h2>
-<p class="games-sec-intro">{% if brand | default('haunt') == 'merryquest' %}The Roblox giants — adventures, storybooks and the biggest hangouts on the platform. Roblox is free with a free Roblox account; these cards link out to each game's official Roblox page (the games live on Roblox, not on MerryQuest).{% else %}The Roblox giants with a Halloween lean — haunted hotels, spooky storybooks and the biggest hangouts on the platform. Roblox is free with a free Roblox account; these cards link out to each game's official Roblox page (the games live on Roblox, not on HauntMap).{% endif %}</p>
+<p class="games-sec-intro">{% if brand | default('haunt') == 'merryquest' %}The Roblox giants — adventures, storybooks and the biggest hangouts on the platform. Roblox is free with a free Roblox account; these cards link out to each game's official Roblox page (the games live on Roblox, not on Aurora Bitfrost).{% else %}The Roblox giants with a Halloween lean — haunted hotels, spooky storybooks and the biggest hangouts on the platform. Roblox is free with a free Roblox account; these cards link out to each game's official Roblox page (the games live on Roblox, not on HauntMap).{% endif %}</p>
 
 <div class="portal-grid">
   {% for g in roblox_games %}

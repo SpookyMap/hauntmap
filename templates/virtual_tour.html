@@ -1558,7 +1558,7 @@ var VT_SCARE = {
     var s = stops[idx];
     if (!s) return;
     var url = location.origin + '/d/' + s.id;
-    var text = s.title + ' — ' + s.town_label + ' on ' + {% if brand | default('haunt') == 'merryquest' %}'MerryQuest 🎄'{% else %}'HauntMap 🎃'{% endif %};
+    var text = s.title + ' — ' + s.town_label + ' on ' + {% if brand | default('haunt') == 'merryquest' %}'Aurora Bitfrost 🎄'{% else %}'HauntMap 🎃'{% endif %};
     if (navigator.share) {
       try { var pr = navigator.share({ title: s.title, text: text, url: url }); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
     } else if (navigator.clipboard && navigator.clipboard.writeText) {

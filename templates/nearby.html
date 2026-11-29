@@ -131,7 +131,7 @@ document.getElementById('btn-near-me').onclick = function() {
 <div class="empty"><p>{{ err }}</p></div>
 {% elif q or feed_mode %}
   {% if feed_mode %}
-  <p class="nearby-count">The newest displays on MerryQuest — search above or tap Near me to see the ones closest to you.</p>
+  <p class="nearby-count">The newest displays on Aurora Bitfrost — search above or tap Near me to see the ones closest to you.</p>
   {% else %}
   <p class="nearby-count">{{ entries|length }} {% if brand | default('haunt') == 'merryquest' %}display{% else %}haunt{% endif %}{{ 's' if entries|length != 1 }} within {{ miles }} mi of "{{ q }}"{% if center_state and not multi %} &middot; in {{ center_state_name }} only{% if wide_count > entries|length %} ({{ wide_count - entries|length }} more across state lines — turn on <strong>Include nearby states</strong> above to see them){% endif %}{% endif %}</p>
   {% endif %}

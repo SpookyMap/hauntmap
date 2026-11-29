@@ -18,9 +18,9 @@
     var b = document.getElementById('sackShareBtn');
     if (!b) return;
     b.addEventListener('click', function () {
-      var text = "\uD83C\uDF84 My MerryQuest Sack: {{ collected_count }} of {{ total_collectible }} legends captured. Golden Night every Friday \u2014 come hunt your town:";
+      var text = "\uD83C\uDF84 My Aurora Bitfrost Sack: {{ collected_count }} of {{ total_collectible }} legends captured. Golden Night every Friday \u2014 come hunt your town:";
       var url = location.origin + '/';
-      if (navigator.share) { navigator.share({ title: "Santa's Sack \u00B7 MerryQuest", text: text, url: url }).catch(function () {}); }
+      if (navigator.share) { navigator.share({ title: "Santa's Sack \u00B7 Aurora Bitfrost", text: text, url: url }).catch(function () {}); }
       else if (navigator.clipboard) { navigator.clipboard.writeText(text + ' ' + url).then(function () { b.textContent = 'Copied \u2014 paste it anywhere'; }); }
     });
   })();

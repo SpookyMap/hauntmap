@@ -449,7 +449,7 @@ function hmFrightTouch() {
     <a class="tv-btn" href="/virtual-tour?mode=tv"><span class="vt-ic">&#x1F4FA;</span><span class="vt-label"><span class="vt-l1">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}</span> <span class="vt-l2">TV</span></span></a>
     {% if brand | default('haunt') != 'merryquest' %}<a class="pop-btn" href="/pop-haunt-culture"><span class="vt-ic">&#x1F37F;</span><span class="vt-label"><span class="vt-l1">Pop Haunt</span> <span class="vt-l2">Culture</span></span></a>
     <a class="makeup-btn" href="/makeup"><span class="vt-ic">&#x1F484;</span><span class="vt-label"><span class="vt-l1">Haunted</span> <span class="vt-l2">Makeup</span></span></a>{% endif %}
-    {# Music/Movies/Markets are HauntMap-only catalogs — on MerryQuest
+    {# Music/Movies/Markets are HauntMap-only catalogs — on Aurora Bitfrost
        those routes 404 (brand separation, Nov 25, 2026), so their
        strip buttons hide there too, same as Pop Culture/Makeup/Art. #}
     {% if brand | default('haunt') != 'merryquest' %}<a class="music-btn" href="/music"><span class="vt-ic">&#x1F3B5;</span><span class="vt-label"><span class="vt-l1">HauntMap</span> <span class="vt-l2">Music</span></span></a>
@@ -466,7 +466,7 @@ function hmFrightTouch() {
 </footer>
 {% if brand | default('haunt') == 'merryquest' %}
 <script>
-// MerryQuest motion layer (Nov 18, 2026): scroll-reveal in the
+// Aurora Bitfrost motion layer (Nov 18, 2026): scroll-reveal in the
 // immersive-garden manner — sections and cards rise and fade as
 // they enter the viewport, staggered by sibling order. The CSS
 // lives in merryquest-rail.css; reduced-motion opts out entirely.
@@ -889,7 +889,7 @@ window.addEventListener('storage', function (e) {
 });
 hmTourSync();
 </script>
-{# Radio: not rendered on the MerryQuest brand at all (Dan, Nov 25, 2026 — removed "for now"; _radio.html itself is untouched, flip this condition to bring the player back). HauntMap renders it on every page, unchanged. #}
+{# Radio: not rendered on the Aurora Bitfrost brand at all (Dan, Nov 25, 2026 — removed "for now"; _radio.html itself is untouched, flip this condition to bring the player back). HauntMap renders it on every page, unchanged. #}
 {% if brand | default('haunt') != 'merryquest' %}{% include "_radio.html" %}{% endif %}
 {# Speculation Rules (Chromium; ignored elsewhere): prefetch same-origin
    pages on hover/press so the next tap lands instantly. Prefetch pulls HTML

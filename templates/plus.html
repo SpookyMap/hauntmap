@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{% if brand | default('haunt') == 'merryquest' %}MerryQuest Plus{% else %}HauntMap Plus{% endif %} · {{ site_name }}{% endblock %}
+{% block title %}{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Plus{% else %}HauntMap Plus{% endif %} · {{ site_name }}{% endblock %}
 {% block content %}
 <style>
   .plus-wrap{max-width:880px;margin:0 auto;padding:8px 4px 40px}
@@ -39,7 +39,7 @@
     <h1>Your Best Night Out, <span class="gold">Built For You.</span></h1>
     <p>The map stays free — it always will. Plus builds the perfect night on top of it:
        the best route, first alerts when new displays land near you, and packs you can
-       take on the road. One membership covers <strong>{% if brand | default('haunt') == 'merryquest' %}MerryQuest and HauntMap{% else %}HauntMap and Jolly Map{% endif %}</strong> —
+       take on the road. One membership covers <strong>{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost and HauntMap{% else %}HauntMap and Jolly Map{% endif %}</strong> —
        {% if brand | default('haunt') == 'merryquest' %}Christmas, Halloween,{% else %}Halloween, Christmas,{% endif %} and every spotlight in between.</p>
   </div>
 
@@ -149,7 +149,7 @@
     </div>
   </div>
   <p class="plus-note">Subscriptions start with a 7-day free trial — no charge until it ends.
-     Cancel anytime. {% if brand | default('haunt') == 'merryquest' %}Other Christmas lights maps charge more than double for just one map — Plus is $3.99 and covers two: both MerryQuest and HauntMap.{% else %}Other Halloween maps charge more than double for just one map — Plus is $3.99 and covers two: both HauntMap and Jolly Map.{% endif %}</p>
+     Cancel anytime. {% if brand | default('haunt') == 'merryquest' %}Other Christmas lights maps charge more than double for just one map — Plus is $3.99 and covers two: both Aurora Bitfrost and HauntMap.{% else %}Other Halloween maps charge more than double for just one map — Plus is $3.99 and covers two: both HauntMap and Jolly Map.{% endif %}</p>
   {% endif %}
 
   <div class="plus-faq">

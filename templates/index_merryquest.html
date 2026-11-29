@@ -2,7 +2,7 @@
 {% from "_display_card.html" import display_card with context %}
 {% block content %}
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-{# MerryQuest homepage — a NEW layout, not HauntMap's (Dan, Nov 18,
+{# Aurora Bitfrost homepage — a NEW layout, not HauntMap's (Dan, Nov 18,
    2026). The fused brief, in Dan's words: copy Railway's layout,
    Airbnb's organization under it, "look like a gaming/tech savvy
    website like the new GTA game launch campaign," plus "elements
@@ -20,7 +20,7 @@
     <div class="mqx-hero-bg mqx-hero-clouds" aria-hidden="true"><video class="mqx-hero-video" autoplay muted loop playsinline preload="auto" poster="/static/img/mq-sleigh-future-v4.jpg"><source src="/static/video/mq-hero-future-v4.mp4" type="video/mp4"></video></div>
     <div class="mqx-hero-in">
       {# Logo artwork (Dan, Nov 25, 2026): the lockup art is the
-         hero title — it carries the whole composition (MerryQuest /
+         hero title — it carries the whole composition (Aurora Bitfrost /
          Follow the Lights / Capture the Magic / An Epic Mobile
          Adventure / Explore, Capture, Discover). v3 design
          (ice-chrome wordmark, Aurora Core gem divider, bigger
@@ -113,7 +113,7 @@
      script is the HauntMap sizing script verbatim (constant
      60px/sec crawl), scoped to .mq-ticker. #}
   {% if mq_ticker_items %}
-  <div class="news-ticker mq-ticker" aria-label="Just added to MerryQuest">
+  <div class="news-ticker mq-ticker" aria-label="Just added to Aurora Bitfrost">
     <span class="nt-chip">&#x1F195; Just Added</span>
     <div class="nt-viewport">
       <div class="nt-track">
@@ -165,7 +165,7 @@
      merryquest-rail.css (.mqx-piprow). #}
   <div class="mqx-piprow">
   <section class="mqx-guide mqx-haunted">
-    <a class="mqx-guide-medal" href="/characters/pip-the-star-pin"><img src="/static/img/pip-tech.jpg" alt="Pip the Star Pin — your MerryQuest guide" loading="lazy"></a>
+    <a class="mqx-guide-medal" href="/characters/pip-the-star-pin"><img src="/static/img/pip-tech.jpg" alt="Pip the Star Pin — your Aurora Bitfrost guide" loading="lazy"></a>
     <div class="mqx-guide-copy">
       <p class="mqx-eyebrow">Your guide</p>
       <h2 class="mqx-h2">Meet Pip, the Star Pin</h2>
@@ -325,11 +325,11 @@
     <p class="mqx-eyebrow">The reveal begins Nov 30</p>
     <h2 class="mqx-h2">The Aurora Bitfrost Universe</h2>
     <div class="mqx-lineup">
-      <a class="mqx-fig" href="/characters/krampus"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus — MerryQuest Legendary" loading="lazy"><span class="mqx-fig-name">Krampus</span></a>
-      <a class="mqx-fig" href="/characters/ebenezer-scrooge"><img src="/static/img/neon/scrooge-v2.jpg" alt="Ebenezer Scrooge — MerryQuest Epic" loading="lazy"><span class="mqx-fig-name">Ebenezer Scrooge</span></a>
-      <a class="mqx-fig mqx-fig-center" href="/characters/santa-claus"><img src="/static/img/neon/santa.jpg" alt="Santa Claus — MerryQuest Legendary" loading="lazy"><span class="mqx-fig-name">Santa Claus</span></a>
-      <a class="mqx-fig" href="/characters/ded-moroz"><img src="/static/img/neon/ded-moroz-v2.jpg" alt="Ded Moroz — MerryQuest Legendary" loading="lazy"><span class="mqx-fig-name">Ded Moroz</span></a>
-      <a class="mqx-fig" href="/characters/la-befana"><img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana — MerryQuest Rare" loading="lazy"><span class="mqx-fig-name">La Befana</span></a>
+      <a class="mqx-fig" href="/characters/krampus"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Krampus</span></a>
+      <a class="mqx-fig" href="/characters/ebenezer-scrooge"><img src="/static/img/neon/scrooge-v2.jpg" alt="Ebenezer Scrooge — Aurora Bitfrost Epic" loading="lazy"><span class="mqx-fig-name">Ebenezer Scrooge</span></a>
+      <a class="mqx-fig mqx-fig-center" href="/characters/santa-claus"><img src="/static/img/neon/santa.jpg" alt="Santa Claus — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Santa Claus</span></a>
+      <a class="mqx-fig" href="/characters/ded-moroz"><img src="/static/img/neon/ded-moroz-v2.jpg" alt="Ded Moroz — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Ded Moroz</span></a>
+      <a class="mqx-fig" href="/characters/la-befana"><img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana — Aurora Bitfrost Rare" loading="lazy"><span class="mqx-fig-name">La Befana</span></a>
     </div>
     <p class="mqx-universe-note">Five revealed. Twenty-seven still in the dark.</p>
     <p class="mqx-universe-next">Next legend steps out of the dark <b>November 30</b> — then a new reveal every day until you join forces with all 32 Guardians of the Glow.</p>
@@ -373,7 +373,7 @@
   {% if cotd and cotd.mode != "teaser" %}
   <section class="mqx-cotd mqx-haunted">
     <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-right" style="--tilt:3deg; top:4%" src="/static/img/neon/scrooge-v2.jpg" alt="" loading="lazy" decoding="async"></div>
-    <div class="mqx-cotd-art"><img src="{{ cotd.img }}" alt="{{ cotd.name }} — MerryQuest character of the day" loading="lazy"></div>
+    <div class="mqx-cotd-art"><img src="{{ cotd.img }}" alt="{{ cotd.name }} — Aurora Bitfrost character of the day" loading="lazy"></div>
     <div class="mqx-cotd-body">
       <p class="mqx-eyebrow">★ Character of the day</p>
       <h2 class="mqx-cotd-name">{{ cotd.name }}</h2>
@@ -413,7 +413,7 @@
       <p class="mqx-finale-p">Free. iOS and Android on December 1. We'll send the first film and your town's opening route — nothing else.</p>
       <form method="post" action="/subscribe" class="mqx-finale-form">
         <input type="email" name="email" placeholder="you@email.com" required aria-label="Email address">
-        <input type="hidden" name="location" value="MerryQuest Chapter One">
+        <input type="hidden" name="location" value="Aurora Bitfrost Chapter One">
         <input type="hidden" name="interest" value="Christmas">
         <button type="submit">Join free</button>
       </form>

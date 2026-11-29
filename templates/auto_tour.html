@@ -130,7 +130,7 @@ document.getElementById('at-locate').onclick = () => {
     if (!b) return;
     b.addEventListener('click', function () {
       var text = "\uD83C\uDF84 Tonight's Christmas lights route near {{ center_label }}: {{ total_stops }} stops, ~{{ total_miles|round|int }} mi of driving. Come ride:";
-      if (navigator.share) { navigator.share({ title: 'MerryQuest route', text: text, url: location.href }).catch(function () {}); }
+      if (navigator.share) { navigator.share({ title: 'Aurora Bitfrost route', text: text, url: location.href }).catch(function () {}); }
       else if (navigator.clipboard) { navigator.clipboard.writeText(text + ' ' + location.href).then(function () { b.textContent = 'Link copied \u2014 paste it in the chat'; }); }
     });
   })();

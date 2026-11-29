@@ -22,7 +22,7 @@
 {% block content %}
 <h2>{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %} {{ tour_title }}</h2>
 <p style="color: var(--muted); margin-top: -0.5rem; margin-bottom: 1rem;">
-  {% if brand | default('haunt') == 'merryquest' %}A shared MerryQuest lights tour{% else %}A shared HauntMap fright night{% endif %} &middot; {{ stops|length }} stop{{ 's' if stops|length != 1 }} in {% if brand | default('haunt') == 'merryquest' %}tour{% else %}haunt{% endif %} order &mdash; copy it, make it yours, and hit the road.
+  {% if brand | default('haunt') == 'merryquest' %}A shared Aurora Bitfrost lights tour{% else %}A shared HauntMap fright night{% endif %} &middot; {{ stops|length }} stop{{ 's' if stops|length != 1 }} in {% if brand | default('haunt') == 'merryquest' %}tour{% else %}haunt{% endif %} order &mdash; copy it, make it yours, and hit the road.
 </p>
 {% if missing %}
 <p class="stour-note">&#x1F47B; {{ missing }} stop{{ 's' if missing != 1 }} from the original tour {{ 'is' if missing == 1 else 'are' }} no longer on the map, so {{ 'it is' if missing == 1 else 'they are' }} not shown here.</p>
