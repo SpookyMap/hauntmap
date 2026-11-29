@@ -18,7 +18,7 @@
    pre-fix page there, while the revisioned URL misses that cache
    and always fetches the current file from origin. Bump BOTH the
    cache name and the rev whenever offline.html changes. */
-var STATIC_CACHE = "hauntmap-static-v5";
+var STATIC_CACHE = "hauntmap-static-v6";
 var OFFLINE_URL = "/static/offline.html?rev=4";
 
 self.addEventListener("install", function (event) {
