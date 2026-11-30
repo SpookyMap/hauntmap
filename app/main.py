@@ -19937,13 +19937,13 @@ _QUEST_PORTRAITS = {
     "sugar-plum-fairy": "/static/img/cotd/sugar-plum-fairy-v2.jpg",
     "mouse-king": "/static/img/cotd/mouse-king.jpg",
     "dasher": "/static/img/cotd/dasher.jpg",
-    "dancer": "/static/img/cotd/dancer.jpg",
-    "prancer": "/static/img/cotd/prancer.jpg",
+    "dancer": "/static/img/cotd/dancer.jpg?v=20261130r1",
+    "prancer": "/static/img/cotd/prancer.jpg?v=20261130r1",
     "vixen": "/static/img/cotd/vixen.jpg",
     "comet": "/static/img/cotd/comet.jpg",
     "cupid": "/static/img/cotd/cupid.jpg",
     "donner": "/static/img/cotd/donner.jpg",
-    "blitzen": "/static/img/cotd/blitzen.jpg",
+    "blitzen": "/static/img/cotd/blitzen.jpg?v=20261130r1",
     "mrs-claus": "/static/img/cotd/mrs-claus.jpg",
     "jack-frost": "/static/img/cotd/jack-frost.jpg",
     "nutcracker-prince": "/static/img/cotd/nutcracker-prince.jpg",
@@ -20084,9 +20084,15 @@ def _quest_cotd(today=None) -> dict:
                     "ded-moroz": "ded-moroz-v2",
                     "ebenezer-scrooge": "scrooge-v2",
                     "jacob-marley": "jacob-marley-v2"}.get(s, s)
+        # Cache-bust (Nov 30, 2026): dancer/prancer/blitzen portraits
+        # were replaced in place; the unversioned URLs are cached at
+        # the edge for a year, so these three carry a version query.
+        img = f"/static/img/cotd/{img_slug}.jpg"
+        if img_slug in ("dancer", "prancer", "blitzen"):
+            img += "?v=20261130r1"
         return {"slug": s, "name": name, "tier": tier,
                 "tier_label": _QUEST_TIER_LABEL[tier], "flavor": flavor,
-                "img": f"/static/img/cotd/{img_slug}.jpg", "mode": mode}
+                "img": img, "mode": mode}
 
     # Reveal run (Dan, Nov 26, 2026; +1 day Nov 29, 2026): teaser
     # with Pip until Dec 1, then Dec 1-Dec 6 each day spotlights
