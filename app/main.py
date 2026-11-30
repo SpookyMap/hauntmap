@@ -19965,7 +19965,7 @@ _QUEST_PORTRAITS = {
 # NO chapter title in the data; their Sack cells show name +
 # chapter + premiere line without one. Do not invent titles here.
 _QUEST_CHAPTER_TITLES = {
-    "santa-claus": "The Night the Grid Went Dark",
+    "santa-claus": "Horizon Lost",
     "krampus": "The List Is Wrong",
     "ded-moroz": "One Flake",
 }
