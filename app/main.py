@@ -19915,7 +19915,7 @@ _QUEST_STORIES = {
 _QUEST_PORTRAITS = {
     "santa-claus": "/static/img/neon/santa.jpg",
     "krampus": "/static/img/neon/krampus-v2.jpg",
-    "ded-moroz": "/static/img/neon/ded-moroz-v2.jpg",
+    "ded-moroz": "/static/img/neon/ded-moroz-v3.jpg",
     "ebenezer-scrooge": "/static/img/neon/scrooge-v2.jpg",
     "la-befana": "/static/img/neon/la-befana-v2.jpg",
     "pip-the-star-pin": "/static/img/pip-tech.jpg",
@@ -20081,7 +20081,7 @@ def _quest_cotd(today=None) -> dict:
                     "snow-sprite": "snow-sprite-v2",
                     "sugar-plum-fairy": "sugar-plum-fairy-v2",
                     "krampus": "krampus-v2",
-                    "ded-moroz": "ded-moroz-v2",
+                    "ded-moroz": "ded-moroz-v3",
                     "ebenezer-scrooge": "scrooge-v2",
                     "jacob-marley": "jacob-marley-v2"}.get(s, s)
         # Cache-bust (Nov 30, 2026): dancer/prancer/blitzen portraits
