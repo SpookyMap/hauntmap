@@ -72,6 +72,23 @@
 
 </section>
 
+  {# Trending Displays moved ABOVE Build My Tour (Dan, 2026-11-29):
+     the section below is the same Trending block, relocated whole;
+     the Build My Tour block itself is untouched. #}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:6%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Trending</p>
+      <h2 class="mqx-h2">Displays people love right now</h2>
+    </div>
+    {# Display facelift (Dan, Nov 26, 2026): Trending renders the shared
+       display_card grid — same component as HauntMap, MQ skin. Cards gain
+       the + Tour pill the old homepage tiles lacked. #}
+    <div class="dgrid dgrid-padded mqx-trending-row">
+      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p) }}{% endif %}{% endfor %}
+    </div>
+  </section>
+
   {# New on the Map rail + restored Build My Tour section
      (Dan restore, Nov 26): Dan ruled the auto-tour panel that
      4bb368d shipped ("Build my tour for me has to look like it did
@@ -342,23 +359,6 @@
     <details class="mqx-faq-item"><summary>What about my privacy?</summary><p>Your location is used only at the moment you check in — never tracked while you drive, never sold. The full note is on our <a href="/privacy">Privacy page</a>.</p></details>
     <details class="mqx-faq-item"><summary>Do I have to drive tonight?</summary><p>No. Plan from the couch, build your tour, go when you feel like it. The displays are up all season.</p></details>
   </section>
-  <section class="mqx-section mqx-haunted mqx-bleed">
-    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:6%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"></div>
-    <div class="mqx-mosaic-head">
-      <p class="mqx-eyebrow">Trending</p>
-      <h2 class="mqx-h2">Displays people love right now</h2>
-    </div>
-    {# Display facelift (Dan, Nov 26, 2026): Trending renders the shared
-       display_card grid — same component as HauntMap, MQ skin. Cards gain
-       the + Tour pill the old homepage tiles lacked. #}
-    <div class="dgrid dgrid-padded">
-      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p) }}{% endif %}{% endfor %}
-    </div>
-  </section>
-
-
-
-
   
 
   {% if cotd and cotd.mode != "teaser" %}

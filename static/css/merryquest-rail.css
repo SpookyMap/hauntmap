@@ -433,7 +433,12 @@ body.brand-merryquest {
    Log in / Join free labels wrap to two lines (bar grows ~10px);
    nowrap keeps them at their designed one-line size — no element
    changes size, and Santa's Sack stays one line at every width. */
-.mqx-brand-wordmark { height: 42px; width: auto; display: block; }
+/* Header wordmark +40% on laptop/desktop (Dan, 2026-11-29):
+   42px -> 58.8px slot (~124px wide). LAPTOP ONLY — the phone
+   rule in the max-width:760px block below still sets 42px, so
+   the phone header is unchanged. The desktop bar grows ~17px:
+   the 52px brand min-height no longer caps it. */
+.mqx-brand-wordmark { height: 58.8px; width: auto; display: block; }
 .mqx-header .mqx-login, .mqx-header .mqx-join { white-space: nowrap; }
 .mqx-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; min-height: 52px; }
 .mqx-brand .brand-pip { height: 34px; width: 34px; }
@@ -448,17 +453,19 @@ body.brand-merryquest {
   .mqx-nav { position: absolute; left: 50%; transform: translateX(-50%); flex: none; margin-left: 0; }
 }
 .mqx-nav a {
-  color: #a9b8ac; text-decoration: none; font-size: 14px; font-weight: 600;
+  color: #a9b8ac; text-decoration: none; font-size: 12.6px; font-weight: 600;
 }
 .mqx-nav a:hover { color: #ffffff; }
 .mqx-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+/* Log in / Join free -20% (Dan, 2026-11-29): font and padding
+   scaled 0.8x — 14px -> 11.2px, 9px 18px -> 7.2px 14.4px. */
 .mqx-login {
-  color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700;
-  padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(223, 231, 222, 0.38);
+  color: #ffffff; text-decoration: none; font-size: 11.2px; font-weight: 700;
+  padding: 7.2px 14.4px; border-radius: 999px; border: 1px solid rgba(223, 231, 222, 0.38);
 }
 .mqx-join {
   background: var(--mqx-grad); color: #131313; text-decoration: none;
-  font-size: 14px; font-weight: 800; padding: 9px 18px; border-radius: 999px;
+  font-size: 11.2px; font-weight: 800; padding: 7.2px 14.4px; border-radius: 999px;
   box-shadow: 0 4px 22px rgba(235, 122, 44, 0.35);
 }
 @media (max-width: 760px) {
@@ -468,7 +475,7 @@ body.brand-merryquest {
   .mqx-join { order: 1; }
   .mqx-login { order: 2; }
   .mqx-nav { order: 3; width: 100%; flex: none; gap: 8px; justify-content: space-between; overflow-x: visible; padding: 2px 2px; margin-left: 0; }
-  .mqx-nav a { white-space: nowrap; font-size: 13.5px; }
+  .mqx-nav a { white-space: nowrap; font-size: 12.15px; }
   .mqx-wordmark { font-size: 19px; }
   .mqx-brand-logo { height: 40px; }
   /* Phone logo (Dan, 2026-11-26): with the tight-cropped header
@@ -818,6 +825,20 @@ body.brand-merryquest .dcard-media-empty {
 }
 body.brand-merryquest .detail-head .entry-address { color: #ffc82c; }
 body.brand-merryquest .detail-media { border-color: #372b5e; }
+
+/* Trending Displays: ONE row on laptop/desktop (Dan, 2026-11-29):
+   "Fit them all in one row." The Trending grid carries
+   .mqx-trending-row (index_merryquest.html); above the phone
+   breakpoint it becomes a single no-wrap flex row — every card the
+   section renders (up to 8) shrinks equally (flex 1 1 0,
+   min-width 0) to fit the container instead of wrapping onto a
+   second row. Scoped to this one grid: the shared .dgrid keeps its
+   wrapping grid on every other surface, and phone widths keep the
+   two-column grid exactly as before. */
+@media (min-width: 761px) {
+  body.brand-merryquest .mqx-trending-row { display: flex; flex-wrap: nowrap; gap: 1rem; }
+  body.brand-merryquest .mqx-trending-row > .dcard { flex: 1 1 0; min-width: 0; }
+}
 
 /* ---------- Hero: full-bleed campaign shot (GTA) ---------- */
 .mqx-hero {
@@ -1786,7 +1807,12 @@ body.brand-merryquest .mq-ticker .nt-chip { background: #0E7EC2; color: #fff; }
    larger 16px with comfortable gaps and horizontal scroll instead of
    today's off-screen clip (Games currently runs past the edge).
    SHIP NOTE: bump the merryquest-rail.css ?v= tag in base.html in the
-   same commit (service worker serves CSS cache-first by full URL). */
+   same commit (service worker serves CSS cache-first by full URL).
+   Nav links -10% + Log in / Join free -20% (Dan, 2026-11-29): every
+   .mqx-nav a font-size/padding below is 0.9x the Nov 26 sizing
+   (desktop 19px -> 17.1px, 11px 14px -> 9.9px 12.6px; phone 16px ->
+   14.4px), and the 761-1023px login/join rule is 0.8x like the base
+   .mqx-login/.mqx-join rules above. */
 .mqx-header .mqx-nav { flex-wrap: nowrap; }
 .mqx-header .mqx-nav a { white-space: nowrap; }
 @media (min-width: 761px) {
@@ -1794,16 +1820,16 @@ body.brand-merryquest .mq-ticker .nt-chip { background: #0E7EC2; color: #fff; }
     position: static; transform: none; flex: 1 1 auto; max-width: none;
     justify-content: space-evenly; gap: 8px; margin: 0;
   }
-  .mqx-header .mqx-nav a { font-size: 19px; font-weight: 700; padding: 11px 14px; }
+  .mqx-header .mqx-nav a { font-size: 17.1px; font-weight: 700; padding: 9.9px 12.6px; }
 }
 @media (min-width: 761px) and (max-width: 1240px) {
-  .mqx-header .mqx-nav a { font-size: 17.5px; padding: 10px 9px; }
+  .mqx-header .mqx-nav a { font-size: 15.75px; padding: 9px 8.1px; }
 }
 @media (min-width: 761px) and (max-width: 1023px) {
   .mqx-header-in { gap: 14px; }
-  .mqx-header .mqx-nav a { font-size: 15px; padding: 9px 5px; }
+  .mqx-header .mqx-nav a { font-size: 13.5px; padding: 8.1px 4.5px; }
   .mqx-header .mqx-actions { gap: 8px; }
-  .mqx-header .mqx-login, .mqx-header .mqx-join { font-size: 13px; padding: 8px 12px; }
+  .mqx-header .mqx-login, .mqx-header .mqx-join { font-size: 10.4px; padding: 6.4px 9.6px; }
 }
 @media (max-width: 760px) {
   .mqx-header .mqx-nav {
@@ -1812,7 +1838,7 @@ body.brand-merryquest .mq-ticker .nt-chip { background: #0E7EC2; color: #fff; }
     padding: 4px 2px;
   }
   .mqx-header .mqx-nav::-webkit-scrollbar { display: none; }
-  .mqx-header .mqx-nav a { font-size: 16px; font-weight: 700; padding: 8px 2px; }
+  .mqx-header .mqx-nav a { font-size: 14.4px; font-weight: 700; padding: 7.2px 1.8px; }
 }
 
 
