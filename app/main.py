@@ -26,6 +26,7 @@ import tempfile
 import threading
 import uuid
 import zipfile
+import zlib
 import math
 import random
 import random
@@ -14539,6 +14540,82 @@ def admin_backup(request: Request):
         headers={"Content-Disposition":
                  f'attachment; filename="hauntmap-backup-{stamp}.zip"'},
     )
+
+
+def _backup_db_gz_chunks():
+    """Yield the SQLite database gzip-compressed, as it is generated.
+
+    Bandwidth cut (Dec 2026): the nightly backup used to pull the full
+    ~4.6 GB zip (DB + every upload) through Render's metered egress
+    every night — ~118 GB of the ~222 GB on the November invoice.
+    Uploads are immutable uuid-named files (a replace mints a NEW name
+    instead of overwriting — see _cache_headers), so a nightly backup
+    only needs the DB in full plus the uploads that are new, which
+    /admin/backup/manifest enumerates. The DB is 1.18 GB raw but
+    ~0.35 GB gzipped (measured Dec 2, 2026), so the nightly pull drops
+    from ~4.6 GB to ~0.4 GB. WAL checkpoint first, same as
+    _backup_zip_chunks, or the raw copy would miss the newest rows.
+    """
+    try:
+        with get_conn(DB_PATH) as conn:
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    except Exception:
+        pass  # backup proceeds with whatever is already in the main file
+    comp = zlib.compressobj(6, zlib.DEFLATED, 31)  # wbits 31 = gzip wrapper
+    with open(DB_PATH, "rb") as src:
+        while chunk := src.read(256 * 1024):
+            out = comp.compress(chunk)
+            if out:
+                yield out
+    tail = comp.flush()
+    if tail:
+        yield tail
+
+
+@app.get("/admin/backup/db")
+def admin_backup_db(request: Request):
+    """Download the database alone, gzip-compressed. Admin only.
+
+    Companion to /admin/backup for the delta nightly backup — see
+    _backup_db_gz_chunks. Streamed and chunked, no Content-Length,
+    same pattern as the full backup.
+    """
+    if not is_admin(request):
+        raise HTTPException(401, "Not authorized.")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+    return StreamingResponse(
+        _backup_db_gz_chunks(),
+        media_type="application/gzip",
+        headers={"Content-Disposition":
+                 f'attachment; filename="hauntmap-db-{stamp}.db.gz"'},
+    )
+
+
+@app.get("/admin/backup/manifest")
+def admin_backup_manifest(request: Request):
+    """JSON manifest of everything a full backup would contain. Admin only.
+
+    {"db_size": <bytes>, "files": [{"path": <uploads-relative path>,
+    "size": <bytes>}, ...]} — the delta backup diffs this against its
+    local mirror and fetches only missing or size-changed files via
+    /media/<path>. Sizes double as the integrity check: uploads are
+    immutable uuid-named files, so a path's bytes never change under
+    it; a size mismatch means corruption or a genuinely replaced file,
+    and either way re-fetching is the right response.
+    """
+    if not is_admin(request):
+        raise HTTPException(401, "Not authorized.")
+    files = []
+    if UPLOAD_DIR.exists():
+        for f in sorted(UPLOAD_DIR.rglob("*")):
+            if f.is_file():
+                files.append({"path": str(f.relative_to(UPLOAD_DIR)),
+                              "size": f.stat().st_size})
+    return JSONResponse({
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "db_size": DB_PATH.stat().st_size if DB_PATH.exists() else 0,
+        "files": files,
+    })
 
 
 @app.post("/admin/rethumb")
