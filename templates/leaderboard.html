@@ -6,8 +6,8 @@
    Christmas transfer there is no christmas board on the HauntMap host
    (the route coerces ?cat=christmas back to halloween), so each
    brand's button links to the OTHER site's own board page. #}
-  {% if brand | default('haunt') == 'merryquest' %}<a href="https://gethauntmap.com/leaderboard?cat=halloween" target="_blank" rel="noopener">&#x1F383; Haunt Map</a>{% else %}<a href="/leaderboard?cat=halloween" class="{% if cat == 'halloween' %}active{% endif %}">&#x1F383; Haunt Map</a>{% endif %}
-  {% if brand | default('haunt') == 'merryquest' %}<a href="/leaderboard?cat=christmas" class="{% if cat == 'christmas' %}active{% endif %}">&#x1F384; Aurora Bitfrost</a>{% else %}<a href="https://gomerryquest.com/leaderboard?cat=christmas" target="_blank" rel="noopener">&#x1F384; Aurora Bitfrost</a>{% endif %}
+  {% if brand | default('haunt') == 'merryquest' %}<a href="https://gethauntmap.com/leaderboard?cat=halloween" target="_blank" rel="noopener"><img class="tab-logo tab-logo-hm" src="/static/img/hauntmap_logo_lockup.webp" alt="" width="24" height="24"> Haunt Map</a>{% else %}<a href="/leaderboard?cat=halloween" class="{% if cat == 'halloween' %}active{% endif %}"><img class="tab-logo tab-logo-hm" src="/static/img/hauntmap_logo_lockup.webp" alt="" width="24" height="24"> Haunt Map</a>{% endif %}
+  {% if brand | default('haunt') == 'merryquest' %}<a href="/leaderboard?cat=christmas" class="{% if cat == 'christmas' %}active{% endif %}"><img class="tab-logo" src="/static/img/aurorabitfrost-icon.webp" alt="" width="24" height="24"> Aurora Bitfrost</a>{% else %}<a href="https://gomerryquest.com/leaderboard?cat=christmas" target="_blank" rel="noopener"><img class="tab-logo" src="/static/img/aurorabitfrost-icon.webp" alt="" width="24" height="24"> Aurora Bitfrost</a>{% endif %}
   {% if brand == 'merryquest' %}<a href="/leaderboard/hunters">&#x1F3C6; Hunters</a>{% endif %}
 </div>
 <h1>&#x1F3C6; Top {{ cat_labels[cat]|lower }} decorations</h1>
