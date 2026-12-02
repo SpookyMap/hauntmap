@@ -393,7 +393,7 @@
       <h2 class="mqx-h2">Newest displays</h2>
     </div>
     <div class="dgrid dgrid-padded">
-      {% for e in entries %}{% if loop.index <= 8 %}{{ display_card(e) }}{% endif %}{% endfor %}
+      {% for e in entries %}{% if loop.index <= 8 %}{{ display_card(e, views_all=true) }}{% endif %}{% endfor %}
     </div>
     <div class="mqx-mosaic-more"><p class="mqx-more"><a class="mqx-ghost-btn" href="/map">Browse the full map →</a></p></div>
   </section>

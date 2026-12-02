@@ -142,9 +142,12 @@ document.getElementById('btn-near-me').onclick = function() {
      skin only. Votes now follow the standing social-proof rule (show
      only when > 0); the old HM branch printed "0 votes". The macro
      guards distance exactly like the feed_mode header above needs:
-     entries without a distance print no "mi away". #}
+     entries without a distance print no "mi away". View counts
+     (Dec 2, 2026): views_all=true — every card with views > 0 shows
+     its count, matching the homepage grids; the route attaches
+     _views to the entries. #}
   <div class="dgrid">
-    {% for e in entries %}{{ display_card(e) }}{% endfor %}
+    {% for e in entries %}{{ display_card(e, views_all=true) }}{% endfor %}
   </div>
   {% else %}
   <div class="empty">

@@ -5241,6 +5241,11 @@ def nearby(request: Request, q: str = "", miles: float = 10, cat: str = "hallowe
         center_params = {"q": q}
     elif center is not None:
         center_params = {"lat": str(center[0]), "lng": str(center[1])}
+    # View counters on cards (Dec 2, 2026): the grid renders the shared
+    # display_card, whose views line reads _views — attach the all-time
+    # counts to the final (post-filter) entries, one grouped query.
+    with get_conn(DB_PATH) as conn:
+        _attach_views(conn, entries)
     voted = {k[6:] for k in request.cookies if k.startswith("voted_")}
     return templates.TemplateResponse(request, "nearby.html",
         {"request": request, "entries": entries, "q": q, "miles": miles,
