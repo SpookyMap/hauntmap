@@ -7405,6 +7405,27 @@ def watch_page(request: Request):
 
 VT_ROUTE_LEN = 12
 
+# State FIPS prefixes (county_fips[:2]) — the fallback for pins whose
+# town string carries no state ("Sea Girt", "Pitman"): every entry
+# carries a verified county FIPS, and its first two digits are the
+# state FIPS code. Used ONLY to fill _state on the Christmas virtual
+# tour pools (Dan, Dec 2, 2026): five of the eight New Jersey
+# Christmas video pins have stateless town strings and were invisible
+# to their own state channel.
+_VT_FIPS_STATE = {
+    "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA",
+    "08": "CO", "09": "CT", "10": "DE", "11": "DC", "12": "FL",
+    "13": "GA", "15": "HI", "16": "ID", "17": "IL", "18": "IN",
+    "19": "IA", "20": "KS", "21": "KY", "22": "LA", "23": "ME",
+    "24": "MD", "25": "MA", "26": "MI", "27": "MN", "28": "MS",
+    "29": "MO", "30": "MT", "31": "NE", "32": "NV", "33": "NH",
+    "34": "NJ", "35": "NM", "36": "NY", "37": "NC", "38": "ND",
+    "39": "OH", "40": "OK", "41": "OR", "42": "PA", "44": "RI",
+    "45": "SC", "46": "SD", "47": "TN", "48": "TX", "49": "UT",
+    "50": "VT", "51": "VA", "53": "WA", "54": "WV", "55": "WI",
+    "56": "WY",
+}
+
 # Long Island channel (Dan, Oct 27): the Nassau + Suffolk towns that
 # actually carry video pins in the pool, matched on the parsed city so
 # address-form town strings ('417 S 1st St, Lindenhurst, NY') count too.
@@ -7645,8 +7666,8 @@ _VT_MQ_CHANNEL_COPY = {
         "blurb": "Lindenhurst, Plainview, Levittown, Merrick — the "
                  "Island's most-watched display videos."},
     "nj": {
-        "label": "New Jersey Lights", "emoji": "🎄",
-        "title": "🎄 New Jersey Lights — Virtual Tour",
+        "label": "New Jersey Displays", "emoji": "🎄",
+        "title": "🎄 New Jersey Displays — Virtual Tour",
         "sub": "Jersey's best Christmas display videos — Bergen, "
                "Essex, Morris and beyond, ranked by views.",
         "blurb": "Dumont, Hawthorne, Ridgewood, Hackensack — "
@@ -7657,8 +7678,8 @@ _VT_MQ_CHANNEL_COPY = {
         "blurb": "Family-rated display videos nationwide — porch "
                  "displays, farm festivals and giant light shows."},
     "virginia": {
-        "label": "Virginia Lights",
-        "title": "⚓ Virginia Lights — Virtual Tour",
+        "label": "Virginia Displays",
+        "title": "⚓ Virginia Displays — Virtual Tour",
         "sub": "Virginia's best Christmas display videos — Virginia "
                "Beach, Hampton Roads and beyond, ranked by views.",
         "blurb": "Virginia Beach, Chesapeake, Yorktown and Franklin "
@@ -7748,6 +7769,17 @@ def virtual_tour_page(request: Request, route: str = "tonight",
         pool = [d for d in pool if d.get("category") == "christmas"]
         photo_pool = [d for d in photo_pool
                       if d.get("category") == "christmas"]
+        # Stateless town strings (Dan, Dec 2, 2026): several Christmas
+        # pins carry a bare town name ("Sea Girt", "Pitman") with no
+        # state for extract_state to parse, which hid them from their
+        # state channels — five of the eight NJ video pins among them.
+        # Their verified county FIPS names the state; fill _state from
+        # it where the town string gave nothing. Christmas pools only,
+        # so HauntMap's routes are untouched.
+        for d in pool + photo_pool:
+            if not d["_state"]:
+                d["_state"] = _VT_FIPS_STATE.get(
+                    (d.get("county_fips") or "")[:2], "")
     by_views = lambda d: (-d["_views"], -d["votes"], d["id"])  # noqa: E731
     tonight = _vt_pick(pool, key=by_views)
     scare_rank = {"extreme": 0, "terrifying": 1, "creepy": 2}
@@ -7841,6 +7873,14 @@ def virtual_tour_page(request: Request, route: str = "tonight",
         # No Scariest channel on MerryQuest, even if a Christmas pin
         # carries a scare rating.
         routes.pop("scariest", None)
+        # Brightest in America (Dan, Dec 2, 2026): the Christmas
+        # counterpart of the Scariest slot — the most-watched
+        # Christmas displays in the country, video and photo stops
+        # ranked together by views (the All America mixed-stop
+        # pattern, ranked nationally instead of per-state).
+        brightest = _vt_pick(pool + photo_pool, key=by_views)
+        if len(brightest) >= 6:
+            routes["brightest"] = brightest
     if route not in routes:
         route = "tonight"
     is_tv = mode == "tv"
@@ -7859,6 +7899,16 @@ def virtual_tour_page(request: Request, route: str = "tonight",
                 "scare level — enter if you dare.",
          "blurb": "The creepiest, most terrifying video haunts on the "
                   "map, ranked by scare level."},
+        {"id": "brightest", "label": "Brightest in America",
+         "emoji": "✨",
+         "featured": True, "unit": "displays — videos & photos",
+         "title": "✨ Brightest in America — Virtual Tour",
+         "sub": "The most-watched Christmas displays in the country, "
+                "one after another — the brightest stops on the map, "
+                "ranked by views.",
+         "blurb": "America's most-watched Christmas displays, ranked "
+                  "by views — video stops and crowd-favorite photo "
+                  "stops together."},
         {"id": "america", "label": "All America", "emoji": "🗺️",
          "featured": True, "unit": "haunts — videos & photos",
          "title": "🗺️ All America — Coast to Coast Virtual Tour",
