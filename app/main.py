@@ -20100,14 +20100,27 @@ def _dec_ordinal(n: int) -> str:
 
 
 # Chapter 1 trailer (Dan, Dec 1, 2026): the public YouTube premiere
-# URL for the Chapter 1 section's trailer button (homepage band +
-# Santa's character page, templates/_chapter1_section.html). Empty —
-# the default — renders an outlined "Trailer premieres Dec 2"
-# placeholder with no link, so the pages never carry a dead link.
+# URL for the Chapter 1 page's trailer button (the standalone
+# /chapter-1 page, templates/_chapter1_section.html). Empty — the
+# default — renders an outlined "Trailer premieres Dec 2"
+# placeholder with no link, so the page never carries a dead link.
 # THE SWAP: set the CHAPTER1_TRAILER_URL env var to the premiere URL
-# and both placements become live "Watch the Trailer" links with no
+# and the button becomes a live "Watch the Trailer" link with no
 # code or template change.
 CHAPTER1_TRAILER_URL = os.environ.get("CHAPTER1_TRAILER_URL", "").strip()
+
+
+@app.get("/chapter-1")
+async def merryquest_chapter1(request: Request):
+    # Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Dan's own HTML as
+    # a standalone page. NOT on the homepage (Dan: keep the chapter
+    # off the main page); Santa's character page links here with a
+    # single "Chapter 1: Horizon Lost" card.
+    if _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(request, "chapter1_merryquest.html", {
+        "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
+    })
 
 
 @app.get("/characters/{slug}")

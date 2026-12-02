@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Chapter 1: Horizon Lost - Aurora Bitfrost{% endblock %}
+{% block content %}
+{# Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Dan's own HTML as a
+   standalone page at /chapter-1 (route in app/main.py). The page
+   body is templates/_chapter1_section.html — his design carries its
+   own full-bleed surface inside the site chrome; the .ch1x-page
+   wrapper is what the placement rule in merryquest-rail.css keys
+   on. Nothing of Chapter 1 sits on the homepage, and Santa's
+   character page links here with a single card. #}
+<div class="mqx-wrap ch1x-page">
+  {% include "_chapter1_section.html" %}
+</div>
+{% endblock %}

@@ -26,10 +26,13 @@
       <a class="mqx-cta" href="/map">Find displays near you</a>
     </div>
     {% if char_slug == "santa-claus" %}
-    {# Chapter 1 — Horizon Lost (Dan, Dec 1, 2026): Santa's chapter,
-       the same section the homepage carries under its hero — see
-       templates/_chapter1_section.html. #}
-    {% include "_chapter1_section.html" %}
+    {# Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Santa's chapter
+       lives on its own page (/chapter-1, Dan's own HTML design);
+       his character page carries only this one link card to it. #}
+    <a class="mqx-char-chapter" href="/chapter-1">
+      <span class="mqx-char-chapter-title">Chapter 1: Horizon Lost</span>
+      <span class="mqx-char-chapter-sub">The night the lights went out. Read his chapter &rarr;</span>
+    </a>
     {% endif %}
     <div class="mqx-char-others">
       <p class="mqx-eyebrow">More of the cast</p>

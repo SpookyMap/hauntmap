@@ -2034,118 +2034,147 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
     opacity: 0.32; transform: none; filter: none; animation: none;
   }
 }
-
-/* ---------- Chapter 1 · Horizon Lost (Dan, Dec 1, 2026) ----------
-   Dan's navy/gold design from his Dec 1 screenshots, shared by the
-   homepage band and Santa's character page via
-   templates/_chapter1_section.html. Deep navy #070D1F ground, white
-   Georgia serif display type (the serif the character pages already
-   carry), teal eyebrow, gold accents, soft blue-white body text. */
-.mqx-chapter1 { background: #070D1F; }
-.mqx-wrap > .mqx-chapter1 {
-  width: 100vw; margin: 56px calc(50% - 50vw) 0;
-  padding: 64px 20px 72px;
+/* ---------- Chapter 1 · Horizon Lost — Dan's own HTML (Dec 2, 2026) ----------
+   Dan replaced the Dec 1 navy design with his own standalone page
+   ("Use this html for chapter 1"). His CSS is ported verbatim in
+   effect, with every rule scoped under .ch1x (his generic class
+   names — .hero, .steps, .nights, .lumi, .btn, section, footer —
+   would otherwise collide with site styles) and his variables
+   renamed --ch1x-*. His light green theme carries its own surface
+   inside the site's pages; his dark-green scheme follows his
+   prefers-color-scheme / data-theme logic within the scoped
+   block. Placement: the standalone /chapter-1 page only (Dan,
+   Dec 2: the chapter stays off the main page, and Santa's
+   character page links to it instead of embedding it) — the
+   section runs full-bleed so his scheme carries the page body
+   inside the site chrome. Santa's link card is .mqx-char-chapter
+   just below. */
+.ch1x-page > .mqx-chapter1.ch1x {
+  width: 100vw; margin: 0 calc(50% - 50vw); padding: 0;
 }
-.mqx-char .mqx-chapter1 {
-  border-radius: 24px; padding: 52px 40px 60px; margin-top: 54px;
+/* Santa's Chapter 1 link card (Dec 2, 2026): one modest card on
+   his character page, in the character pages' own navy palette,
+   linking to the standalone /chapter-1 page. */
+.mqx-char-chapter {
+  display: block; margin-top: 54px; text-decoration: none;
+  background: #0E1830; border: 1.5px solid #2A3A5F; border-radius: 20px;
+  padding: 26px 30px;
 }
-.ch1-in { max-width: 780px; margin: 0 auto; }
-.ch1-eyebrow {
-  text-align: center; color: #2EC4B6; font-size: 21px; font-weight: 600;
-  margin: 0 0 18px;
-}
-.mqx-chapter1 .ch1-title {
-  text-align: center; font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700; font-size: clamp(50px, 13vw, 92px); line-height: 1.05;
-  color: #ffffff; margin: 0 0 20px;
-}
-.ch1-sub {
-  text-align: center; font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic; font-size: clamp(22px, 3.4vw, 30px);
-  color: #F0C454; margin: 0 0 34px;
-}
-.ch1-dots { display: flex; justify-content: center; gap: 17px; margin: 0 0 52px; }
-.ch1-dots span {
-  width: 15px; height: 15px; border-radius: 50%; background: #F5B942;
-  box-shadow: 0 0 16px 5px rgba(245, 185, 66, 0.55);
-}
-.ch1-p { color: #C9D4E8; font-size: 18.5px; line-height: 1.62; margin: 0 0 26px; }
-.ch1-break {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(27px, 4.4vw, 36px); line-height: 1.3;
-  color: #ffffff; margin: 38px 0 30px;
-}
-.ch1-quote {
-  border-left: 4px solid #F0C454; margin: 36px 0 8px;
-  padding: 4px 0 4px 26px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(21px, 3.2vw, 26px); line-height: 1.5; color: #E8EEF9;
-}
-.ch1-ctas {
-  display: flex; flex-direction: column; align-items: flex-start;
-  gap: 16px; margin: 40px 0 14px;
-}
-.ch1-btn-gold {
-  display: inline-block; background: #F5C04E; color: #20180A;
-  font-weight: 800; font-size: 19px; text-decoration: none;
-  padding: 19px 46px; border-radius: 999px;
-  box-shadow: 0 8px 28px rgba(240, 196, 84, 0.25);
-}
-.ch1-btn-line {
-  display: inline-block; border: 1.5px solid #2A3A5F; color: #A9BBDD;
-  font-weight: 700; font-size: 18px; text-decoration: none;
-  padding: 17px 40px; border-radius: 999px;
-  background: rgba(14, 24, 48, 0.5);
-}
-.ch1-btn-soon { cursor: default; }
-.mqx-chapter1 .ch1-h {
-  font-family: Georgia, 'Times New Roman', serif; font-weight: 700;
-  font-size: clamp(30px, 5vw, 40px); color: #ffffff; margin: 58px 0 20px;
-}
-.ch1-steps { list-style: none; margin: 0; padding: 0; }
-.ch1-steps li {
-  display: flex; gap: 26px; padding: 26px 0;
-  border-top: 1px solid #22304F;
-  color: #9DB1D6; font-size: 18.5px; line-height: 1.55;
-}
-.ch1-steps li:last-child { border-bottom: 1px solid #22304F; }
-.ch1-steps strong { display: block; color: #ffffff; font-size: 20px; margin-bottom: 6px; }
-.ch1-num {
-  font-family: Georgia, 'Times New Roman', serif; font-size: 44px;
-  line-height: 1; color: #F0C454; flex: 0 0 44px;
-}
-.ch1-chips { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 4px; }
-.ch1-chip {
-  background: #0E1830; border: 1.5px solid #2A3A5F; color: #E8EEF9;
-  border-radius: 16px; padding: 16px 24px; font-size: 18px; font-weight: 600;
-}
-.ch1-chip-hot { border-color: #F0C454; color: #F0C454; }
-.ch1-cards { display: grid; gap: 18px; margin-top: 8px; }
-.ch1-card {
-  display: block; background: #0E1830; border: 1.5px solid #2A3A5F;
-  border-radius: 20px; padding: 30px 32px; text-decoration: none;
-}
-.ch1-card-name {
+.mqx-char-chapter:hover { border-color: #F0C454; }
+.mqx-char-chapter-title {
   display: block; font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700; font-size: 33px; color: #ffffff; margin-bottom: 10px;
+  font-weight: 700; font-size: 28px; color: #ffffff; margin-bottom: 8px;
 }
-.ch1-card-sub { display: block; color: #9DB1D6; font-size: 18.5px; }
-.ch1-card-krampus { border-color: #FF6B57; }
-.ch1-card-krampus .ch1-card-name { color: #FF6B57; }
-.ch1-tag {
-  text-align: center; font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(22px, 3.6vw, 30px); line-height: 1.5; color: #F0C454;
-  margin: 64px 0 0; padding-top: 44px; border-top: 1px solid #22304F;
+.mqx-char-chapter-sub { display: block; color: #9DB1D6; font-size: 17px; }
+.ch1x {
+  --ch1x-bg:#f2f7f3; --ch1x-surface:#ffffff; --ch1x-text:#10281b; --ch1x-muted:#45604f; --ch1x-border:#cfdcd3;
+  --ch1x-gold:#8a5d00; --ch1x-teal:#0b7a5f; --ch1x-ember:#b23a2e; --ch1x-btn-bg:#122B1E; --ch1x-btn-text:#ffffff;
+  --ch1x-glow1:rgba(11,122,95,.22); --ch1x-glow2:rgba(138,93,0,.16); --ch1x-bulb:#c98a00;
+  background: var(--ch1x-bg); color: var(--ch1x-text);
+  font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
 }
-@media (max-width: 760px) {
-  .mqx-wrap > .mqx-chapter1 { padding: 48px 18px 56px; margin-top: 40px; }
-  .mqx-char .mqx-chapter1 { padding: 40px 22px 48px; }
-  .ch1-dots { gap: 13px; }
-  .ch1-dots span { width: 12px; height: 12px; }
-  .ch1-p { font-size: 17.5px; }
-  .ch1-steps li { gap: 18px; }
-  .ch1-num { font-size: 36px; flex-basis: 34px; }
-  .ch1-btn-gold, .ch1-btn-line { font-size: 17px; padding-left: 34px; padding-right: 34px; }
-  .ch1-card { padding: 24px 22px; }
-  .ch1-card-name { font-size: 28px; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .ch1x {
+    --ch1x-bg:#0e2217; --ch1x-surface:#173626; --ch1x-text:#eef7f0; --ch1x-muted:#a9c4b2; --ch1x-border:#2a4d39;
+    --ch1x-gold:#f5c451; --ch1x-teal:#6ee7c8; --ch1x-ember:#ff7a63; --ch1x-btn-bg:#f5c451; --ch1x-btn-text:#1a1200;
+    --ch1x-glow1:rgba(110,231,200,.22); --ch1x-glow2:rgba(245,196,81,.14); --ch1x-bulb:#f5c451;
+  }
+}
+html[data-theme="dark"] .ch1x {
+  --ch1x-bg:#0e2217; --ch1x-surface:#173626; --ch1x-text:#eef7f0; --ch1x-muted:#a9c4b2; --ch1x-border:#2a4d39;
+  --ch1x-gold:#f5c451; --ch1x-teal:#6ee7c8; --ch1x-ember:#ff7a63; --ch1x-btn-bg:#f5c451; --ch1x-btn-text:#1a1200;
+  --ch1x-glow1:rgba(110,231,200,.22); --ch1x-glow2:rgba(245,196,81,.14); --ch1x-bulb:#f5c451;
+}
+.ch1x *, .ch1x *::before, .ch1x *::after { box-sizing: border-box; }
+.ch1x .ch1x-h1, .ch1x .ch1x-h2, .ch1x .ch1x-h3 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.1; margin: 0;
+  /* Explicitly restated, at .ch1x .ch1x-* specificity, because
+     the site carries global heading rules (style.css h2/h3: game
+     font, uppercase, gold, glow shadow; merryquest-rail.css
+     body.brand-merryquest h2: white sans) that would otherwise
+     leak into Dan's headings. */
+  color: var(--ch1x-text); font-weight: 700;
+  text-transform: none; text-shadow: none; letter-spacing: normal;
+}
+.ch1x-hero {
+  padding: 72px 24px 96px; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--ch1x-glow1), transparent 70%),
+              radial-gradient(ellipse 60% 50% at 80% 10%, var(--ch1x-glow2), transparent 70%);
+}
+.ch1x-kicker { color: var(--ch1x-teal); font-weight: 600; margin: 0 0 14px; letter-spacing: .02em; }
+.ch1x .ch1x-h1 { font-size: clamp(3rem, 13vw, 6.5rem); font-weight: 700; letter-spacing: -.02em; }
+.ch1x-tag {
+  font-family: "Iowan Old Style", Georgia, serif; font-style: italic;
+  font-size: 1.35rem; color: var(--ch1x-gold); margin: 14px 0 0;
+}
+.ch1x-lights { display: flex; justify-content: center; gap: clamp(10px, 3vw, 22px); margin: 44px auto 0; max-width: 560px; }
+.ch1x-lights i {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--ch1x-bulb);
+  opacity: .15; animation: ch1x-wake 3.2s ease-in-out forwards;
+}
+.ch1x-lights i:nth-child(2) { animation-delay: .2s; } .ch1x-lights i:nth-child(3) { animation-delay: .4s; }
+.ch1x-lights i:nth-child(4) { animation-delay: .6s; } .ch1x-lights i:nth-child(5) { animation-delay: .8s; }
+.ch1x-lights i:nth-child(6) { animation-delay: 1s; } .ch1x-lights i:nth-child(7) { animation-delay: 1.2s; }
+.ch1x-lights i:nth-child(8) { animation-delay: 1.4s; } .ch1x-lights i:nth-child(9) { animation-delay: 1.6s; }
+@keyframes ch1x-wake {
+  0%, 40% { opacity: .15; box-shadow: none; }
+  100% { opacity: 1; box-shadow: 0 0 14px 3px var(--ch1x-bulb); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch1x-lights i { animation: none; opacity: 1; box-shadow: 0 0 12px 2px var(--ch1x-bulb); }
+}
+.ch1x-main { max-width: 680px; margin: 0 auto; padding: 0 24px 72px; }
+.ch1x-story p { margin: 0 0 1.15em; }
+.ch1x-story .ch1x-scatter {
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 1.5rem;
+  line-height: 1.3; margin: 1.4em 0;
+}
+.ch1x-story .ch1x-pull {
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 1.25rem; line-height: 1.45;
+  border-left: 3px solid var(--ch1x-gold); padding-left: 18px; margin: 1.6em 0;
+}
+.ch1x-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
+.ch1x-btn {
+  display: inline-block; padding: 14px 26px; border-radius: 999px;
+  font-weight: 700; text-decoration: none; font-size: 1rem;
+}
+.ch1x-btn-primary { background: var(--ch1x-btn-bg); color: var(--ch1x-btn-text); }
+.ch1x-btn-ghost { border: 1.5px solid var(--ch1x-border); color: var(--ch1x-muted); }
+.ch1x-btn:focus-visible { outline: 3px solid var(--ch1x-teal); outline-offset: 3px; }
+.ch1x-sec { margin-top: 64px; }
+.ch1x .ch1x-h2 { font-size: clamp(1.7rem, 6vw, 2.3rem); margin-bottom: 20px; }
+.ch1x-steps { list-style: none; padding: 0; margin: 0; }
+.ch1x-steps li {
+  display: grid; grid-template-columns: 44px 1fr; gap: 6px 14px;
+  padding: 18px 0; border-top: 1px solid var(--ch1x-border);
+}
+.ch1x-steps li:last-child { border-bottom: 1px solid var(--ch1x-border); }
+.ch1x-steps b.ch1x-n {
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 2rem;
+  color: var(--ch1x-gold); line-height: 1;
+}
+.ch1x-steps strong { display: block; }
+.ch1x-steps span { color: var(--ch1x-muted); }
+.ch1x-note { margin: 16px 0 0; color: var(--ch1x-muted); }
+.ch1x-nights { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.ch1x-nights li {
+  background: var(--ch1x-surface); border: 1px solid var(--ch1x-border);
+  border-radius: 12px; padding: 10px 16px;
+}
+.ch1x-nights li.ch1x-big { border-color: var(--ch1x-gold); color: var(--ch1x-gold); font-weight: 600; }
+.ch1x-lumi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ch1x-lumi > div {
+  border-radius: 16px; padding: 22px;
+  background: var(--ch1x-surface); border: 1px solid var(--ch1x-border);
+}
+.ch1x-h3 { font-size: 1.5rem; margin: 0 0 4px; }
+.ch1x-lumi p { margin: 0; color: var(--ch1x-muted); }
+.ch1x-lumi .ch1x-santa .ch1x-h3 { color: var(--ch1x-gold); }
+@media (max-width: 520px) { .ch1x-lumi { grid-template-columns: 1fr; } }
+.ch1x-foot {
+  text-align: center; padding: 40px 24px 56px;
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 1.25rem;
+  color: var(--ch1x-gold); border-top: 1px solid var(--ch1x-border);
 }
