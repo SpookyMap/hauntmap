@@ -1377,7 +1377,7 @@ var VT_SCARE = {
       maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
     var pts = stops.map(function (s) { return [s.lat, s.lng]; });
-    line = L.polyline(pts, { color: '#b266ff', weight: 3, dashArray: '7 7', opacity: 0.9 }).addTo(map);
+    line = L.polyline(pts, { color: '{% if brand | default('haunt') == 'merryquest' %}#ffc82c{% else %}#b266ff{% endif %}', weight: 3, dashArray: '7 7', opacity: 0.9 }).addTo(map);
     stops.forEach(function (s, i) {
       markers.push(L.marker([s.lat, s.lng], { icon: pinIcon(i, false) })
         .addTo(map).bindPopup((i + 1) + '. <strong>' + s.title + '</strong><br>' + s.town_label));

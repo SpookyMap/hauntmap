@@ -2197,3 +2197,76 @@ html[data-theme="dark"] .ch1x {
   font-family: "Iowan Old Style", Georgia, serif; font-size: 1.25rem;
   color: var(--ch1x-gold); border-top: 1px solid var(--ch1x-border);
 }
+
+/* =====================================================================
+   Virtual Tour / ABTV: purple treatment out, homepage dark-block
+   family in (Dan, Dec 2, 2026 — from his phone screenshot of
+   /virtual-tour: "keep the block lean back and watch on theme with
+   our home page blocks darker shade blocks"). The shared
+   virtual_tour.html styles stay purple for HauntMap; every rule
+   below is scoped to body.brand-merryquest and re-casts the VT
+   surfaces in the homepage's Midnight block treatment: deep
+   near-black green panels (.mqx-split: linear-gradient(165deg,
+   rgba(16,24,18,.97), rgba(9,14,10,.97)) under a faint gold radial),
+   glass fills (var(--mqx-glass)), 1px borders in var(--mqx-line),
+   gold #ffc82c reserved for accents/hover — same values the
+   homepage cards, trio panels and search pill already use.
+   ===================================================================== */
+
+/* The TV entry banner itself: same text/size/placement, dark panel. */
+body.brand-merryquest .vt-tv-entry {
+  background:
+    radial-gradient(120% 160% at 85% 0%, rgba(255, 200, 44, 0.10), rgba(255, 200, 44, 0) 55%),
+    linear-gradient(165deg, rgba(16, 24, 18, 0.97), rgba(9, 14, 10, 0.97));
+  border: 1px solid var(--mqx-line);
+  color: #ffffff;
+}
+body.brand-merryquest .vt-tv-entry:hover,
+body.brand-merryquest .vt-tv-entry:focus-visible {
+  border-color: rgba(255, 200, 44, 0.45);
+}
+
+/* Dashed callout blocks (resume / TV next-up): #241243 purple out,
+   homepage search-pill dark (rgba(8,13,10,.72)) in; the dashed gold
+   border already comes from var(--accent), gold on this brand. */
+body.brand-merryquest .vt-tv-next,
+body.brand-merryquest .vt-resume { background: rgba(8, 13, 10, 0.72); }
+
+/* Purple hairlines on tabs, channel cards, picker buttons and stop
+   rows become the homepage's 10% white line. */
+body.brand-merryquest .vt-tab,
+body.brand-merryquest .vt-channel,
+body.brand-merryquest .vt-chan-btn,
+body.brand-merryquest .vt-stop,
+body.brand-merryquest .vt-stage,
+body.brand-merryquest .vt-map { border-color: var(--mqx-line); }
+body.brand-merryquest .vt-map { background: #0a0f0b; }
+
+/* Stop numbers + map pins: HauntMap's purple discs become the deep
+   theme green (#122B1E, the homepage's solid green) with gold ring. */
+body.brand-merryquest .vt-stop-n { background: #122b1e; }
+body.brand-merryquest .vt-pin { background: #122b1e; border-color: #ffc82c; }
+
+/* Current stop: purple wash out, gold tint (trio-icon family) in. */
+body.brand-merryquest .vt-stop-on { background: rgba(255, 200, 44, 0.12); }
+
+/* Progress track: dark purple segment becomes the glass line tone;
+   the filled segment already runs accent2->accent (gold on MQ). */
+body.brand-merryquest .vt-seg { background: rgba(255, 255, 255, 0.10); }
+
+/* Floating chips over the frame (photo-stop chip, TV remote,
+   frame note): purple rims become gold-tinted, grounds become the
+   homepage's near-black green (rgba(7,11,8) cast-chip family). */
+body.brand-merryquest .vt-photo-chip {
+  background: rgba(7, 11, 8, 0.87); border-color: rgba(255, 200, 44, 0.55);
+}
+body.brand-merryquest .vt-remote-btn {
+  background: rgba(7, 11, 8, 0.78); border-color: rgba(255, 200, 44, 0.55);
+}
+body.brand-merryquest .vt-remote-btn:hover,
+body.brand-merryquest .vt-remote-btn:focus-visible {
+  background: rgba(16, 24, 18, 0.95); border-color: var(--accent);
+}
+body.brand-merryquest .vt-frame-note {
+  background: rgba(7, 11, 8, 0.92); border-color: rgba(255, 200, 44, 0.55);
+}
