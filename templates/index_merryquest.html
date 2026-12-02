@@ -180,17 +180,19 @@
      block's full width/seat — see .mqx-dotd in merryquest-rail.css. #}
   {% with dotd_brand = 'merryquest' %}{% include "_display_of_day.html" %}{% endwith %}
 
-  {# Meet Pip + New on the Map rail row (Dan, Nov 26, later):
-     the rail relocates from the tour band to sit beside the Meet
-     Pip intro block — on her LEFT on desktop (Dan: "Left side of
-     pip the start block"; her block narrows to fit the rail,
-     which renders at HauntMap's rail width; her design, medal,
-     copy and language are untouched, reflow only), the whole
-     row at the Capture the Magic block's width (the .mqx-split
-     seat, edges aligned), stacked Pip-first on phone (DOM
-     order here is Pip first; the desktop swap is grid
-     placement). The row seat lives at the end of
-     merryquest-rail.css (.mqx-piprow). #}
+  {# Meet Pip + New on the Map rail row (Dan, Nov 26, later;
+     layout revised Dec 2, 2026): the rail sits UNDER the Meet
+     Pip intro block — on laptop a wide horizontal band at the
+     row's full width (Dan, Dec 2: the 252px rail beside her
+     was "too small to read"); her block takes the full width
+     above it, her design, medal, copy and language untouched,
+     reflow only. Phone keeps the vertical stacked rail,
+     full width under her (Dec 2 decision — no horizontal
+     squeeze on phone). The whole row sits at the Capture the
+     Magic block's width (the .mqx-split seat, edges aligned).
+     DOM order here is Pip first, which serves both the
+     laptop stacking and the phone stacking; placement is
+     grid rules in merryquest-rail.css (.mqx-piprow). #}
   <div class="mqx-piprow">
   <section class="mqx-guide mqx-haunted">
     <a class="mqx-guide-medal" href="/characters/pip-the-star-pin"><img src="/static/img/pip-tech.jpg" alt="Pip the Star Pin — your Aurora Bitfrost guide" loading="lazy"></a>

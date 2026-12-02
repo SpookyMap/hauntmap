@@ -1,12 +1,19 @@
-{# New on the Map rail — Aurora Bitfrost (STAGED, Nov 26): the MQ twin
-   of HauntMap's _whats_new_rail.html, same panel structure (badge,
-   title, tagline, grouped scroll list, footer) in MQ skin via the
-   .wn-rail rules in style.css + the brand overrides in
-   merryquest-rail.css (.mqx-newmap below them). One group only —
-   the newest Aurora Bitfrost-visible displays (christmas pins +
-   dual-brand dark Christmas), fed by _mq_newmap_rail() in
-   app/main.py. Copy notes: the tagline "Fresh from the North Pole"
-   is PROPOSED (Dan to confirm/change — it mirrors HauntMap's
+{# New on the Map rail — Aurora Bitfrost (STAGED, Nov 26; grouped
+   feed Dec 2, 2026): the MQ twin of HauntMap's _whats_new_rail.html,
+   same panel structure (badge, title, tagline, grouped scroll list,
+   footer) in MQ skin via the .wn-rail rules in style.css + the
+   brand overrides in merryquest-rail.css (.mqx-newmap below them).
+   The feed is _mq_newmap_rail() in app/main.py, composed exactly
+   like the Crypt rail's _whatsnew_rail_groups: the newest adds
+   bucketed by kind — 🎄 New Displays, 🎪 New Events (Christmas
+   events, linking to the MQ /events board's date view), 🎬 New
+   Stops (newest Christmas Virtual Tour / ABTV video pins),
+   🛍️ New Shops, 📣 Site Updates (SITE_ANNOUNCEMENTS) — newest
+   first inside each group, empty groups omitted. Item markup is
+   the Crypt rail's own .wn-mini rows (thumb or emoji, title,
+   "town · new <noun>"; announcements as emoji + title + body).
+   Copy notes: the tagline "Fresh from the North Pole" is
+   PROPOSED (Dan to confirm/change — it mirrors HauntMap's
    "Fresh From the Crypt" slot without Halloween language); the
    badge is Pip's portrait (Dan, Nov 26: "Put Pip there then",
    superseding a brief Ded Moroz call) — a face crop of her
@@ -19,17 +26,26 @@
     <span class="wn-rail-sub wn-rail-tagline">Fresh from the North Pole</span>
   </a>
   <div class="wn-rail-scroll">
-    <h3 class="wn-rail-group">🎄 New Displays</h3>
+    {% for g in mq_newmap %}
+    <h3 class="wn-rail-group">{{ g.emoji }} {{ g.label }}</h3>
     <ul class="wn-mini-list">
-      {% for u in mq_newmap %}
+      {% for u in g.entries %}
       <li>
-        <a class="wn-mini" href="/d/{{ u.id }}">
-          {% if u.thumb %}<img class="wn-mini-thumb" src="{{ u.thumb }}" alt="" loading="lazy" onerror="this.remove()">{% else %}<span class="wn-mini-emoji" aria-hidden="true">🎄</span>{% endif %}
-          <span class="wn-mini-main"><strong>{{ u.title }}</strong>{% if u.town_label %}<span class="wn-mini-body">{{ u.town_label }} &middot; new display</span>{% endif %}</span>
+        {% if u.kind == "announce" %}
+        {% if u.href %}<a class="wn-mini wn-mini-announce" href="{{ u.href }}">{% else %}<span class="wn-mini wn-mini-announce">{% endif %}
+          {% if u.thumb %}<img class="wn-mini-thumb" src="{{ u.thumb }}" alt="" loading="lazy" onerror="this.remove()">{% else %}<span class="wn-mini-emoji" aria-hidden="true">{{ u.emoji }}</span>{% endif %}
+          <span class="wn-mini-main"><strong>{{ u.title }}</strong><span class="wn-mini-body">{{ u.body }}</span></span>
+        {% if u.href %}</a>{% else %}</span>{% endif %}
+        {% else %}
+        <a class="wn-mini" href="{{ u.href }}">
+          {% if u.thumb %}<img class="wn-mini-thumb" src="{{ u.thumb }}" alt="" loading="lazy" onerror="this.remove()">{% else %}<span class="wn-mini-emoji" aria-hidden="true">{{ u.emoji }}</span>{% endif %}
+          <span class="wn-mini-main"><strong>{{ u.title }}</strong>{% if u.town_label %}<span class="wn-mini-body">{{ u.town_label }} &middot; new {{ u.noun }}</span>{% endif %}</span>
         </a>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
+    {% endfor %}
   </div>
   <a class="wn-rail-all" href="/nearby">See all displays &rarr;</a>
 </aside>

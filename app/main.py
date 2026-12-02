@@ -16404,39 +16404,116 @@ def _whatsnew_rail_groups(per_group: int = 8,
     return groups
 
 
-def _mq_newmap_rail(limit: int = 12) -> list:
-    """New on the Map rail — MerryQuest (STAGED, Nov 26): the newest
-    MerryQuest-visible displays for the MQ homepage rail, newest
-    first. The brand filter is _brand_visible itself — christmas
-    pins plus dual-brand dark-Christmas entries, the same predicate
-    the detail pages and rails gate on — applied over the newest
-    240 visible entries (the same scan depth the What's New rail
-    uses), capped at `limit` rows. Events are excluded even when
-    dual-brand: every row links to /d/<id> and event detail pages
-    are HauntMap-only (they live on the MQ /events board instead).
-    Rows carry exactly what _mq_new_on_map_rail.html renders: id,
-    title, town_label, thumb. MQ brand only — the homepage handler
-    never calls this for HauntMap, so the HM render pays nothing."""
-    rows: list = []
+# New on the Map rail groups (Dan, Dec 2, 2026): the Pip block
+# feed mirrors HauntMap's New from the Crypt rail
+# (_whatsnew_rail_groups) — the newest adds re-bucketed by what
+# the add IS, one group per kind, newest first inside each group,
+# capped per group, empty groups omitted. Dan's five kinds for
+# the Christmas brand, in his order: new displays, new events,
+# new stops (Virtual Tour / Aurora Bitfrost TV stops — Christmas
+# pins with playable video, the _vt_video_pool set), new shops,
+# and site updates last (SITE_ANNOUNCEMENTS — the same closing
+# bucket the Crypt rail ends with). Membership is not exclusive:
+# a brand-new video display is both a new display and a new tour
+# stop, exactly as a Long Island stop rides in two VT channels.
+_MQ_NEWMAP_GROUPS = (
+    ("displays", "🎄", "New Displays"),
+    ("events", "🎪", "New Events"),
+    ("stops", "🎬", "New Stops"),
+    ("shops", "🛍️", "New Shops"),
+    ("updates", "📣", "Site Updates"),
+)
+
+
+def _mq_newmap_rail(per_group: int = 8) -> list:
+    """New on the Map rail — MerryQuest (STAGED Nov 26, grouped
+    Dec 2, 2026): [{emoji, label, entries}] for
+    _mq_new_on_map_rail.html, composed exactly like the Crypt
+    rail's _whatsnew_rail_groups — one scan of the newest 240
+    entries (the What's New depth) bucketed by kind, newest
+    first, capped at per_group, non-empty groups only. Item rows
+    carry the Crypt rail's fields (thumb/title/town_label/noun/
+    href, announcements as emoji/title/body/href).
+
+    Displays keep the Nov 26 brand filter (_brand_visible:
+    christmas pins plus dual-brand dark-Christmas entries).
+    Events (Dan, Dec 2): Christmas events only — classified
+    Christmas (_is_christmas_content) or dark dual-brand — and
+    because event detail pages 404 on this brand, an event row
+    links to the MQ /events board's own date view for the
+    event's day (?on=, via parse_event_dates) or plain /events
+    when the title carries no parseable date. Stops are the
+    newest Christmas pins in the Virtual Tour video pool
+    (_vt_video_pool eligibility: playable video, real photo,
+    coords, never 2025/notour). Shops are the entries table's
+    shops category gated to Christmas-titled listings (the
+    _DARK_XMAS_TEXT_RE marker list, title only — the site's
+    only shop rows today are the Halloween oddities directory,
+    so the group stays empty until a Christmas shop listing is
+    added). MQ brand only — the homepage handler never calls
+    this for HauntMap, so the HM render pays nothing."""
+    buckets: dict = {key: [] for key, _e, _l in _MQ_NEWMAP_GROUPS}
     with get_conn(DB_PATH) as conn:
         raw = conn.execute(
             "SELECT * FROM entries WHERE hidden = 0 AND is_sample = 0 "
             "ORDER BY created_at DESC, id DESC LIMIT 240").fetchall()
+        stops_pool = [d for d in _vt_video_pool(conn)
+                      if d.get("category") == "christmas"]
     for r in raw:
         e = row_to_dict(r)
-        if e.get("category") == "events":
+        cat = e.get("category")
+        if cat == "events":
+            if not (_is_christmas_content(e)
+                    or _is_dark_christmas(e)):
+                continue
+            href = "/events"
+            parsed = parse_event_dates(e.get("title") or "")
+            if parsed:
+                href = f"/events?on={parsed[0].isoformat()}"
+            key, emoji, noun = "events", "🎪", "event"
+        elif cat == "shops":
+            if not _DARK_XMAS_TEXT_RE.search(e.get("title") or ""):
+                continue
+            key, emoji, noun = "shops", "🛍️", "shop"
+            href = f"/d/{e['id']}"
+        elif _brand_visible(e, "merryquest"):
+            key, emoji, noun = "displays", "🎄", "display"
+            href = f"/d/{e['id']}"
+        else:
             continue
-        if not _brand_visible(e, "merryquest"):
+        if len(buckets[key]) >= per_group:
             continue
-        rows.append({
-            "id": e["id"],
+        buckets[key].append({
+            "kind": "pin", "id": e["id"], "emoji": emoji,
+            "noun": noun, "href": href,
             "title": (e.get("title") or "").strip(),
             "town_label": e.get("town_label", ""),
             "thumb": e.get("thumb_card_url") or e.get("thumb_url") or "",
         })
-        if len(rows) >= limit:
+    stops_pool.sort(key=lambda d: (str(d.get("created_at") or ""),
+                                   d["id"]), reverse=True)
+    for d in stops_pool[:per_group]:
+        buckets["stops"].append({
+            "kind": "pin", "id": d["id"], "emoji": "🎬",
+            "noun": "tour stop", "href": f"/d/{d['id']}",
+            "title": (d.get("title") or "").strip(),
+            "town_label": d.get("town_label", ""),
+            "thumb": d.get("thumb_card_url") or d.get("thumb_url") or "",
+        })
+    for a in SITE_ANNOUNCEMENTS:
+        if len(buckets["updates"]) >= per_group:
             break
-    return rows
+        buckets["updates"].append({
+            "kind": "announce", "emoji": a.get("emoji", "🆕"),
+            "title": a["title"], "body": a.get("body", ""),
+            "href": a.get("href", ""),
+            # Picture slot (Dan, Dec 2, 2026: every Pip block item
+            # renders WITH a picture): announcements carry no photo
+            # of their own, so the row wears the rail's own badge —
+            # Pip's portrait, the block's identity image.
+            "thumb": "/static/img/mq-pip-badge.jpg"})
+    return [{"emoji": emoji, "label": label, "entries": buckets[key]}
+            for key, emoji, label in _MQ_NEWMAP_GROUPS if buckets[key]]
 
 
 # /updates filters (Dan, Oct 28, STAGED for his preview): "what's

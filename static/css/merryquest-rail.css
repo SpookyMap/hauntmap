@@ -1950,6 +1950,126 @@ body.brand-merryquest .mqx-newmap .wn-rail-all {
   .mqx-piprow .mqx-newmap { width: 315px; justify-self: start; min-height: 657.5px; }
   .mqx-piprow .mqx-newmap .wn-rail-scroll { flex: 1 1 0; min-height: 0; max-height: none; }
 }
+
+/* ---------- New on the Map: wide horizontal band under Pip
+   (Dan, Dec 2, 2026 — SUPERSEDES the Nov 26 slim-rail seat
+   above for the piprow only) ----------
+   Dan: "lets do new on the map under the pip the star block
+   wide and horizontal instead of its current placement on
+   labtop, too small to read." At the Nov 26 seat the rail
+   rendered 252px wide inside the piprow's zoom-0.8 seat, so
+   its row titles rendered at ~11px and the town lines at
+   ~10px — the legibility problem. On laptop the rail now
+   sits UNDER the Meet Pip block at the row's full width as a
+   horizontal band: Pip's badge + title + tagline in a left
+   cell, the grouped feed's labels each over a horizontal
+   card strip (each item a card, strips scroll sideways —
+   the groups themselves arrived Dec 2, 2026: displays,
+   events, tour stops, shops, site updates, composed like
+   HauntMap's New from the Crypt rail), and
+   "See all displays →" as the right-hand cell. All
+   content, links and function are the rail's own — layout
+   and type sizes only. Type is sized so it renders at or
+   above the site's standard body size (.mqx-p, 15.5px)
+   through the seat's 0.8 zoom: row titles 1.3rem layout
+   (16.6px rendered), town lines 1.22rem (15.6px rendered).
+   PHONE DECISION (Dan, Dec 2, 2026): phone keeps the
+   vertical stacked rail, full width under Pip — the
+   horizontal band is laptop-only (>=1000px); forcing it
+   onto phone would squeeze the text back into a narrow
+   column and recreate the problem. The HauntMap What's New
+   rail is a different partial on a different page and is
+   untouched; every rule here is scoped to the MQ rail in
+   the piprow seat, in this MQ-only stylesheet. */
+@media (min-width: 1000px) {
+  .mqx-piprow .mqx-newmap {
+    width: auto; justify-self: stretch; min-height: 0;
+    flex-direction: row; align-items: stretch;
+  }
+  .mqx-piprow .mqx-newmap .wn-rail-head {
+    flex: 0 0 248px; justify-content: center;
+    padding: 1rem 0.9rem; border-bottom: 0;
+    border-right: 1px solid var(--mq-line);
+  }
+  .mqx-piprow .mqx-newmap .wn-rail-title { font-size: 1.5rem; }
+  .mqx-piprow .mqx-newmap .wn-rail-tagline { font-size: 1rem; }
+  .mqx-piprow .mqx-newmap .wn-rail-scroll {
+    flex: 1 1 auto; min-width: 0; min-height: 0; max-height: none;
+    overflow: visible; padding: 0.75rem 0.95rem 0.85rem;
+    display: flex; flex-direction: column;
+  }
+  .mqx-piprow .mqx-newmap .wn-rail-group {
+    position: static; margin: 0 0 0.5rem; padding: 0;
+    background: none; font-size: 1.1rem;
+  }
+  /* Grouped feed (Dan, Dec 2, 2026): the band now carries the
+     Crypt-style groups — New Displays / New Events / New Stops /
+     New Shops / Site Updates — each label over its own sideways-
+     scrolling strip; the scroll column spaces the groups apart.
+     Phone keeps the shared .wn-rail-scroll vertical scroll with
+     sticky group headers, exactly like the Crypt rail. */
+  .mqx-piprow .mqx-newmap .wn-rail-scroll { row-gap: 1.05rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-list {
+    display: flex; flex-direction: row; gap: 0.65rem;
+    overflow-x: auto; overflow-y: hidden; padding-bottom: 0.55rem;
+    scrollbar-width: thin; scrollbar-color: #ffc82c #1b0f33;
+  }
+  .mqx-piprow .mqx-newmap .wn-mini-list::-webkit-scrollbar { height: 8px; }
+  .mqx-piprow .mqx-newmap .wn-mini-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #ffc82c, #c9920e); border-radius: 4px;
+  }
+  .mqx-piprow .mqx-newmap .wn-mini-list::-webkit-scrollbar-track { background: #1b0f33; }
+  /* Bigger pictures, wider blocks (Dan, Dec 2, 2026, on the
+     grouped-band preview): "Picture bigger description wider
+     in wider blocks." The v2 cards were 264px wide with 56px
+     thumbs — the photo was a postage stamp and the town line
+     truncated ("NJ · new…"). Cards are now 424px (about 1.6
+     visible per strip, so the sideways scroll still reads),
+     thumbs 128px square — the item's visual anchor — and the
+     description is unclamped: the pin rows' whole "Town · new
+     <noun>" line and the announcements' full body text show
+     instead of the shared rail's 2-line clamp (style.css
+     .wn-mini-body). No copy changed; the data has nothing
+     longer to show. Rendered through the seat's 0.8 zoom:
+     card ~339px, thumb ~102px. Sizing note: the strip's flex
+     items are the <li> wrappers, not the .wn-mini cards (a
+     flex-basis on the card itself is inert and the card just
+     shrink-wrapped its content) — the 424px basis rides the
+     li and the card fills it. */
+  .mqx-piprow .mqx-newmap .wn-mini-list > li { flex: 0 0 424px; }
+  .mqx-piprow .mqx-newmap .wn-mini {
+    width: 100%; height: 100%; box-sizing: border-box;
+    padding: 0.7rem 0.8rem; gap: 0.9rem;
+    border: 1px solid rgba(255, 200, 44, 0.16); border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .mqx-piprow .mqx-newmap .wn-mini-thumb { width: 128px; height: 128px; border-radius: 10px; }
+  .mqx-piprow .mqx-newmap .wn-mini-emoji { width: 128px; font-size: 3.6rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-main strong { font-size: 1.3rem; line-height: 1.28; }
+  .mqx-piprow .mqx-newmap .wn-mini-body {
+    font-size: 1.22rem; display: block;
+    -webkit-line-clamp: unset; overflow: visible;
+  }
+  .mqx-piprow .mqx-newmap .wn-rail-all {
+    flex: 0 0 118px; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 0.6rem 0.7rem;
+    border-top: 0; border-left: 1px solid var(--mq-line);
+    font-size: 1.1rem;
+  }
+}
+/* Phone (Dan, Dec 2, 2026): the same "picture bigger" spirit
+   in the stacked rail — thumbs up from the shared rail's 40px
+   mini size to 64px, with the title and town line a step up
+   to match. The rows stay full-width stacked in the rail's
+   own vertical scroll (sticky group headers untouched); 64px
+   is as big as a phone column takes before the text starves. */
+@media (max-width: 999px) {
+  .mqx-piprow .mqx-newmap .wn-mini { padding: 0.55rem 0.3rem; gap: 0.75rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-thumb { width: 64px; height: 64px; border-radius: 10px; }
+  .mqx-piprow .mqx-newmap .wn-mini-emoji { width: 64px; font-size: 2rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-main strong { font-size: 1rem; line-height: 1.3; }
+  .mqx-piprow .mqx-newmap .wn-mini-body { font-size: 0.92rem; }
+}
 body.brand-merryquest .mqx-newmap .wn-rail-scroll {
   scrollbar-width: thin; scrollbar-color: #ffc82c #1b0f33;
 }
@@ -1988,7 +2108,12 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   display: grid; grid-template-columns: 1fr; gap: 1.1rem; align-items: start;
 }
 @media (min-width: 1000px) {
-  .mqx-piprow { grid-template-columns: 315px minmax(0, 1fr); }
+  /* Dec 2, 2026: single column — Pip's block full width on
+     top, the New on the Map band under her (see the wide-band
+     section above). The Nov 26 two-column seat (315px rail
+     left, Pip right) is superseded on laptop; phone was
+     already single-column stacked. */
+  .mqx-piprow { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .mqx-piprow { zoom: 1; width: calc(100vw - 12px); margin-top: 30px; }
@@ -1998,13 +2123,15 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   position: static; left: auto; transform: none;
   width: auto; margin-top: 0; zoom: 1;
 }
-/* Desktop placement: rail in the left column (315px layout,
-   HauntMap's 252px at this seat's zoom), Pip's block in the
-   flexible right column, same row — the DOM keeps Pip first
-   for the stacked phone layout. */
+/* Desktop placement (Dec 2, 2026): Pip's block takes the
+   full row width on top; the New on the Map band sits
+   directly under her, also full width — Dan's "under the
+   pip the star block, wide and horizontal." (Nov 26 had the
+   rail in a left column beside her; superseded.) The DOM
+   keeps Pip first, which is also the phone stacking order. */
 @media (min-width: 1000px) {
-  .mqx-piprow .mqx-newmap { grid-column: 1; grid-row: 1; }
-  .mqx-piprow .mqx-guide { grid-column: 2; grid-row: 1; }
+  .mqx-piprow .mqx-guide { grid-column: 1; grid-row: 1; }
+  .mqx-piprow .mqx-newmap { grid-column: 1; grid-row: 2; }
 }
 
 /* ---------- Tour-card spirits: visible by default (Dan fix, Nov 26) ----------
