@@ -41,8 +41,9 @@
      never play — the link-card branch below takes its place. #}
   <div class="detail-media">
     {# Facade: the pin's own thumbnail + play button stands in for the heavy
-       TikTok embed; hmLoadTikTok() swaps in the real blockquote + embed.js on
-       tap, so one tap still plays in-page. No-JS gets the direct embed. #}
+       TikTok player; hmLoadTikTok() swaps in TikTok's player/v1 iframe on
+       tap, so one tap still plays in-page. No-JS gets the player iframe
+       directly — it needs no JS at all. #}
     {% set tt_id = entry.tiktok_url.split('/video/')[1].split('?')[0] %}
     <div class="tt-facade" data-tt-url="{{ entry.tiktok_url }}" data-tt-id="{{ tt_id }}" data-entry-id="{{ entry.id }}" role="button" tabindex="0" aria-label="Play TikTok video">
       {% if entry.thumb_url %}
@@ -54,10 +55,7 @@
       <span class="tt-facade-label">&#x1F3B5; Tap to play video</span>
     </div>
     <noscript>
-      <blockquote class="tiktok-embed" cite="{{ entry.tiktok_url }}" data-video-id="{{ tt_id }}" style="max-width: 605px;min-width: 325px;">
-        <section><a href="{{ entry.tiktok_url }}" target="_blank">Watch on TikTok</a></section>
-      </blockquote>
-      <script async src="https://www.tiktok.com/embed.js"></script>
+      <iframe class="tt-player-frame" src="https://www.tiktok.com/player/v1/{{ tt_id }}?music_info=1&description=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share" allowfullscreen scrolling="no" title="TikTok video player" loading="lazy"></iframe>
     </noscript>
     <script>
     (function () {
@@ -116,7 +114,7 @@
   {# Multi-video pins (Dan, Oct 27): every video of a place lives on its
      one pin. The primary plays in the hero above; the rest sit behind
      click-to-play facades that swap in the EXACT hero construction —
-     the .tt-facade + hmLoadTikTok() blockquote/embed.js mechanism — so
+     the .tt-facade + hmLoadTikTok() player-iframe mechanism — so
      a pin page never loads two live TikTok players unprompted.
      WHY NOT the /pop-haunt-culture embed/v2 iframe (bugfix Oct 27):
      TikTok's embed/v2 endpoint refuses SOME videos outright — HTTP 400
@@ -125,8 +123,11 @@
      7695615821242027277) is one of the refused ones: Dan's iPhone
      showed the dead card while the hero on the same page played. The
      video is NOT embed-restricted — TikTok's oEmbed endpoint returns a
-     full embed payload for it and player/v1 serves it — and the SDK
-     mechanism the hero uses plays it. Extras therefore use the hero
+     full embed payload for it and player/v1 serves it — and the hero
+     loads that same player/v1 iframe directly since Dec 2, 2026
+     (the embed.js SDK path could strand a tapped facade on the
+     blockquote's "Watch on TikTok" link card — Dan's Lotte report).
+     Extras therefore use the hero
      mechanism verbatim. Each facade's poster is the video's own cover
      frame when one is stored, else the pin's own photo. #}
   <section class="more-videos">
@@ -153,10 +154,7 @@
         <span class="tt-facade-label">&#x1F3B5; Tap to play video</span>
       </div>
       <noscript>
-        <blockquote class="tiktok-embed" cite="{{ v.url }}" data-video-id="{{ v.video_id }}" style="max-width: 605px;min-width: 325px;">
-          <section><a href="{{ v.url }}" target="_blank">Watch on TikTok</a></section>
-        </blockquote>
-        <script async src="https://www.tiktok.com/embed.js"></script>
+        <iframe class="tt-player-frame" src="https://www.tiktok.com/player/v1/{{ v.video_id }}?music_info=1&description=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share" allowfullscreen scrolling="no" title="TikTok video player" loading="lazy"></iframe>
       </noscript>
       {% endif %}
       <p class="more-video-caption">{% if v.creator %}by <a href="https://www.tiktok.com/@{{ v.creator }}" target="_blank" rel="noopener">@{{ v.creator }}</a> on TikTok &middot; {% endif %}<a href="{{ v.url }}" target="_blank" rel="noopener">Watch on TikTok &#x2197;</a></p>
@@ -186,8 +184,8 @@
   </style>
   <script>
   // More-videos click-to-play: identical binding to the hero facade —
-  // hmLoadTikTok() (base.html) swaps in the tiktok-embed blockquote and
-  // re-executes embed.js, the mechanism proven on every pin page.
+  // hmLoadTikTok() (base.html) swaps in TikTok's player/v1 iframe,
+  // the mechanism used on every pin page.
   document.querySelectorAll('.more-videos .tt-facade').forEach(function (f) {
     f.addEventListener('click', function () { hmLoadTikTok(f); });
     f.addEventListener('keydown', function (e) {

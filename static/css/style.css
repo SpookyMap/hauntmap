@@ -7856,3 +7856,12 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
   .xmq-eyebrow { flex: none; font-size: 11px; letter-spacing: 0.22em; text-align: center; }
   .xmq-body { font-size: 15.5px; }
 }
+
+/* TikTok player frame (Dec 2, 2026): hmLoadTikTok() swaps facades for
+   TikTok's player/v1 iframe — no embed.js anywhere in the path.
+   Native stage is 325x578; on pin pages the frame takes the same
+   340px cap the blockquote embed had, fluid below it. */
+.tt-player-frame { width: 325px; height: 578px; max-width: 100%; border: 0; display: block; margin: 0 auto; background: #000; }
+.detail-media .tt-player-frame, .watch-slide .tt-player-frame { width: 100%; max-width: 340px; height: auto; aspect-ratio: 325 / 578; }
+.more-videos .tt-player-frame { width: 100%; height: auto; aspect-ratio: 325 / 578; }
+.tt-scalebox .tt-player-frame { margin: 0; }

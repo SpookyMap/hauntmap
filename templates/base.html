@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/style.css?v=20261127z255">
+<link rel="stylesheet" href="/static/css/style.css?v=20261202z256">
 {% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261202r87">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261202r87">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
@@ -725,10 +725,9 @@ function hmTtFitRail(box, inner) {
   }
   window.addEventListener('resize', fit);
 }
-// TikTok facade loader: swap a thumbnail facade for the real embed on tap,
-// then (re-)execute TikTok's embed.js so it renders the new blockquote —
-// the current SDK rescans ONLY on re-execution (see the note at the
-// bottom of hmLoadTikTok).
+// TikTok facade loader: swap a thumbnail facade for TikTok's player
+// iframe on tap (see the note inside hmLoadTikTok). No embed.js and
+// no SDK — the player frame is the whole mechanism.
 function hmLoadTikTok(facade) {
   if (!facade || facade.dataset.loaded) return;
   facade.dataset.loaded = '1';
@@ -747,64 +746,59 @@ function hmLoadTikTok(facade) {
     if (ta) ta.classList.add('ta-highlight');
   } catch (e) {}
   var url = facade.getAttribute('data-tt-url');
-  var bq = document.createElement('blockquote');
-  bq.className = 'tiktok-embed';
-  bq.setAttribute('cite', url);
-  bq.setAttribute('data-video-id', facade.getAttribute('data-tt-id'));
-  bq.style.maxWidth = '605px';
-  bq.style.minWidth = '325px';
-  bq.innerHTML = '<section><a href="' + url + '" target="_blank" rel="noopener">Watch on TikTok</a></section>';
+  var vid = facade.getAttribute('data-tt-id');
+  // Player swap (Dec 2, 2026): the facade swaps in TikTok's own player
+  // iframe — https://www.tiktok.com/player/v1/{id}, the exact embed
+  // TikTok's oEmbed endpoint hands out today — instead of a blockquote
+  // + embed.js. The SDK path stranded visitors on the unprocessed
+  // blockquote's "Watch on TikTok" link card whenever any hop of its
+  // chain (embed.js -> tiktokcdn lib/CSS -> sessionStorage mount
+  // coordination -> AB fetch -> player iframe) failed on a phone:
+  // Dan's Lotte pin (9718) report, Dec 2 — tapped the facade, got a
+  // link box that bounces out to TikTok instead of a player. The
+  // video itself is embeddable (oEmbed returns a full player payload
+  // for it). The player iframe has no JS dependency at all: it loads
+  // TikTok's player directly, plays inline in the page, and every
+  // activation is independent — no shared SDK state, so the Oct 23
+  // sequential-playback failure class cannot recur either. Params
+  // mirror oEmbed's; autoplay + muted because the tap IS the play
+  // intent (the SDK's v1 player did the same) — sound is one tap
+  // away inside the player.
+  var frame = document.createElement('iframe');
+  frame.className = 'tt-player-frame';
+  frame.src = 'https://www.tiktok.com/player/v1/' + vid +
+    '?music_info=1&description=1&autoplay=1&muted=1';
+  frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
+  frame.setAttribute('allowfullscreen', '');
+  frame.setAttribute('scrolling', 'no');
+  frame.setAttribute('title', 'TikTok video player');
   // Homepage promo rail (z97, Dan Oct 23): the rail column is 252px
   // wide, but TikTok's player is built for a 325px-wide stage — and
   // that minimum lives INSIDE the player page TikTok serves, so no
-  // width on the blockquote or iframe can make the player work at
+  // width on the frame can make the player work at
   // 252: at 325 it overflowed the column, at 252 the player shows
   // its 325 stage centre-cropped with dead controls (Dan's photos,
-  // both). The z96 fix only ever reached the blockquote, never the
-  // player TikTok builds from it. So in the rail the embed now keeps
+  // both). So in the rail the player keeps
   // its full 325px stage inside a scale box: the box takes the
   // column's width and clips, the stage is transform-scaled to fit
   // (clicks map through the transform, so play works in place), and
-  // the box height tracks the stage as it loads. Box + transform are
-  // in place BEFORE embed.js runs — the embed never enlarges the
-  // rail at any instant. Phone (<=760px) keeps its existing
+  // the box height tracks the stage as it loads. Phone (<=760px)
+  // keeps its existing
   // .tt-playing full-width promotion; pin pages / /watch keep the
   // plain full-size swap.
-  var railBox = null;
   if (facade.closest && facade.closest('.tt-featured') &&
       window.matchMedia && window.matchMedia('(min-width: 761px)').matches) {
-    railBox = document.createElement('div');
+    var railBox = document.createElement('div');
     railBox.className = 'tt-scalebox';
     var railInner = document.createElement('div');
     railInner.className = 'tt-scalebox-inner';
-    railInner.appendChild(bq);
+    railInner.appendChild(frame);
     railBox.appendChild(railInner);
     facade.replaceWith(railBox);
     hmTtFitRail(railBox, railInner);
   } else {
-    facade.replaceWith(bq);
+    facade.replaceWith(frame);
   }
-  // Rescan = re-execute embed.js, on EVERY activation. TikTok's
-  // current embed SDK (package "tiktok_embed_v2", served today as
-  // embed_v1.0.14.js + embed_lib_v1.0.14.js) has NO
-  // window.tiktokEmbed.load() — the old call silently no-oped, so
-  // every facade after the first on a page stayed an unprocessed
-  // blockquote forever (TikTok's own embed CSS paints that state as
-  // a white loading-skeleton card) and only a reload restored play.
-  // The SDK's designed rescan path is re-running embed.js — exactly
-  // what TikTok's standard snippet does by repeating the script tag
-  // per embed: the loader coordinates repeat executions via
-  // sessionStorage and renders only blockquotes that don't carry an
-  // id yet, so already-playing embeds are never touched. A fresh
-  // script node is required each time (a reused node won't re-run);
-  // the node removes itself once executed to keep the DOM tidy.
-  // Diagnosis: goals/hauntmap-halloween-web-app/files/
-  //   tiktok-sequential-playback-diagnosis-2026-10-23.md
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.tiktok.com/embed.js';
-  s.onload = function () { try { s.remove(); } catch (e) {} };
-  document.body.appendChild(s);
 }
 </script>
 {# The seen system (hmSeenList / hmMarkSeen / hmSeenStrip + the Item 4
