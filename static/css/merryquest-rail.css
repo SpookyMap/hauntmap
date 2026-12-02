@@ -2034,3 +2034,118 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
     opacity: 0.32; transform: none; filter: none; animation: none;
   }
 }
+
+/* ---------- Chapter 1 · Horizon Lost (Dan, Dec 1, 2026) ----------
+   Dan's navy/gold design from his Dec 1 screenshots, shared by the
+   homepage band and Santa's character page via
+   templates/_chapter1_section.html. Deep navy #070D1F ground, white
+   Georgia serif display type (the serif the character pages already
+   carry), teal eyebrow, gold accents, soft blue-white body text. */
+.mqx-chapter1 { background: #070D1F; }
+.mqx-wrap > .mqx-chapter1 {
+  width: 100vw; margin: 56px calc(50% - 50vw) 0;
+  padding: 64px 20px 72px;
+}
+.mqx-char .mqx-chapter1 {
+  border-radius: 24px; padding: 52px 40px 60px; margin-top: 54px;
+}
+.ch1-in { max-width: 780px; margin: 0 auto; }
+.ch1-eyebrow {
+  text-align: center; color: #2EC4B6; font-size: 21px; font-weight: 600;
+  margin: 0 0 18px;
+}
+.mqx-chapter1 .ch1-title {
+  text-align: center; font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700; font-size: clamp(50px, 13vw, 92px); line-height: 1.05;
+  color: #ffffff; margin: 0 0 20px;
+}
+.ch1-sub {
+  text-align: center; font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic; font-size: clamp(22px, 3.4vw, 30px);
+  color: #F0C454; margin: 0 0 34px;
+}
+.ch1-dots { display: flex; justify-content: center; gap: 17px; margin: 0 0 52px; }
+.ch1-dots span {
+  width: 15px; height: 15px; border-radius: 50%; background: #F5B942;
+  box-shadow: 0 0 16px 5px rgba(245, 185, 66, 0.55);
+}
+.ch1-p { color: #C9D4E8; font-size: 18.5px; line-height: 1.62; margin: 0 0 26px; }
+.ch1-break {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(27px, 4.4vw, 36px); line-height: 1.3;
+  color: #ffffff; margin: 38px 0 30px;
+}
+.ch1-quote {
+  border-left: 4px solid #F0C454; margin: 36px 0 8px;
+  padding: 4px 0 4px 26px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(21px, 3.2vw, 26px); line-height: 1.5; color: #E8EEF9;
+}
+.ch1-ctas {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 16px; margin: 40px 0 14px;
+}
+.ch1-btn-gold {
+  display: inline-block; background: #F5C04E; color: #20180A;
+  font-weight: 800; font-size: 19px; text-decoration: none;
+  padding: 19px 46px; border-radius: 999px;
+  box-shadow: 0 8px 28px rgba(240, 196, 84, 0.25);
+}
+.ch1-btn-line {
+  display: inline-block; border: 1.5px solid #2A3A5F; color: #A9BBDD;
+  font-weight: 700; font-size: 18px; text-decoration: none;
+  padding: 17px 40px; border-radius: 999px;
+  background: rgba(14, 24, 48, 0.5);
+}
+.ch1-btn-soon { cursor: default; }
+.mqx-chapter1 .ch1-h {
+  font-family: Georgia, 'Times New Roman', serif; font-weight: 700;
+  font-size: clamp(30px, 5vw, 40px); color: #ffffff; margin: 58px 0 20px;
+}
+.ch1-steps { list-style: none; margin: 0; padding: 0; }
+.ch1-steps li {
+  display: flex; gap: 26px; padding: 26px 0;
+  border-top: 1px solid #22304F;
+  color: #9DB1D6; font-size: 18.5px; line-height: 1.55;
+}
+.ch1-steps li:last-child { border-bottom: 1px solid #22304F; }
+.ch1-steps strong { display: block; color: #ffffff; font-size: 20px; margin-bottom: 6px; }
+.ch1-num {
+  font-family: Georgia, 'Times New Roman', serif; font-size: 44px;
+  line-height: 1; color: #F0C454; flex: 0 0 44px;
+}
+.ch1-chips { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0 4px; }
+.ch1-chip {
+  background: #0E1830; border: 1.5px solid #2A3A5F; color: #E8EEF9;
+  border-radius: 16px; padding: 16px 24px; font-size: 18px; font-weight: 600;
+}
+.ch1-chip-hot { border-color: #F0C454; color: #F0C454; }
+.ch1-cards { display: grid; gap: 18px; margin-top: 8px; }
+.ch1-card {
+  display: block; background: #0E1830; border: 1.5px solid #2A3A5F;
+  border-radius: 20px; padding: 30px 32px; text-decoration: none;
+}
+.ch1-card-name {
+  display: block; font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700; font-size: 33px; color: #ffffff; margin-bottom: 10px;
+}
+.ch1-card-sub { display: block; color: #9DB1D6; font-size: 18.5px; }
+.ch1-card-krampus { border-color: #FF6B57; }
+.ch1-card-krampus .ch1-card-name { color: #FF6B57; }
+.ch1-tag {
+  text-align: center; font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(22px, 3.6vw, 30px); line-height: 1.5; color: #F0C454;
+  margin: 64px 0 0; padding-top: 44px; border-top: 1px solid #22304F;
+}
+@media (max-width: 760px) {
+  .mqx-wrap > .mqx-chapter1 { padding: 48px 18px 56px; margin-top: 40px; }
+  .mqx-char .mqx-chapter1 { padding: 40px 22px 48px; }
+  .ch1-dots { gap: 13px; }
+  .ch1-dots span { width: 12px; height: 12px; }
+  .ch1-p { font-size: 17.5px; }
+  .ch1-steps li { gap: 18px; }
+  .ch1-num { font-size: 36px; flex-basis: 34px; }
+  .ch1-btn-gold, .ch1-btn-line { font-size: 17px; padding-left: 34px; padding-right: 34px; }
+  .ch1-card { padding: 24px 22px; }
+  .ch1-card-name { font-size: 28px; }
+}

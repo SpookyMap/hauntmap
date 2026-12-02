@@ -25,6 +25,12 @@
     <div class="mqx-char-ctas">
       <a class="mqx-cta" href="/map">Find displays near you</a>
     </div>
+    {% if char_slug == "santa-claus" %}
+    {# Chapter 1 — Horizon Lost (Dan, Dec 1, 2026): Santa's chapter,
+       the same section the homepage carries under its hero — see
+       templates/_chapter1_section.html. #}
+    {% include "_chapter1_section.html" %}
+    {% endif %}
     <div class="mqx-char-others">
       <p class="mqx-eyebrow">More of the cast</p>
       <div class="mqx-char-chips">

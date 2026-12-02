@@ -1,0 +1,47 @@
+{# Chapter 1 — Horizon Lost (Dan, Dec 1, 2026): the final website
+   copy in Dan's navy/gold design (his Dec 1 screenshots). Included
+   in TWO places: the homepage under the hero, and Santa's character
+   page as his Chapter 1 section. The trailer button is a live link
+   only when chapter1_trailer_url is set (CHAPTER1_TRAILER_URL env
+   var in app/main.py — the single swap point); until the public
+   YouTube premiere exists it renders as an outlined "Trailer
+   premieres Dec 2" placeholder with no href, never a dead link. #}
+<section class="mqx-chapter1">
+  <div class="ch1-in">
+    <p class="ch1-eyebrow">Chapter 1</p>
+    <h2 class="ch1-title">Horizon Lost</h2>
+    <p class="ch1-sub">The night the lights went out.</p>
+    <div class="ch1-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <p class="ch1-p">On November 25, the Static Night rose and the grid failed from horizon to horizon. The Glow, the light that connects every window, rooftop and string of bulbs, went out of the world. Santa's sleigh lost the sky and came down in the dark.</p>
+    <p class="ch1-break">But the story didn't end in the crash. It scattered.</p>
+    <p class="ch1-p">Every Christmas display still burning in the real world is a light the Static could not take. Hidden inside them are the Luminaries, the legends of the season. Santa is out there. So are the others. They're on your street, in your town, behind real lights you can visit.</p>
+    <p class="ch1-p">Pip, Santa's elf, is holding the Quest together. Find a display, check in on the spot, and the Luminary in those lights is yours to capture.</p>
+    <blockquote class="ch1-quote">Santa's list says who's been naughty and who's been nice. This year, the list is wrong. Only the people standing in the lights can set it right.</blockquote>
+    <div class="ch1-ctas">
+      {% if quest_enabled %}<a class="ch1-btn-gold" href="/sack">Join the Quest</a>{% else %}<a class="ch1-btn-gold" href="/signup">Join the Quest</a>{% endif %}
+      {% if chapter1_trailer_url %}<a class="ch1-btn-line" href="{{ chapter1_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch1-btn-line ch1-btn-soon" aria-disabled="true">Trailer premieres Dec 2</span>{% endif %}
+    </div>
+    <h3 class="ch1-h">How it works</h3>
+    <ol class="ch1-steps">
+      <li><span class="ch1-num">1</span><div><strong>Find a display.</strong> <span>9,000+ real Christmas displays across 1,767 towns, in all 50 states and DC.</span></div></li>
+      <li><span class="ch1-num">2</span><div><strong>Check in.</strong> <span>Captures only count when you're standing in the lights. Park safely, stay on public sidewalks, and respect the homeowners.</span></div></li>
+      <li><span class="ch1-num">3</span><div><strong>Capture the Luminary.</strong> <span>Collect legends, earn titles and badges, and climb the board. Free to play.</span></div></li>
+    </ol>
+    <h3 class="ch1-h">Golden nights</h3>
+    <p class="ch1-p">The lights burn brightest on these nights.</p>
+    <div class="ch1-chips">
+      <span class="ch1-chip ch1-chip-hot">Dec 1</span>
+      <span class="ch1-chip">Every Friday in December</span>
+      <span class="ch1-chip">Christmas Eve</span>
+      <span class="ch1-chip">Christmas Day</span>
+      <span class="ch1-chip">Epiphany, Jan 6</span>
+    </div>
+    <h3 class="ch1-h">Meet the Luminaries</h3>
+    <p class="ch1-p">A new legend is revealed every day.</p>
+    <div class="ch1-cards">
+      <a class="ch1-card" href="/characters/santa-claus"><span class="ch1-card-name">Santa</span><span class="ch1-card-sub">Patriarch of the North. Revealed Dec 1.</span></a>
+      <div class="ch1-card ch1-card-krampus"><span class="ch1-card-name">Krampus</span><span class="ch1-card-sub">A shadow steps forward Dec 2.</span></div>
+    </div>
+    <p class="ch1-tag">Follow the Lights. Save Christmas. Capture the Magic.</p>
+  </div>
+</section>

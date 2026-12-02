@@ -4240,6 +4240,7 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          "cat": cat, "cat_labels": CAT_LABELS, "cat_emoji": CAT_EMOJI,
          "cd_launch": _countdown_parts(2026, 11, 25),
          "cd_santa": _countdown_parts(2026, 12, 1),
+         "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
          "cotd": _quest_cotd() if _brand_of(request) == "merryquest" else None,
          "dotd": dotd,
          "cast_chips": _quest_cast_chips() if _brand_of(request) == "merryquest" else None,
@@ -20021,6 +20022,17 @@ def _dec_ordinal(n: int) -> str:
     return f"{n}{suf}"
 
 
+# Chapter 1 trailer (Dan, Dec 1, 2026): the public YouTube premiere
+# URL for the Chapter 1 section's trailer button (homepage band +
+# Santa's character page, templates/_chapter1_section.html). Empty —
+# the default — renders an outlined "Trailer premieres Dec 2"
+# placeholder with no link, so the pages never carry a dead link.
+# THE SWAP: set the CHAPTER1_TRAILER_URL env var to the premiere URL
+# and both placements become live "Watch the Trailer" links with no
+# code or template change.
+CHAPTER1_TRAILER_URL = os.environ.get("CHAPTER1_TRAILER_URL", "").strip()
+
+
 @app.get("/characters/{slug}")
 async def merryquest_character(request: Request, slug: str):
     if _brand_of(request) != "merryquest" or slug not in _QUEST_PUBLIC_SLUGS:
@@ -20041,6 +20053,7 @@ async def merryquest_character(request: Request, slug: str):
         "char_image": ("/static/img/card-checkin.jpg"
                        if slug == "pip-the-star-pin" else None),
         "char_slug": slug,
+        "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
         "others": others,
     })
 
