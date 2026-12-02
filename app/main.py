@@ -9614,24 +9614,17 @@ def leaderboard(request: Request, cat: str = "halloween"):
         # _rank_with_featured, so a flagged editor's pick is guaranteed
         # a slot here too (⭐ Featured marker; counts untouched).
         top = _rank_with_featured(_entries_with_views(conn, cat), 15)
-        # Per-town Top 3 from the cached category snapshot
-        # (fortification pass 2): the old loop ran one SQL query per
-        # town label (~1,400 labels) on every render. The match stays
-        # on the RAW town column against the derived label — preserved
-        # exactly, quirk included (towns stored as full addresses match
-        # no label and render an empty per-town list, as before); the
-        # sort mirrors votes DESC, created_at DESC over rowid-ordered
-        # rows (Python's sort is stable, like SQLite's sorter).
-        base_rows = _category_rows(cat)
-        per_town = []
-        for t in towns(cat):
-            cands = [d for d in base_rows if d["town"] == t]
-            cands.sort(key=lambda d: (d["votes"] or 0, d["created_at"] or ""),
-                       reverse=True)
-            per_town.append({"town": t,
-                             "entries": [dict(d) for d in cands[:3]]})
+        # The per-town Top 3 loop that used to run here (every town
+        # label x a full scan of the category rows, on every render)
+        # was removed Dec 2, 2026: leaderboard.html has not rendered
+        # per_town since the board redesign, so the route was paying
+        # the heaviest per-request CPU of any board page for data
+        # nothing displayed — during deploy boot-warm contention it
+        # was the board route that timed out while /leaderboard/
+        # top-100 answered. The route now costs what top-100 costs:
+        # the two cached snapshots plus one rank.
     return templates.TemplateResponse(request, "leaderboard.html",
-        {"request": request, "top": top, "per_town": per_town,
+        {"request": request, "top": top,
          "cat": cat, "cat_labels": CAT_LABELS, "cat_emoji": CAT_EMOJI}
     )
 
