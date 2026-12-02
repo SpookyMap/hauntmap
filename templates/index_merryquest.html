@@ -85,7 +85,7 @@
        display_card grid — same component as HauntMap, MQ skin. Cards gain
        the + Tour pill the old homepage tiles lacked. #}
     <div class="dgrid dgrid-padded mqx-trending-row">
-      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p) }}{% endif %}{% endfor %}
+      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
     </div>
   </section>
 

@@ -8859,6 +8859,7 @@ def detail(request: Request, entry_id: int):
          "next_is_video": bool(video_next_pin),
          "video_chain": chain.get("video_chain", []),
          "town_centers": chain.get("town_centers", []),
+         "entry_views": _views_by_id().get(entry_id, 0),
          "prev_pin": chain["prev_pin"], "more_near": chain["more_near"],
          "more_like": chain["more_like"], "town_pin_ids": town_pin_ids, "quest_panel": quest_panel,
          "more_haunts": more_haunts, "town_haunts": town_haunts,
@@ -20273,6 +20274,7 @@ def _display_of_day(conn, today=None, brand: str = "merryquest") -> dict | None:
             d = row_to_dict(row)
             d["hook"] = _dotd_hook(d)
             d["is_pick"] = True
+            d["_views"] = _views_by_id().get(d["id"], 0)
             return d
     pool_cat = "halloween" if brand == "haunt" else "christmas"
     rows = conn.execute(
@@ -20284,6 +20286,7 @@ def _display_of_day(conn, today=None, brand: str = "merryquest") -> dict | None:
     d = row_to_dict(rows[today.toordinal() % len(rows)])
     d["hook"] = _dotd_hook(d)
     d["is_pick"] = False
+    d["_views"] = _views_by_id().get(d["id"], 0)
     return d
 
 

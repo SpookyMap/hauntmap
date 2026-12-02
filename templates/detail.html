@@ -276,6 +276,12 @@
   {% if not is_venue %}
   <p class="votes-big">{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %} {{ entry.votes }} vote{{ 's' if entry.votes != 1 }}</p>
   {% endif %}
+  {% if entry_views %}
+  {# View counter (Dec 2, 2026): the pin's all-time detail-page views —
+     the same page_views count Trending and the leaderboard rank by.
+     Standing social-proof rule: render only when > 0. #}
+  <p class="views-line">&#x1F441;&#xFE0F; {{ entry_views }} view{{ 's' if entry_views != 1 }}</p>
+  {% endif %}
 
   {# Retention Wave 2, Item 5: Daily Fright streak chip. Filled and
      unhidden by hmFrightState() in static/js/retention2.js (loaded
