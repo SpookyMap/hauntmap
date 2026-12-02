@@ -2397,3 +2397,53 @@ body.brand-merryquest .vt-remote-btn:focus-visible {
 body.brand-merryquest .vt-frame-note {
   background: rgba(7, 11, 8, 0.92); border-color: rgba(255, 200, 44, 0.55);
 }
+
+/* ===== Metallic evergreen (Dan, Dec 2, 2026 — shipped on his go).
+   Keyed to Dan's OWN dark-green scheme
+   already defined above: base evergreen #0e2217, surface #173626,
+   border #2a4d39, gold #f5c451, ice-mint #6ee7c8. The flat
+   --ch1x-bg is replaced by a foil treatment: a diagonal metallic
+   gradient running from a lighter pine sheen (#1d4a31) at top
+   through his #0e2217 to near-black green at the foot, a soft ice
+   kiss top-center, a faint gold warmth top-right (echoing his
+   --ch1x-glow2), and a 1px brushed grain along the light angle. */
+.ch1x {
+  --ch1x-bg:#0e2217; --ch1x-surface:#173626; --ch1x-text:#eef7f0; --ch1x-muted:#a9c4b2; --ch1x-border:#2a4d39;
+  --ch1x-gold:#f5c451; --ch1x-teal:#6ee7c8; --ch1x-ember:#ff7a63; --ch1x-btn-bg:#f5c451; --ch1x-btn-text:#1a1200;
+  --ch1x-glow1:rgba(110,231,200,.22); --ch1x-glow2:rgba(245,196,81,.14); --ch1x-bulb:#f5c451;
+  --ch1x-bulb-out:#000000; --ch1x-bulb-out-rim:rgba(169,196,178,.30);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(110,231,200,.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 78% 6%, rgba(245,196,81,.07), transparent 70%),
+    repeating-linear-gradient(160deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #1d4a31 0%, #143824 30%, #0e2217 55%, #0a1d12 80%, #06130b 100%);
+}
+
+/* Santa horizon flair (Dan, Dec 2, 2026 — "a faded picture of Santa
+   looking over the horizon in the background"): a generated painterly
+   Santa, seen from behind on a snowy rise gazing over a horizon of
+   distant town lights, layered behind the Chapter 1 content on top of
+   the metallic evergreen. The asset (static/img/chapter1-santa-
+   horizon.webp) carries its own baked melt — its alpha ramps to zero
+   across its lower third — and a CSS mask repeats the melt so no
+   crop at any viewport can leave a hard edge: Santa dissolves into
+   the green, strongest behind the hero and the first story beats,
+   gone before the steps/cards. The layer is pinned to the top of the
+   section (absolute, not fixed) so it scrolls away naturally and can
+   never sit under the lower text; content rides above it (z-index),
+   pointer events pass through, and the dots animation is untouched.
+   At phone widths the frame shifts right so Santa stays in view
+   beside the hero text instead of being center-cropped out. */
+.ch1x { position: relative; }
+.ch1x::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0;
+  height: min(1067px, 118vw); z-index: 0; pointer-events: none;
+  background: url("/static/img/chapter1-santa-horizon.webp?v=1") center top / cover no-repeat;
+  opacity: .5;
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+}
+.ch1x > * { position: relative; z-index: 1; }
+@media (max-width: 640px) {
+  .ch1x::before { height: 660px; background-position: 58% top; opacity: .46; }
+}
