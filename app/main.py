@@ -156,6 +156,25 @@ EVENT_FACETS = (("type", "ev_type", EVENT_TYPES, EVENT_TYPE_LABELS),
                 ("genre", "ev_genre", EVENT_GENRES, {}),
                 ("venue", "ev_venue", EVENT_VENUES, EVENT_VENUE_LABELS))
 
+# Halloween removal (Dan, Dec 3, 2026 — "Remove all Halloween
+# listings and filters from Aurora"): on the Aurora Bitfrost /
+# MerryQuest brand, Halloween events neither LIST nor appear as
+# filter options. The listings half lives in _is_halloween_event +
+# the /events page filter + the merryquest filter-data bundle
+# (build_mq in _events_filter_data); these sets are the options
+# half — the facet values the /events dropdowns never offer on
+# MerryQuest (the kind chip row and the type dropdown lose the
+# Haunted Attraction kind, the venue dropdown loses the Haunted
+# Attraction style, the genre dropdown loses Spooky/Novelty).
+# HauntMap's page is untouched, and the data itself is never
+# deleted — every row stays fully live on HauntMap.
+MQ_HIDDEN_EVENT_TYPES = ("Haunted Attraction Event",)
+MQ_HIDDEN_EVENT_GENRES = ("Spooky/Novelty",)
+MQ_HIDDEN_EVENT_VENUES = ("Haunted Attraction",)
+MQ_HIDDEN_EVENT_FACETS = {"type": MQ_HIDDEN_EVENT_TYPES,
+                          "genre": MQ_HIDDEN_EVENT_GENRES,
+                          "venue": MQ_HIDDEN_EVENT_VENUES}
+
 # "Fall Family Fun" (Dan, Oct 27): a computed chip on /events for
 # family-appropriate AND fall-flavored events. There is no stored
 # facet for it — membership is derived per listed event from the facet
@@ -308,6 +327,33 @@ def _is_christmas_event(entry) -> bool:
     return bool(_CHRISTMAS_EVENT_TITLE_RE.search(title)
                 or _CHRISTMAS_EVENT_PHRASE_RE.search(title)
                 or _CHRISTMAS_EVENT_DESC_RE.search(desc))
+
+
+_HALLOWEEN_EVENT_TITLE_RE = re.compile(
+    r"halloween|haunted|haunting", re.IGNORECASE)
+
+
+def _is_halloween_event(entry) -> bool:
+    """True when an 'events'-category entry is a Halloween event:
+    the stored Haunted Attraction kind, or a strong Halloween
+    marker (halloween / haunted / haunting) in the TITLE — the
+    mirror of _is_christmas_event's title-marker test, audited
+    against the Dec 3, 2026 catalogue (24 hits: the 2 stored-kind
+    rows plus the Halloween-titled parties / raves / shows; no
+    description-only hits). Christmas-classified events are never
+    Halloween events, and dark Christmas (a haunted-house
+    Christmas show) is dual-brand, so both Christmas tests win
+    over this one. Fall/harvest text alone (pumpkin patch,
+    hayrides) is NOT a Halloween marker — those stay listed."""
+    if not entry or _entry_field(entry, "category") != "events":
+        return False
+    if _is_christmas_event(entry) or _is_dark_christmas(entry):
+        return False
+    if _entry_field(entry, "ev_type") == "Haunted Attraction Event":
+        return True
+    title = _SANTA_PLACE_RE.sub(
+        "PLACE", _entry_field(entry, "title") or "")
+    return bool(_HALLOWEEN_EVENT_TITLE_RE.search(title))
 
 
 def _is_christmas_content(entry) -> bool:
@@ -3775,6 +3821,12 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
     # lands on the halloween feed instead of a Christmas listing.
     if _brand_of(request) == "haunt" and cat == "christmas":
         cat = "halloween"
+    # Halloween removal (Dan, Dec 3, 2026): the mirror on
+    # MerryQuest — an explicit ?cat=halloween lands on the christmas
+    # feed instead of a Halloween listing (the same remap /nearby
+    # and the Auto Tour already apply on this brand).
+    if _brand_of(request) == "merryquest" and cat == "halloween":
+        cat = "christmas"
     # Feed-order rule (Dan, Oct 23): the default view is newest-first,
     # with Dan's hand-picked pins boosted to the very top. "Top" stays
     # available as an explicit sort choice only.
@@ -4330,8 +4382,11 @@ def _events_filter_data(brand: str = "merryquest") -> dict:
     Christmas transfer (Dan, Nov 26, 2026): brand="haunt" builds the
     same bundle over the NON-Christmas events only (its own cache
     key), so the HauntMap /events sidebar counts, town/state option
-    lists and total never describe Christmas events. The MerryQuest
-    build is the original SQL path under the original key."""
+    lists and total never describe Christmas events. Halloween
+    removal (Dan, Dec 3, 2026): brand="merryquest" builds the mirror
+    bundle over the NON-Halloween events only (its own cache key),
+    so the Aurora Bitfrost sidebar counts, town/state option lists
+    and total never describe the Halloween events its board hides."""
     def build():
         state_counts: dict[str, int] = {}
         town_counts: dict[str, int] = {}
@@ -4430,8 +4485,64 @@ def _events_filter_data(brand: str = "merryquest") -> dict:
                 "region_counts": region_counts, "counts": counts,
                 "total": len(rows)}
 
-    b = _ttl_cached("evfilter:haunt", build_haunt) \
-        if brand == "haunt" else _ttl_cached("evfilter", build)
+    def build_mq():
+        # Halloween removal (Dan, Dec 3, 2026): build_haunt's twin —
+        # the same bundle recomputed in Python over the
+        # non-Halloween events only, so every count / option list /
+        # total on the Aurora Bitfrost board matches the listings
+        # it actually shows.
+        state_counts: dict[str, int] = {}
+        town_counts: dict[str, int] = {}
+        town_state: dict[str, str] = {}
+        raw_by_state: dict[str, list] = {}
+        raw_by_town: dict[str, list] = {}
+        town_groups: list = []
+        with get_conn(DB_PATH) as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT town, ev_type, ev_genre, ev_venue, title, "
+                "description, category FROM entries "
+                "WHERE hidden = 0 AND category = 'events'").fetchall()]
+        rows = [r for r in rows if not _is_halloween_event(r)]
+        per_town: dict[str, int] = {}
+        for r in rows:
+            raw = r["town"] or ""
+            per_town[raw] = per_town.get(raw, 0) + 1
+        for raw, n in per_town.items():
+            town_groups.append((raw, n))
+            st = extract_state(raw)
+            label = extract_city_state(raw)
+            if st:
+                state_counts[st] = state_counts.get(st, 0) + n
+                raw_by_state.setdefault(st, []).append(raw)
+            if label:
+                town_counts[label] = town_counts.get(label, 0) + n
+                raw_by_town.setdefault(label, []).append(raw)
+                if st:
+                    town_state[label] = st
+        counts: dict[str, dict[str, int]] = {}
+        for key, col, _values, _labels in EVENT_FACETS:
+            counts[key] = {}
+            for r in rows:
+                v = r[col]
+                if v is not None:
+                    counts[key][v] = counts[key].get(v, 0) + 1
+        region_counts = {
+            slug: sum(n for raw, n in town_groups
+                      if any(t in raw.lower()
+                             for t in _region_terms(slug)))
+            for slug, _label in REGION_TABS}
+        return {"state_counts": state_counts, "town_counts": town_counts,
+                "town_state": town_state, "raw_by_state": raw_by_state,
+                "raw_by_town": raw_by_town, "town_groups": town_groups,
+                "region_counts": region_counts, "counts": counts,
+                "total": len(rows)}
+
+    if brand == "haunt":
+        b = _ttl_cached("evfilter:haunt", build_haunt)
+    elif brand == "merryquest":
+        b = _ttl_cached("evfilter:mq", build_mq)
+    else:
+        b = _ttl_cached("evfilter", build)
     return {"state_counts": dict(b["state_counts"]),
             "town_counts": dict(b["town_counts"]),
             "town_state": dict(b["town_state"]),
@@ -4621,18 +4732,41 @@ def events_page(request: Request, type: str = "", genre: str = "",
             entries = [e for e in entries
                        if not _is_christmas_event(e)
                        or _is_dark_christmas(e)]
+        # Halloween removal (Dan, Dec 3, 2026): Halloween events
+        # never list on the Aurora Bitfrost board — the exact
+        # mirror of the Christmas filter above. Filtered at the
+        # same point, ahead of the day-grouping / spotlight /
+        # near-events derivations, so every section below inherits
+        # it; the sidebar counts come from the matching
+        # non-Halloween bundle (build_mq in _events_filter_data).
+        if _brand_of(request) == "merryquest":
+            entries = [e for e in entries
+                       if not _is_halloween_event(e)]
         # Facet counts + total are filter-independent: from the cached
         # bundle (fortification pass 2).
         counts = _fd["counts"]
         total = _fd["total"]
     voted = {k[6:] for k in request.cookies if k.startswith("voted_")}
     facets = []
+    _mq_brand = _brand_of(request) == "merryquest"
     for key, _col, values, labels in EVENT_FACETS:
+        _opts = [{"value": v, "label": labels.get(v, v),
+                  "count": counts[key][v]}
+                 for v in values if counts[key].get(v)]
+        if _mq_brand and key in MQ_HIDDEN_EVENT_FACETS:
+            # Aurora Bitfrost offers no Halloween facet options
+            # (Dan, Dec 3, 2026): the Haunted Attraction kind, the
+            # Haunted Attraction venue style and the Spooky/Novelty
+            # genre are never offered on this brand — the same
+            # exclusions the chip bar below applies. Selection
+            # semantics are unchanged: a hand-built ?type= /
+            # ?genre= / ?venue= URL still filters, the value just
+            # isn't offered as an option here.
+            _opts = [o for o in _opts
+                     if o["value"] not in MQ_HIDDEN_EVENT_FACETS[key]]
         facets.append({
             "key": key, "selected": selected[key],
-            "options": [{"value": v, "label": labels.get(v, v),
-                         "count": counts[key][v]}
-                        for v in values if counts[key].get(v)],
+            "options": _opts,
         })
     loc = {
         "state": state, "town": town,
@@ -4832,6 +4966,16 @@ def events_page(request: Request, type: str = "", genre: str = "",
     chip_types = [{"value": v, "label": _type_labels.get(v, v), "count": n}
                   for v, n in sorted(_type_counts.items(),
                                      key=lambda kv: (-kv[1], kv[0]))]
+    if _brand_of(request) == "merryquest":
+        # Aurora Bitfrost: no Halloween kind chips (Dan, Dec 3,
+        # 2026) — the same exclusion as the Event type dropdown
+        # above. The chip counts derive from the (already
+        # Halloween-filtered) listing above, so the Haunted
+        # Attraction chip is gone with its events; this filter is
+        # the belt-and-braces twin of the dropdown exclusion.
+        # HauntMap keeps every chip.
+        chip_types = [c for c in chip_types
+                      if c["value"] not in MQ_HIDDEN_EVENT_TYPES]
     # Fall Family Fun (Dan, Oct 27): the computed-membership chip rides
     # the same bar, slotted by count like the type chips (the existing
     # chips keep their exact relative order).
@@ -9655,6 +9799,11 @@ def leaderboard(request: Request, cat: str = "halloween"):
     if _brand_of(request) == "haunt" and cat == "christmas":
         cat = "halloween"
     cat = cat if cat in CATEGORIES else "halloween"
+    # Halloween removal (Dan, Dec 3, 2026): the MerryQuest mirror —
+    # ?cat=halloween serves the christmas board on this brand (an
+    # unparseable cat lands here too, via the fallback above).
+    if _brand_of(request) == "merryquest" and cat == "halloween":
+        cat = "christmas"
     with get_conn(DB_PATH) as conn:
         # Dan, Oct 23: rank by detail-page views, same logic as the
         # homepage Trending strip — votes aren't flowing yet, so the old
@@ -9828,6 +9977,10 @@ def leaderboard_states(request: Request, cat: str = "halloween"):
     if _brand_of(request) == "haunt" and cat == "christmas":
         cat = "halloween"
     cat = cat if cat in CATEGORIES else "halloween"
+    # Halloween removal (Dan, Dec 3, 2026): the MerryQuest mirror —
+    # ?cat=halloween serves the christmas board on this brand.
+    if _brand_of(request) == "merryquest" and cat == "halloween":
+        cat = "christmas"
     with get_conn(DB_PATH) as conn:
         entries = _entries_with_views(conn, cat)
     by_state: dict[str, list[dict]] = {}
@@ -9890,6 +10043,10 @@ def api_top10(request: Request, state: str = "", cat: str = "halloween"):
     if _brand_of(request) == "haunt" and cat == "christmas":
         cat = "halloween"
     cat = cat if cat in CATEGORIES else "halloween"
+    # Halloween removal (Dan, Dec 3, 2026): the MerryQuest mirror —
+    # ?cat=halloween serves the christmas board on this brand.
+    if _brand_of(request) == "merryquest" and cat == "halloween":
+        cat = "christmas"
     code = (state or "").strip().upper()
     if code == "ALL":
         with get_conn(DB_PATH) as conn:
@@ -9944,6 +10101,10 @@ def leaderboard_top100(request: Request, cat: str = "halloween"):
     if _brand_of(request) == "haunt" and cat == "christmas":
         cat = "halloween"
     cat = cat if cat in CATEGORIES else "halloween"
+    # Halloween removal (Dan, Dec 3, 2026): the MerryQuest mirror —
+    # ?cat=halloween serves the christmas board on this brand.
+    if _brand_of(request) == "merryquest" and cat == "halloween":
+        cat = "christmas"
     with get_conn(DB_PATH) as conn:
         entries = _entries_with_views(conn, cat)
     top = _rank_with_featured(entries, 100)
