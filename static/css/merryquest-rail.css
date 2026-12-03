@@ -2670,7 +2670,7 @@ body.brand-merryquest .vt-frame-note {
 .ch2x::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0;
   height: min(894px, 118vw); z-index: 0; pointer-events: none;
-  background: url("/static/img/chapter2-krampus-gate.webp?v=1") center top / cover no-repeat;
+  background: url("/static/img/chapter2-krampus-gate-xmas.webp?v=1") center top / cover no-repeat;
   opacity: .5;
   -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
   mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);

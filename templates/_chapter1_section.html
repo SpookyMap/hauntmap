@@ -18,7 +18,7 @@
    "Watch the Trailer" link only when chapter1_trailer_url is set
    (CHAPTER1_TRAILER_URL env var in app/main.py — the single swap
    point); until the public YouTube premiere exists it renders as
-   Dan's "Trailer premieres Dec 3" ghost placeholder, no href. #}
+   Dan's "Trailer Premiers Dec 3" ghost placeholder, no href. #}
 <section class="mqx-chapter1 ch1x">
   <div class="ch1x-hero">
     <p class="ch1x-kicker">Chapter 1</p>
@@ -37,7 +37,7 @@
       <p class="ch1x-pull">The story doesn't end at home. Watch the two-minute trailer, and it sends you to a real display in your town.</p>
       <div class="ch1x-cta">
         {% if quest_enabled %}<a class="ch1x-btn ch1x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch1x-btn ch1x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
-        {% if chapter1_trailer_url %}<a class="ch1x-btn ch1x-btn-ghost" href="{{ chapter1_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch1x-btn ch1x-btn-ghost" role="note">Trailer premieres Dec 3</span>{% endif %}
+        {% if chapter1_trailer_url %}<a class="ch1x-btn ch1x-btn-ghost" href="{{ chapter1_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch1x-btn ch1x-btn-ghost" role="note">Trailer Premiers Dec 3</span>{% endif %}
       </div>
     </article>
 
