@@ -1,0 +1,44 @@
+{# Featured LIVE room — Aurora Bitfrost homepage section (Dan,
+   Dec 3, 2026): "feature a live section like on HauntMap with
+   this live." It mirrors HauntMap's own live mechanism end to
+   end: the room is a plain category='live' entry (live_feature,
+   built in index() by _live_home() — the newest visible live
+   entry, so Dan features a room by adding it), the card wears
+   the pin's own photo with a pulsing LIVE badge and a play
+   affordance, and the tap lands on the room's pin page, where
+   HauntMap's live treatment already lives (the 🌐 Online /
+   Virtual note + the pulsing 🔴 Watch Live button). TikTok
+   offers no in-page player for LIVE rooms — embed.js and the
+   player endpoints serve /video/ URLs only, which is why the
+   pin page itself falls through to the Watch Live button for
+   /live URLs (see detail.html) — so the facade follows the
+   same pattern as every other Aurora homepage tile: thumbnail
+   first, tap to open the room's page. Aurora styling only
+   (.mqx-live* in merryquest-rail.css, a stylesheet HauntMap
+   never loads); seated directly under the VT/TV strip, above
+   December Family Fun. #}
+{% if live_feature %}
+<section class="mqx-section mqx-haunted mqx-bleed mqx-live" aria-label="Live right now">
+  <div class="mqx-mosaic-head">
+    <p class="mqx-eyebrow">&#x1F534; Live</p>
+    <h2 class="mqx-h2">Live right now</h2>
+  </div>
+  <div class="mqx-live-wrap">
+    <a class="mqx-live-card" href="/d/{{ live_feature.id }}">
+      {% if live_feature.thumb_url %}
+      <img class="mqx-live-img" src="{{ live_feature.thumb_url }}" alt="{{ live_feature.title }}" loading="lazy">
+      {% else %}
+      <span class="mqx-live-blank">&#x1F534;</span>
+      {% endif %}
+      <span class="mqx-live-badge"><span class="mqx-live-dot"></span>Live</span>
+      <span class="mqx-live-play" aria-hidden="true">&#x25B6;</span>
+      <span class="mqx-live-body">
+        <span class="mqx-live-title">{{ live_feature.title }}</span>
+        {% if live_feature.live_handle %}<span class="mqx-live-credit">by @{{ live_feature.live_handle }} on TikTok</span>{% endif %}
+        {% if live_feature.virtual %}<span class="mqx-live-meta">&#x1F310; Online / Virtual &mdash; join from anywhere</span>{% elif live_feature.town_label %}<span class="mqx-live-meta">{{ live_feature.town_label }}</span>{% endif %}
+      </span>
+      <span class="mqx-live-watch">&#x1F534; Watch Live</span>
+    </a>
+  </div>
+</section>
+{% endif %}

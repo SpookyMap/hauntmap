@@ -1699,6 +1699,7 @@ def _warm_hot_caches() -> None:
             _trending("christmas")
             _trending(exclude_christmas=True)
             _family_fun_home()
+            _live_home()
     except Exception:
         logger.exception("hot-cache warm failed; cold-start fallback "
                          "will build on first request")
@@ -3859,6 +3860,36 @@ def _family_fun_home() -> list[dict]:
     return [dict(d) for d in _ttl_cached("familyfun:mq", build)]
 
 
+def _live_home() -> dict | None:
+    """Homepage featured LIVE room (MerryQuest only, Dan, Dec 3,
+    2026): the newest visible category='live' entry — the exact
+    entry shape HauntMap's Live board (/?cat=live) and pin pages
+    already carry, virtual rooms included (town "Online / Virtual",
+    no street address, no coords). Dan features a room by adding
+    it; the newest one headlines the section, the same newest-first
+    language the Live board and the What's New rail's "New Live"
+    group speak. TTL-cached like _trending / _family_fun_home;
+    callers get a copy. The creator handle rides along parsed from
+    the room URL, the way the pin page derives primary_creator."""
+    def build():
+        with get_conn(DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT * FROM entries WHERE hidden = 0 "
+                "AND category = 'live' ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            if row is None:
+                return None
+            d = row_to_dict(row)
+            handle = ""
+            url = d.get("tiktok_url") or ""
+            if "/@" in url:
+                handle = url.split("/@", 1)[1].split("/")[0]
+            d["live_handle"] = handle
+            return d
+    got = _ttl_cached("livehome:mq", build)
+    return dict(got) if got else None
+
+
 def _category_counts() -> dict:
     """Visible-entry count per category ({category: n}). TTL-cached +
     background-refreshed (fortification pass 2): /restaurhaunts and
@@ -4240,6 +4271,11 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
         # only on that brand — the HauntMap host is untouched.
         family_fun = _family_fun_home() \
             if _brand_of(request) == "merryquest" else []
+        # Featured LIVE room (Dan, Dec 3, 2026): rendered only by
+        # the MerryQuest homepage template, so it is built only on
+        # that brand — the HauntMap host is untouched.
+        live_feature = _live_home() \
+            if _brand_of(request) == "merryquest" else None
         # Near-you towns now come from the Item 1 resolution (geo-aware
         # when Cloudflare headers are present, biggest-site-wide when
         # not) computed above; the counts are the same live halloween
@@ -4439,6 +4475,7 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          # Pop Haunt Culture block (see FALL_EVENTS_HOME_IDS).
          "fall_events_home": fall_events_home,
          "trending": trending, "family_fun": family_fun,
+         "live_feature": live_feature,
          "near_towns": near_towns,
          "home_top10": home_top10,
          "top10_menu": top10_menu,
@@ -9018,8 +9055,16 @@ def detail(request: Request, entry_id: int):
     # _event_brand_visible to events directly); the HauntMap gate
     # below still mirrors its board (bright Christmas events 404
     # there, as they do not list there).
+    # Live-section fix (Dan, Dec 3, 2026): live rooms are exempt
+    # from this gate too — Aurora's homepage now features a live
+    # room (see _mq_live_home.html), and its card links here; a
+    # featured room that 404s on its own brand is the same
+    # dead-end the event-links fix closed this morning. Live
+    # rooms are online/virtual listings, not Halloween or
+    # Christmas content, so the HauntMap mirror below is
+    # unaffected (they already open there).
     if _brand_of(request) == "merryquest" \
-            and entry.get("category") not in ("christmas", "events") \
+            and entry.get("category") not in ("christmas", "events", "live") \
             and not _is_dark_christmas(entry):
         raise HTTPException(404, "Entry not found.")
     # Event detail follows the board exactly (reconciled with the
