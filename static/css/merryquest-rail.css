@@ -660,6 +660,21 @@ body.brand-merryquest { overflow-x: clip; }
   text-align: center;
 }
 .mqx-panel-txt { color: #c3cede; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; line-height: 1.55; margin: 0; }
+/* Pip marker on the chapter cards (Dan, Dec 3, 2026): a small
+   guide medallion chip riding the top-left of each card's art,
+   in the speech-bubble's pill language (the bubbles own the
+   bottom-left and the burst the top-right — top-left is the
+   free corner on all three cards). The laptop fan's fixed 5:7
+   cards are already full, so the marker overlays the art like
+   the bubbles do — cap, heading, art box and body copy layouts
+   are all untouched. Short label: the art is ~190px wide on
+   laptop, too tight for the long form. */
+.mqx-panel-guide { position: absolute; left: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(8, 12, 28, 0.88); padding: 3px 9px 3px 3px; border-radius: 999px;
+  border: 1.5px solid rgba(230, 177, 109, 0.8); box-shadow: 0 0 10px rgba(255, 200, 44, 0.3); text-decoration: none; }
+.mqx-panel-guide img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; display: block; border: 1px solid #e6b16d; }
+.mqx-panel-guide span { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #ffe9b0; white-space: nowrap; }
+.mqx-panel-guide:hover { border-color: #ffc82c; box-shadow: 0 0 14px rgba(255, 200, 44, 0.5); }
 .mqx-sack-faces { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
 .mqx-sack-faces img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 760px) {
@@ -1734,6 +1749,18 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
 .mqx-universe-note { color: #bdb2d9; margin: 20px 0 0; font-size: 15px; }
 .mqx-universe-next { color: #ffd98a; margin: 8px 0 0; font-size: 15.5px; }
 .mqx-universe-next b { color: #ffe9b0; }
+/* Pip beneath the lineup (Dan, Dec 3, 2026): the guide stands
+   under the five Guardians — a small gold-ringed medallion in the
+   Meet Pip medal's language, NOT a sixth figure in the row. The
+   "Five revealed" count above is unchanged: Pip is not one of
+   the 32. */
+.mqx-universe-guide { align-self: center; display: inline-flex; align-items: center; gap: 14px; margin-top: 30px; text-decoration: none; text-align: left; }
+.mqx-universe-guide img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; display: block;
+  border: 2.5px solid #e6b16d; box-shadow: 0 0 0 4px rgba(7, 8, 26, 0.9), 0 0 20px rgba(255, 200, 44, 0.35), 0 0 34px rgba(64, 200, 255, 0.22);
+  transition: box-shadow 0.3s ease, filter 0.3s ease; }
+.mqx-universe-guide:hover img { filter: saturate(1.12) brightness(1.08); box-shadow: 0 0 0 4px rgba(7, 8, 26, 0.9), 0 0 26px rgba(255, 200, 44, 0.5), 0 0 46px rgba(64, 200, 255, 0.35); }
+.mqx-universe-guide-name { display: block; font-family: "Luckiest Guy", var(--mqx-display); font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: #efeaff; }
+.mqx-universe-guide-tag { display: block; margin-top: 4px; font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: #ffc82c; }
 @media (max-width: 760px) {
   /* Phone Universe (Dan, Nov 19, 2026): the scroll strip clipped the
      outer figures mid-portrait. The block goes nearly full-bleed at
