@@ -1,0 +1,71 @@
+{# Chapter 2 — The Wrong List (Dan, Dec 2, 2026): the body of the
+   standalone Chapter 2 page at /chapter-2
+   (templates/chapter2_merryquest.html), mirroring the Chapter 1
+   page's structure and presentation with every class scoped
+   under .ch2x (styles at the end of
+   static/css/merryquest-rail.css). It is NOT embedded on the
+   homepage, and NOT on Krampus's character page, which links
+   here with a single "Chapter 2: The Wrong List" card instead.
+   STORY CONTENT IS A TEASER ONLY (Dan, Dec 2: "Not the full
+   story") — its job is to hook the viewer toward the trailer,
+   whose post-credits Easter egg is the Chapter 2 payoff. The
+   lead line and the closing "Next:" line are Dan's own words,
+   verbatim from his final draft; the four teaser sentences
+   between them are Jarvis-drafted from Dan's locked beats,
+   flagged for his approval. NOTHING else from the full draft
+   appears on this page. Buttons mirror Chapter 1: "Join the
+   Quest" keeps the site's routing (the Sack when the quest
+   layer is on, /signup when off); the trailer button is a live
+   "Watch the Trailer" link only when chapter2_trailer_url is
+   set (CHAPTER2_TRAILER_URL env var in app/main.py); until then
+   it renders as a ghost placeholder with no href. #}
+<section class="mqx-chapter2 ch2x">
+  <div class="ch2x-hero">
+    <p class="ch2x-kicker">Chapter 2 &middot; Krampus</p>
+    <h2 class="ch2x-h1">The Wrong List</h2>
+    <p class="ch2x-tag">The List never lied. Until now.</p>
+    <div class="ch2x-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="ch2x-main">
+    <article class="ch2x-story">
+      <p class="ch2x-lead">Before the lights went out, someone had to watch the bridge.</p>
+      <p>Krampus, the lone Warden at the North Gate, held the bridge when the lights fell &mdash; and never left his post. Now the List has spoken, and the name burning in it belongs to the Grid Guardian. But the List never lied. Until now. One porch light just came back on &mdash; and the Warden is coming to ask questions.</p>
+      <p class="ch2x-pull">Next: the Grid Guardian has a key, and a lot of explaining to do.</p>
+      <p class="ch2x-nudge">Watch the trailer to the very end.</p>
+      <div class="ch2x-cta">
+        {% if quest_enabled %}<a class="ch2x-btn ch2x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch2x-btn ch2x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
+        {% if chapter2_trailer_url %}<a class="ch2x-btn ch2x-btn-ghost" href="{{ chapter2_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch2x-btn ch2x-btn-ghost" role="note">Trailer premieres soon</span>{% endif %}
+      </div>
+    </article>
+
+    <section class="ch2x-sec">
+      <h3 class="ch2x-h2">The quest, in three steps</h3>
+      <ol class="ch2x-steps">
+        <li><b class="ch2x-n">1</b><div><strong>Watch the chapter.</strong><span>A quick film that points you to a real display near you.</span></div></li>
+        <li><b class="ch2x-n">2</b><div><strong>Drive to the display it points at.</strong><span>9,000+ real Christmas displays across 1,767 towns, in all 50 states and DC.</span></div></li>
+        <li><b class="ch2x-n">3</b><div><strong>Check in within 150 ft.</strong><span>The legend, its story and its seal land in your Sack.</span></div></li>
+      </ol>
+      <p class="ch2x-note">Driver? Park first. Checking in is for passengers and parked cars. Nothing to buy, nothing to win, just the hunt.</p>
+    </section>
+
+    <section class="ch2x-sec">
+      <h3 class="ch2x-h2">Golden nights</h3>
+      <p>A Legendary hides at the best display in every town, for one night only.</p>
+      <ul class="ch2x-nights">
+        <li class="ch2x-big">Dec 1</li><li>Every Friday in December</li><li>Christmas Eve</li><li>Christmas Day</li><li>Epiphany, Jan 6</li>
+      </ul>
+    </section>
+
+    <section class="ch2x-sec">
+      <h3 class="ch2x-h2">Guardians of the Glow</h3>
+      <p>Thirty-two legends are hiding in the lights. Capture one and it&rsquo;s yours to keep.</p>
+      <div class="ch2x-lumi">
+        <div class="ch2x-krampus"><h4 class="ch2x-h3">Krampus</h4><p>The lone Warden at the North Gate. The legend of Chapter 2.</p></div>
+        <div><h4 class="ch2x-h3">The rest of the cast</h4><p>More step out of the dark every day through Dec 6.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ch2x-foot">Follow the Lights. Save Christmas. Capture the Magic.</div>
+</section>

@@ -34,7 +34,17 @@
       <span class="mqx-char-chapter-sub">The night the lights went out. Read his chapter &rarr;</span>
     </a>
     {% endif %}
-    <div class="mqx-char-others">
+    {% if char_slug == "krampus" %}
+    {# Chapter 2 — The Wrong List (Dan, Dec 2, 2026): Krampus's
+       chapter lives on its own page (/chapter-2); his character
+       page carries only this one link card to it, mirroring
+       Santa's Chapter 1 card above. #}
+    <a class="mqx-char-chapter" href="/chapter-2">
+      <span class="mqx-char-chapter-title">Chapter 2: The Wrong List</span>
+      <span class="mqx-char-chapter-sub">The List never lied. Until now. Read his chapter &rarr;</span>
+    </a>
+    {% endif %}
+<div class="mqx-char-others">
       <p class="mqx-eyebrow">More of the cast</p>
       <div class="mqx-char-chips">
         {% for o in others %}<a href="/characters/{{ o.slug }}">{{ o.name }}</a>{% endfor %}

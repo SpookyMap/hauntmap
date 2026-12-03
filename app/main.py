@@ -20249,6 +20249,32 @@ async def merryquest_chapter1(request: Request):
     })
 
 
+# Chapter 2 trailer (Dan, Dec 2, 2026): the same env-gated pattern
+# as Chapter 1 — the Chapter 2 page's trailer button points at the
+# public trailer, whose post-credits Easter egg is the Chapter 2
+# payoff. Empty — the default — renders an outlined "Trailer
+# premieres soon" placeholder with no link, so the page never
+# carries a dead link. THE SWAP: set the CHAPTER2_TRAILER_URL env
+# var and the button becomes a live "Watch the Trailer" link with
+# no code or template change.
+CHAPTER2_TRAILER_URL = os.environ.get("CHAPTER2_TRAILER_URL", "").strip()
+
+
+@app.get("/chapter-2")
+async def merryquest_chapter2(request: Request):
+    # Chapter 2 — The Wrong List (Dan, Dec 2, 2026): a standalone
+    # page mirroring /chapter-1. NOT on the homepage (Dan: keep the
+    # chapter off the main page); Krampus's character page links
+    # here with a single "Chapter 2: The Wrong List" card. The page
+    # carries a short storyline TEASER only — not the full story
+    # (Dan, Dec 2: "Not the full story").
+    if _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(request, "chapter2_merryquest.html", {
+        "chapter2_trailer_url": CHAPTER2_TRAILER_URL,
+    })
+
+
 @app.get("/characters/{slug}")
 async def merryquest_character(request: Request, slug: str):
     if _brand_of(request) != "merryquest" or slug not in _QUEST_PUBLIC_SLUGS:

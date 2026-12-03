@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Chapter 2: The Wrong List - Aurora Bitfrost{% endblock %}
+{% block content %}
+{# Chapter 2 — The Wrong List (Dan, Dec 2, 2026): a standalone
+   page at /chapter-2 (route in app/main.py) mirroring the
+   Chapter 1 page. The page body is
+   templates/_chapter2_section.html; the .ch2x-page wrapper is
+   what the placement rule in merryquest-rail.css keys on.
+   Nothing of Chapter 2 sits on the homepage, and Krampus's
+   character page links here with a single card. The page
+   carries a short storyline TEASER only — not the full story
+   (Dan, Dec 2: "Not the full story"). #}
+<div class="mqx-wrap ch2x-page">
+  {% include "_chapter2_section.html" %}
+</div>
+{% endblock %}

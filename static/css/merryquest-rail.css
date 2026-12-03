@@ -2617,3 +2617,153 @@ body.brand-merryquest .vt-frame-note {
     padding-left: 12px; padding-right: 12px; box-sizing: border-box;
   }
 }
+/* ---------- Chapter 2 · The Wrong List (Dan, Dec 2, 2026) ----------
+   The Chapter 2 page mirrors the Chapter 1 page's structure and
+   rules with every class scoped under .ch2x and its own palette:
+   where Chapter 1 runs metallic evergreen, Chapter 2 runs a
+   metallic obsidian — deep blue-black foil with an ice kiss
+   top-center and an ember warmth top-right, keyed to Dan's
+   Krampus art (armored Krampus, burning chains, the Bifröst
+   bridge under an aurora sky). The scheme is dark-only, the same
+   end state Chapter 1 shipped in. Placement: the standalone
+   /chapter-2 page only (the chapter stays off the main page, and
+   Krampus's character page links to it with the shared
+   .mqx-char-chapter card instead of embedding it) — the section
+   runs full-bleed so its scheme carries the page body inside the
+   site chrome. */
+.ch2x-page > .mqx-chapter2.ch2x {
+  width: 100vw; margin: 0 calc(50% - 50vw); padding: 0;
+}
+.ch2x {
+  --ch2x-bg:#0a1122; --ch2x-surface:#16223f; --ch2x-text:#eef3ff; --ch2x-muted:#a9b8d9; --ch2x-border:#2a3a63;
+  --ch2x-gold:#f5c451; --ch2x-ice:#8fd0ff; --ch2x-ember:#ff8a50; --ch2x-btn-bg:#f5c451; --ch2x-btn-text:#1a1200;
+  --ch2x-glow1:rgba(143,208,255,.20); --ch2x-glow2:rgba(255,138,80,.14); --ch2x-bulb:#8fd0ff;
+  --ch2x-bulb-lit:#f5c451; --ch2x-bulb-rim:rgba(169,184,217,.30);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(143,208,255,.10), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 78% 6%, rgba(255,138,80,.08), transparent 70%),
+    repeating-linear-gradient(160deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #1c2748 0%, #131e3a 30%, #0a1122 55%, #060b16 80%, #03060c 100%);
+  color: var(--ch2x-text);
+  font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+  position: relative;
+}
+.ch2x *, .ch2x *::before, .ch2x *::after { box-sizing: border-box; }
+.ch2x .ch2x-h1, .ch2x .ch2x-h2, .ch2x .ch2x-h3 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.1; margin: 0;
+  /* Explicitly restated, at .ch2x .ch2x-* specificity, for the
+     same reason as .ch1x: the site's global heading rules would
+     otherwise leak into this page's headings. */
+  color: var(--ch2x-text); font-weight: 700;
+  text-transform: none; text-shadow: none; letter-spacing: normal;
+}
+/* Krampus gate flair (Dan, Dec 2, 2026): Dan's armored-Krampus
+   artwork (static/img/chapter2-krampus-gate.webp) faded behind
+   the Chapter 2 content, treated exactly as Chapter 1's Santa
+   layer — the asset carries a baked alpha melt across its lower
+   third and a CSS mask repeats the melt; the layer is pinned to
+   the top of the section so it scrolls away naturally and never
+   sits under the lower text; content rides above it (z-index)
+   and pointer events pass through. */
+.ch2x::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0;
+  height: min(894px, 118vw); z-index: 0; pointer-events: none;
+  background: url("/static/img/chapter2-krampus-gate.webp?v=1") center top / cover no-repeat;
+  opacity: .5;
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+}
+.ch2x > * { position: relative; z-index: 1; }
+@media (max-width: 640px) {
+  .ch2x::before { height: 620px; opacity: .46; }
+}
+.ch2x-hero {
+  padding: 72px 24px 96px; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--ch2x-glow1), transparent 70%),
+              radial-gradient(ellipse 60% 50% at 80% 10%, var(--ch2x-glow2), transparent 70%);
+}
+.ch2x-kicker { color: var(--ch2x-ice); font-weight: 600; margin: 0 0 14px; letter-spacing: .02em; }
+.ch2x .ch2x-h1 { font-size: clamp(3rem, 13vw, 6.5rem); font-weight: 700; letter-spacing: -.02em; }
+.ch2x-tag {
+  font-family: "Iowan Old Style", Georgia, serif; font-style: italic;
+  font-size: 1.35rem; color: var(--ch2x-gold); margin: 14px 0 0;
+}
+/* The lights row, adapted for Chapter 2 (not copied from
+   Chapter 1's wake-and-blackout): the row sits dark and cold —
+   the blackout — and ONE bulb, the last, comes back on in gold
+   and stays lit: a single porch light returning, the closing
+   beat of his chapter. */
+.ch2x-lights { display: flex; justify-content: center; gap: clamp(10px, 3vw, 22px); margin: 44px auto 0; max-width: 560px; }
+.ch2x-lights i {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--ch2x-bulb);
+  opacity: .14; box-shadow: 0 0 0 1px var(--ch2x-bulb-rim);
+}
+.ch2x-lights i:last-child {
+  background: var(--ch2x-bulb); opacity: .14; box-shadow: 0 0 0 1px var(--ch2x-bulb-rim);
+  animation: ch2x-lastlight 4.8s ease-in-out 1.1s forwards;
+}
+@keyframes ch2x-lastlight {
+  0%, 55% { opacity: .14; background: var(--ch2x-bulb); box-shadow: 0 0 0 1px var(--ch2x-bulb-rim); }
+  72% { opacity: .55; background: var(--ch2x-bulb-lit); box-shadow: 0 0 10px 2px var(--ch2x-bulb-lit); }
+  84% { opacity: .3; background: var(--ch2x-bulb-lit); box-shadow: 0 0 5px 1px var(--ch2x-bulb-lit); }
+  100% { opacity: 1; background: var(--ch2x-bulb-lit); box-shadow: 0 0 14px 3px var(--ch2x-bulb-lit); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch2x-lights i:last-child {
+    animation: none; opacity: 1; background: var(--ch2x-bulb-lit);
+    box-shadow: 0 0 12px 2px var(--ch2x-bulb-lit);
+  }
+}
+.ch2x-main { max-width: 680px; margin: 0 auto; padding: 0 24px 72px; }
+.ch2x-story p { margin: 0 0 1.15em; }
+.ch2x-story .ch2x-lead { font-size: 1.13rem; line-height: 1.6; }
+.ch2x-story .ch2x-pull {
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 1.25rem; line-height: 1.45;
+  border-left: 3px solid var(--ch2x-gold); padding-left: 18px; margin: 1.6em 0;
+}
+.ch2x-story .ch2x-nudge { font-size: .92rem; color: var(--ch2x-muted); margin: 0 0 1.15em; }
+.ch2x-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
+.ch2x-btn {
+  display: inline-block; padding: 14px 26px; border-radius: 999px;
+  font-weight: 700; text-decoration: none; font-size: 1rem;
+}
+.ch2x-btn-primary { background: var(--ch2x-btn-bg); color: var(--ch2x-btn-text); }
+.ch2x-btn-ghost { border: 1.5px solid var(--ch2x-border); color: var(--ch2x-muted); }
+.ch2x-btn:focus-visible { outline: 3px solid var(--ch2x-ice); outline-offset: 3px; }
+.ch2x-sec { margin-top: 64px; }
+.ch2x .ch2x-h2 { font-size: clamp(1.7rem, 6vw, 2.3rem); margin-bottom: 20px; }
+.ch2x-steps { list-style: none; padding: 0; margin: 0; }
+.ch2x-steps li {
+  display: grid; grid-template-columns: 44px 1fr; gap: 6px 14px;
+  padding: 18px 0; border-top: 1px solid var(--ch2x-border);
+}
+.ch2x-steps li:last-child { border-bottom: 1px solid var(--ch2x-border); }
+.ch2x-steps b.ch2x-n {
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 2rem;
+  color: var(--ch2x-gold); line-height: 1;
+}
+.ch2x-steps strong { display: block; }
+.ch2x-steps span { color: var(--ch2x-muted); }
+.ch2x-note { margin: 16px 0 0; color: var(--ch2x-muted); }
+.ch2x-nights { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.ch2x-nights li {
+  background: var(--ch2x-surface); border: 1px solid var(--ch2x-border);
+  border-radius: 12px; padding: 10px 16px;
+}
+.ch2x-nights li.ch2x-big { border-color: var(--ch2x-gold); color: var(--ch2x-gold); font-weight: 600; }
+.ch2x-lumi { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ch2x-lumi > div {
+  border-radius: 16px; padding: 22px;
+  background: var(--ch2x-surface); border: 1px solid var(--ch2x-border);
+}
+.ch2x-h3 { font-size: 1.5rem; margin: 0 0 4px; }
+.ch2x-lumi p { margin: 0; color: var(--ch2x-muted); }
+.ch2x-lumi .ch2x-krampus .ch2x-h3 { color: var(--ch2x-gold); }
+@media (max-width: 520px) { .ch2x-lumi { grid-template-columns: 1fr; } }
+.ch2x-foot {
+  text-align: center; padding: 40px 24px 56px;
+  font-family: "Iowan Old Style", Georgia, serif; font-size: 1.25rem;
+  color: var(--ch2x-gold); border-top: 1px solid var(--ch2x-border);
+}
