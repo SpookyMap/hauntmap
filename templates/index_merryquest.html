@@ -84,6 +84,24 @@
     <a class="top100-btn" href="/leaderboard/top-100"><span class="vt-ic">&#x1F3C6;</span><span class="vt-label"><span class="vt-l1">Top 100</span> <span class="vt-l2">Nationwide</span></span></a>
   </div>
 
+  {# December Family Fun (Dan, Dec 3, 2026): a family rail seated
+     directly above Trending in the same seat — same section shell,
+     same mosaic head, same shared display_card grid at the same
+     card size. The pool is December's family content only (family
+     events from the Christmas board set + family-rated Christmas
+     displays), most-viewed first; see _family_fun_home in main.py. #}
+  {% if family_fun %}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Family</p>
+      <h2 class="mqx-h2">December Family Fun</h2>
+    </div>
+    <div class="dgrid dgrid-padded mqx-trending-row">
+      {% for p in family_fun %}{{ display_card(p, views_all=true) }}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   {# Trending Displays moved ABOVE Build My Tour (Dan, 2026-11-29):
      the section below is the same Trending block, relocated whole;
      the Build My Tour block itself is untouched. #}

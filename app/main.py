@@ -3780,6 +3780,47 @@ def _trending(category: str | None = None,
     return [dict(d) for d in _ttl_cached(key, build)]
 
 
+def _family_fun_home() -> list[dict]:
+    """Homepage "December Family Fun" rail (MerryQuest only, Dan,
+    Dec 3, 2026): December's family content, most-viewed first, 5
+    cards — Trending's rendered count, so the shared flex row gives
+    both rails identical card boxes (the row divides its width by
+    card count) — ranked with the Trending strip's key (-views,
+    -votes, id)
+    over a family pool assembled ONLY from classifications the
+    codebase already keeps. Events ride the /events board's own
+    family signals — the stored "Family Event" type, or the computed
+    Fall-Family-Fun membership whose chip reads "Family Fun" on this
+    brand — inside the board's Christmas set (_is_christmas_event /
+    _is_dark_christmas, the build_mq pool). Displays ride the stored
+    scare_level: its "family" value is the feed scare filter's
+    family-appropriateness rating for pins. No new classifier is
+    invented for either half. TTL-cached like _trending; callers get
+    copies. Unlike Trending there is no media or views>0 gate: the
+    pool is the classification, and zero-view family entries sink to
+    the bottom of the ranking instead of emptying the rail."""
+    def build():
+        with get_conn(DB_PATH) as conn:
+            events = [row_to_dict(r) for r in conn.execute(
+                "SELECT * FROM entries WHERE hidden = 0 "
+                "AND category = 'events'").fetchall()]
+            displays = [row_to_dict(r) for r in conn.execute(
+                "SELECT * FROM entries WHERE hidden = 0 "
+                "AND category = 'christmas' "
+                "AND scare_level = 'family'").fetchall()]
+        pool = [d for d in events
+                if (_is_christmas_event(d) or _is_dark_christmas(d))
+                and (d.get("ev_type") == "Family Event"
+                     or _is_fall_family_fun(d))]
+        pool += displays
+        views = _views_by_id()
+        for d in pool:
+            d["_views"] = views.get(d["id"], 0)
+        pool.sort(key=lambda d: (-d["_views"], -(d["votes"] or 0), d["id"]))
+        return pool[:5]
+    return [dict(d) for d in _ttl_cached("familyfun:mq", build)]
+
+
 def _category_counts() -> dict:
     """Visible-entry count per category ({category: n}). TTL-cached +
     background-refreshed (fortification pass 2): /restaurhaunts and
@@ -4156,6 +4197,11 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
         trending = _trending(
             "christmas" if rail_category == "christmas" else None,
             exclude_christmas=_brand_of(request) == "haunt")
+        # December Family Fun rail (Dan, Dec 3, 2026): rendered only
+        # by the MerryQuest homepage template, so the pool is built
+        # only on that brand — the HauntMap host is untouched.
+        family_fun = _family_fun_home() \
+            if _brand_of(request) == "merryquest" else []
         # Near-you towns now come from the Item 1 resolution (geo-aware
         # when Cloudflare headers are present, biggest-site-wide when
         # not) computed above; the counts are the same live halloween
@@ -4354,7 +4400,8 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          # Fall Events Batch 1 set featured directly under the
          # Pop Haunt Culture block (see FALL_EVENTS_HOME_IDS).
          "fall_events_home": fall_events_home,
-         "trending": trending, "near_towns": near_towns,
+         "trending": trending, "family_fun": family_fun,
+         "near_towns": near_towns,
          "home_top10": home_top10,
          "top10_menu": top10_menu,
          "near_heading": resolved_area["heading"],
