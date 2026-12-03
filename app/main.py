@@ -8928,12 +8928,20 @@ def detail(request: Request, entry_id: int):
     # every event card on the MerryQuest board (the cards link here).
     # Event-links fix (Dan, Dec 3, 2026): events are exempt from this
     # gate, so an event's detail opens on every brand whose /events
-    # board lists it — MerryQuest lists them all; the HauntMap gate
+    # board lists it (the Christmas-only board gate below applies
+    # _event_brand_visible to events directly); the HauntMap gate
     # below still mirrors its board (bright Christmas events 404
     # there, as they do not list there).
     if _brand_of(request) == "merryquest" \
             and entry.get("category") not in ("christmas", "events") \
             and not _is_dark_christmas(entry):
+        raise HTTPException(404, "Entry not found.")
+    # Event detail follows the board exactly (reconciled with the
+    # Christmas-only board, Dan, Dec 3, 2026): a non-Christmas event
+    # no longer lists on MerryQuest, so its detail 404s there too.
+    # On HauntMap this restates the transfer gate below for events.
+    if entry.get("category") == "events" \
+            and not _event_brand_visible(entry, _brand_of(request)):
         raise HTTPException(404, "Entry not found.")
     # Christmas transfer (Dan, Nov 26, 2026): the mirror on HauntMap —
     # Christmas pins and Christmas events 404 here; they live on
