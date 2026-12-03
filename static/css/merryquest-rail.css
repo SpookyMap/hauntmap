@@ -2079,6 +2079,146 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-thumb {
 }
 body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { background: #1b0f33; }
 
+/* ---------- New on the Map: compact top band + ONE down-scroll
+   window (Dan, Dec 2, 2026, evening — SUPERSEDES the Dec 2 wide
+   horizontal band above) ----------
+   Dan, on the shipped v3 band: "This whole block had to be
+   much smaller and cleaner" / "The news on the map has to
+   [stretch] across the top" / "Not sideways" / "Make it clean
+   like all the other blocks on the site above and below, tight
+   and clean." His screenshot showed v3's 424px cards and 128px
+   thumbs overflowing the seat, the right column clipped
+   off-screen. So the block is rebuilt at the density of the
+   blocks around it (the Crypt rail's rows, the Trending
+   cards):
+   - HEADER BAND across the ENTIRE TOP: Pip's badge, "New on
+     the Map" and the "Fresh from the North Pole" tagline in
+     one row spanning the block's full width (v3 kept the
+     header in a 248px left cell).
+   - ONE window under it scrolling DOWN only: fixed height,
+     overflow-y auto, overflow-x hidden — no sideways strips,
+     nothing clipped. Sticky group headers inside the window,
+     groups in the Crypt order (the feed order is unchanged).
+   - COMPACT ROWS: 64px thumbs (56px on phone), a title
+     clamped to two lines and ONE meta line ("Town, ST · new
+     <noun>", single-line ellipsis; announcement bodies clamp
+     to two lines), tight padding and gaps.
+   - TWO columns inside the window on desktop (>=1000px),
+     ONE column on phone.
+   - The footer returns to a full-width bottom bar.
+   Sizing through the piprow seat's 0.8 zoom: 64px thumbs
+   render ~51px, titles 1.06rem render ~13.6px, meta 0.92rem
+   renders ~11.8px — the Crypt rail's rendered density.
+   Scoped to the MQ rail in the piprow seat, this MQ-only
+   stylesheet; the HauntMap What's New rail is untouched. */
+.mqx-piprow .mqx-newmap {
+  flex-direction: column; align-items: stretch;
+  width: auto; justify-self: stretch; min-height: 0;
+}
+/* Header band: one row across the whole top of the block. */
+.mqx-piprow .mqx-newmap .wn-rail-head {
+  flex: 0 0 auto; flex-direction: row; align-items: center;
+  justify-content: flex-start; text-align: left;
+  gap: 0.65rem; padding: 0.5rem 0.85rem;
+  border-bottom: 1px solid var(--mq-line); border-right: 0;
+  background: linear-gradient(90deg, rgba(255, 200, 44, 0.10), rgba(255, 255, 255, 0.02));
+}
+.mqx-piprow .mqx-newmap .wn-rail-badge {
+  width: 40px; height: 40px; margin: 0; flex: 0 0 auto;
+  border-radius: 50%; object-fit: cover;
+}
+.mqx-piprow .mqx-newmap .wn-rail-title {
+  font-size: 1.25rem; line-height: 1.1; white-space: nowrap;
+}
+.mqx-piprow .mqx-newmap .wn-rail-tagline {
+  margin-left: auto; text-align: right;
+  font-size: 0.72rem; white-space: nowrap;
+}
+/* The ONE window: down only, fixed height, nothing sideways. */
+.mqx-piprow .mqx-newmap .wn-rail-scroll {
+  flex: 0 0 auto; display: block;
+  height: 460px; max-height: 460px; min-height: 0; min-width: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: 0 0.7rem 0.6rem;
+  scrollbar-width: thin; scrollbar-color: #ffc82c #1b0f33;
+}
+/* Sticky group headers inside the window, spanning its full
+   width over the window's side padding, on an opaque panel
+   in the MQ palette so rows slide under them. */
+.mqx-piprow .mqx-newmap .wn-rail-group {
+  position: sticky; top: 0; z-index: 1;
+  margin: 0 -0.7rem; padding: 0.5rem 0.7rem 0.35rem;
+  background: #170b31; font-size: 0.98rem;
+}
+/* Compact rows, one column by default (phone); the desktop
+   two-column grid is in the >=1000px block below. */
+.mqx-piprow .mqx-newmap .wn-mini-list {
+  display: block; overflow: visible; padding-bottom: 0.35rem;
+}
+.mqx-piprow .mqx-newmap .wn-mini-list > li { min-width: 0; }
+.mqx-piprow .mqx-newmap .wn-mini {
+  width: 100%; height: 100%; box-sizing: border-box;
+  align-items: center;
+  padding: 0.4rem 0.5rem; gap: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.mqx-piprow .mqx-newmap .wn-mini-thumb {
+  width: 64px; height: 64px; border-radius: 8px;
+}
+.mqx-piprow .mqx-newmap .wn-mini-emoji { width: 64px; font-size: 1.6rem; }
+.mqx-piprow .mqx-newmap .wn-mini-main { flex: 1 1 auto; min-width: 0; }
+.mqx-piprow .mqx-newmap .wn-mini-main strong {
+  font-size: 1.06rem; line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.mqx-piprow .mqx-newmap .wn-mini-body {
+  font-size: 0.92rem; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
+}
+.mqx-piprow .mqx-newmap .wn-mini-announce .wn-mini-body {
+  white-space: normal; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+/* Footer: full-width bottom bar under the window. */
+.mqx-piprow .mqx-newmap .wn-rail-all {
+  flex: 0 0 auto; display: block; text-align: center;
+  padding: 0.5rem 0.7rem; font-size: 0.92rem;
+  border-top: 1px solid var(--mq-line); border-left: 0;
+}
+@media (min-width: 1000px) {
+  /* Two columns going down inside the one window. */
+  .mqx-piprow .mqx-newmap .wn-mini-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 0.6rem;
+  }
+  .mqx-piprow .mqx-newmap .wn-mini-list > li { flex: none; }
+}
+@media (max-width: 999px) {
+  .mqx-piprow .mqx-newmap .wn-rail-scroll { height: 400px; max-height: 400px; }
+  .mqx-piprow .mqx-newmap .wn-mini { padding: 0.4rem 0.45rem; gap: 0.55rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-thumb { width: 56px; height: 56px; border-radius: 8px; }
+  .mqx-piprow .mqx-newmap .wn-mini-emoji { width: 56px; font-size: 1.45rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-main strong { font-size: 0.98rem; }
+  .mqx-piprow .mqx-newmap .wn-mini-body { font-size: 0.85rem; }
+}
+@media (max-width: 760px) {
+  /* Phone band wraps to two lines: badge + title on the first,
+     the tagline on its own line under them — at 390px the
+     one-line row is ~50px too wide and the rail's
+     overflow:hidden clipped the tagline's tail. */
+  .mqx-piprow .mqx-newmap .wn-rail-head {
+    flex-wrap: wrap; gap: 0.15rem 0.5rem; padding: 0.5rem 0.65rem;
+  }
+  .mqx-piprow .mqx-newmap .wn-rail-badge { width: 34px; height: 34px; }
+  .mqx-piprow .mqx-newmap .wn-rail-title { font-size: 1.08rem; }
+  .mqx-piprow .mqx-newmap .wn-rail-tagline {
+    flex: 1 1 100%; margin-left: 0; text-align: right; font-size: 0.6rem;
+  }
+}
+
 /* ---------- Meet Pip + rail row (Dan, Nov 26, later) ----------
    Dan: "the new on the map block goes down by the pip intro
    block" — then, on seeing it seated right: "Left side of pip
