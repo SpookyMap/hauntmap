@@ -18,7 +18,7 @@
    "Watch the Trailer" link only when chapter1_trailer_url is set
    (CHAPTER1_TRAILER_URL env var in app/main.py — the single swap
    point); until the public YouTube premiere exists it renders as
-   Dan's "Trailer premieres Dec 2" ghost placeholder, no href. #}
+   Dan's "Trailer premieres Dec 3" ghost placeholder, no href. #}
 <section class="mqx-chapter1 ch1x">
   <div class="ch1x-hero">
     <p class="ch1x-kicker">Chapter 1</p>
@@ -29,7 +29,7 @@
 
   <div class="ch1x-main">
     <article class="ch1x-story">
-      <p class="ch1x-lead">Chapter 1 goes live December 2. Watch the two-minute trailer and pip the Star will send you to a real Christmas display in your town. Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it’s yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
+      <p class="ch1x-lead">Chapter 1 is live. The trailer premieres December 3. Watch the two-minute trailer and pip the Star will send you to a real Christmas display in your town. Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it’s yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
       <p>On Christmas Eve, the Static Night rose and the grid failed from horizon to horizon. The Glow, the light that connects every window, rooftop and Christmas tree, lost its magical glow. Santa's sleigh disappeared into the night's sky and descended into darkness.</p>
       <p class="ch1x-scatter">Santa needs your help. Follow The Lights - They will lead you to The Guardians of the Glow hidden in your town.</p>
       <p>Every Christmas display still burning in the real world is a light the blackout could not take. Hidden inside them are The Luminaries, The Guardians of The Glow, your legends of the season. Santa is out there. So are the others. They're on your street, in your town, behind real lights you can visit. Capture them all.</p>
@@ -37,7 +37,7 @@
       <p class="ch1x-pull">The story doesn't end at home. Watch the two-minute trailer, and it sends you to a real display in your town.</p>
       <div class="ch1x-cta">
         {% if quest_enabled %}<a class="ch1x-btn ch1x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch1x-btn ch1x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
-        {% if chapter1_trailer_url %}<a class="ch1x-btn ch1x-btn-ghost" href="{{ chapter1_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch1x-btn ch1x-btn-ghost" role="note">Trailer premieres Dec 2</span>{% endif %}
+        {% if chapter1_trailer_url %}<a class="ch1x-btn ch1x-btn-ghost" href="{{ chapter1_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch1x-btn ch1x-btn-ghost" role="note">Trailer premieres Dec 3</span>{% endif %}
       </div>
     </article>
 
