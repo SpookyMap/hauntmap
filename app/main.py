@@ -4330,6 +4330,7 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          "state": state, "region": region, "voted": voted,
          "cat": cat, "cat_labels": CAT_LABELS, "cat_emoji": CAT_EMOJI,
          "cd_launch": _countdown_parts(2026, 11, 25),
+         "next_reveal_label": _today_et().strftime("%B ") + str(_today_et().day),
          "cd_santa": _countdown_parts(2026, 12, 1),
          "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
          "cotd": _quest_cotd() if _brand_of(request) == "merryquest" else None,
