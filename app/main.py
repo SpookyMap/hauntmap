@@ -444,6 +444,20 @@ def _brand_visible(entry, brand: str) -> bool:
         or _is_dark_christmas(entry)
 
 
+def _event_brand_visible(entry, brand: str) -> bool:
+    """Event predicate mirroring the /events board exactly (event-links
+    fix, Dan, Dec 3, 2026; reconciled with the Christmas-only board
+    shipped the same day): the board lists Christmas-classified events
+    ONLY on MerryQuest (dark Christmas included), and on HauntMap
+    everything except bright Christmas events (dark-Christmas events
+    are dual-brand). An event's detail page — and the rails on it —
+    follow the board: if it lists, it opens.
+    Pins keep using _brand_visible; this governs 'events' rows only."""
+    if brand == "merryquest":
+        return _is_christmas_event(entry) or _is_dark_christmas(entry)
+    return not _is_christmas_event(entry) or _is_dark_christmas(entry)
+
+
 _orig_template_response = templates.TemplateResponse
 
 
@@ -2791,7 +2805,12 @@ def detail_chain(entry: dict, brand: str = "") -> dict:
     dual-brand pin's rails must not link to pages the brand 404s)."""
     peers = category_peers(entry)
     if brand:
-        peers = [p for p in peers if _brand_visible(p, brand)]
+        if entry.get("category") == "events":
+            # Event rails follow the /events board (Dec 3, 2026):
+            # every peer event that lists on this brand may link.
+            peers = [p for p in peers if _event_brand_visible(p, brand)]
+        else:
+            peers = [p for p in peers if _brand_visible(p, brand)]
     # Item 7: every peer carries its all-time view count (_views) so the
     # pin-card rails (More videos near here / More near here / More like
     # this / town rail) can show counts on video cards. One grouped
@@ -8855,10 +8874,18 @@ def api_explore(request: Request, from_id: int, exclude: str = ""):
         if tok.isdigit():
             seen.add(int(tok))
     _explore_brand = _brand_of(request)
-    peers = [p for p in category_peers(entry)
-             if p["id"] not in seen
-             and p.get("lat") is not None and p.get("lng") is not None
-             and _brand_visible(p, _explore_brand)]
+    if entry.get("category") == "events":
+        # Event explore rails follow the /events board (Dec 3, 2026),
+        # same predicate as the event detail chains.
+        peers = [p for p in category_peers(entry)
+                 if p["id"] not in seen
+                 and p.get("lat") is not None and p.get("lng") is not None
+                 and _event_brand_visible(p, _explore_brand)]
+    else:
+        peers = [p for p in category_peers(entry)
+                 if p["id"] not in seen
+                 and p.get("lat") is not None and p.get("lng") is not None
+                 and _brand_visible(p, _explore_brand)]
     for p in peers:
         p["distance"] = haversine_miles(entry["lat"], entry["lng"],
                                         p["lat"], p["lng"])
@@ -8896,13 +8923,17 @@ def detail(request: Request, entry_id: int):
     # Christmas pins exist — every other category's detail page 404s,
     # so Halloween pins (and their chains/rails) never render there.
     # Dark Christmas carve-out (Nov 26, 2026): a dark-Christmas pin
-    # is dual-brand and renders here too. Event detail pages stay
-    # HauntMap-only on this brand for ALL events, dark included —
-    # MerryQuest carries events on its board, as before.
+    # is dual-brand and renders here too. Event detail pages were
+    # HauntMap-only on this brand under that rule — which dead-ended
+    # every event card on the MerryQuest board (the cards link here).
+    # Event-links fix (Dan, Dec 3, 2026): events are exempt from this
+    # gate, so an event's detail opens on every brand whose /events
+    # board lists it — MerryQuest lists them all; the HauntMap gate
+    # below still mirrors its board (bright Christmas events 404
+    # there, as they do not list there).
     if _brand_of(request) == "merryquest" \
-            and entry.get("category") != "christmas" \
-            and not (entry.get("category") != "events"
-                     and _is_dark_christmas(entry)):
+            and entry.get("category") not in ("christmas", "events") \
+            and not _is_dark_christmas(entry):
         raise HTTPException(404, "Entry not found.")
     # Christmas transfer (Dan, Nov 26, 2026): the mirror on HauntMap —
     # Christmas pins and Christmas events 404 here; they live on
@@ -9001,7 +9032,13 @@ def detail(request: Request, entry_id: int):
             continue
         # Dark Christmas carve-out (Nov 26, 2026): the town rail and
         # the collection count only carry pins this brand serves.
-        if not _brand_visible(p, _detail_brand):
+        # Event pages use the board predicate instead (Dec 3, 2026):
+        # their town rows are events, which the board scopes its own
+        # way (all of them on MerryQuest).
+        if entry.get("category") == "events":
+            if not _event_brand_visible(p, _detail_brand):
+                continue
+        elif not _brand_visible(p, _detail_brand):
             continue
         town_pin_ids.append(p["id"])
         if p["id"] != entry_id:
