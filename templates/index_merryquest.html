@@ -180,6 +180,13 @@
      block's full width/seat — see .mqx-dotd in merryquest-rail.css. #}
   {% with dotd_brand = 'merryquest' %}{% include "_display_of_day.html" %}{% endwith %}
 
+  {# Top 10 by State (Dan, Dec 3, 2026): seated directly under
+     Display of the Day, above Meet Pip — the visitor's own state's
+     Top 10 Christmas displays (home_top10/top10_menu from index(),
+     the same boards HauntMap's homepage block renders), Aurora
+     panel styling in _mq_top10_home.html + merryquest-rail.css. #}
+  {% include "_mq_top10_home.html" %}
+
   {# Meet Pip + New on the Map rail row (Dan, Nov 26, later;
      layout revised Dec 2, 2026): the rail sits UNDER the Meet
      Pip intro block — on laptop a wide horizontal band at the

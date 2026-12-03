@@ -1552,6 +1552,118 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
   .mqx-dotd-name{font-size:30px}
 }
 
+/* Top 10 by State — Aurora homepage panel (Dan, Dec 3, 2026): the
+   merryquest twin of HauntMap's .top10-home block, wearing the
+   Display of the Day panel seat (same breakout width, gold border
+   and glow) so the two stack as one column. Rows carry thumbnails;
+   the board is a scroll window holding all ten rows, refilled by
+   the /api/top10 swaps in _mq_top10_home.html. MQ-only: this
+   stylesheet never loads on HauntMap. */
+.mqx-top10{position:relative;left:50%;transform:translateX(-50%);
+  width:min(1100px,calc(100vw - 2rem));zoom:0.8;margin-top:32px;
+  padding:26px 30px;border-radius:22px;
+  background:
+    radial-gradient(560px 300px at 12% 0%, rgba(255, 200, 44, 0.10), transparent 65%),
+    linear-gradient(165deg, rgba(23, 18, 56, 0.96), rgba(9, 14, 10, 0.97));
+  border:1px solid rgba(230, 177, 109, 0.5);
+  box-shadow:0 0 24px rgba(64, 200, 255, 0.12)}
+.mqx-top10-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)}
+.mqx-top10-sub{color:var(--muted);margin:6px 0 14px}
+.mqx-top10-menu-wrap{position:relative;flex:0 0 auto}
+.mqx-top10-menu-btn{background:rgba(255,200,44,.08);border:1px solid rgba(255,200,44,.55);
+  color:#ffd968;font-weight:700;font-size:.85rem;padding:.42rem .8rem;
+  border-radius:999px;cursor:pointer}
+.mqx-top10-menu-btn:hover,.mqx-top10-menu-btn[aria-expanded="true"]{background:rgba(255,200,44,.16)}
+.mqx-top10-menu-caret{color:#ffc82c;font-size:.75rem}
+.mqx-top10-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:280px;
+  max-height:340px;overflow-y:auto;overscroll-behavior:contain;
+  background:#101812;border:1px solid rgba(230,177,109,.5);border-radius:14px;
+  padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);
+  scrollbar-width:thin;scrollbar-color:rgba(255,200,44,.45) transparent}
+.mqx-top10-menu::-webkit-scrollbar{width:8px}
+.mqx-top10-menu::-webkit-scrollbar-thumb{background:rgba(255,200,44,.45);border-radius:6px}
+.mqx-top10-menu::-webkit-scrollbar-track{background:transparent}
+.mqx-top10-menu-list{display:grid;gap:2px}
+.mqx-top10-menu-item,.mqx-top10-menu-all,.mqx-top10-menu-reset{
+  display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;
+  background:none;border:0;border-radius:9px;color:var(--ink);
+  font:inherit;font-size:.9rem;font-weight:600;padding:.45rem .6rem;cursor:pointer}
+.mqx-top10-menu-item:hover,.mqx-top10-menu-all:hover,.mqx-top10-menu-reset:hover{background:rgba(255,200,44,.10)}
+.mqx-top10-menu-item.is-active{background:rgba(255,200,44,.16)}
+.mqx-top10-menu-item-name{flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mqx-top10-menu-you{flex:0 0 auto;background:#ffc82c;color:#1a0f00;font-size:.68rem;
+  font-weight:800;padding:.12rem .5rem;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.04em}
+.mqx-top10-menu-count{flex:0 0 auto;color:var(--muted);font-size:.8rem;font-weight:700}
+.mqx-top10-menu-reset[hidden]{display:none}
+.mqx-top10-menu-reset{color:#ffd968;border-bottom:1px solid var(--mq-line);
+  border-radius:0;margin-bottom:4px}
+.mqx-top10-list{list-style:none;margin:0 0 .7rem;padding:0 .3rem 0 0;display:grid;
+  grid-template-columns:minmax(0,1fr);gap:.35rem;
+  max-height:20.5rem;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:rgba(255,200,44,.45) transparent}
+.mqx-top10-list li{min-width:0}
+.mqx-top10-list::-webkit-scrollbar{width:8px}
+.mqx-top10-list::-webkit-scrollbar-thumb{background:rgba(255,200,44,.45);border-radius:6px}
+.mqx-top10-list::-webkit-scrollbar-track{background:transparent}
+.mqx-top10-list a{display:flex;align-items:center;gap:.6rem;
+  color:var(--ink);text-decoration:none;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
+  border-radius:10px;padding:.45rem .6rem}
+.mqx-top10-list a:hover{border-color:rgba(255,200,44,.55)}
+.mqx-t10-thumb{width:64px;height:48px;object-fit:cover;border-radius:8px;
+  flex:0 0 auto;background:#0d1710}
+.mqx-t10-thumb--empty{display:flex;align-items:center;justify-content:center;font-size:22px}
+.mqx-t10-rank{font-weight:800;color:#ffc82c;flex:0 0 auto}
+.mqx-t10-title{font-weight:700;flex:1 1 auto;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mqx-t10-meta{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.mqx-top10-list .featured-badge{margin-top:0;flex:0 0 auto}
+.mqx-top10-more{font-weight:700;color:#ffd968}
+.mqx-top10-cta a{display:flex;align-items:center;gap:.7rem;
+  color:var(--ink);text-decoration:none;font-size:1.05rem}
+.mqx-top10-cta-emoji{font-size:30px}
+.mqx-top10-cta-sub{color:var(--muted);font-size:.88rem;font-weight:600}
+@media (max-width:760px){
+  .mqx-top10{width:calc(100vw - 12px);zoom:1;margin-top:30px;padding:18px}
+  .mqx-top10-menu-wrap{position:static}
+  .mqx-top10-menu{left:.6rem;right:.6rem;width:auto;max-height:46vh}
+}
+@media (max-width:520px){
+  .mqx-t10-thumb{width:52px;height:40px}
+  /* Phone: the nowrap town+views meta would squeeze the title to a
+     stub beside the thumbnail — wrap it to a second line, indented
+     under the title, so both stay fully readable. */
+  .mqx-top10-list a{flex-wrap:wrap}
+  .mqx-t10-meta{flex:1 1 100%;padding-left:calc(52px + .6rem + 18px + .6rem)}
+}
+
+/* Top 100 — Aurora smaller/cleaner pass (Dan, Dec 3, 2026): on this
+   brand the laptop step-up in style.css (120x92 thumbs, 1.3rem
+   titles, 1.15rem votes, 0.9rem row padding) is neutralized back to
+   the compact base sizes — the same sizes the shared display cards
+   render at — and the per-card "+ Tour" pill shrinks to match
+   (0.82rem/.34rem/.75rem base -> 0.72rem/.2rem/.55rem; the laptop
+   step-up had blown it up to 1.16rem/.55rem/1.1rem). The values
+   below equal the phone base, so phone rendering only changes in
+   the pill. Scoped to body.brand-merryquest .t100: HauntMap's
+   Top 100 keeps its step-up byte-identical. */
+body.brand-merryquest .t100 .leader-list{gap:.7rem}
+body.brand-merryquest .t100 .leader-list li a{padding:.6rem;gap:.8rem}
+body.brand-merryquest .t100 .leader-list img,
+body.brand-merryquest .t100 .leader-list video{width:84px;height:64px}
+body.brand-merryquest .t100 .leader-info{gap:.1rem}
+body.brand-merryquest .t100 .leader-info strong{font-size:.98rem;line-height:normal}
+body.brand-merryquest .t100 .leader-list .meta{font-size:.85rem;line-height:normal}
+body.brand-merryquest .t100 .leader-list .votes{font-size:inherit}
+body.brand-merryquest .t100 .leader-list .featured-badge{font-size:.72rem;padding:.15rem .55rem}
+body.brand-merryquest .t100 .leader-list .sample-badge{font-size:.72rem;padding:.15rem .55rem}
+body.brand-merryquest .t100 .states-cta a{font-size:1rem;line-height:normal;padding:.9rem 1rem}
+body.brand-merryquest .t100 .tour-add-btn{font-size:.72rem;padding:.2rem .55rem;margin-top:.3rem}
+
 /* Hero logo plaque (Dan's emblem, Nov 18) */
 .mqx-hero-logo{display:block;width:min(470px,88vw);height:auto;margin:0 auto 16px;
   border-radius:18px;border:1px solid rgba(230,177,109,.45);

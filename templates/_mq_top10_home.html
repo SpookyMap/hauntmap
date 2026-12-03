@@ -1,0 +1,214 @@
+{# Top 10 by State — Aurora Bitfrost homepage block (Dan, Dec 3,
+   2026): the merryquest twin of HauntMap's _top10_home.html, seated
+   directly under Display of the Day. Same data (home_top10 +
+   top10_menu, computed in index() — on this brand cat is already
+   coerced to christmas, so the boards are the Christmas state
+   boards), same visitor-state personalization from _visitor_geo,
+   same /api/top10 swap path, same saved-town (hm_town) adoption.
+   Aurora differences: thumbnail rows, "displays" wording, gold /
+   Cinzel-family panel styling in merryquest-rail.css (.mqx-top10*,
+   a stylesheet HauntMap never loads), and a 🎄 CTA fallback when
+   the visitor's state is unknown — a wrong state is never shown
+   as the visitor's, exactly like the HauntMap original. #}
+<section class="mqx-top10{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
+  {% if home_top10 %}
+  <p class="mqx-eyebrow">&#x2726; Top 10 by State</p>
+  <div class="mqx-top10-head">
+    <h2 class="mqx-h2 mqx-top10-title">&#x1F3C6; Top <span data-mq-top10-n>{{ home_top10.entries|length }}</span> in <span data-mq-top10-state>{{ home_top10.name }}</span></h2>
+    {% if top10_menu %}
+    <div class="mqx-top10-menu-wrap">
+      <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false">Top 10 by State <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
+      <div class="mqx-top10-menu" hidden role="menu" aria-label="Pick a state Top 10">
+        <button type="button" class="mqx-top10-menu-all" data-mq-top10-all role="menuitem"><span class="mqx-top10-menu-item-name">&#x1F30E; All States</span><span class="mqx-top10-menu-count">{{ top10_menu | sum(attribute='count') }}</span></button>
+        <button type="button" class="mqx-top10-menu-reset" data-mq-top10-reset hidden>&#x21A9; Your state &mdash; {{ home_top10.name }}</button>
+        <div class="mqx-top10-menu-list">
+        {% for s in top10_menu %}
+        <button type="button" class="mqx-top10-menu-item{% if s.code == home_top10.code %} is-home is-active{% endif %}" data-state="{{ s.code }}" role="menuitem"><span class="mqx-top10-menu-item-name">{{ s.name }}</span>{% if s.code == home_top10.code %}<span class="mqx-top10-menu-you">Your state</span>{% endif %}<span class="mqx-top10-menu-count">{{ s.count }}</span></button>
+        {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat]|lower }} displays in your state">The most-viewed {{ cat_labels[cat]|lower }} displays in your state</p>
+  <ol class="mqx-top10-list" data-mq-top10-list>
+    {% for e in home_top10.entries %}
+    <li>
+      <a href="/d/{{ e.id }}">
+        {% if e.thumb_card_url or e.thumb_url %}<img class="mqx-t10-thumb" src="{{ e.thumb_card_url or e.thumb_url }}" alt="" loading="lazy">{% else %}<span class="mqx-t10-thumb mqx-t10-thumb--empty" aria-hidden="true">&#x1F384;</span>{% endif %}
+        <span class="mqx-t10-rank">#{{ loop.index }}</span>
+        <span class="mqx-t10-title">{{ e.title }}</span>
+        {% if e.is_featured %}<span class="featured-badge">&#x2B50; Featured</span>{% endif %}
+        <span class="mqx-t10-meta">{{ e.town_label or e.town }} &middot; &#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  <a class="mqx-top10-more" data-mq-top10-more href="/leaderboard/states?cat={{ cat }}#state-{{ home_top10.code|lower }}">Let&rsquo;s see them all &rarr;</a>
+  <script>
+  (function () {
+    if (window.__mqTop10Menu) return;
+    window.__mqTop10Menu = true;
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+      });
+    }
+    function closeAll(except) {
+      document.querySelectorAll(".mqx-top10-menu").forEach(function (m) {
+        if (m !== except) m.hidden = true;
+      });
+      document.querySelectorAll(".mqx-top10-menu-btn").forEach(function (b) {
+        var wrap = b.closest(".mqx-top10-menu-wrap");
+        if (!except || !wrap || !wrap.contains(except)) {
+          b.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+    function load(sec, code) {
+      var cat = sec.getAttribute("data-cat") || "christmas";
+      var list = sec.querySelector("[data-mq-top10-list]");
+      if (!list) return;
+      list.style.opacity = "0.45";
+      fetch("/api/top10?state=" + encodeURIComponent(code) +
+            "&cat=" + encodeURIComponent(cat),
+            {headers: {"Accept": "application/json"}})
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          list.style.opacity = "";
+          if (!d || !d.ok) return;
+          var home = sec.getAttribute("data-home-state");
+          sec.querySelector("[data-mq-top10-n]").textContent = d.entries.length;
+          sec.querySelector("[data-mq-top10-state]").textContent = d.name;
+          var sub = sec.querySelector("[data-mq-top10-sub]");
+          sub.textContent = (d.code === home)
+            ? sub.getAttribute("data-own-sub")
+            : (d.code === "ALL")
+              ? ("The most-viewed " + (sec.getAttribute("data-cat-label") || "christmas") +
+                 " displays across all states")
+              : ("The most-viewed " + (sec.getAttribute("data-cat-label") || "christmas") +
+                 " displays in " + d.name);
+          list.innerHTML = d.entries.map(function (e, i) {
+            return '<li><a href="/d/' + e.id + '">' +
+              (e.thumb
+                ? '<img class="mqx-t10-thumb" src="' + esc(e.thumb) + '" alt="" loading="lazy">'
+                : '<span class="mqx-t10-thumb mqx-t10-thumb--empty" aria-hidden="true">🎄</span>') +
+              '<span class="mqx-t10-rank">#' + (i + 1) + "</span>" +
+              '<span class="mqx-t10-title">' + esc(e.title) + "</span>" +
+              (e.featured ? '<span class="featured-badge">⭐ Featured</span>' : "") +
+              '<span class="mqx-t10-meta">' + esc(e.town) +
+              " &middot; 👁️ " + e.views +
+              " view" + (e.views === 1 ? "" : "s") + "</span></a></li>";
+          }).join("");
+          var more = sec.querySelector("[data-mq-top10-more]");
+          more.setAttribute("href", d.board_url);
+          sec.querySelectorAll("[data-mq-top10-reset]").forEach(function (reset) {
+            reset.hidden = (d.code === home);
+          });
+          sec.querySelectorAll(".mqx-top10-menu-item").forEach(function (it) {
+            it.classList.toggle("is-active",
+              it.getAttribute("data-state") === d.code);
+          });
+          sec.querySelectorAll("[data-mq-top10-all]").forEach(function (allBtn) {
+            allBtn.classList.toggle("is-active", d.code === "ALL");
+          });
+        })
+        .catch(function () { list.style.opacity = ""; });
+    }
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target.closest(".mqx-top10-menu-btn");
+      if (btn) {
+        var menu = btn.closest(".mqx-top10-menu-wrap").querySelector(".mqx-top10-menu");
+        var opening = menu.hidden;
+        closeAll(menu);
+        menu.hidden = !opening;
+        btn.setAttribute("aria-expanded", String(opening));
+        return;
+      }
+      var all = ev.target.closest("[data-mq-top10-all]");
+      if (all) {
+        load(all.closest("[data-mq-top10-block]"), "ALL");
+        closeAll(null);
+        return;
+      }
+      var reset = ev.target.closest("[data-mq-top10-reset]");
+      if (reset) {
+        var rsec = reset.closest("[data-mq-top10-block]");
+        load(rsec, rsec.getAttribute("data-home-state"));
+        closeAll(null);
+        return;
+      }
+      var item = ev.target.closest(".mqx-top10-menu-item");
+      if (item) {
+        load(item.closest("[data-mq-top10-block]"),
+             item.getAttribute("data-state"));
+        closeAll(null);
+        return;
+      }
+      if (!ev.target.closest(".mqx-top10-menu-wrap")) closeAll(null);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeAll(null);
+    });
+    /* Saved-town adoption, mirrored from the HauntMap block: when the
+       visitor's declared home town (hm_town, the signal Near You and
+       the Auto Tour buttons already trust) parses to a state that has
+       a board here and differs from the server-rendered IP-geo state,
+       that state becomes this section's home state and loads through
+       the same load() path as a manual pick. */
+    function adoptTownState(sec) {
+      var town = "";
+      try { town = (localStorage.getItem("hm_town") || "").trim(); }
+      catch (e) {}
+      if (!town) return;
+      var tail = town.split(",").pop().trim()
+        .replace(/\s+\d{5}(-\d{4})?$/, "").trim();
+      if (!tail) return;
+      var byCode = {}, byName = {};
+      sec.querySelectorAll(".mqx-top10-menu-item").forEach(function (it) {
+        var c = it.getAttribute("data-state");
+        var n = it.querySelector(".mqx-top10-menu-item-name")
+          .textContent.trim();
+        byCode[c] = n;
+        byName[n.toLowerCase()] = c;
+      });
+      var code = byCode[tail.toUpperCase()] ? tail.toUpperCase()
+        : (byName[tail.toLowerCase()] || "");
+      if (!code || code === sec.getAttribute("data-home-state")) return;
+      var name = byCode[code];
+      sec.setAttribute("data-home-state", code);
+      sec.querySelectorAll("[data-mq-top10-reset]").forEach(function (r) {
+        r.textContent = "\u21A9 Your state \u2014 " + name;
+      });
+      sec.querySelectorAll(".mqx-top10-menu-item").forEach(function (it) {
+        var isHome = it.getAttribute("data-state") === code;
+        it.classList.toggle("is-home", isHome);
+        var badge = it.querySelector(".mqx-top10-menu-you");
+        if (isHome && !badge) {
+          badge = document.createElement("span");
+          badge.className = "mqx-top10-menu-you";
+          badge.textContent = "Your state";
+          it.insertBefore(badge, it.querySelector(".mqx-top10-menu-count"));
+        } else if (!isHome && badge) {
+          badge.remove();
+        }
+      });
+      load(sec, code);
+    }
+    function adoptAllTownStates() {
+      document.querySelectorAll("[data-mq-top10-block]")
+        .forEach(adoptTownState);
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", adoptAllTownStates);
+    } else {
+      adoptAllTownStates();
+    }
+  })();
+  </script>
+  {% else %}
+  <div class="mqx-top10-cta">
+    <a href="/leaderboard/states?cat={{ cat }}"><span class="mqx-top10-cta-emoji" aria-hidden="true">&#x1F384;</span><strong>Top 10 by state</strong><span class="mqx-top10-cta-sub">The best {{ cat_labels[cat]|lower }} displays in every state &rarr;</span></a>
+  </div>
+  {% endif %}
+</section>

@@ -10158,7 +10158,9 @@ def api_top10(request: Request, state: str = "", cat: str = "halloween"):
                          "town": (e.get("town_label") or e.get("town")
                                   or ""),
                          "views": e.get("_views") or 0,
-                         "featured": bool(e.get("is_featured"))}
+                         "featured": bool(e.get("is_featured")),
+                         "thumb": (e.get("thumb_card_url")
+                                   or e.get("thumb_url") or "")}
                         for e in top],
         }
     board = next((b for b in _state_boards(cat) if b["code"] == code),
@@ -10175,7 +10177,9 @@ def api_top10(request: Request, state: str = "", cat: str = "halloween"):
                      "town": (e.get("town_label") or e.get("town")
                               or ""),
                      "views": e.get("_views") or 0,
-                     "featured": bool(e.get("is_featured"))}
+                     "featured": bool(e.get("is_featured")),
+                     "thumb": (e.get("thumb_card_url")
+                               or e.get("thumb_url") or "")}
                     for e in board["entries"]],
     }
 
