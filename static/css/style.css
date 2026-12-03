@@ -621,6 +621,27 @@ a { color: var(--accent); }
 .leader-info { display: flex; flex-direction: column; gap: 0.1rem; }
 .leader-info strong { font-size: 0.98rem; }
 
+/* Leader-row tour buttons, HauntMap only (Dan, Dec 3, 2026): on the
+   .leader-list boards (Top 10 by State, Top 100, Top Haunts) the
+   + Tour button used to stretch into a wide bar under the row text
+   (a stretched item of the .leader-info column, stepped up to
+   1.16rem on the Top 100 laptop view). It is now a small pill
+   pinned to the far right of the row, vertically centered — the
+   compact 0.72rem / 0.2rem 0.55rem spec. Scoped to body.brand-haunt:
+   Aurora renders the same board templates and keeps its in-column
+   button, and its homepage Top 10 block (.mqx-top10) is untouched.
+   The row link reserves right padding so titles never run under
+   the pill; the Featured chip stays in the info column as before. */
+body.brand-haunt .leader-list li a { position: relative; padding-right: 5.4rem; }
+body.brand-haunt .leader-list li a .tour-add-btn {
+  position: absolute; right: 0.6rem; top: 50%;
+  transform: translateY(-50%); margin: 0;
+  font-size: 0.72rem; padding: 0.2rem 0.55rem;
+}
+@media (min-width: 900px) {
+  body.brand-haunt .t100 .leader-list li a .tour-add-btn { right: 0.9rem; }
+}
+
 /* Top 100 Nationwide laptop type boost (Dan, Oct 27): the ranked list
    is the working text of /leaderboard/top-100, and at 0.98rem titles /
    0.85rem meta it read small on laptop. On desktop widths the whole
