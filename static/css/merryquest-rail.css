@@ -627,6 +627,9 @@ body.brand-merryquest { overflow-x: clip; }
   font-weight: 900; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
   padding: 5px 10px; border: 1.5px solid #e6b16d; border-radius: 4px;
   box-shadow: 0 0 12px rgba(255, 200, 44, 0.25); margin: 0 0 12px;
+  /* Centered kicker words (Dan, Dec 3, 2026): the cap is a stretched
+     flex item, so text-align centers the words in the strip. */
+  text-align: center;
 }
 .mqx-panel-art {
   position: relative; border: 2px solid rgba(120, 220, 255, 0.55); border-radius: 4px;
@@ -653,6 +656,8 @@ body.brand-merryquest { overflow-x: clip; }
   font-size: 21px; font-weight: 900; margin: 0 0 6px;
   text-transform: uppercase; letter-spacing: 0.06em;
   text-shadow: 0 0 14px rgba(255, 200, 44, 0.35);
+  /* Centered heading word (Dan, Dec 3, 2026); body copy below stays left. */
+  text-align: center;
 }
 .mqx-panel-txt { color: #c3cede; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; line-height: 1.55; margin: 0; }
 .mqx-sack-faces { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
