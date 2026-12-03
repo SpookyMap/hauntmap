@@ -248,6 +248,15 @@ HANDPICKED_ENTRY_IDS = (
     # board per his order. 9493 is the newest hand-picked
     # pin and leads the Live board; 9492 follows at #2.
     9493, 9492,
+    # Dec 3, 2026: 9859 — Macy's Herald Square Christmas
+    # Dance Party (@newyorkersofficial), Dan-sent ("feature
+    # this on the family fun section on homepage"): the flag
+    # is what seats it at the head of the December Family Fun
+    # rail, whose build now sorts hand-picked first like every
+    # other feed (see _family_fun_home in main.py). 9859 is
+    # the PRODUCTION id from the Dec 3 post (the staging rig's
+    # 9857 is Oscar Wilde in production — never hand-pick it).
+    9859,
 )
 
 SCHEMA = """

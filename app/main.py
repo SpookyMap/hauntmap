@@ -3825,7 +3825,9 @@ def _family_fun_home() -> list[dict]:
     cards — Trending's rendered count, so the shared flex row gives
     both rails identical card boxes (the row divides its width by
     card count) — ranked with the Trending strip's key (-views,
-    -votes, id)
+    -votes, id), with Dan's hand-picked pins boosted to the head
+    (the is_handpicked lead every feed carries; the head card is
+    the tap-to-play feature — see index_merryquest.html)
     over a family pool assembled ONLY from classifications the
     codebase already keeps. Events ride the /events board's own
     family signals — the stored "Family Event" type, or the computed
@@ -3855,7 +3857,14 @@ def _family_fun_home() -> list[dict]:
         views = _views_by_id()
         for d in pool:
             d["_views"] = views.get(d["id"], 0)
-        pool.sort(key=lambda d: (-d["_views"], -(d["votes"] or 0), d["id"]))
+        # Hand-picked boost (Dan, Dec 3, 2026): the rail takes the
+        # same is_handpicked lead every feed has had since Oct 23 —
+        # a pin Dan sends to feature here (9859, the Macy's Herald
+        # Square dance party) heads the rail, and the ranked pool
+        # follows in its standing order, same five-card count.
+        pool.sort(key=lambda d: (0 if d.get("is_handpicked") else 1,
+                                 -d["_views"], -(d["votes"] or 0),
+                                 d["id"]))
         return pool[:5]
     return [dict(d) for d in _ttl_cached("familyfun:mq", build)]
 

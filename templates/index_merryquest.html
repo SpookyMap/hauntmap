@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_display_card.html" import display_card with context %}
+{% from "_display_card.html" import display_card, family_feature_card with context %}
 {% block content %}
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 {# Aurora Bitfrost homepage — a NEW layout, not HauntMap's (Dan, Nov 18,
@@ -96,7 +96,11 @@
      same mosaic head, same shared display_card grid at the same
      card size. The pool is December's family content only (family
      events from the Christmas board set + family-rated Christmas
-     displays), most-viewed first; see _family_fun_home in main.py. #}
+     displays), most-viewed first; see _family_fun_home in main.py.
+     The head card is Dan's hand-picked feature (the is_handpicked
+     boost in _family_fun_home): family_feature_card renders it in
+     the identical .dcard box with a tap-to-play video facade —
+     see _display_card.html. #}
   {% if family_fun %}
   <section class="mqx-section mqx-haunted mqx-bleed">
     <div class="mqx-mosaic-head">
@@ -104,7 +108,7 @@
       <h2 class="mqx-h2">December Family Fun</h2>
     </div>
     <div class="dgrid dgrid-padded mqx-trending-row">
-      {% for p in family_fun %}{{ display_card(p, views_all=true) }}{% endfor %}
+      {% for p in family_fun %}{% if loop.first %}{{ family_feature_card(p, views_all=true) }}{% else %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
     </div>
   </section>
   {% endif %}

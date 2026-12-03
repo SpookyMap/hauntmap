@@ -3141,3 +3141,19 @@ body.brand-merryquest .vt-frame-note {
   .mqx-live-play { width: 60px; height: 60px; font-size: 21px; top: 36%; }
   .mqx-live-watch { font-size: 12.5px; padding: 7px 11px; }
 }
+
+/* December Family Fun featured head card (Dan, Dec 3, 2026): the
+   rail's hand-picked lead in the shared .dcard box (style.css),
+   with a tap-to-play video facade in the media frame instead of
+   the card-wide link — see family_feature_card in
+   _display_card.html. The facade fills the 4:3 media frame like
+   the card <img> does; the swapped-in <video> fills the same
+   frame (object-fit cover), so the card box never changes size
+   when the video starts. The body link is a plain block anchor
+   wearing the card's own colours. MQ-only stylesheet: HauntMap
+   never loads it. */
+.mqx-ff-facade { position: absolute; inset: 0; cursor: pointer; }
+.mqx-ff-facade img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mqx-ff-video { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; background: #000; }
+.mqx-ff-bodylink { display: block; text-decoration: none; color: inherit; }
