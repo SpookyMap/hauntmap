@@ -12,14 +12,42 @@
    first inside each group, empty groups omitted. Item markup is
    the Crypt rail's own .wn-mini rows (thumb or emoji, title,
    "town · new <noun>"; announcements as emoji + title + body).
-   Copy notes: the tagline "Fresh from the North Pole" is
-   PROPOSED (Dan to confirm/change — it mirrors HauntMap's
-   "Fresh From the Crypt" slot without Halloween language); the
-   badge is Pip's portrait (Dan, Nov 26: "Put Pip there then",
+   Copy notes: the tagline "Fresh from the North Pole" mirrors
+   HauntMap's "Fresh From the Crypt" slot without Halloween
+   language; since Dec 3, 2026 it rides the labeled bar across
+   the top of the block (Dan: the line centered, characters on
+   each side filling the dead space). The bar now carries ALL
+   SIX public faces in reveal order — Santa, Krampus, Ded Moroz
+   left of the line; Scrooge, La Befana, Pip right — plus the
+   block's own name as a small silver label in the left zone
+   (Dan: "New on the Map" to the left of the line). The bar is
+   LAPTOP-ONLY (Dan, Dec 3, later: "not necessary on the phone
+   view but I want it on the laptop view") — it renders only at
+   min-width 761px; on phone the block keeps its live header,
+   the row below showing Pip's badge AND the "New on the Map"
+   title AND the tagline, exactly as before. At 761px+ CSS
+   hides those two head-row spans, since the bar carries both
+   lines there. That row keeps Pip's badge (Dan, Nov 26:
+   "Put Pip there then",
    superseding a brief Ded Moroz call) — a face crop of her
-   official Sack portrait (pip-tech.jpg), static/img/mq-pip-badge.jpg. #}
+   official Sack portrait (pip-tech.jpg),
+   static/img/mq-pip-badge.jpg. #}
 {% if mq_newmap %}
 <aside class="wn-rail mqx-newmap" aria-label="New on the Map — Fresh from the North Pole">
+  <div class="mqx-nom-bar">
+    <div class="mqx-nom-side mqx-nom-left">
+      <a class="mqx-nom-medal" href="/characters/santa-claus" aria-label="Santa Claus"><img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy"></a>
+      <a class="mqx-nom-medal" href="/characters/krampus" aria-label="Krampus"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy"></a>
+      <a class="mqx-nom-medal" href="/characters/ded-moroz" aria-label="Ded Moroz"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy"></a>
+      <span class="mqx-nom-side-label">New on the Map</span>
+    </div>
+    <span class="mqx-nom-bar-label">Fresh from the North Pole</span>
+    <div class="mqx-nom-side mqx-nom-right">
+      <a class="mqx-nom-medal" href="/characters/ebenezer-scrooge" aria-label="Ebenezer Scrooge"><img src="/static/img/neon/scrooge-v2.jpg" alt="Ebenezer Scrooge" loading="lazy"></a>
+      <a class="mqx-nom-medal" href="/characters/la-befana" aria-label="La Befana"><img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana" loading="lazy"></a>
+      <a class="mqx-nom-medal" href="/characters/pip-the-star-pin" aria-label="Pip the Star Pin"><img src="/static/img/pip-tech.jpg" alt="Pip the Star Pin" loading="lazy"></a>
+    </div>
+  </div>
   <a class="wn-rail-head" href="/nearby">
     <img class="wn-rail-badge" src="/static/img/mq-pip-badge.jpg" alt="Pip the Star Pin" width="384" height="384">
     <span class="wn-rail-title"><span class="wn-new">New</span> on the <span class="wn-rail-accent">Map</span></span>
