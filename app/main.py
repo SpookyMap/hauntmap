@@ -2541,13 +2541,21 @@ def _events_on_count(conn, town_label: str, on_date,
     Christmas transfer (Nov 26, 2026): brand="haunt" counts exclude
     Christmas events; any other brand keeps the original counts.
     Dark Christmas carve-out (Nov 26, 2026): dark-Christmas events
-    count on HauntMap too — they are dual-brand."""
+    count on HauntMap too — they are dual-brand. Christmas-only
+    events (Dan, Dec 3, 2026): brand="merryquest" counts only
+    Christmas-classified events (dark Christmas included), matching
+    the Christmas-only /events board — the Tonight strip on the
+    Aurora homepage and town pages never counts a DJ party or a
+    fall event."""
     if not town_label:
         n = 0
         for r in conn.execute(
                 "SELECT title, town, description, category FROM entries "
                 "WHERE hidden = 0 AND category = 'events'").fetchall():
             if brand == "haunt" and _is_christmas_event(r) \
+                    and not _is_dark_christmas(r):
+                continue
+            if brand == "merryquest" and not _is_christmas_event(r) \
                     and not _is_dark_christmas(r):
                 continue
             label = extract_city_state(r["town"] or "") or r["town"] or ""
@@ -2567,7 +2575,9 @@ def _events_on_by_town(conn=None, on_date=None, brand: str = "") -> dict:
     the cache key, so the ET-midnight rollover is automatic. Callers
     only read the dict, so the shared instance is safe. Christmas
     transfer (Nov 26, 2026): brand="haunt" gets its own cache key and
-    a build that skips Christmas events."""
+    a build that skips Christmas events; brand="merryquest" gets its
+    own key and a build that keeps Christmas events only (Dec 3,
+    2026)."""
     def build():
         counts: dict[str, int] = {}
         with get_conn(DB_PATH) as c:
@@ -2578,12 +2588,21 @@ def _events_on_by_town(conn=None, on_date=None, brand: str = "") -> dict:
             if brand == "haunt" and _is_christmas_event(r) \
                     and not _is_dark_christmas(r):
                 continue
+            # Christmas-only events (Dan, Dec 3, 2026): the
+            # MerryQuest build counts Christmas-classified events
+            # only (dark Christmas included), under its own cache
+            # key — the mirror of the HauntMap build above.
+            if brand == "merryquest" and not _is_christmas_event(r) \
+                    and not _is_dark_christmas(r):
+                continue
             if event_on_date(r["title"], on_date):
                 label = extract_city_state(r["town"] or "") or r["town"] or ""
                 if label:
                     counts[label] = counts.get(label, 0) + 1
         return counts
-    key = f"evon:{on_date.isoformat()}" + (":haunt" if brand == "haunt" else "")
+    key = f"evon:{on_date.isoformat()}" \
+        + (":haunt" if brand == "haunt" else "") \
+        + (":mq" if brand == "merryquest" else "")
     return _ttl_cached(key, build)
 
 
@@ -4382,11 +4401,12 @@ def _events_filter_data(brand: str = "merryquest") -> dict:
     Christmas transfer (Dan, Nov 26, 2026): brand="haunt" builds the
     same bundle over the NON-Christmas events only (its own cache
     key), so the HauntMap /events sidebar counts, town/state option
-    lists and total never describe Christmas events. Halloween
-    removal (Dan, Dec 3, 2026): brand="merryquest" builds the mirror
-    bundle over the NON-Halloween events only (its own cache key),
-    so the Aurora Bitfrost sidebar counts, town/state option lists
-    and total never describe the Halloween events its board hides."""
+    lists and total never describe Christmas events. Christmas-only
+    events (Dan, Dec 3, 2026): brand="merryquest" builds the mirror
+    bundle over the Christmas-classified events only (its own cache
+    key), so the Aurora Bitfrost sidebar counts, town/state option
+    lists and total describe exactly the Christmas events its board
+    lists — never a DJ party, concert or fall event."""
     def build():
         state_counts: dict[str, int] = {}
         town_counts: dict[str, int] = {}
@@ -4486,11 +4506,14 @@ def _events_filter_data(brand: str = "merryquest") -> dict:
                 "total": len(rows)}
 
     def build_mq():
-        # Halloween removal (Dan, Dec 3, 2026): build_haunt's twin —
-        # the same bundle recomputed in Python over the
-        # non-Halloween events only, so every count / option list /
-        # total on the Aurora Bitfrost board matches the listings
-        # it actually shows.
+        # Christmas-only events on Aurora Bitfrost (Dan, Dec 3,
+        # 2026): build_haunt's twin — the same bundle recomputed in
+        # Python over the CHRISTMAS-classified events only (dark
+        # Christmas included: dual-brand), so every count / option
+        # list / total on the Aurora Bitfrost board matches the
+        # Christmas-only listings it actually shows. (This began
+        # the same morning as the non-Halloween bundle; Dan's
+        # Christmas-only ruling subsumes it.)
         state_counts: dict[str, int] = {}
         town_counts: dict[str, int] = {}
         town_state: dict[str, str] = {}
@@ -4502,7 +4525,8 @@ def _events_filter_data(brand: str = "merryquest") -> dict:
                 "SELECT town, ev_type, ev_genre, ev_venue, title, "
                 "description, category FROM entries "
                 "WHERE hidden = 0 AND category = 'events'").fetchall()]
-        rows = [r for r in rows if not _is_halloween_event(r)]
+        rows = [r for r in rows if _is_christmas_event(r)
+                or _is_dark_christmas(r)]
         per_town: dict[str, int] = {}
         for r in rows:
             raw = r["town"] or ""
@@ -4732,16 +4756,28 @@ def events_page(request: Request, type: str = "", genre: str = "",
             entries = [e for e in entries
                        if not _is_christmas_event(e)
                        or _is_dark_christmas(e)]
-        # Halloween removal (Dan, Dec 3, 2026): Halloween events
-        # never list on the Aurora Bitfrost board — the exact
-        # mirror of the Christmas filter above. Filtered at the
-        # same point, ahead of the day-grouping / spotlight /
-        # near-events derivations, so every section below inherits
-        # it; the sidebar counts come from the matching
-        # non-Halloween bundle (build_mq in _events_filter_data).
+        # Christmas-only events on Aurora Bitfrost (Dan, Dec 3,
+        # 2026 — "ALL non-Christmas events come off Aurora"): the
+        # MerryQuest board lists Christmas events only — the same
+        # classifier the Christmas transfer and the map use
+        # (_is_christmas_event), with the dark-Christmas carve-out
+        # riding along (dual-brand, Nov 26, 2026: Krampusnacht,
+        # Haus of Krampus, Twisted Christmas stay). This subsumes
+        # the same morning's Halloween removal: a Halloween event
+        # is by construction neither Christmas-classified nor dark
+        # Christmas (_is_halloween_event's own guards), so the 24
+        # hidden Halloween events stay hidden — along with every
+        # DJ party, concert, generic family event, non-Christmas
+        # market and fall event. Filtered at the same point as the
+        # HauntMap filter above, ahead of the day-grouping /
+        # spotlight / near-events derivations, so every section
+        # below inherits it; the sidebar counts come from the
+        # matching Christmas-only bundle (build_mq in
+        # _events_filter_data).
         if _brand_of(request) == "merryquest":
             entries = [e for e in entries
-                       if not _is_halloween_event(e)]
+                       if _is_christmas_event(e)
+                       or _is_dark_christmas(e)]
         # Facet counts + total are filter-independent: from the cached
         # bundle (fortification pass 2).
         counts = _fd["counts"]
@@ -5252,6 +5288,20 @@ def nearby(request: Request, q: str = "", miles: float = 10, cat: str = "hallowe
         cat = "christmas"
     cat = cat if cat in CATEGORIES else (
         "christmas" if brand == "merryquest" else "halloween")
+
+    def _nearby_pool():
+        # Christmas-only events on Aurora Bitfrost (Dan, Dec 3,
+        # 2026): the events pool on the MerryQuest brand carries
+        # Christmas-classified events only (dark Christmas
+        # included), matching the Christmas-only /events board —
+        # a ?cat=events search here never lists a DJ party or a
+        # fall event. Every other category pool is the shared
+        # snapshot untouched.
+        rows = _pool_rows_with_dark(cat)
+        if brand == "merryquest" and cat == "events":
+            rows = [d for d in rows
+                    if _is_christmas_event(d) or _is_dark_christmas(d)]
+        return rows
     # Default sort is newest per Dan's Oct 23 feed-order rule (it is the
     # within-distance tiebreak here; distance always stays primary).
     sort = sort if sort in ("top", "new") else "new"
@@ -5314,7 +5364,7 @@ def nearby(request: Request, q: str = "", miles: float = 10, cat: str = "hallowe
         if center is not None:
             q = "your location"
         else:
-            feed = [d for d in _pool_rows_with_dark(cat)
+            feed = [d for d in _nearby_pool()
                     if d["lat"] is not None and d["lng"] is not None]
             if geo and geo.get("state"):
                 in_state = [d for d in feed
@@ -5336,7 +5386,7 @@ def nearby(request: Request, q: str = "", miles: float = 10, cat: str = "hallowe
         # pool carries the dark-Christmas carve-out rows of the
         # counterpart display category (dual-brand, Dan Nov 26).
         clat, clng = center
-        for d in _pool_rows_with_dark(cat):
+        for d in _nearby_pool():
             if d["lat"] is None or d["lng"] is None:
                 continue
             d["distance"] = haversine_miles(clat, clng, d["lat"], d["lng"])
@@ -10729,6 +10779,14 @@ def town_page(request: Request, slug: str):
                                   e["created_at"] or "", e["id"]),
                    reverse=True)
         entries = [e for e in erows if e["town_label"] == label]
+        if _town_cat == "christmas":
+            # Christmas-only events on Aurora Bitfrost (Dan, Dec 3,
+            # 2026): the events fallback on a MerryQuest town page
+            # lists Christmas-classified events only (dark Christmas
+            # included), matching the /events board.
+            entries = [e for e in entries
+                       if _is_christmas_event(e)
+                       or _is_dark_christmas(e)]
     # Item 7: town-page cards show all-time view counts (one grouped query).
     with get_conn(DB_PATH) as conn:
         _attach_views(conn, entries)
@@ -16341,8 +16399,17 @@ def push_test(request: Request):
 # when a feature ships, add one dict here and it leads its day's
 # group on the blog and slides into the homepage bar's latest mix.
 # Frank-voiced, honest, no counts anywhere in the copy.
+# Brand tag (Dan, Dec 3, 2026): an announcement may carry a
+# "brand" key — "haunt" or "merryquest" — naming the one brand it
+# belongs to; no key means a shared site-wide post that runs on
+# both brands. The posts predate the second brand and carry no
+# brand field of their own, so the tag is the brand signal (see
+# _announcement_visible_on): the two Tour Fuel drops announce
+# HauntMap-only category feeds in HauntMap copy and are tagged
+# "haunt"; the chat and Near You posts announce shared features
+# and stay untagged.
 SITE_ANNOUNCEMENTS = [
-    {"date": "2026-10-27", "emoji": "🍦",
+    {"date": "2026-10-27", "emoji": "🍦", "brand": "haunt",
      "title": "Ice Cream joins Tour Fuel",
      "body": "Tour Fuel just got sweeter — Ice Cream is now a stop on "
              "your haunt tour! First scoop: I Scream, a self-serve "
@@ -16363,7 +16430,7 @@ SITE_ANNOUNCEMENTS = [
              "neighbors too? Flip on “Include nearby states” — your "
              "call, not ours.",
      "href": "/nearby"},
-    {"date": "2026-10-27", "emoji": "🏨",
+    {"date": "2026-10-27", "emoji": "🏨", "brand": "haunt",
      "title": "Hotels join Tour Fuel",
      "body": "Spooky places to STAY joined Tour Fuel — historic, "
              "haunted and just-plain-creepy hotels now sit alongside "
@@ -16371,6 +16438,15 @@ SITE_ANNOUNCEMENTS = [
              "tight. 🛎️",
      "href": "/?cat=hotels"},
 ]
+
+
+def _announcement_visible_on(a, brand: str) -> bool:
+    """True when a SITE_ANNOUNCEMENTS post runs on `brand`: a post
+    tagged with a different single brand is hidden there; an
+    untagged (shared) post runs everywhere. Consumers: the
+    MerryQuest New on the Map rail and the brand-aware What's New
+    stream — HauntMap's stream passes no brand and is unchanged."""
+    return (a.get("brand") or brand) == brand
 
 
 def _updates_day_label(d, today) -> str:
@@ -16382,7 +16458,8 @@ def _updates_day_label(d, today) -> str:
 
 
 def _site_update_stream(pin_limit: int = 240, since=None,
-                        exclude_christmas: bool = False) -> list:
+                        exclude_christmas: bool = False,
+                        brand: str = "") -> list:
     """The merged What's New stream, newest first: Frank feature
     announcements + new pins from the entries table + the curated
     /diy and /diy-costumes adds (code lists, merged on their 'added'
@@ -16394,11 +16471,21 @@ def _site_update_stream(pin_limit: int = 240, since=None,
     'since' (an aware datetime) lower-bounds the pin query by
     created_at instead of relying on the newest-pin_limit window —
     the /updates time buttons pass the current ET week's start so a
-    flood day can't push a whole day out of the window."""
+    flood day can't push a whole day out of the window.
+    'brand' (Dec 3, 2026): the default "" keeps the original
+    stream byte-for-byte (every existing caller). brand=
+    "merryquest" scopes the stream to Aurora Bitfrost: SITE_
+    ANNOUNCEMENTS posts tagged for another brand drop out
+    (_announcement_visible_on) and non-Christmas EVENTS drop out
+    (Christmas-only events on the brand, Dan Dec 3, 2026); other
+    pin categories keep the stream's existing behaviour."""
     from zoneinfo import ZoneInfo
     et = ZoneInfo("America/New_York")
     items: list = []
     for a in SITE_ANNOUNCEMENTS:
+        if brand == "merryquest" \
+                and not _announcement_visible_on(a, brand):
+            continue
         try:
             d = datetime.strptime(a["date"], "%Y-%m-%d").date()
         except (KeyError, ValueError):
@@ -16438,6 +16525,14 @@ def _site_update_stream(pin_limit: int = 240, since=None,
             continue
         when = created.astimezone(et)
         cat = e.get("category") or "halloween"
+        # Christmas-only events on Aurora Bitfrost (Dan, Dec 3,
+        # 2026): in the brand="merryquest" stream a non-Christmas
+        # event never appears — the same rule as the /events
+        # board. Dark-Christmas events stay (dual-brand).
+        if brand == "merryquest" and cat == "events" \
+                and not (_is_christmas_event(e)
+                         or _is_dark_christmas(e)):
+            continue
         items.append({
             "kind": "pin", "day": when.date(), "when": when,
             "cat": cat,
@@ -16611,8 +16706,12 @@ def _mq_newmap_rail(per_group: int = 8) -> list:
     _DARK_XMAS_TEXT_RE marker list, title only — the site's
     only shop rows today are the Halloween oddities directory,
     so the group stays empty until a Christmas shop listing is
-    added). MQ brand only — the homepage handler never calls
-    this for HauntMap, so the HM render pays nothing."""
+    added). Site Updates are brand-scoped (Dec 3, 2026):
+    SITE_ANNOUNCEMENTS posts tagged for another brand are skipped
+    (_announcement_visible_on), so HauntMap feature drops no
+    longer leak onto the Aurora rail. MQ brand only — the
+    homepage handler never calls this for HauntMap, so the HM
+    render pays nothing."""
     buckets: dict = {key: [] for key, _e, _l in _MQ_NEWMAP_GROUPS}
     with get_conn(DB_PATH) as conn:
         raw = conn.execute(
@@ -16662,6 +16761,12 @@ def _mq_newmap_rail(per_group: int = 8) -> list:
             "thumb": d.get("thumb_card_url") or d.get("thumb_url") or "",
         })
     for a in SITE_ANNOUNCEMENTS:
+        # Brand-scoped Site Updates (Dan, Dec 3, 2026): a post
+        # tagged for HauntMap only never rides the Aurora rail —
+        # the Ice Cream / Tour Fuel leak Dan screenshotted. Shared
+        # (untagged) posts still run; see _announcement_visible_on.
+        if not _announcement_visible_on(a, "merryquest"):
+            continue
         if len(buckets["updates"]) >= per_group:
             break
         buckets["updates"].append({
@@ -16739,13 +16844,16 @@ def _updates_qs(cat: str = "", state: str = "", when: str = "") -> str:
 
 def _site_update_groups_filtered(pin_limit: int = 150, cat: str = "",
                                  state: str = "", when: str = "",
-                                 exclude_christmas: bool = False) -> dict:
+                                 exclude_christmas: bool = False,
+                                 brand: str = "") -> dict:
     """The /updates view model: the stream day-grouped AFTER the
     filters, plus the facet counts the filter bar renders. Counts
     come from the same single stream scan (the newest pin_limit
     pins + the announcements), so the buttons and the state list
     always describe the window the page can actually show — no
-    second query pass."""
+    second query pass. 'brand' passes straight through to the
+    stream (Dec 3, 2026): /updates on Aurora Bitfrost reads the
+    brand-scoped stream."""
     today = _today_et()
     if when in _UPDATES_WHEN_LABELS:
         # Time buttons (Dan, Oct 28 fix): under the newest-pin_limit
@@ -16762,10 +16870,11 @@ def _site_update_groups_filtered(pin_limit: int = 150, cat: str = "",
         items = _site_update_stream(
             8000, since=datetime(_wk.year, _wk.month, _wk.day,
                                  tzinfo=_et),
-            exclude_christmas=exclude_christmas)
+            exclude_christmas=exclude_christmas, brand=brand)
     else:
         items = _site_update_stream(
-            pin_limit, exclude_christmas=exclude_christmas)
+            pin_limit, exclude_christmas=exclude_christmas,
+            brand=brand)
     cat_counts: dict = {}
     state_counts: dict = {}
     when_counts: dict = {}
@@ -16833,7 +16942,8 @@ def updates_page(request: Request, cat: str = "", state: str = "",
         when = ""
     view = _site_update_groups_filtered(
         150, cat, state, when,
-        exclude_christmas=_brand_of(request) == "haunt")
+        exclude_christmas=_brand_of(request) == "haunt",
+        brand=_brand_of(request))
     cat_buttons = [{"key": "", "emoji": "🆕", "label": "All",
                     "count": view["all_count"], "active": not cat,
                     "href": _updates_qs("", state, when)}]
