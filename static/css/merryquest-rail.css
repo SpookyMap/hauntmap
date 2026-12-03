@@ -2587,3 +2587,33 @@ body.brand-merryquest .vt-frame-note {
 @media (max-width: 640px) {
   .ch1x::before { height: 660px; background-position: 58% top; opacity: .46; }
 }
+
+/* ---------- Drive video block: phone width match (Dan, Dec 2, 2026) ----------
+   Phone only: the drive section ran full-bleed (100vw) while the
+   Build My Tour card above it renders inset at 85vw - 1.7px
+   ((113.3333vw - 2.2667px) x its 0.75 zoom), so on phone the two
+   blocks' edges never lined up, and the nowrap caption — laid
+   across the full-bleed section — clipped at the screen edges.
+   Dan: "Just on the phone view I see an issue... Same width."
+   Inside the phone breakpoint the section drops the bleed and
+   takes the tour card's exact rendered width, centered on the
+   same axis, its side borders restored and a radius matching
+   the tour card's rendered corner (22px x 0.75 zoom ≈ 16.5px,
+   set 17px). The video fills the section's content box, so the
+   picture keeps the size it renders at today. The caption wraps
+   inside the block instead of running off-screen. Desktop is
+   untouched: every rule below sits in the phone query. */
+@media (max-width: 760px) {
+  .mqx-drive.mqx-bleed {
+    width: calc(85vw - 1.7px);
+    margin-left: auto; margin-right: auto;
+    border-radius: 17px;
+    border-left: 1px solid var(--mqx-line);
+    border-right: 1px solid var(--mqx-line);
+  }
+  .mqx-drive .mqx-drive-video { width: 100%; }
+  .mqx-drive .mqx-drive-cap {
+    white-space: normal; line-height: 1.3;
+    padding-left: 12px; padding-right: 12px; box-sizing: border-box;
+  }
+}
