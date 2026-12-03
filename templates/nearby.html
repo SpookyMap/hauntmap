@@ -146,7 +146,7 @@ document.getElementById('btn-near-me').onclick = function() {
      (Dec 2, 2026): views_all=true — every card with views > 0 shows
      its count, matching the homepage grids; the route attaches
      _views to the entries. #}
-  <div class="dgrid">
+  <div class="dgrid{% if brand | default('haunt') == 'merryquest' %} dgrid-compact{% endif %}">
     {% for e in entries %}{{ display_card(e, views_all=true) }}{% endfor %}
   </div>
   {% else %}
