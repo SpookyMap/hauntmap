@@ -1579,25 +1579,45 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
    and glow) so the two stack as one column. Rows carry thumbnails;
    the board is a scroll window holding all ten rows, refilled by
    the /api/top10 swaps in _mq_top10_home.html. MQ-only: this
-   stylesheet never loads on HauntMap. */
+   stylesheet never loads on HauntMap.
+   Font ruling (Dan, Dec 3, 2026): "Top ten by state cannot have
+   HauntMap font — it needs the Aurora font." As first built, no
+   .mqx-top10* rule set a family, so the button, menu, rows and
+   meta inherited the shared body stack from style.css
+   (system-ui, "Segoe UI", Roboto) — the same UI sans HauntMap's
+   own Top 10 rows wear. Now the block carries the Aurora stack
+   itself: Cinzel (Georgia, serif fallback) for the display text —
+   eyebrow, heading, picker button, CTA lead — matching the
+   chapter panels beside it, and var(--mq-sans) (Inter-first, the
+   MQ body font) for the sub, menu items, rows and meta.
+   HauntMap's .top10-home keeps Creepster + the shared sans,
+   untouched — this stylesheet never loads there.
+   Same ruling: the picker button moves to the TOP LEFT of the
+   block (its own row above the eyebrow), so the panel anchors
+   left instead of right; the dropdown behavior is HauntMap's,
+   unchanged. */
 .mqx-top10{position:relative;left:50%;transform:translateX(-50%);
   width:min(1100px,calc(100vw - 2rem));zoom:0.8;margin-top:32px;
   padding:26px 30px;border-radius:22px;
+  font-family:var(--mq-sans);
   background:
     radial-gradient(560px 300px at 12% 0%, rgba(255, 200, 44, 0.10), transparent 65%),
     linear-gradient(165deg, rgba(23, 18, 56, 0.96), rgba(9, 14, 10, 0.97));
   border:1px solid rgba(230, 177, 109, 0.5);
   box-shadow:0 0 24px rgba(64, 200, 255, 0.12)}
 .mqx-top10-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)}
+body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px);
+  font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.03em}
+.mqx-top10 .mqx-eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:900}
 .mqx-top10-sub{color:var(--muted);margin:6px 0 14px}
-.mqx-top10-menu-wrap{position:relative;flex:0 0 auto}
+.mqx-top10-menu-wrap{position:relative;flex:0 0 auto;margin:0 0 12px}
 .mqx-top10-menu-btn{background:rgba(255,200,44,.08);border:1px solid rgba(255,200,44,.55);
-  color:#ffd968;font-weight:700;font-size:.85rem;padding:.42rem .8rem;
+  color:#ffd968;font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.05em;
+  font-size:.85rem;padding:.42rem .8rem;
   border-radius:999px;cursor:pointer}
 .mqx-top10-menu-btn:hover,.mqx-top10-menu-btn[aria-expanded="true"]{background:rgba(255,200,44,.16)}
 .mqx-top10-menu-caret{color:#ffc82c;font-size:.75rem}
-.mqx-top10-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:280px;
+.mqx-top10-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:40;width:280px;
   max-height:340px;overflow-y:auto;overscroll-behavior:contain;
   background:#101812;border:1px solid rgba(230,177,109,.5);border-radius:14px;
   padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);
@@ -1644,8 +1664,27 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
 .mqx-t10-meta{color:var(--muted);font-size:.8rem;white-space:nowrap}
 .mqx-top10-list .featured-badge{margin-top:0;flex:0 0 auto}
 .mqx-top10-more{font-weight:700;color:#ffd968}
+/* State bubbles under the board (Dan, Dec 3, 2026, from his photo
+   of HauntMap's states page): one gold pill per state board in
+   this block's pool — "NY · 473" in HauntMap's jump-row shape,
+   but the counts here are the CHRISTMAS pool's (top10_menu is
+   built from _state_boards(cat) with cat already coerced to
+   christmas on this brand). Clicking a bubble swaps the board
+   through the same load() path as the dropdown; the showing
+   state wears the filled-gold active seat. */
+.mqx-top10-bubbles{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}
+.mqx-top10-bubble{display:inline-flex;align-items:center;gap:.2rem;
+  background:rgba(255,200,44,.07);border:1px solid rgba(230,177,109,.5);
+  color:var(--ink);border-radius:999px;padding:.28rem .7rem;
+  font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.mqx-top10-bubble:hover{background:rgba(255,200,44,.14)}
+.mqx-top10-bubble.is-active{background:#ffc82c;border-color:#ffc82c;color:#1a0f00}
+.mqx-top10-bubble-code{font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.05em}
+.mqx-top10-bubble-count{color:var(--muted);font-weight:700}
+.mqx-top10-bubble.is-active .mqx-top10-bubble-count{color:#1a0f00}
 .mqx-top10-cta a{display:flex;align-items:center;gap:.7rem;
   color:var(--ink);text-decoration:none;font-size:1.05rem}
+.mqx-top10-cta strong{font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.03em}
 .mqx-top10-cta-emoji{font-size:30px}
 .mqx-top10-cta-sub{color:var(--muted);font-size:.88rem;font-weight:600}
 @media (max-width:760px){
@@ -1684,6 +1723,31 @@ body.brand-merryquest .t100 .leader-list .featured-badge{font-size:.72rem;paddin
 body.brand-merryquest .t100 .leader-list .sample-badge{font-size:.72rem;padding:.15rem .55rem}
 body.brand-merryquest .t100 .states-cta a{font-size:1rem;line-height:normal;padding:.9rem 1rem}
 body.brand-merryquest .t100 .tour-add-btn{font-size:.72rem;padding:.2rem .55rem;margin-top:.3rem}
+
+/* Top 10 by State page — tour pills (Dan, Dec 3, 2026): "All tour
+   buttons should be small on Top 10 by state — some are, some
+   aren't." The only tour buttons in the Top-10-by-state surface
+   live on /leaderboard/states (the homepage block's rows carry
+   none, in either the server render or the /api/top10 swap
+   template). There every row's pill comes from one macro, but it
+   sizes off the shared base rule (0.82rem, .34rem/.75rem) while
+   Aurora's other leader rows (Top 100 above) already wear the
+   small pill — so on this brand the states page read as the odd
+   one out. Pin every pill in the metro + state sections to the
+   same small spec as Top 100. MQ-only: HauntMap's states page
+   keeps the base size.
+   Same day, Dan (with a photo of the states page): the pill also
+   moves to the FAR RIGHT of each row instead of under the text.
+   The pill lives inside .leader-info (a text column), so on this
+   brand it is lifted out with absolute positioning against the
+   row link, vertically centered, and the info column gains right
+   padding so no title or meta runs under it. Markup untouched —
+   HauntMap's page renders exactly as before. */
+body.brand-merryquest .state-top10 .tour-add-btn{font-size:.72rem;padding:.2rem .55rem;margin-top:.3rem}
+body.brand-merryquest .state-top10 .leader-list li a{position:relative}
+body.brand-merryquest .state-top10 .leader-info{padding-right:5rem}
+body.brand-merryquest .state-top10 .leader-list .tour-add-btn{
+  position:absolute;right:.6rem;top:50%;transform:translateY(-50%);margin-top:0}
 
 /* Hero logo plaque (Dan's emblem, Nov 18) */
 .mqx-hero-logo{display:block;width:min(470px,88vw);height:auto;margin:0 auto 16px;

@@ -9,26 +9,36 @@
    Cinzel-family panel styling in merryquest-rail.css (.mqx-top10*,
    a stylesheet HauntMap never loads), and a 🎄 CTA fallback when
    the visitor's state is unknown — a wrong state is never shown
-   as the visitor's, exactly like the HauntMap original. #}
+   as the visitor's, exactly like the HauntMap original.
+   Dec 3 (later, Dan): NO HauntMap type in this block — the Aurora
+   font stack only (Cinzel display + the MQ body sans, set in the
+   .mqx-top10* rules); and the "Top 10 by State" picker button sits
+   at the TOP LEFT of the block, above the eyebrow — the dropdown
+   behavior (All States pin, Your-state reset, scroll list,
+   /api/top10 swap) is HauntMap's, mirrored exactly. Same day:
+   state bubbles under the board (from Dan's photo of HauntMap's
+   states page) — one pill per state in top10_menu with its
+   Christmas-pool count, swapping the board through load() like
+   the dropdown, active state filled gold. #}
 <section class="mqx-top10{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
   {% if home_top10 %}
+  {% if top10_menu %}
+  <div class="mqx-top10-menu-wrap">
+    <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false">Top 10 by State <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
+    <div class="mqx-top10-menu" hidden role="menu" aria-label="Pick a state Top 10">
+      <button type="button" class="mqx-top10-menu-all" data-mq-top10-all role="menuitem"><span class="mqx-top10-menu-item-name">&#x1F30E; All States</span><span class="mqx-top10-menu-count">{{ top10_menu | sum(attribute='count') }}</span></button>
+      <button type="button" class="mqx-top10-menu-reset" data-mq-top10-reset hidden>&#x21A9; Your state &mdash; {{ home_top10.name }}</button>
+      <div class="mqx-top10-menu-list">
+      {% for s in top10_menu %}
+      <button type="button" class="mqx-top10-menu-item{% if s.code == home_top10.code %} is-home is-active{% endif %}" data-state="{{ s.code }}" role="menuitem"><span class="mqx-top10-menu-item-name">{{ s.name }}</span>{% if s.code == home_top10.code %}<span class="mqx-top10-menu-you">Your state</span>{% endif %}<span class="mqx-top10-menu-count">{{ s.count }}</span></button>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
   <p class="mqx-eyebrow">&#x2726; Top 10 by State</p>
   <div class="mqx-top10-head">
     <h2 class="mqx-h2 mqx-top10-title">&#x1F3C6; Top <span data-mq-top10-n>{{ home_top10.entries|length }}</span> in <span data-mq-top10-state>{{ home_top10.name }}</span></h2>
-    {% if top10_menu %}
-    <div class="mqx-top10-menu-wrap">
-      <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false">Top 10 by State <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
-      <div class="mqx-top10-menu" hidden role="menu" aria-label="Pick a state Top 10">
-        <button type="button" class="mqx-top10-menu-all" data-mq-top10-all role="menuitem"><span class="mqx-top10-menu-item-name">&#x1F30E; All States</span><span class="mqx-top10-menu-count">{{ top10_menu | sum(attribute='count') }}</span></button>
-        <button type="button" class="mqx-top10-menu-reset" data-mq-top10-reset hidden>&#x21A9; Your state &mdash; {{ home_top10.name }}</button>
-        <div class="mqx-top10-menu-list">
-        {% for s in top10_menu %}
-        <button type="button" class="mqx-top10-menu-item{% if s.code == home_top10.code %} is-home is-active{% endif %}" data-state="{{ s.code }}" role="menuitem"><span class="mqx-top10-menu-item-name">{{ s.name }}</span>{% if s.code == home_top10.code %}<span class="mqx-top10-menu-you">Your state</span>{% endif %}<span class="mqx-top10-menu-count">{{ s.count }}</span></button>
-        {% endfor %}
-        </div>
-      </div>
-    </div>
-    {% endif %}
   </div>
   <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat]|lower }} displays in your state">The most-viewed {{ cat_labels[cat]|lower }} displays in your state</p>
   <ol class="mqx-top10-list" data-mq-top10-list>
@@ -44,6 +54,13 @@
     </li>
     {% endfor %}
   </ol>
+  {% if top10_menu %}
+  <div class="mqx-top10-bubbles" aria-label="Pick a state Top 10">
+    {% for s in top10_menu %}
+    <button type="button" class="mqx-top10-bubble{% if s.code == home_top10.code %} is-active{% endif %}" data-state="{{ s.code }}" aria-label="Top 10 in {{ s.name }}"><span class="mqx-top10-bubble-code">{{ s.code }}</span> &middot; <span class="mqx-top10-bubble-count">{{ s.count }}</span></button>
+    {% endfor %}
+  </div>
+  {% endif %}
   <a class="mqx-top10-more" data-mq-top10-more href="/leaderboard/states?cat={{ cat }}#state-{{ home_top10.code|lower }}">Let&rsquo;s see them all &rarr;</a>
   <script>
   (function () {
@@ -109,6 +126,10 @@
             it.classList.toggle("is-active",
               it.getAttribute("data-state") === d.code);
           });
+          sec.querySelectorAll(".mqx-top10-bubble").forEach(function (b) {
+            b.classList.toggle("is-active",
+              b.getAttribute("data-state") === d.code);
+          });
           sec.querySelectorAll("[data-mq-top10-all]").forEach(function (allBtn) {
             allBtn.classList.toggle("is-active", d.code === "ALL");
           });
@@ -142,6 +163,13 @@
       if (item) {
         load(item.closest("[data-mq-top10-block]"),
              item.getAttribute("data-state"));
+        closeAll(null);
+        return;
+      }
+      var bubble = ev.target.closest(".mqx-top10-bubble");
+      if (bubble) {
+        load(bubble.closest("[data-mq-top10-block]"),
+             bubble.getAttribute("data-state"));
         closeAll(null);
         return;
       }
