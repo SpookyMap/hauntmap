@@ -660,7 +660,41 @@ body.brand-merryquest { overflow-x: clip; }
   text-align: center;
 }
 .mqx-panel-txt { color: #c3cede; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; line-height: 1.55; margin: 0; }
-.mqx-sack-faces { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
+/* Clickable open chapter cards + teaser buttons (Dan, Dec 3, 2026):
+   Chapters I and II are open, so their cards link to the reading
+   pages. A stretched overlay anchor (.mqx-card-link, the article's
+   last child) covers the whole card, and the visible "Read Chapter N
+   Teaser Now" button is a real link to the same page. The laptop
+   fan's fixed 5:7 cards are essentially full, so the button adds
+   NO in-flow height: it straddles the art's lower edge (the art
+   goes overflow:visible on open cards only, its img keeps the
+   corner radius) and the few extra px of art margin are absorbed
+   by the art's flex shrink — cap, heading and body geometry are
+   exactly as measured before. Chapter III stays unclickable. */
+.mqx-card-link {
+  position: absolute; inset: 0; z-index: 2; border-radius: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.mqx-card-link:focus-visible { outline: 3px solid #ffc82c; outline-offset: -3px; }
+.mqx-trio .mqx-panel-open:hover {
+  box-shadow: 0 0 0 4px #07081a, 0 0 34px rgba(255, 200, 44, 0.45), 8px 8px 0 rgba(0, 0, 0, 0.5);
+}
+.mqx-panel-open .mqx-panel-art { overflow: visible; margin-bottom: 17px; }
+.mqx-panel-open .mqx-panel-art > img { border-radius: 2px; }
+.mqx-panel-read {
+  position: absolute; left: 50%; bottom: 0; z-index: 3;
+  transform: translate(-50%, 50%);
+  display: inline-block; white-space: nowrap; text-decoration: none;
+  background: linear-gradient(180deg, #2a1e5e, #1b1440);
+  color: #ffc82c; font-family: 'Cinzel', Georgia, serif; font-weight: 900;
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 7px 12px; border: 1.5px solid #e6b16d; border-radius: 999px;
+  box-shadow: 0 0 14px rgba(255, 200, 44, 0.4), 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+.mqx-panel-read:hover, .mqx-panel-read:focus-visible {
+  border-color: #ffc82c; color: #ffe9b0; outline: none;
+  box-shadow: 0 0 20px rgba(255, 200, 44, 0.65), 0 4px 10px rgba(0, 0, 0, 0.55);
+}.mqx-sack-faces { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
 .mqx-sack-faces img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 760px) {
   .mqx-panel { transform: none; }
