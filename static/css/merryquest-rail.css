@@ -660,21 +660,6 @@ body.brand-merryquest { overflow-x: clip; }
   text-align: center;
 }
 .mqx-panel-txt { color: #c3cede; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 15px; line-height: 1.55; margin: 0; }
-/* Pip marker on the chapter cards (Dan, Dec 3, 2026): a small
-   guide medallion chip riding the top-left of each card's art,
-   in the speech-bubble's pill language (the bubbles own the
-   bottom-left and the burst the top-right — top-left is the
-   free corner on all three cards). The laptop fan's fixed 5:7
-   cards are already full, so the marker overlays the art like
-   the bubbles do — cap, heading, art box and body copy layouts
-   are all untouched. Short label: the art is ~190px wide on
-   laptop, too tight for the long form. */
-.mqx-panel-guide { position: absolute; left: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(8, 12, 28, 0.88); padding: 3px 9px 3px 3px; border-radius: 999px;
-  border: 1.5px solid rgba(230, 177, 109, 0.8); box-shadow: 0 0 10px rgba(255, 200, 44, 0.3); text-decoration: none; }
-.mqx-panel-guide img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; display: block; border: 1px solid #e6b16d; }
-.mqx-panel-guide span { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #ffe9b0; white-space: nowrap; }
-.mqx-panel-guide:hover { border-color: #ffc82c; box-shadow: 0 0 14px rgba(255, 200, 44, 0.5); }
 .mqx-sack-faces { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
 .mqx-sack-faces img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 760px) {
