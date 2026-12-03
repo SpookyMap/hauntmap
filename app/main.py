@@ -580,19 +580,22 @@ def _startup() -> None:
     # the background refresher own their rebuilds (see the hot-cache
     # block). Warm failures never break boot — the cold-start fallback
     # in _ttl_cached builds on first request instead.
-    _warm_hot_caches()
     _start_hot_refresher()
     try:
-        # Prebuild the /admin/stats aggregates in the background
-        # (Nov 26, 2026 — see _warm_admin_stats_caches): their builds
-        # are far too heavy to leave to the first admin load, and
-        # once built they are pinned, so the refresher keeps them
-        # warm. A failure here must never break boot.
-        threading.Thread(target=_warm_admin_stats_caches,
-                         name="admin-stats-warmer",
+        # Boot warm on ONE background thread (Dec 3, 2026 — see
+        # _boot_warm): the hot caches used to build synchronously
+        # here, so uvicorn served nothing at all until they finished,
+        # and the /admin/stats warm then saturated the worker behind
+        # them. Startup now returns as soon as the threads are
+        # spawned; while the warm builds, requests read snapshots or
+        # pay a per-key cold build (the _ttl_cached fallback), never
+        # a queue behind an unrelated build. A failure here must
+        # never break boot.
+        threading.Thread(target=_boot_warm,
+                         name="boot-warmer",
                          daemon=True).start()
     except Exception:
-        logger.exception("admin stats warm start failed")
+        logger.exception("boot warm start failed")
     try:
         # Fill is_machine/day on pre-stamp page_views rows in the
         # background (batched + resumable — see its block comment);
@@ -1561,6 +1564,28 @@ _HOT_BUILDERS: dict = {}
 _HOT_PINNED: set = set()
 _hot_stop = threading.Event()
 _hot_thread: threading.Thread | None = None
+# Per-key build locks (Dec 3, 2026): the cold-build path used to hold
+# the ONE global _TTL_CACHE_LOCK across build(), so every cold build
+# queued behind whichever build was running — during the boot warm
+# that meant a homepage render's first build waited behind the
+# admin-stats warmer's multi-minute page_views scans (measured:
+# first homepage 200 at 746s after a local cold start, snapping fast
+# the moment the warm drained). Builds now serialize per key only:
+# same-key callers share one build exactly as before, unrelated keys
+# build concurrently, and the global lock is held only for the
+# instant of the cache store. RLock per key for the same reason the
+# global lock is one: a builder may compose another key's helper on
+# the same thread.
+_TTL_KEY_LOCKS: dict = {}
+
+
+def _ttl_key_lock(key: str) -> threading.RLock:
+    with _TTL_CACHE_LOCK:
+        lock = _TTL_KEY_LOCKS.get(key)
+        if lock is None:
+            lock = threading.RLock()
+            _TTL_KEY_LOCKS[key] = lock
+        return lock
 
 
 def _ttl_cached(key: str, build, ttl: float | None = None):
@@ -1584,13 +1609,14 @@ def _ttl_cached(key: str, build, ttl: float | None = None):
             return hit[1]
         if now - (hit[0] - hit[3]) < hit[3] * 10:
             return hit[1]
-    with _TTL_CACHE_LOCK:
+    with _ttl_key_lock(key):
         hit = _TTL_CACHE.get(key)
         if hit is not None and hit[0] > time.monotonic():
             return hit[1]
         value = build()
         now = time.monotonic()
-        _TTL_CACHE[key] = [now + ttl, value, now, ttl]
+        with _TTL_CACHE_LOCK:
+            _TTL_CACHE[key] = [now + ttl, value, now, ttl]
         return value
 
 
@@ -1647,20 +1673,32 @@ def _start_hot_refresher() -> None:
 
 
 def _warm_hot_caches() -> None:
-    """Prebuild the core aggregates at boot (called from _startup,
-    after init_db): the homepage + pin-page set whose rebuild cost
-    caused the wedge, so the first visitor request after a restart
-    reads snapshots instead of paying a cold build. A failure here
-    must never break boot — the cold-start fallback in _ttl_cached
-    covers anything left unbuilt."""
+    """Prebuild the core aggregates at boot (run on the boot-warmer
+    thread from _startup, via _boot_warm): the homepage + pin-page
+    set whose rebuild cost caused the wedge, so the first visitor
+    request after a restart reads snapshots instead of paying a cold
+    build. A failure here must never break boot — the cold-start
+    fallback in _ttl_cached covers anything left unbuilt."""
     try:
         with get_conn(DB_PATH) as conn:
             _views_by_id(conn)
             _category_rows("halloween")
             _town_inventory(conn, "halloween")
+            _town_inventory(conn, "christmas")
             _tonight_pool(conn, "halloween")
+            _tonight_pool(conn, "christmas")
             _tonight_pool(conn, None)
             _trending()
+            # The variants the two homepages actually read (Dec 3,
+            # 2026): the boot warm used to build only the default
+            # "trending" key, which neither homepage reads any more —
+            # HauntMap reads trending:noxmas, MerryQuest reads
+            # trending:christmas plus the Family Fun rail — so the
+            # first render after every restart still paid cold
+            # builds. Warm the read keys too.
+            _trending("christmas")
+            _trending(exclude_christmas=True)
+            _family_fun_home()
     except Exception:
         logger.exception("hot-cache warm failed; cold-start fallback "
                          "will build on first request")
@@ -14703,9 +14741,23 @@ def _admin_engagement(brand: str = "haunt") -> dict:
                              lambda: _admin_engagement_build(brand))
 
 
+def _boot_warm() -> None:
+    """The boot warm, run on the boot-warmer daemon thread from
+    _startup (Dec 3, 2026): the visitor-facing hot caches first, the
+    /admin/stats aggregates behind them, sequentially — so the
+    aggregates a first homepage render needs are built before the
+    multi-minute stats scans start competing for the worker, and
+    neither warm delays uvicorn startup. Each half keeps its own
+    failure guard (a warm failure never breaks boot; the _ttl_cached
+    cold-start fallback covers anything left unbuilt)."""
+    _warm_hot_caches()
+    _warm_admin_stats_caches()
+
+
 def _warm_admin_stats_caches() -> None:
-    """Build every /admin/stats aggregate for both brands (run on a
-    daemon thread from _startup, Nov 26, 2026). Calling the helpers
+    """Build every /admin/stats aggregate for both brands (run on
+    the boot-warmer thread from _startup; Nov 26, 2026, sequenced
+    behind the hot caches Dec 3, 2026). Calling the helpers
     registers their builders and pins their keys, so the hot
     refresher owns their rebuilds from then on: the first admin load
     after a restart — and every load after a quiet spell — reads
