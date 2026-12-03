@@ -9972,8 +9972,20 @@ def leaderboard_hunters(request: Request, town: str = "", q: str = ""):
             "COUNT(DISTINCT c.character_id) AS chars_found "
             "FROM quest_checkins c JOIN entries e ON e.id = c.entry_id "
             "WHERE c.character_id IS NOT NULL "
-            "GROUP BY e.town ORDER BY hunters DESC, captures DESC "
-            "LIMIT 200").fetchall()]
+            "GROUP BY e.town ORDER BY hunters DESC, captures DESC").fetchall()]
+        # Every hunt town is on the board (Dan, Dec 3, 2026 — "update
+        # every city"): seed the list with every town in the quest
+        # spawn pool — the same _quest_spawn_where() filter the spawn
+        # engine uses (this route is MerryQuest-only, so the pool is
+        # the Christmas hunt pool: lit house displays + Quest Stops) —
+        # then merge the capture stats onto each town, zeroed where
+        # nobody has captured yet. A town's row also carries its
+        # display count (spawn locations in play).
+        pool_towns = [dict(r) for r in conn.execute(
+            "SELECT town AS town, COUNT(*) AS displays FROM entries "
+            f"WHERE {_quest_spawn_where()} "
+            "AND town IS NOT NULL AND town != '' GROUP BY town",
+            QUEST_SPAWN_CATEGORIES).fetchall()]
         # All-32 holders per town they hunt in (cumulative lens).
         all32 = {r[0] for r in conn.execute(
             "SELECT user_id FROM quest_sack GROUP BY user_id "
@@ -10015,15 +10027,38 @@ def leaderboard_hunters(request: Request, town: str = "", q: str = ""):
             avail = _available(tname)
             if avail and distinct_ct >= avail:
                 town_clearers[tname] = town_clearers.get(tname, 0) + 1
+        stats_by_town = {r["town"]: r for r in city_rows}
         cities = []
-        for row in city_rows:
+        for prow in pool_towns:
+            row = stats_by_town.pop(prow["town"], None) or {
+                "town": prow["town"], "hunters": 0, "captures": 0,
+                "chars_found": 0}
+            row["displays"] = prow["displays"]
             row["all32"] = town_all32.get(row["town"], 0)
             row["clearers"] = town_clearers.get(row["town"], 0)
-            if q and q.lower() not in row["town"].lower():
-                continue
             cities.append(row)
-        # Selected town board: requested town, else the busiest town.
-        sel = town or (city_rows[0]["town"] if city_rows else "")
+        # Capture towns no longer in the pool (a display unlit or
+        # removed since the catch) keep their earned rows.
+        for row in stats_by_town.values():
+            row["displays"] = 0
+            row["all32"] = town_all32.get(row["town"], 0)
+            row["clearers"] = town_clearers.get(row["town"], 0)
+            cities.append(row)
+        # Ranking: towns with action first (hunters, then captures,
+        # then characters found), then the rest by displays in play,
+        # then town name.
+        cities.sort(key=lambda r: (
+            0 if (r["hunters"] or r["captures"]) else 1,
+            -r["hunters"], -r["captures"], -r["chars_found"],
+            -r["displays"], r["town"].lower()))
+        # Selected town board: requested town, else the top town —
+        # with no captures anywhere yet, the seeded town with the
+        # most displays in play, so the board renders its (unclaimed)
+        # crown instead of nothing.
+        sel = town or (cities[0]["town"] if cities else "")
+        if q:
+            cities = [r for r in cities
+                      if q.lower() in r["town"].lower()]
         town_board = []
         sel_available = 0
         sel_clearers = []

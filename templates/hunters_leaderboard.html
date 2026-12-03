@@ -32,7 +32,7 @@ Towns compete town against town, and every town crowns a Champion.</p>
   {% endfor %}
 </ol>
 {% else %}
-<p class="muted">No captures yet — the boards light up when the quest opens December 1. First hunter on the board takes the crown.</p>
+<p class="muted">No captures yet — the hunt is on and the boards are live. First hunter on the board takes the crown.</p>
 {% endif %}
 
 <h2>Cities competing</h2>
@@ -45,14 +45,14 @@ Towns compete town against town, and every town crowns a Champion.</p>
   {% for c in cities %}
   <div class="admin-row">
     <strong><a href="/leaderboard/hunters?town={{ c.town | urlencode }}">{{ c.town }}</a></strong>
-    <span class="meta">{{ c.hunters }} hunter{{ 's' if c.hunters != 1 }} · {{ c.chars_found }} characters found · {{ c.captures }} captures{% if c.clearers %} · {{ c.clearers }} cleared tonight's set{% endif %}{% if c.all32 %} · {{ c.all32 }} holding all 32{% endif %}</span>
+    <span class="meta">{{ c.displays }} display{{ 's' if c.displays != 1 }} in play · {{ c.hunters }} hunter{{ 's' if c.hunters != 1 }} · {{ c.chars_found }} characters found · {{ c.captures }} captures{% if c.clearers %} · {{ c.clearers }} cleared tonight's set{% endif %}{% if c.all32 %} · {{ c.all32 }} holding all 32{% endif %}</span>
   </div>
   {% endfor %}
 </div>
 {% elif q %}
 <p class="muted">No hunters from “{{ q }}” yet — be the first and put your town on the board.</p>
 {% else %}
-<p class="muted">No town on the board yet. December 1, that changes.</p>
+<p class="muted">No towns on the board yet — every town with displays in the hunt takes its place here.</p>
 {% endif %}
 
 {% if sel_town %}
