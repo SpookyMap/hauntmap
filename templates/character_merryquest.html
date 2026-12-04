@@ -17,7 +17,7 @@
     </div>
     {% if char_film %}
     <div class="mqx-char-film">
-      <h2 class="mqx-h2 mqx-char-film-h">The Patriarch of The North</h2>
+      <h2 class="mqx-h2 mqx-char-film-h">{{ char_film_title }}</h2>
       <video class="mqx-char-film-media" controls preload="none" playsinline poster="{{ char_film_poster }}" src="{{ char_film }}"></video>
     </div>
     {% endif %}

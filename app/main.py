@@ -21586,6 +21586,21 @@ _QUEST_PORTRAITS = {
     "pinecone-imp": "/static/img/cotd/pinecone-imp.jpg",
 }
 
+# Featured click-to-play character films (Dan, Dec 3, 2026):
+# slug -> (film mp4, poster jpg, block heading). Santa's is his
+# 47s template teaser under his title "The Patriarch of The
+# North"; Ded Moroz's is his approved 8s teaser (v7, with the
+# site-only music mix) under his title "The Winter Sentinel".
+# Characters not listed here get no film block.
+_CHAR_FILMS = {
+    "santa-claus": ("/static/img/story/santa-claus-legend-film.mp4",
+                    "/static/img/story/santa-claus-legend-film.jpg",
+                    "The Patriarch of The North"),
+    "ded-moroz": ("/static/img/story/ded-moroz-teaser-film.mp4",
+                  "/static/img/story/ded-moroz-teaser-film.jpg",
+                  "The Winter Sentinel"),
+}
+
 # Chapter titles for the Sack's chapter treatment (Dan, Nov 25,
 # 2026): the only chapter titles that exist anywhere in the data
 # are the three the homepage chapter cards carry — Santa, Krampus,
@@ -21741,13 +21756,12 @@ async def merryquest_character(request: Request, slug: str):
                        if slug != "pip-the-star-pin" else None),
         "char_image": ("/static/img/card-checkin.jpg"
                        if slug == "pip-the-star-pin" else None),
-        # Featured click-to-play legend film (Dan, Dec 3, 2026): Santa
-        # only for now — his 47s template teaser, staged ahead of the
-        # other legends' films. Ambient loop above stays untouched.
-        "char_film": ("/static/img/story/santa-claus-legend-film.mp4"
-                      if slug == "santa-claus" else None),
-        "char_film_poster": ("/static/img/story/santa-claus-legend-film.jpg"
-                             if slug == "santa-claus" else None),
+        # Featured click-to-play character film (Dan, Dec 3, 2026):
+        # see _CHAR_FILMS. Ambient loop below stays untouched (it is
+        # suppressed on Santa's page only, in the template).
+        "char_film": _CHAR_FILMS.get(slug, (None, None, None))[0],
+        "char_film_poster": _CHAR_FILMS.get(slug, (None, None, None))[1],
+        "char_film_title": _CHAR_FILMS.get(slug, (None, None, None))[2],
         "char_slug": slug,
         "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
         "others": others,
