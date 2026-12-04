@@ -3764,7 +3764,7 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
 .mqx-gw-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); }
 .mqx-gw-scroll::-webkit-scrollbar-thumb { background: rgba(255, 200, 44, 0.4); border-radius: 3px; }
 .mqx-gw-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
   gap: 16px; align-items: stretch;
   /* One row fills the taller region; further rows size to
      content and scroll (see .mqx-gw-scroll note above). */
@@ -3778,27 +3778,36 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   padding: 14px 16px; border-radius: 14px; min-width: 0;
   background: rgba(13, 22, 38, 0.55); border: 1px solid rgba(186, 230, 255, 0.14);
 }
-.mqx-gw-media { flex: 0 0 200px; max-width: 200px; }
+/* BIGGER VIDEOS (Dan, Dec 4, 2026): the TikTok players grow
+   ~44% wider (200px -> 288px) inside the SAME fixed block
+   height. The grid now seats 3 larger cards across instead
+   of 4 compact ones. A full 9:16 frame at 288px wide would
+   stand 512px tall — a hair over the card's inner height —
+   so the frame fills the card height instead (288 x ~487);
+   the TikTok embed letterboxes the difference invisibly
+   and the row still fits the fixed scroll region exactly,
+   no scroll for the first row. */
+.mqx-gw-media { flex: 0 0 288px; max-width: 288px; display: flex; }
 .mqx-gw-frame {
-  display: block; width: 100%; aspect-ratio: 9 / 16;
+  display: block; width: 100%; height: 100%;
   border: 0; border-radius: 10px; background: #000;
 }
 .mqx-gw-story { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.mqx-gw-eyebrow { color: #7dd3fc; font-size: 10px; font-weight: 800; letter-spacing: 0.18em; margin: 0 0 5px; }
+.mqx-gw-eyebrow { color: #7dd3fc; font-size: 10.5px; font-weight: 800; letter-spacing: 0.18em; margin: 0 0 5px; }
 .mqx-gw-headline, .mqx-gw-item-h {
   font-family: "Cinzel", Georgia, serif; font-weight: 700;
-  font-size: 19px; line-height: 1.2;
+  font-size: 21.5px; line-height: 1.2;
   color: #ffffff; margin: 0 0 6px;
 }
 .mqx-gw-deck {
-  color: #dbe7f3; font-size: 13.5px; line-height: 1.5; margin: 0 0 8px;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  color: #dbe7f3; font-size: 14.5px; line-height: 1.5; margin: 0 0 8px;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
 }
-.mqx-gw-meta { color: #e6c87a; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 5px; }
-.mqx-gw-credit { color: #8fa6bd; font-size: 11.5px; line-height: 1.45; margin: 0; }
+.mqx-gw-meta { color: #e6c87a; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 5px; }
+.mqx-gw-credit { color: #8fa6bd; font-size: 12px; line-height: 1.45; margin: 0; }
 .mqx-gw-credit a { color: #7dd3fc; }
 .mqx-gw-related {
-  display: inline-block; color: #ffc82c; font-weight: 700; font-size: 12.5px;
+  display: inline-block; color: #ffc82c; font-weight: 700; font-size: 13px;
   text-decoration: none; border-bottom: 1px solid rgba(255, 200, 44, 0.45); padding-bottom: 2px;
 }
 .mqx-gw-lead .mqx-gw-related { margin-top: auto; align-self: flex-start; }
@@ -3814,8 +3823,12 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   .mqx-gw-scroll { height: 609.4px; }
   .mqx-gw-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
   .mqx-gw-lead, .mqx-gw-item { padding: 12px; gap: 12px; }
-  .mqx-gw-media { flex: 0 0 84px; max-width: 84px; }
-  .mqx-gw-headline, .mqx-gw-item-h { font-size: 16.5px; }
-  .mqx-gw-deck { font-size: 12.5px; -webkit-line-clamp: 4; }
+  /* Phone players grow ~40% too (84px -> 118px); the frame
+     goes back to natural 9:16 here — stacked cards size to
+     content, so no fixed-height fill is needed. */
+  .mqx-gw-media { flex: 0 0 118px; max-width: 118px; display: block; }
+  .mqx-gw-frame { height: auto; aspect-ratio: 9 / 16; }
+  .mqx-gw-headline, .mqx-gw-item-h { font-size: 17.5px; }
+  .mqx-gw-deck { font-size: 13px; -webkit-line-clamp: 5; }
   .mqx-gw-eyebrow { font-size: 9.5px; }
 }
