@@ -1129,18 +1129,27 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
 }
 .mqx-hero-in::before {
-  content: ""; position: absolute; z-index: -1; inset: -34px -24px -20px;
+  content: ""; position: absolute; z-index: -1; inset: -34px -52px -44px;
   background: linear-gradient(180deg, rgba(7, 11, 20, 0.88) 0%, rgba(7, 11, 20, 0.74) 46%, rgba(7, 11, 20, 0.42) 76%, rgba(7, 11, 20, 0) 100%);
-  border: 1px solid rgba(186, 230, 255, 0.14); border-radius: 24px; pointer-events: none;
+  border: 1px solid rgba(186, 230, 255, 0.14); border-radius: 16px; pointer-events: none;
   /* Feathered edges (Dan's polish pass, Dec 3): a soft outer
      falloff plus a horizontal mask that dissolves the plate's
      vertical edges into the artwork, so the plate reads as a
      frosted glass card floating over the art rather than a dark
      box with hard seams. The gradient itself is unchanged, so
-     text contrast is at least as strong as before. */
+     text contrast is at least as strong as before.
+     Breathing-room pass (Dan's pasted design review, Dec 3):
+     the plate grows modestly on the left, right and bottom
+     (-24px -> -52px sides, -20px -> -44px bottom; ~+10% plate
+     area) so the stack no longer feels squeezed against the
+     dark edge. The top inset stays -34px so the plate keeps
+     clear space under the logo/nav, the corners tighten to
+     16px, and the mask feather softens a touch (5% -> 6%).
+     The plate is decorative (::before, no layout impact), so
+     the mobile stack and fold are untouched. */
   box-shadow: 0 24px 60px rgba(2, 6, 16, 0.40), inset 0 0 60px rgba(7, 11, 20, 0.35);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
 }
 /* The hero is a column flexbox and .mqx-hero-in's auto margins
    size it to its widest child's max-content — with Near Me in
