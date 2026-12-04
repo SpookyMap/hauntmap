@@ -1131,7 +1131,16 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 .mqx-hero-in::before {
   content: ""; position: absolute; z-index: -1; inset: -34px -24px -20px;
   background: linear-gradient(180deg, rgba(7, 11, 20, 0.88) 0%, rgba(7, 11, 20, 0.74) 46%, rgba(7, 11, 20, 0.42) 76%, rgba(7, 11, 20, 0) 100%);
-  border-radius: 30px; pointer-events: none;
+  border: 1px solid rgba(186, 230, 255, 0.14); border-radius: 24px; pointer-events: none;
+  /* Feathered edges (Dan's polish pass, Dec 3): a soft outer
+     falloff plus a horizontal mask that dissolves the plate's
+     vertical edges into the artwork, so the plate reads as a
+     frosted glass card floating over the art rather than a dark
+     box with hard seams. The gradient itself is unchanged, so
+     text contrast is at least as strong as before. */
+  box-shadow: 0 24px 60px rgba(2, 6, 16, 0.40), inset 0 0 60px rgba(7, 11, 20, 0.35);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%);
 }
 /* The hero is a column flexbox and .mqx-hero-in's auto margins
    size it to its widest child's max-content — with Near Me in
@@ -1191,6 +1200,24 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 }
 .mqx-nearme:hover { color: #cdefff; }
 .mqx-hero .mqx-search button { background: linear-gradient(94deg, #cdefff 0%, #7dd3fc 42%, #a78bfa 100%); color: #0b1220; box-shadow: none; }
+/* Mobile search (Dan's polish pass, Dec 3): on phone widths the
+   one-row pill squeezed Town-or-ZIP + Near Me + Search until the
+   typing room was gone. The pill wraps instead — input + Search
+   keep the top row, Near Me drops to a subtle text link on its
+   own row directly under the input (still inside the glass, still
+   wired to hmNearMe()). Desktop keeps the single row. */
+@media (max-width: 760px) {
+  .mqx-hero .mqx-search { flex-wrap: wrap; border-radius: 24px; row-gap: 0; }
+  .mqx-hero .mqx-search input { flex: 1 1 auto; }
+  .mqx-hero .mqx-search .mqx-nearme {
+    order: 3; flex: 1 1 100%; text-align: left;
+    background: none; box-shadow: none;
+    font-size: 12.5px; font-weight: 500; color: #8fa3b8;
+    padding: 5px 10px 7px 16px; margin-top: 2px;
+    border-top: 1px solid rgba(186, 230, 255, 0.14);
+  }
+  .mqx-hero .mqx-search .mqx-nearme:hover { color: #cdefff; }
+}
 /* Button hierarchy: primary filled frost with dark navy text;
    secondary outline glass with light text. */
 .mqx-hero .mqx-cta {
@@ -1208,29 +1235,38 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
   padding: 12px 24px;
 }
 .mqx-hero .mqx-ghost-btn:hover { border-color: rgba(186, 230, 255, 0.8); color: #ffffff; }
-/* App-launch capture (replaces the dashed app pills). */
-.mqx-appnotify { max-width: 560px; margin: 18px auto 0; text-align: center; }
-.mqx-appnotify-label { display: block; color: #c9d8e8; font-size: 13.5px; font-weight: 600; margin: 0 0 8px; }
+/* App-launch capture (replaces the dashed app pills).
+   Polish pass (Dan, Dec 3): the capture row was a heavy glass
+   pill that competed with the search bar above it. It is now
+   visually lighter — one hairline border, a quieter fill, tighter
+   padding — and the email field + Notify me stay side-by-side on
+   mobile too (no more stacked wrap), so the whole block takes
+   less vertical room and the trust line stays in view. */
+.mqx-appnotify { max-width: 480px; margin: 14px auto 0; text-align: center; }
+.mqx-appnotify-label { display: block; color: #c9d8e8; font-size: 12.5px; font-weight: 600; margin: 0 0 6px; }
 .mqx-appnotify-err { color: #fda4af; font-size: 13px; margin: 0 0 8px; }
 .mqx-appnotify-row {
-  display: flex; gap: 8px; padding: 6px; border-radius: 999px;
-  background: rgba(10, 17, 32, 0.68); border: 1px solid rgba(186, 230, 255, 0.38);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display: flex; gap: 6px; padding: 4px; border-radius: 999px;
+  background: rgba(10, 17, 32, 0.45); border: 1px solid rgba(186, 230, 255, 0.18);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .mqx-appnotify-row input {
   flex: 1; min-width: 0; background: transparent; border: none; outline: none;
-  color: #ffffff; font-size: 15px; padding: 9px 14px; font-family: inherit;
+  /* style.css rings every bare input with a 1px box-shadow glow —
+     inside this pill that read as a second, inner border (the
+     "double-bordered" weight Dan's review flagged). Off here. */
+  box-shadow: none;
+  color: #ffffff; font-size: 14.5px; padding: 7px 12px; font-family: inherit;
 }
 .mqx-appnotify-row input::placeholder { color: #c3d5e8; }
 .mqx-appnotify-row button {
   background: linear-gradient(94deg, #cdefff 0%, #7dd3fc 42%, #a78bfa 100%); color: #0b1220; border: none; cursor: pointer;
-  font-weight: 700; font-size: 14px; border-radius: 999px; padding: 10px 20px; white-space: nowrap;
+  font-weight: 700; font-size: 13.5px; border-radius: 999px; padding: 8px 16px; white-space: nowrap;
 }
-.mqx-appnotify-done { color: #6ee7b7; font-size: 14.5px; font-weight: 600; margin: 18px auto 0; }
+.mqx-appnotify-done { color: #6ee7b7; font-size: 14.5px; font-weight: 600; margin: 14px auto 0; }
 @media (max-width: 480px) {
-  .mqx-appnotify-row { flex-wrap: wrap; border-radius: 20px; }
-  .mqx-appnotify-row input { flex: 1 1 100%; }
-  .mqx-appnotify-row button { flex: 1; }
+  .mqx-appnotify-row { flex-wrap: nowrap; }
+  .mqx-appnotify-row button { padding: 8px 13px; }
 }
 .mqx-hero .mqx-trust { color: #8fa3b8; font-size: 12.5px; font-weight: 500; letter-spacing: 0.01em; margin-top: 16px; }
 /* Header breathing room (the Aurora slim nav lives in this file). */
@@ -1275,8 +1311,28 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 .mqx-qs-cta:hover { filter: brightness(1.05); }
 @media (max-width: 760px) {
   .mqx-queststrip { margin: 20px 12px 0; padding: 22px 18px 24px; }
-  .mqx-qs-steps { flex-direction: column; gap: 8px; }
-  .mqx-qs-arrow { transform: rotate(90deg); }
+  /* Vertical stepper (Dan's polish pass, Dec 3): in the stacked
+     layout the → connectors were rotated into tiny ↓ glyphs that
+     sat off-center between the steps. They are replaced by the
+     standard stepper treatment — the steps form a left-aligned
+     column (the column itself stays centered in the strip), the
+     numbered badges share one column, and a clean 1px line runs
+     through the badge centers joining them. The badges go solid
+     in this layout so the line passes cleanly behind them.
+     Desktop keeps the horizontal row with its → connectors. */
+  .mqx-qs-steps {
+    position: relative; flex-direction: column; flex-wrap: nowrap;
+    align-items: stretch; gap: 10px; text-align: left;
+    width: fit-content; margin-left: auto; margin-right: auto;
+  }
+  .mqx-qs-steps::before {
+    content: ""; position: absolute; top: 13px; bottom: 13px; left: 13px;
+    width: 1px; transform: translateX(-0.5px);
+    background: rgba(125, 211, 252, 0.40);
+  }
+  .mqx-qs-step { position: relative; z-index: 1; }
+  .mqx-qs-step b { background: #14273d; }
+  .mqx-qs-arrow { display: none; }
 }
 
 /* ---------- Stats ---------- */
