@@ -210,7 +210,7 @@
     {% if c.revealed %}
     <div class="sack-card sack-tier-{{ c.tier }}">
       {% if wall_portraits.get(c.slug) %}<img class="sack-card-face" src="{{ wall_portraits[c.slug] }}" alt="{{ c.name }}" loading="lazy">{% else %}<div class="sack-card-star" aria-hidden="true">&#x2605;</div>{% endif %}
-      {% if c.chapter %}<div class="sack-card-chapter">Chapter {{ c.chapter }}</div>{% endif %}
+      {% if c.chapter_label %}<div class="sack-card-chapter">{{ c.chapter_label }}</div>{% endif %}
       <div class="sack-card-name">{{ c.name }}</div>
       {% if c.chapter_title %}<div class="sack-card-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-card-tier">{{ c.tier }}</div>
@@ -236,7 +236,7 @@
     {% else %}
     <div class="sack-card sack-card-mystery">
       {% if wall_portraits.get(c.slug) %}<img class="sack-card-face sil" src="{{ wall_portraits[c.slug] }}" alt="" loading="lazy">{% else %}<div class="sack-card-qface" aria-hidden="true">?</div>{% endif %}
-      <div class="sack-card-name">{% if c.chapter %}Chapter {{ c.chapter }}{% else %}?{% endif %}</div>
+      <div class="sack-card-name">{% if c.chapter_label %}{{ c.chapter_label }}{% else %}?{% endif %}</div>
       <div class="sack-card-sealed">&#x2713; Captured &middot; still in the dark</div>
       {% if c.count > 1 %}<div class="sack-card-count">&times; {{ c.count }}</div>{% endif %}
       {% if c.story_reveal_label %}<div class="sack-story">&#x1F4D6; First half drops {{ c.story_reveal_label }}</div>{% endif %}
@@ -262,7 +262,7 @@
     {% if c.count and c.revealed %}
     <div class="sack-wall-cell got sack-tier-{{ c.tier }}">
       <div class="sack-wall-face">{% if portrait %}<img src="{{ portrait }}" alt="{{ c.name }}" loading="lazy">{% else %}<span class="sack-wall-emblem" aria-hidden="true">&#x2605;</span>{% endif %}</div>
-      {% if c.chapter %}<div class="sack-wall-chapter">Chapter {{ c.chapter }}</div>{% endif %}
+      {% if c.chapter_label %}<div class="sack-wall-chapter">{{ c.chapter_label }}</div>{% endif %}
       <div class="sack-wall-name">{{ c.name }}</div>
       {% if c.chapter_title %}<div class="sack-wall-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-wall-tier">{{ c.tier }}</div>
@@ -272,7 +272,7 @@
     {% elif c.count %}
     <div class="sack-wall-cell mystery got">
       <div class="sack-wall-face">{% if portrait %}<img class="sack-wall-silimg" src="{{ portrait }}" alt="" loading="lazy">{% else %}<span class="sack-wall-q" aria-hidden="true">?</span>{% endif %}</div>
-      <div class="sack-wall-name">{% if c.chapter %}Chapter {{ c.chapter }}{% else %}?{% endif %}</div>
+      <div class="sack-wall-name">{% if c.chapter_label %}{{ c.chapter_label }}{% else %}?{% endif %}</div>
       <div class="sack-wall-gotmark">&#x2713; Captured &middot; Still in the Dark</div>
       {% if c.story_reveal_label %}<div class="sack-wall-drop">&#x1F4D6; First half drops {{ c.story_reveal_label }}</div>{% endif %}
       {% if c.count > 1 %}<div class="sack-wall-count">&times; {{ c.count }}</div>{% endif %}
@@ -286,7 +286,7 @@
     {% elif c.revealed %}
     <button type="button" class="sack-wall-cell sil hunt-chip sack-tier-{{ c.tier }}" data-slug="{{ c.slug }}" title="Get a hint for {{ c.name }}">
       <div class="sack-wall-face">{% if portrait %}<img class="sack-wall-silimg" src="{{ portrait }}" alt="" loading="lazy">{% else %}<span class="sack-wall-emblem" aria-hidden="true">&#x2605;</span>{% endif %}</div>
-      {% if c.chapter %}<div class="sack-wall-chapter">Chapter {{ c.chapter }}</div>{% endif %}
+      {% if c.chapter_label %}<div class="sack-wall-chapter">{{ c.chapter_label }}</div>{% endif %}
       <div class="sack-wall-name">{{ c.name }}</div>
       {% if c.chapter_title %}<div class="sack-wall-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-wall-tier">{{ c.tier }}</div>
@@ -295,7 +295,7 @@
     {% else %}
     <div class="sack-wall-cell mystery">
       <div class="sack-wall-face">{% if portrait %}<img class="sack-wall-silimg" src="{{ portrait }}" alt="" loading="lazy">{% else %}<span class="sack-wall-q" aria-hidden="true">?</span>{% endif %}</div>
-      <div class="sack-wall-name">{% if c.chapter %}Chapter {{ c.chapter }}{% else %}?{% endif %}</div>
+      <div class="sack-wall-name">{% if c.chapter_label %}{{ c.chapter_label }}{% else %}?{% endif %}</div>
     </div>
     {% endif %}
     {% endfor %}

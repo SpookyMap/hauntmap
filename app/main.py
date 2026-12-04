@@ -21602,24 +21602,46 @@ _CHAR_FILMS = {
 }
 
 # Chapter titles for the Sack's chapter treatment (Dan, Nov 25,
-# 2026): the only chapter titles that exist anywhere in the data
-# are the three the homepage chapter cards carry — Santa, Krampus,
-# Ded Moroz. Scrooge (Chapter 4) and La Befana (Chapter 5) have
-# NO chapter title in the data; their Sack cells show name +
-# chapter + premiere line without one. Do not invent titles here.
+# 2026): Santa, Krampus and Ded Moroz carried the homepage chapter
+# cards' titles. Scrooge's title arrived with Dan's chapter-order
+# ruling (Dec 3, 2026): Chapter 3 is Scrooge, "A Door Left Open",
+# and Ded Moroz's "One Flake" is the Interlude. La Befana (Chapter
+# 5) still has NO chapter title in the data; her Sack cell shows
+# name + chapter + premiere line without one. Do not invent titles
+# here.
 _QUEST_CHAPTER_TITLES = {
     "santa-claus": "Horizon Lost",
     "krampus": "The List Is Wrong",
     "ded-moroz": "One Flake",
+    "ebenezer-scrooge": "A Door Left Open",
+}
+
+# Sack chapter LABEL overrides (Dan, Dec 3, 2026): the printed
+# label for a character whose story slot is not a plain numbered
+# chapter. Ded Moroz's piece is the Interlude, not Chapter 3;
+# Scrooge's is Chapter 3. Everyone else prints "Chapter N" from
+# their _QUEST_CHAPTER_ORDER position. The numeric position itself
+# still encodes the wall order and each character's premiere day
+# (the Interlude premieres Dec 3, Chapter 3 on Dec 4), so only the
+# label is overridden — the numbering data does not move.
+_QUEST_CHAPTER_LABELS = {
+    "ded-moroz": "Interlude",
+    "ebenezer-scrooge": "Chapter 3",
 }
 
 # Sack chapter numbering (Dan, Nov 25, 2026): an EXPLICIT ordered
-# list — a character's chapter is its position here (1-based), so
-# a reshuffle is a one-line move in this list. Chapter N premieres
-# Dec N. La Befana sits at Chapter 5 (Dan: "Move her to Dec 5th")
-# so her premiere day matches her Dec 5 story day; the cast that
-# followed her in the old sort order shifted down one. Pip is the
-# guide, not a numbered chapter, and is deliberately absent.
+# list — a character's position here (1-based) drives the wall's
+# sort order and their premiere day (position N premieres Dec N).
+# La Befana sits at position 5 (Dan: "Move her to Dec 5th") so her
+# premiere day matches her Dec 5 story day; the cast that followed
+# her in the old sort order shifted down one. Pip is the guide,
+# not a numbered chapter, and is deliberately absent.
+# CHAPTER LABELS (Dan, Dec 3, 2026): position is no longer always
+# the printed chapter — Ded Moroz (position 3) presents as the
+# Interlude and Scrooge (position 4) as Chapter 3, via
+# _QUEST_CHAPTER_LABELS above. Their positions stay put so the
+# wall order (… Krampus, Ded Moroz, Scrooge, La Befana …) and the
+# premiere days (Interlude Dec 3, Chapter 3 Dec 4) stay true.
 _QUEST_CHAPTER_ORDER = [
     "santa-claus",                  # 1
     "krampus",                      # 2
@@ -23546,12 +23568,15 @@ def sack_page(request: Request):
                     "last_at": member.get("created_at") or ""}
     # Chapter numbering (Dan, Nov 25, 2026): the Sack presents the
     # cast as chapters per the explicit _QUEST_CHAPTER_ORDER list
-    # (Santa 1, Krampus 2, Ded Moroz 3, Scrooge 4, La Befana 5 —
-    # matching the homepage chapter cards and the Dec 1/2/3/4/5
-    # premieres). Pip is the guide, not a numbered chapter, so
-    # the numbering covers the 31 catchable characters. The wall
-    # itself still iterates the cast in its own sort order; only
-    # the numbers come from the list.
+    # (positions Santa 1, Krampus 2, Ded Moroz 3, Scrooge 4,
+    # La Befana 5 — matching the homepage chapter cards and the
+    # Dec 1/2/3/4/5 premieres). Pip is the guide, not a numbered
+    # chapter, so the numbering covers the 31 catchable characters.
+    # The wall itself still iterates the cast in its own sort
+    # order; only the numbers come from the list. PRINTED LABELS
+    # (Dan, Dec 3, 2026): Ded Moroz presents as the Interlude and
+    # Scrooge as Chapter 3 — see _QUEST_CHAPTER_LABELS; the
+    # position still carries the sort order and premiere day.
     _chapter_num_by_slug = {
         slug: i + 1 for i, slug in enumerate(_QUEST_CHAPTER_ORDER)}
     _chapter_by_id = {
@@ -23563,9 +23588,16 @@ def sack_page(request: Request):
         h = held.get(c["id"])
         row = {**c, "count": h["count"] if h else 0}
         row["chapter"] = _chapter_by_id.get(c["id"])
+        # The printed chapter label: "Chapter N" from the position,
+        # unless Dan's Dec 3, 2026 ruling overrides it (Ded Moroz
+        # is the Interlude; Scrooge is Chapter 3).
+        if row["chapter"]:
+            row["chapter_label"] = _QUEST_CHAPTER_LABELS.get(
+                c["slug"], "Chapter " + str(row["chapter"]))
         # The revealed five also carry their chapter title (where
-        # one exists) and their premiere line, following the
-        # chapter cadence: Chapter N premieres Dec N.
+        # one exists) and their premiere line. The premiere day
+        # follows the position, which is the character's story day:
+        # the Interlude premieres Dec 3, Chapter 3 on Dec 4.
         if c["slug"] in _QUEST_PUBLIC_DB_SLUGS and c["slug"] != "pip":
             row["chapter_title"] = _QUEST_CHAPTER_TITLES.get(c["slug"])
             if row["chapter"]:
