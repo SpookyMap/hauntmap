@@ -19,9 +19,20 @@
    state bubbles under the board (from Dan's photo of HauntMap's
    states page) — one pill per state in top10_menu with its
    Christmas-pool count, swapping the board through load() like
-   the dropdown, active state filled gold. #}
+   the dropdown, active state filled gold.
+   Dec 4 (later, Dan): header rework — the picker button moves to
+   the RIGHT side (its own right-aligned row at the top of the
+   header block, superseding the Dec 3 top-left seat), the eyebrow
+   / headline / deck are CENTERED, and the state bubbles become
+   ONE horizontally scrollable row (no wrap). The dropdown fix of
+   the same morning is untouched: the wrap stays position:relative
+   and the menu still opens under the button. Font variants are
+   staged in merryquest-rail.css: default = Cinzel throughout the
+   display text; the .mqx-top10--cormorant section modifier swaps
+   the headline to Cormorant Garamond 600 (Dan picks). #}
 <section class="mqx-top10{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
   {% if home_top10 %}
+  <div class="mqx-top10-head">
   {% if top10_menu %}
   <div class="mqx-top10-menu-wrap">
     <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false">Top 10 by State <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
@@ -37,10 +48,9 @@
   </div>
   {% endif %}
   <p class="mqx-eyebrow">&#x2726; Top 10 by State</p>
-  <div class="mqx-top10-head">
     <h2 class="mqx-h2 mqx-top10-title">&#x1F3C6; Top <span data-mq-top10-n>{{ home_top10.entries|length }}</span> in <span data-mq-top10-state>{{ home_top10.name }}</span></h2>
-  </div>
   <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat]|lower }} displays in your state">The most-viewed {{ cat_labels[cat]|lower }} displays in your state</p>
+  </div>
   <ol class="mqx-top10-list" data-mq-top10-list>
     {% for e in home_top10.entries %}
     <li>

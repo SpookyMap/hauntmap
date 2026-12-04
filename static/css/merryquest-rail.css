@@ -1907,7 +1907,23 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
    Same ruling: the picker button moves to the TOP LEFT of the
    block (its own row above the eyebrow), so the panel anchors
    left instead of right; the dropdown behavior is HauntMap's,
-   unchanged. */
+   unchanged.
+   Dec 4, 2026 (later, Dan): header rework — the picker button
+   moves to the RIGHT side (right-aligned row at the top of the
+   header block, superseding the top-left seat above), the
+   eyebrow / headline / deck are CENTERED, the menu right-aligns
+   to the button, and the state bubbles become ONE horizontally
+   scrollable row (nowrap + overflow-x) instead of the wrapping
+   grid. The same morning's dropdown fix is preserved exactly:
+   the wrap stays position:relative and the menu's
+   top:calc(100% + 8px) still resolves against the wrap.
+   Font variants staged for Dan's pick: DEFAULT (Variant A) —
+   Cinzel across all the section's display text (eyebrow,
+   headline, picker button and the state chips, counts included);
+   Variant B — the .mqx-top10--cormorant modifier on the section
+   swaps ONLY the headline to Cormorant Garamond 600 (loaded in
+   base.html alongside Cinzel), everything else stays Cinzel.
+   Card titles and body text keep var(--mq-sans) in both. */
 .mqx-top10{position:relative;left:50%;transform:translateX(-50%);
   width:min(1100px,calc(100vw - 2rem));zoom:0.8;margin-top:32px;
   padding:26px 30px;border-radius:22px;
@@ -1917,19 +1933,22 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
     linear-gradient(165deg, rgba(23, 18, 56, 0.96), rgba(9, 14, 10, 0.97));
   border:1px solid rgba(230, 177, 109, 0.5);
   box-shadow:0 0 24px rgba(64, 200, 255, 0.12)}
-.mqx-top10-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.mqx-top10-head{text-align:center}
 body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px);
-  font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.03em}
-.mqx-top10 .mqx-eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:900}
-.mqx-top10-sub{color:var(--muted);margin:6px 0 14px}
-.mqx-top10-menu-wrap{position:relative;flex:0 0 auto;margin:0 0 12px}
+  font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.03em;
+  text-align:center}
+.mqx-top10 .mqx-eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:900;
+  text-align:center}
+.mqx-top10-sub{color:var(--muted);margin:6px 0 14px;text-align:center}
+.mqx-top10-menu-wrap{position:relative;display:flex;justify-content:flex-end;
+  margin:0 0 10px}
 .mqx-top10-menu-btn{background:rgba(255,200,44,.08);border:1px solid rgba(255,200,44,.55);
   color:#ffd968;font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.05em;
   font-size:.85rem;padding:.42rem .8rem;
   border-radius:999px;cursor:pointer}
 .mqx-top10-menu-btn:hover,.mqx-top10-menu-btn[aria-expanded="true"]{background:rgba(255,200,44,.16)}
 .mqx-top10-menu-caret{color:#ffc82c;font-size:.75rem}
-.mqx-top10-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:40;width:280px;
+.mqx-top10-menu{position:absolute;left:auto;right:0;top:calc(100% + 8px);z-index:40;width:280px;
   max-height:340px;overflow-y:auto;overscroll-behavior:contain;
   background:#101812;border:1px solid rgba(230,177,109,.5);border-radius:14px;
   padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);
@@ -1983,12 +2002,24 @@ body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)
    built from _state_boards(cat) with cat already coerced to
    christmas on this brand). Clicking a bubble swaps the board
    through the same load() path as the dropdown; the showing
-   state wears the filled-gold active seat. */
-.mqx-top10-bubbles{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}
-.mqx-top10-bubble{display:inline-flex;align-items:center;gap:.2rem;
+   state wears the filled-gold active seat.
+   Dec 4, 2026 (later, Dan): the bubbles sit in ONE horizontally
+   scrollable row (nowrap, swipe/scroll sideways, slim gold
+   scrollbar like the board's) instead of the wrapping grid that
+   ate three-plus rows of vertical space; the whole chip — code
+   and count — wears Cinzel with the rest of the section's
+   display text. */
+.mqx-top10-bubbles{display:flex;flex-wrap:nowrap;gap:.4rem;margin:0 0 .8rem;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;padding-bottom:.35rem;
+  scrollbar-width:thin;scrollbar-color:rgba(255,200,44,.45) transparent}
+.mqx-top10-bubbles::-webkit-scrollbar{height:6px}
+.mqx-top10-bubbles::-webkit-scrollbar-thumb{background:rgba(255,200,44,.45);border-radius:6px}
+.mqx-top10-bubbles::-webkit-scrollbar-track{background:transparent}
+.mqx-top10-bubble{display:inline-flex;align-items:center;gap:.2rem;flex:0 0 auto;
   background:rgba(255,200,44,.07);border:1px solid rgba(230,177,109,.5);
   color:var(--ink);border-radius:999px;padding:.28rem .7rem;
-  font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+  font-family:'Cinzel',Georgia,serif;font-size:.8rem;font-weight:700;cursor:pointer}
 .mqx-top10-bubble:hover{background:rgba(255,200,44,.14)}
 .mqx-top10-bubble.is-active{background:#ffc82c;border-color:#ffc82c;color:#1a0f00}
 .mqx-top10-bubble-code{font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.05em}
@@ -1999,6 +2030,17 @@ body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)
 .mqx-top10-cta strong{font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.03em}
 .mqx-top10-cta-emoji{font-size:30px}
 .mqx-top10-cta-sub{color:var(--muted);font-size:.88rem;font-weight:600}
+/* Variant B (STAGED for Dan's pick, Dec 4, 2026): with the
+   .mqx-top10--cormorant modifier on the section, ONLY the
+   headline swaps to Cormorant Garamond 600 — a softer book
+   serif against the same theme; eyebrow, picker and chips stay
+   Cinzel, cards stay var(--mq-sans). Cormorant runs small, so
+   the headline steps up a size. If Dan picks Variant A (the
+   default, no modifier), this block and the Cormorant font
+   load in base.html come out at ship time. */
+body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
+  font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;
+  letter-spacing:.01em;font-size:clamp(27px,3.4vw,38px)}
 @media (max-width:760px){
   .mqx-top10{width:calc(100vw - 12px);zoom:1;margin-top:30px;padding:18px}
   /* Phone: the menu stretches full-width under the picker button.
