@@ -1129,7 +1129,7 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
 }
 .mqx-hero-in::before {
-  content: ""; position: absolute; z-index: -1; inset: -34px -52px -44px;
+  content: ""; position: absolute; z-index: -1; inset: -34px -84px -72px;
   background: linear-gradient(180deg, rgba(7, 11, 20, 0.88) 0%, rgba(7, 11, 20, 0.74) 46%, rgba(7, 11, 20, 0.42) 76%, rgba(7, 11, 20, 0) 100%);
   border: 1px solid rgba(186, 230, 255, 0.14); border-radius: 16px; pointer-events: none;
   /* Feathered edges (Dan's polish pass, Dec 3): a soft outer
