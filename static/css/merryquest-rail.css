@@ -3567,3 +3567,67 @@ body.brand-merryquest .ev-card h3 {
   text-transform: none; letter-spacing: 0.005em;
 }
 body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
+
+/* ============ THE GLOW WIRE (Dan, Dec 4, 2026) ============
+   Homepage holiday pop-culture news wire — first section under
+   the hero, in the quest strip's dark-glass language: Cinzel
+   masthead, gold/ice accents. The lead dispatch pairs TikTok's
+   official embed with a headline column; further dispatches
+   stack as .mqx-gw-item rows under MORE FROM THE WIRE. */
+.mqx-glowwire {
+  margin: 26px auto 0; max-width: 1060px; text-align: left;
+  padding: 28px 28px 30px; border-radius: 22px;
+  background: rgba(9, 15, 28, 0.72); border: 1px solid rgba(186, 230, 255, 0.22);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 48px rgba(2, 6, 16, 0.35);
+}
+.mqx-gw-masthead { text-align: center; margin: 0 0 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 200, 44, 0.28); }
+.mqx-gw-kicker { color: #e6c87a; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; margin: 0 0 10px; }
+.mqx-gw-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #e0483e; margin-right: 9px; vertical-align: 1px;
+  box-shadow: 0 0 10px rgba(224, 72, 62, 0.9);
+}
+.mqx-gw-title {
+  font-family: "Cinzel", Georgia, serif; font-weight: 900;
+  font-size: clamp(30px, 5vw, 46px); letter-spacing: 0.06em;
+  color: #f2f9ff; margin: 0 0 8px;
+}
+.mqx-gw-tag { color: #c9d8e8; font-size: 14.5px; margin: 0; }
+.mqx-gw-lead { display: flex; gap: 28px; align-items: flex-start; }
+.mqx-gw-media { flex: 0 0 340px; max-width: 340px; }
+.mqx-gw-media .tiktok-embed { margin: 0 auto; }
+.mqx-gw-story { flex: 1 1 auto; min-width: 0; padding-top: 6px; }
+.mqx-gw-eyebrow { color: #7dd3fc; font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em; margin: 0 0 10px; }
+.mqx-gw-headline {
+  font-family: "Cinzel", Georgia, serif; font-weight: 700;
+  font-size: clamp(24px, 3.4vw, 36px); line-height: 1.15;
+  color: #ffffff; margin: 0 0 14px;
+}
+.mqx-gw-deck { color: #dbe7f3; font-size: 16.5px; line-height: 1.55; margin: 0 0 14px; }
+.mqx-gw-meta { color: #e6c87a; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 8px; }
+.mqx-gw-credit { color: #8fa6bd; font-size: 13px; margin: 0 0 16px; }
+.mqx-gw-credit a { color: #7dd3fc; }
+.mqx-gw-related {
+  display: inline-block; color: #ffc82c; font-weight: 700; font-size: 14.5px;
+  text-decoration: none; border-bottom: 1px solid rgba(255, 200, 44, 0.45); padding-bottom: 2px;
+}
+.mqx-gw-related:hover { color: #ffd968; }
+.mqx-gw-more { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--mqx-line); }
+.mqx-gw-more-h {
+  font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 15px;
+  letter-spacing: 0.24em; color: #e6c87a; margin: 0 0 18px;
+}
+.mqx-gw-item { display: flex; gap: 24px; align-items: flex-start; }
+.mqx-gw-media--sm { flex-basis: 300px; max-width: 300px; }
+.mqx-gw-item-h {
+  font-family: "Cinzel", Georgia, serif; font-weight: 700;
+  font-size: clamp(20px, 2.6vw, 26px); line-height: 1.2;
+  color: #ffffff; margin: 0 0 10px;
+}
+.mqx-gw-item .mqx-gw-deck { font-size: 15px; }
+@media (max-width: 760px) {
+  .mqx-glowwire { margin: 20px 12px 0; padding: 22px 16px 24px; }
+  .mqx-gw-lead, .mqx-gw-item { flex-direction: column; }
+  .mqx-gw-media, .mqx-gw-media--sm { flex: 0 0 auto; max-width: 340px; width: 100%; margin: 0 auto; }
+}
