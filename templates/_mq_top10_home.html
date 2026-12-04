@@ -30,7 +30,7 @@
    staged in merryquest-rail.css: default = Cinzel throughout the
    display text; the .mqx-top10--cormorant section modifier swaps
    the headline to Cormorant Garamond 600 (Dan picks). #}
-<section class="mqx-top10{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
+<section class="mqx-top10 mqx-top10--cormorant{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
   {% if home_top10 %}
   <div class="mqx-top10-head">
   {% if top10_menu %}
