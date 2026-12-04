@@ -105,6 +105,22 @@
       </form>
       {% endif %}
       <p class="mqx-trust">990+ verified displays · Updated nightly · Free to browse</p>
+      {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
+         trailer featured in the free space at the foot of the hero
+         stack, under the trust line. Click-to-play facade in the
+         site's yt-facade pattern — the poster (the same thumbnail
+         art the HauntMap promo band carries) renders with the page
+         and the youtube-nocookie iframe only loads on tap, so the
+         hero pays no third-party cost until a visitor presses
+         play. The video id matches the CHAPTER1_TRAILER_URL code
+         default in app/main.py. #}
+      <div class="mqx-hero-trailer">
+        <p class="mqx-hero-trailer-eyebrow">Chapter 1: Horizon Lost — Official Trailer</p>
+        <button type="button" class="mqx-trailer-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
+          <img src="/static/img/aurora-trailer-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
+          <span class="mqx-trailer-play" aria-hidden="true">&#9654;</span>
+        </button>
+      </div>
     </div>
 
 </section>
@@ -632,6 +648,24 @@
     if (vid && vid.paused) { startBg(); }
   });
 })();
+</script>
+<script>
+// Hero trailer facade (Dan, Dec 4, 2026): the poster renders with
+// the page; the youtube-nocookie player only loads on tap — the
+// same click-to-play pattern as the site's other yt-facades, so
+// no YouTube iframe (or third-party request) exists on page load.
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('.mqx-trailer-facade');
+  if (!b || b.dataset.loaded) return;
+  b.dataset.loaded = '1';
+  var f = document.createElement('iframe');
+  f.className = 'mqx-trailer-frame';
+  f.src = 'https://www.youtube-nocookie.com/embed/' + b.getAttribute('data-yt') + '?autoplay=1&rel=0';
+  f.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+  f.setAttribute('allowfullscreen', '');
+  f.setAttribute('title', b.getAttribute('aria-label') || 'YouTube video');
+  b.replaceWith(f);
+});
 </script>
 <script>
 (function () {
