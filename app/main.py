@@ -229,6 +229,15 @@ app = FastAPI(title=SITE_NAME, docs_url=None, redoc_url=None)
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 templates.env.globals["site_name"] = SITE_NAME
 
+# Trust-polish (STAGED, Dan's Dec 3, 2026 audit): on the Aurora Bitfrost
+# brand, card/rail view counts render only at or above this floor — a
+# "5 views" line undercuts the social proof it is meant to lend. Pin
+# pages (detail.html) keep their exact count; the HauntMap brand keeps
+# the historic any-count-shows behaviour. One number, one place: the
+# card macros and rail templates all read the views_floor global.
+VIEWS_DISPLAY_FLOOR = 25
+templates.env.globals["views_floor"] = VIEWS_DISPLAY_FLOOR
+
 
 # TWO DOMAINS, ONE ENGINE (Dan locked in 2026-11-01; brand renamed
 # MerryQuest Nov 6, 2026 — Jolly Map retired): MerryQuest is its own
@@ -2045,6 +2054,9 @@ def _town_inventory_uncached(conn, category: str = "halloween",
         label = extract_city_state(r["town"] or "")
         if not label:
             continue
+        # Trust-polish (Dec 3, 2026): inventory groups by the canonical
+        # label, so a split town's pins share one centroid and count.
+        label = _canon_town(label)
         t = inv.setdefault(label, {"label": label, "count": 0,
                                    "_lats": [], "_lngs": []})
         t["count"] += 1
@@ -3060,6 +3072,9 @@ def _coverage_buckets(state_set: set) -> dict:
 
 CITY_FIXES = {
     "port jefferson statiom": "Port Jefferson Station",
+    # Trust-polish (Dec 3, 2026): the NJ borough is Hi-Nella; smart-case
+    # alone renders it "Hi-nella", which reads as a fragment in lists.
+    "hi-nella": "Hi-Nella",
 }
 
 
@@ -3114,6 +3129,69 @@ def extract_city_state(town: str) -> str:
     return f"{city}, {st}" if st else city
 
 
+def _town_canon_map() -> dict[str, str]:
+    """Presentation-layer canonical town labels (STAGED trust-polish,
+    Dan's Dec 3, 2026 audit): raw label -> the label the town LISTS
+    should show, built from every visible entry's town string across
+    ALL categories (a town's state is a fact about the town, not about
+    one season's pins):
+
+      * a bare 'City' label merges into 'City, ST' when exactly one
+        state variant of that city exists anywhere ('Bernville' ->
+        'Bernville, PA', 'Hazlet' -> 'Hazlet, NJ'); an ambiguous bare
+        city ('Franklin', which exists in NJ, TN and VA) stays bare —
+        never guessed;
+      * 'X Township, ST' merges into 'X, ST' when the base label
+        exists ('Hazlet Township, NJ' -> 'Hazlet, NJ' — one town,
+        three list rows before this).
+
+    Entry rows are NEVER rewritten — only the grouping key the list
+    builders (_towns_with_counts, towns(), _town_inventory,
+    _events_filter_data) and the town page's entry filter use. Card
+    town_labels keep each pin's own extracted label. TTL-cached like
+    the other town scans."""
+    def build():
+        with get_conn(DB_PATH) as conn:
+            rows = conn.execute(
+                "SELECT town FROM entries WHERE hidden = 0").fetchall()
+        labels = set()
+        for r in rows:
+            lab = extract_city_state(r["town"] or "")
+            if lab:
+                labels.add(lab)
+        by_city: dict[str, list[str]] = {}
+        for lab in labels:
+            by_city.setdefault(extract_city(lab).lower(), []).append(lab)
+        canon: dict[str, str] = {}
+        for lab in labels:
+            city = extract_city(lab)
+            st = extract_state(lab)
+            if city.lower().endswith(" township"):
+                base_city = city[: -len(" Township")]
+                base = f"{base_city}, {st}" if st else base_city
+                if base in labels:
+                    canon[lab] = base
+                    continue
+            if not st:
+                variants = [v for v in by_city.get(city.lower(), [])
+                            if extract_state(v)]
+                states = {extract_state(v) for v in variants}
+                if len(states) == 1:
+                    target = f"{city}, {next(iter(states))}"
+                    if target in labels:
+                        canon[lab] = target
+        return canon
+    return dict(_ttl_cached("towncanon:v1", build))
+
+
+def _canon_town(label: str) -> str:
+    """Canonical list label for one raw label (identity when the town
+    has no split variant). See _town_canon_map."""
+    if not label:
+        return label
+    return _town_canon_map().get(label, label)
+
+
 def states(category: str = "halloween") -> list[str]:
     """State codes present in a category. TTL-cached (fortification
     pass 2): it DISTINCT-scans every town string in the category and
@@ -3151,6 +3229,11 @@ def towns(category: str = "halloween", state: str = "") -> list[str]:
             city_state = extract_city_state(r["town"])
             if city_state and city_state not in seen:
                 seen[city_state] = None
+        # Trust-polish (Dec 3, 2026): same canonical fold as
+        # _towns_with_counts — one label per town in the pickers too.
+        canon = _town_canon_map()
+        if canon:
+            seen = {canon.get(l, l): None for l in seen}
         return sorted(seen)
     return list(_ttl_cached(f"towns:{category}:{state}", build))
 
@@ -3819,6 +3902,41 @@ def _trending(category: str | None = None,
     return [dict(d) for d in _ttl_cached(key, build)]
 
 
+def _trending_state(category: str, state: str) -> list[dict]:
+    """State-scoped Trending (STAGED trust-polish, Dan's Dec 3, 2026
+    audit): the same pool and ranking as _trending(category), restricted
+    to pins in the visitor's OWN state (the near-me state rule — no
+    cross-state leakage). The site-wide strip is dominated by the
+    Long Island / NJ seed volume, so an Ohio visitor's Trending was
+    East Northport; with a state known, their strip is their state.
+
+    Returns [] unless the state fields at least 3 view-carrying media
+    pins — the caller then falls back to the site-wide strip, so a thin
+    state never shows a stub rail. The state signal is whatever
+    _visitor_geo already yields: the Cloudflare region headers when the
+    zone's visitor-location transform is on, else the bundled GeoLite
+    state fallback. City-level precision stays gated on that transform;
+    state is the finest grain this fix uses. TTL-cached per
+    (category, state), like _trending itself."""
+    def build():
+        with get_conn(DB_PATH) as conn:
+            rows = [row_to_dict(r) for r in conn.execute(
+                "SELECT * FROM entries WHERE hidden = 0 "
+                "AND category = ? "
+                "AND media_path IS NOT NULL AND TRIM(media_path) != ''",
+                (category,)).fetchall()]
+        rows = [d for d in rows
+                if extract_state(d.get("town") or "") == state]
+        views = _views_by_id()
+        for d in rows:
+            d["_views"] = views.get(d["id"], 0)
+        rows.sort(key=lambda d: (-d["_views"], -(d["votes"] or 0), d["id"]))
+        top = [d for d in rows[:5] if d["_views"] > 0]
+        return top if len(top) >= 3 else []
+    return [dict(d) for d in _ttl_cached(
+        f"trending:{category}:state:{state}", build)]
+
+
 def _family_fun_home() -> list[dict]:
     """Homepage "December Family Fun" rail (MerryQuest only, Dan,
     Dec 3, 2026): December's family content, most-viewed first, 5
@@ -4282,6 +4400,20 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
         trending = _trending(
             "christmas" if rail_category == "christmas" else None,
             exclude_christmas=_brand_of(request) == "haunt")
+        # Trust-polish (STAGED, Dec 3, 2026): on the Aurora brand, a
+        # visitor whose state is known gets their own state's Trending
+        # when it fields a real strip (>= 3 view-carrying pins) — the
+        # site-wide strip otherwise reads Long Island / NJ everywhere.
+        # Same accepted tradeoff as the Top-10-by-state block below:
+        # requests carrying Cloudflare geo headers bypass the homepage
+        # page cache; a GeoLite-only state render can be shared for the
+        # cache's 90 s, exactly as home_top10 already is.
+        if _brand_of(request) == "merryquest":
+            _vstate = (geo or {}).get("state") or ""
+            if _vstate:
+                _local_trending = _trending_state("christmas", _vstate)
+                if _local_trending:
+                    trending = _local_trending
         # December Family Fun rail (Dan, Dec 3, 2026): rendered only
         # by the MerryQuest homepage template, so the pool is built
         # only on that brand — the HauntMap host is untouched.
@@ -4582,6 +4714,22 @@ def _events_filter_data(brand: str = "merryquest") -> dict:
                     raw_by_town.setdefault(label, []).append(raw)
                     if st:
                         town_state[label] = st
+            # Trust-polish (Dec 3, 2026): fold split labels into their
+            # canonical label (see _town_canon_map). raw_by_town keeps
+            # every raw string under the canonical key, so the route's
+            # town filtering — which matches raws — is unchanged.
+            canon = _town_canon_map()
+            if canon:
+                _tc: dict[str, int] = {}
+                _rbt: dict[str, list] = {}
+                _tst: dict[str, str] = {}
+                for _l, _n in town_counts.items():
+                    _cl = canon.get(_l, _l)
+                    _tc[_cl] = _tc.get(_cl, 0) + _n
+                    _rbt.setdefault(_cl, []).extend(raw_by_town.get(_l, []))
+                    if _l in town_state:
+                        _tst[_cl] = town_state[_l]
+                town_counts, raw_by_town, town_state = _tc, _rbt, _tst
             counts: dict[str, dict[str, int]] = {}
             for key, col, _values, _labels in EVENT_FACETS:
                 counts[key] = {r[col]: r["n"] for r in conn.execute(
@@ -5886,8 +6034,15 @@ PICKS_GEAR = [
 @app.get("/shop", response_class=HTMLResponse)
 def picks_page(request: Request):
     # HauntMart is the HauntMap store (Nov 25, 2026) — 404 on MQ.
+    # Trust-polish (STAGED, Dan's Dec 3, 2026 audit): the Aurora footer
+    # and mini-bar link "MerryMart" here, but there is no Aurora store
+    # and merch is a next-season project — the link landed on a bare
+    # 404. The Aurora /shop is now an honest notify-me page (email
+    # capture on the shared /subscribe list) until the shop is real.
+    # HauntMap's HauntMart below is untouched.
     if _brand_of(request) == "merryquest":
-        raise HTTPException(status_code=404)
+        return templates.TemplateResponse(
+            request, "shop_notify_merryquest.html", {})
     return templates.TemplateResponse(
         request, "picks.html",
         {"books": PICKS_BOOKS, "gear": PICKS_GEAR, "sale": PICKS_SALE},
@@ -10964,6 +11119,16 @@ def _towns_with_counts(category: str = "halloween") -> list[dict]:
                     ecounts[label] = ecounts.get(label, 0) + 1
             for label, c in ecounts.items():
                 counts.setdefault(label, c)
+        # Trust-polish (Dec 3, 2026): fold split labels (bare city /
+        # Township variants) into their canonical label so the list
+        # shows one row per town — see _town_canon_map.
+        canon = _town_canon_map()
+        if canon:
+            merged: dict[str, int] = {}
+            for l, c in counts.items():
+                cl = canon.get(l, l)
+                merged[cl] = merged.get(cl, 0) + c
+            counts = merged
         return sorted(
             ({"label": l, "slug": _town_slug(l), "count": c}
              for l, c in counts.items()),
@@ -10978,11 +11143,28 @@ def towns_index(request: Request):
     # season, matching the (already brand-aware) town pages.
     _towns_cat = ("christmas" if _brand_of(request) == "merryquest"
                   else "halloween")
+    _all_towns = _towns_with_counts(_towns_cat)
+    # Trust-polish (STAGED, Dec 3, 2026): the page no longer ships the
+    # whole index (450+ Aurora towns, 1,000+ on HauntMap) in the HTML.
+    # The server renders the 60 most-mapped towns; the full canonical
+    # list loads on demand from /api/towns the first time the visitor
+    # searches or taps "Show all towns".
+    _top = sorted(_all_towns,
+                  key=lambda t: (-t["count"], t["label"]))[:60]
     return templates.TemplateResponse(
         request, "towns.html",
-        {"towns_list": _towns_with_counts(_towns_cat),
+        {"towns_list": _top, "towns_total": len(_all_towns),
          "site_name": SITE_NAME},
     )
+
+
+@app.get("/api/towns")
+def towns_api(request: Request):
+    # On-demand full town list for /towns (see towns_index above):
+    # [{label, slug, count}] in the brand's season, canonical labels.
+    _towns_cat = ("christmas" if _brand_of(request) == "merryquest"
+                  else "halloween")
+    return {"towns": _towns_with_counts(_towns_cat)}
 
 
 def _entry_has_video(e: dict) -> bool:
@@ -11078,7 +11260,10 @@ def town_page(request: Request, slug: str, states: str = ""):
     rows.sort(key=lambda e: (e["is_handpicked"] or 0,
                              e["created_at"] or "", e["id"]),
               reverse=True)
-    entries = [e for e in rows if e["town_label"] == label]
+    # Trust-polish (Dec 3, 2026): the resolved label is canonical
+    # (from _towns_with_counts); a pin whose own label is a split
+    # variant belongs to this page too.
+    entries = [e for e in rows if _canon_town(e["town_label"]) == label]
     if not entries:
         # Events-only towns (Canada opening, Oct 27): the town resolved
         # via its event pins, so list those — same feed order as above.
@@ -11086,7 +11271,8 @@ def town_page(request: Request, slug: str, states: str = ""):
         erows.sort(key=lambda e: (e["is_handpicked"] or 0,
                                   e["created_at"] or "", e["id"]),
                    reverse=True)
-        entries = [e for e in erows if e["town_label"] == label]
+        entries = [e for e in erows
+                   if _canon_town(e["town_label"]) == label]
         if _town_cat == "christmas":
             # Christmas-only events on Aurora Bitfrost (Dan, Dec 3,
             # 2026): the events fallback on a MerryQuest town page

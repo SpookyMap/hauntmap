@@ -14,7 +14,7 @@
     <p class="mqx-eyebrow">✦ Display of the Day</p>
     <h2 class="mqx-dotd-name">{{ dotd.title }}</h2>
     <p class="mqx-dotd-town">📍 {{ dotd.town_label }}</p>
-    {% if dotd._views %}<p class="views-line">&#x1F441;&#xFE0F; {{ dotd._views }} view{{ 's' if dotd._views != 1 }}</p>{% endif %}
+    {% if dotd._views and (brand | default('haunt') != 'merryquest' or dotd._views >= views_floor) %}<p class="views-line">&#x1F441;&#xFE0F; {{ dotd._views }} view{{ 's' if dotd._views != 1 }}</p>{% endif %}
     {% if dotd.hook %}<p class="mqx-p">{{ dotd.hook }}</p>{% endif %}
     <p class="mqx-dotd-ctas"><a class="mqx-cta" href="/d/{{ dotd.id }}">See this display</a> <a class="mqx-ghost-btn" href="/map">View on the map</a></p>
   </div>

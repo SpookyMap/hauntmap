@@ -23,7 +23,7 @@
     <div class="watch-meta">
       <h2><a href="/d/{{ e.id }}">{{ e.title }}</a></h2>
       <p class="meta">{{ e.town_label }}{% if e.display_name %} &middot; {{ e.display_name }}{% endif %}{% if e.votes %} &middot; &#x1F383; {{ e.votes }} vote{{ 's' if e.votes != 1 }}{% endif %}</p>
-      {% if e._views %}<p class="views-line">&#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</p>{% endif %}
+      {% if e._views and (brand | default('haunt') != 'merryquest' or e._views >= views_floor) %}<p class="views-line">&#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</p>{% endif %}
       <p class="watch-actions"><a class="btn btn-small" href="/d/{{ e.id }}">View pin &rarr;</a></p>
     </div>
   </section>

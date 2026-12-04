@@ -116,15 +116,25 @@
   <div class="ev-near-chooser-row">
     <select id="ev-near-town" aria-label="Pick your town">
       <option value="">Choose a town&hellip;</option>
-      {% for o in loc.town_options %}
-      <option value="{{ o.value }}">{{ o.value }} ({{ o.count }})</option>
-      {% endfor %}
+      {# Trust-polish (Dec 3, 2026): the full town list is NOT rendered
+         a second time here — the script below clones the options from
+         the filter form's City select, so the list ships once. #}
     </select>
     <button type="button" class="btn" onclick="hmEventsNearGo()">Show events</button>
   </div>
 </div>
 {% endif %}
 <script>
+// Trust-polish (Dec 3, 2026): fill the near-me chooser from the filter
+// form's City select instead of rendering the town list twice.
+(function () {
+  var dst = document.getElementById('ev-near-town');
+  var src = document.querySelector('select[name="town"]');
+  if (!dst || !src) return;
+  for (var i = 1; i < src.options.length; i++) {
+    dst.appendChild(src.options[i].cloneNode(true));
+  }
+})();
 function hmEventsNearMe(btn) {
   var saved = '';
   try { saved = localStorage.getItem('hm_town') || ''; } catch (e) {}

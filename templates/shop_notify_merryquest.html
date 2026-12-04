@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}MerryMart — the Aurora Bitfrost shop, opening next season &middot; {{ site_name }}{% endblock %}
+{% block head %}<meta name="description" content="MerryMart, the Aurora Bitfrost shop, opens next season. Join the list and we'll email you once when the doors open — hoodies, beanies and quest gear, tested by hand before anything is listed.">
+<style>
+.mm-hero { text-align: center; margin: 0 auto 1.2rem; max-width: 640px; }
+.mm-hero .mm-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; opacity: .85; }
+.mm-card { border: 1px solid rgba(255,200,44,.45); border-radius: 14px; padding: 1.2rem 1rem 1.3rem; margin: 0 auto 1.6rem; max-width: 680px; background: rgba(255,200,44,.06); text-align: center; }
+.mm-card p { margin: .45rem 0; }
+.mm-fine { font-size: .88rem; opacity: .85; }
+</style>{% endblock %}
+{% block content %}
+{# MerryMart notify-me (STAGED trust-polish, Dan's Dec 3, 2026 audit):
+   Aurora Bitfrost has no store this season — the footer and mini-bar
+   have linked "MerryMart" to /shop since the rename, and /shop 404'd
+   on this brand. This page makes the link honest: the shop opens next
+   season, and the only ask is an email on the shared list (the same
+   /subscribe endpoint and Beehiiv sync every other capture uses,
+   interest=MerryMart so the opening announcement can find them).
+   Nothing is listed, nothing is for sale, no prices are promised. #}
+<div class="mm-hero">
+  <p class="mm-kicker">&#x1F384; Aurora Bitfrost &middot; MerryMart</p>
+  <h1>&#x1F6D2; The shop opens next season</h1>
+  <p>MerryMart is where the quest gear will live — the ghost-map hoodie, the tall-cuff beanie, joggers and tees. Every piece gets sampled and tested by hand before it is listed, and that takes a season to do right. There is nothing to buy today, and we would rather tell you that than dress up an empty shelf.</p>
+</div>
+<div class="mm-card">
+  {% if request.query_params.get('subscribed') %}
+  <p class="newsletter-success">&#x1F389; You're on the list! One email when MerryMart opens — nothing before, nothing else.</p>
+  {% elif request.query_params.get('sub_error') %}
+  <p>&#x26A0;&#xFE0F; That email didn't take — check it and try once more.</p>
+  <form method="post" action="/subscribe" class="newsletter-form">
+    <input type="email" name="email" placeholder="you@email.com" required>
+    <input type="hidden" name="interest" value="MerryMart">
+    <input type="hidden" name="location" value="everywhere">
+    <button type="submit" class="btn">Notify me</button>
+  </form>
+  {% else %}
+  <h2>Get the one email that matters</h2>
+  <p>Join the list and we will email you once when MerryMart opens next season — first look at the samples that passed, and the opening-day lineup.</p>
+  <form method="post" action="/subscribe" class="newsletter-form">
+    <input type="email" name="email" placeholder="you@email.com" required>
+    <input type="hidden" name="interest" value="MerryMart">
+    <input type="hidden" name="location" value="everywhere">
+    <button type="submit" class="btn">Notify me</button>
+  </form>
+  <p class="mm-fine">One list for both brands, tagged with your interest — no spam, and the map, the quest and the tours stay free either way.</p>
+  {% endif %}
+</div>
+<p style="text-align:center">Until then, the lights are the main event: <a href="/map">open the map</a> &middot; <a href="/nearby">find displays near you</a> &middot; <a href="/plus">see what Plus adds</a></p>
+{% endblock %}

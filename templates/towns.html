@@ -7,11 +7,14 @@
   <input id="towns-search" class="towns-search" type="search" placeholder="Search your town…" aria-label="Search towns" autocomplete="off">
   <button id="towns-search-clear" class="towns-search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
 </div>
-<div class="towns-grid">
+<div class="towns-grid" id="towns-grid">
   {% for t in towns_list %}
   <a class="town-link" href="/towns/{{ t.slug }}">{{ t.label }} <span class="town-count">{{ t.count }}</span></a>
   {% endfor %}
 </div>
+{% if towns_total is defined and towns_total > towns_list|length %}
+<p class="towns-more" id="towns-more">Showing the {{ towns_list|length }} most-mapped towns of {{ towns_total }}. <button type="button" id="towns-show-all" class="towns-show-all">Show all {{ towns_total }} towns</button> — or just start searching; the full list loads the moment you do.</p>
+{% endif %}
 <p id="towns-empty" class="towns-empty" hidden>No towns match &lsquo;<span id="towns-empty-q"></span>&rsquo; yet — try a nearby town, or <a href="/upload">add yours!</a></p>
 <script>
 (function () {
@@ -19,13 +22,19 @@
   var clearBtn = document.getElementById('towns-search-clear');
   var empty = document.getElementById('towns-empty');
   var emptyQ = document.getElementById('towns-empty-q');
-  if (!input) return;
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.towns-grid .town-link'));
-  rows.forEach(function (r) {
-    var badge = r.querySelector('.town-count');
-    var label = badge ? r.textContent.replace(badge.textContent, '') : r.textContent;
-    r.setAttribute('data-label', label.trim().toLowerCase());
-  });
+  var grid = document.getElementById('towns-grid');
+  var more = document.getElementById('towns-more');
+  var showAllBtn = document.getElementById('towns-show-all');
+  if (!input || !grid) return;
+  var rows = [];
+  function collect() {
+    rows = Array.prototype.slice.call(grid.querySelectorAll('.town-link'));
+    rows.forEach(function (r) {
+      var badge = r.querySelector('.town-count');
+      var label = badge ? r.textContent.replace(badge.textContent, '') : r.textContent;
+      r.setAttribute('data-label', label.trim().toLowerCase());
+    });
+  }
   function applyFilter() {
     var q = input.value.trim().toLowerCase();
     var shown = 0;
@@ -42,7 +51,43 @@
       empty.hidden = true;
     }
   }
-  input.addEventListener('input', applyFilter);
+  // Trust-polish (Dec 3, 2026): the full town list is NOT in the page
+  // any more — the server renders the 60 most-mapped towns and the
+  // rest load on demand from /api/towns, the first time the visitor
+  // searches or asks for all of them.
+  var loadedAll = !showAllBtn;
+  var loading = false;
+  function loadAll() {
+    if (loadedAll || loading) return;
+    loading = true;
+    fetch('/api/towns', { headers: { 'Accept': 'application/json' } })
+      .then(function (resp) { return resp.json(); })
+      .then(function (data) {
+        var towns = (data && data.towns) || [];
+        if (!towns.length) { loading = false; return; }
+        grid.innerHTML = towns.map(function (t) {
+          var a = document.createElement('a');
+          a.className = 'town-link';
+          a.href = '/towns/' + t.slug;
+          a.textContent = t.label + ' ';
+          var s = document.createElement('span');
+          s.className = 'town-count';
+          s.textContent = t.count;
+          a.appendChild(s);
+          return a.outerHTML;
+        }).join('');
+        loadedAll = true;
+        loading = false;
+        if (more) more.hidden = true;
+        collect();
+        applyFilter();
+      })
+      .catch(function () { loading = false; });
+  }
+  collect();
+  input.addEventListener('input', function () { loadAll(); applyFilter(); });
+  input.addEventListener('focus', loadAll);
+  if (showAllBtn) showAllBtn.addEventListener('click', loadAll);
   clearBtn.addEventListener('click', function () {
     input.value = '';
     applyFilter();
@@ -61,6 +106,8 @@
 .towns-search-clear:hover { background: #372b5e; }
 .towns-empty { margin-top: 1rem; color: #c9bce8; }
 .towns-empty a { color: #ff9d5c; font-weight: 700; }
+.towns-more { margin-top: 1rem; color: #c9bce8; }
+.towns-show-all { background: none; border: 0; padding: 0; font: inherit; color: #ff9d5c; font-weight: 700; cursor: pointer; text-decoration: underline; }
 .towns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
 .town-link { display: flex; justify-content: space-between; align-items: center; background: #17122b; border: 1px solid #372b5e; border-radius: 10px; padding: 0.6rem 0.8rem; color: #e8e6e3; text-decoration: none; font-weight: 600; }
 .town-link:hover { border-color: #ff7518; color: #ff9d5c; }
