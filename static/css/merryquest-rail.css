@@ -1098,6 +1098,187 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 .mqx-quest-title { display: block; color: #ffffff; font-size: 18px; font-weight: 700; }
 .mqx-quest-meta { display: block; color: #a9b8ac; font-size: 13.5px; margin-top: 3px; }
 
+/* ---------- Hero elevation (Dan, Dec 3, 2026 — STAGED) ----------
+   The calm aurora pass: Cinzel for display (H1, quest-strip
+   heading), Inter for everything else in the hero; no glow or
+   drop-shadow on hero text; frosted-glass surfaces over a
+   #070B14 vignette plate so the type sits on a calm canvas (the
+   hero art itself is unchanged). CTA VARIANT SWITCH: FROST is
+   the shipping treatment (the variables below). For the GOLD
+   comparison render, add .mqx-cta-gold to the hero <section> —
+   it swaps only the variable, so ONLY the primary button goes
+   logo-palette gold; the secondary stays outline glass and the
+   small search / notify submit pills stay frost in both
+   variants. At ship, delete the unused variant block.
+   Gold appears nowhere else in the hero: on this page it is
+   reserved for the quest strip's Start the Quest button. */
+.mqx-hero {
+  --mqx-cta-bg: linear-gradient(94deg, #cdefff 0%, #7dd3fc 42%, #a78bfa 100%);
+  --mqx-cta-ink: #0b1220;
+  --mqx-cta-shadow: 0 10px 32px rgba(125, 211, 252, 0.35);
+  background: radial-gradient(120% 130% at 50% 0%, #101d36 0%, #0a1120 55%, #070b14 100%);
+}
+.mqx-hero.mqx-cta-gold {
+  --mqx-cta-bg: linear-gradient(94deg, #ffd968 0%, #ffc82c 55%, #f0b41c 100%);
+  --mqx-cta-ink: #131313;
+  --mqx-cta-shadow: 0 10px 32px rgba(255, 200, 44, 0.30);
+}
+.mqx-hero-bg::after {
+  background:
+    linear-gradient(180deg, rgba(7, 11, 20, 0.62) 0%, rgba(7, 11, 20, 0.30) 40%, rgba(7, 11, 20, 0.94) 100%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+}
+.mqx-hero-in::before {
+  content: ""; position: absolute; z-index: -1; inset: -34px -24px -20px;
+  background: linear-gradient(180deg, rgba(7, 11, 20, 0.88) 0%, rgba(7, 11, 20, 0.74) 46%, rgba(7, 11, 20, 0.42) 76%, rgba(7, 11, 20, 0) 100%);
+  border-radius: 30px; pointer-events: none;
+}
+/* The hero is a column flexbox and .mqx-hero-in's auto margins
+   size it to its widest child's max-content — with Near Me in
+   the search pill that ran past a phone's width and the stack
+   clipped at both edges. Pin the column to the hero's width and
+   let the search input be the part that gives. */
+.mqx-hero .mqx-hero-in { width: 100%; }
+.mqx-hero .mqx-search input { min-width: 0; }
+/* Logo lockup: the full art, uncropped, shown once at a calm
+   size (the old 115%-wide seat ran the AURORA line off the top
+   edge on phones and read as a layout bug). Scoped under
+   .mqx-hero: the base .mqx-epic-art rule sits later in this file
+   (the epic-art section), so the extra class is what makes this
+   seat win. */
+.mqx-hero .mqx-epic-art { width: min(400px, 80%); max-width: 400px; left: auto; transform: none; margin: 0 auto 16px; }
+@media (max-width: 760px) { .mqx-hero .mqx-epic-art { width: min(248px, 66%); } }
+.mqx-quest-badge {
+  display: inline-block; margin: 4px 0 14px; padding: 7px 16px;
+  font-family: var(--mq-sans, "Inter", system-ui, sans-serif);
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em;
+  color: #d7ecff; background: rgba(10, 17, 32, 0.55);
+  border: 1px solid rgba(186, 230, 255, 0.38); border-radius: 999px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+/* H1 in the logo's serif family, flat: the Luckiest Guy arcade
+   face, the skew, the drop-shadow filter and the letter-pop are
+   retired in the hero. */
+.mqx-h1 {
+  font-family: "Cinzel", Georgia, serif; font-weight: 700;
+  font-size: clamp(30px, 4.8vw, 56px); line-height: 1.12; letter-spacing: 0.01em;
+  text-transform: none; color: #f2f9ff; transform: none; filter: none;
+  text-shadow: none; animation: none; margin: 0 0 14px;
+}
+.mqx-h1 .mqx-grad { color: #7dd3fc; -webkit-text-fill-color: #7dd3fc; animation: none; }
+.mqx-h1.mqx-letters .mqx-l { animation: none; }
+.mqx-hero .mqx-sub { color: #c9d8e8; font-size: 16.5px; line-height: 1.55; max-width: 54ch; margin: 6px auto 24px; }
+/* Countdowns: the app-status logic is untouched; while live they
+   wear the same type system (Cinzel numerals, no glow/shadow).
+   In the current state both are done and hidden — the badge
+   above the logo carries the news. */
+.mqx-hero .mqx-bigcd-cell span { font-family: "Cinzel", Georgia, serif; font-weight: 700; color: #f2f9ff; text-shadow: none; }
+.mqx-hero .mqx-bigcd-mini .mqx-bigcd-cell span { color: #7dd3fc; text-shadow: none; }
+.mqx-hero .mqx-bigcd-cell label { color: #8fa3b8; }
+.mqx-hero .mqx-santacd-label { color: #d7ecff; text-shadow: none; }
+/* Search: brighter glass, brighter placeholder, and the Near Me
+   affordance riding the site's existing hmNearMe() flow. */
+.mqx-hero .mqx-search {
+  background: rgba(10, 17, 32, 0.68); border: 1px solid rgba(186, 230, 255, 0.38);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 36px rgba(2, 6, 16, 0.45);
+}
+.mqx-hero .mqx-search input::placeholder { color: #c3d5e8; }
+.mqx-nearme {
+  background: none; border: none; cursor: pointer; white-space: nowrap;
+  font-family: inherit; color: #7dd3fc; font-size: 13.5px; font-weight: 600;
+  padding: 8px 4px;
+}
+.mqx-nearme:hover { color: #cdefff; }
+.mqx-hero .mqx-search button { background: linear-gradient(94deg, #cdefff 0%, #7dd3fc 42%, #a78bfa 100%); color: #0b1220; box-shadow: none; }
+/* Button hierarchy: primary filled frost with dark navy text;
+   secondary outline glass with light text. */
+.mqx-hero .mqx-cta {
+  background: var(--mqx-cta-bg); color: var(--mqx-cta-ink);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: var(--mqx-cta-shadow);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px;
+}
+.mqx-hero .mqx-ghost-btn {
+  background: rgba(10, 17, 32, 0.45); color: #eaf4ff;
+  border: 1px solid rgba(186, 230, 255, 0.45);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; font-weight: 600;
+  padding: 12px 24px;
+}
+.mqx-hero .mqx-ghost-btn:hover { border-color: rgba(186, 230, 255, 0.8); color: #ffffff; }
+/* App-launch capture (replaces the dashed app pills). */
+.mqx-appnotify { max-width: 560px; margin: 18px auto 0; text-align: center; }
+.mqx-appnotify-label { display: block; color: #c9d8e8; font-size: 13.5px; font-weight: 600; margin: 0 0 8px; }
+.mqx-appnotify-err { color: #fda4af; font-size: 13px; margin: 0 0 8px; }
+.mqx-appnotify-row {
+  display: flex; gap: 8px; padding: 6px; border-radius: 999px;
+  background: rgba(10, 17, 32, 0.68); border: 1px solid rgba(186, 230, 255, 0.38);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.mqx-appnotify-row input {
+  flex: 1; min-width: 0; background: transparent; border: none; outline: none;
+  color: #ffffff; font-size: 15px; padding: 9px 14px; font-family: inherit;
+}
+.mqx-appnotify-row input::placeholder { color: #c3d5e8; }
+.mqx-appnotify-row button {
+  background: linear-gradient(94deg, #cdefff 0%, #7dd3fc 42%, #a78bfa 100%); color: #0b1220; border: none; cursor: pointer;
+  font-weight: 700; font-size: 14px; border-radius: 999px; padding: 10px 20px; white-space: nowrap;
+}
+.mqx-appnotify-done { color: #6ee7b7; font-size: 14.5px; font-weight: 600; margin: 18px auto 0; }
+@media (max-width: 480px) {
+  .mqx-appnotify-row { flex-wrap: wrap; border-radius: 20px; }
+  .mqx-appnotify-row input { flex: 1 1 100%; }
+  .mqx-appnotify-row button { flex: 1; }
+}
+.mqx-hero .mqx-trust { color: #8fa3b8; font-size: 12.5px; font-weight: 500; letter-spacing: 0.01em; margin-top: 16px; }
+/* Header breathing room (the Aurora slim nav lives in this file). */
+.mqx-header-in { padding-left: 40px; padding-right: 40px; }
+@media (max-width: 760px) { .mqx-header-in { padding-left: 14px; padding-right: 14px; } }
+
+/* ---------- Quest strip (Dan, Dec 3, 2026 — STAGED) ---------- */
+.mqx-queststrip {
+  margin: 26px auto 0; max-width: 1060px; text-align: center;
+  padding: 26px 28px 28px; border-radius: 22px;
+  background: rgba(9, 15, 28, 0.72); border: 1px solid rgba(186, 230, 255, 0.22);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 48px rgba(2, 6, 16, 0.35);
+}
+.mqx-qs-h {
+  font-family: "Cinzel", Georgia, serif; font-weight: 700;
+  font-size: clamp(21px, 3vw, 30px); letter-spacing: 0.02em;
+  color: #f2f9ff; margin: 0 0 18px;
+}
+.mqx-qs-steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin: 0 0 18px; }
+.mqx-qs-step { display: inline-flex; align-items: center; gap: 9px; color: #e6f1fa; font-size: 15px; font-weight: 600; margin: 0; }
+.mqx-qs-step b {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(125, 211, 252, 0.16); border: 1px solid rgba(125, 211, 252, 0.55);
+  color: #7dd3fc; font-size: 13.5px; font-weight: 700;
+}
+.mqx-qs-step a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 3px; }
+.mqx-qs-step a:hover { color: #cdefff; }
+.mqx-qs-arrow { color: #7d94ad; font-size: 15px; }
+.mqx-qs-stats { color: #c9d8e8; font-size: 14.5px; margin: 0 0 6px; }
+.mqx-qs-stats b { color: #ffffff; font-weight: 800; }
+.mqx-qs-golden { color: #e6c87a; font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em; margin: 0 0 20px; }
+.mqx-qs-cta {
+  display: inline-block; text-decoration: none;
+  background: linear-gradient(94deg, #ffd968 0%, #ffc82c 55%, #f0b41c 100%);
+  color: #131313; font-weight: 800; font-size: 15px;
+  padding: 13px 30px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 32px rgba(255, 200, 44, 0.30);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.mqx-qs-cta:hover { filter: brightness(1.05); }
+@media (max-width: 760px) {
+  .mqx-queststrip { margin: 20px 12px 0; padding: 22px 18px 24px; }
+  .mqx-qs-steps { flex-direction: column; gap: 8px; }
+  .mqx-qs-arrow { transform: rotate(90deg); }
+}
+
 /* ---------- Stats ---------- */
 .mqx-stats {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; zoom: 0.75;

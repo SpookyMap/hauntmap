@@ -32,11 +32,18 @@
          mask — see merryquest-rail.css .mqx-epic-art. (Dan's
          screen-blend CSS experiment for the baked art was staged
          and reverted the same day in favor of this keyed build.) #}
+      {# Quest status badge (Dan, Dec 3, 2026 — hero elevation
+         staging): the arcade done-lines ("The quest has begun!" /
+         "Chapter 1 is here!") leave the headline stack; this one
+         calm pill above the logo carries the state, rendered from
+         the same server countdown flags (cd_santa.done = Chapter 1
+         live; cd_launch.done = the quest has begun). Calm copy —
+         no exclamation points in the hero. #}
+      {% if cd_santa.done %}<p class="mqx-quest-badge">✨ Season 1: Chapter 1 is live</p>{% elif cd_launch.done %}<p class="mqx-quest-badge">✨ Season 1: The Holiday Quest is Live</p>{% endif %}
       <div class="mqx-epic-art">
         <img src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
       </div>
-      <p class="mqx-eyebrow">THE INTERACTIVE HOLIDAY LIGHTS MAP &amp; TOUR PLANNER</p>
-      <h1 class="mqx-h1">Find the Best Christmas Lights <span class="mqx-grad">Near You</span>—And Drive the Fastest Route.</h1>
+      <h1 class="mqx-h1">Discover the Best Holiday Lights <span class="mqx-grad">Near You</span></h1>
       {# Countdown digits are SERVER-RENDERED (Dan, Nov 26, 2026):
          the cells used to ship "--" and rely on the JS tick to fill
          every unit, so a client that failed to fill or paint one
@@ -50,7 +57,10 @@
         <div class="mqx-bigcd-cell"><span id="mqx-cd-m">{{ cd_launch.m | default('00', true) }}</span><label>Minutes</label></div>
         <div class="mqx-bigcd-cell"><span id="mqx-cd-s">{{ cd_launch.s | default('00', true) }}</span><label>Seconds</label></div>
       </div>
-      <p class="mqx-bigcd-done" id="mqx-cd-done"{% if not cd_launch.done %} hidden{% endif %}>The quest has begun!</p>
+      {# The launch done-line ("The quest has begun!") is gone from
+         the stack — the badge above the logo carries that state now.
+         The countdown scripts below null-guard #mqx-cd-done, so the
+         app-status logic is unchanged. #}
       <div class="mqx-santacd">
         <p class="mqx-santacd-label" id="mqx-santa-label"{% if cd_santa.done %} hidden{% endif %}>Chapter 1 premieres in</p>
         <div class="mqx-bigcd mqx-bigcd-mini" role="timer" aria-label="Countdown to Chapter 1 premiere on December 1"{% if cd_santa.done %} hidden{% endif %}>
@@ -59,22 +69,68 @@
           <div class="mqx-bigcd-cell"><span id="mqx-sc-m">{{ cd_santa.m | default('00', true) }}</span><label>Minutes</label></div>
           <div class="mqx-bigcd-cell"><span id="mqx-sc-s">{{ cd_santa.s | default('00', true) }}</span><label>Seconds</label></div>
         </div>
-        <p class="mqx-santacd-done" id="mqx-santa-done"{% if not cd_santa.done %} hidden{% endif %}>Chapter 1 is here!</p>
+        {# The chapter done-line ("Chapter 1 is here!") likewise
+           moved to the badge above the logo; #mqx-santa-done is
+           null-guarded in the script below. #}
       </div>
-      <p class="mqx-sub">Explore thousands of verified neighborhood displays, synchronized music shows, and local holiday events. Build a custom driving loop in seconds, or unlock Aurora Bitfrost Plus for turn-by-turn route optimization and offline maps.</p>
+      <p class="mqx-sub">Your interactive holiday lights map &amp; tour planner. Explore verified displays and build custom routes.</p>
       <form class="mqx-search" method="get" action="/nearby" role="search">
         <input type="text" name="q" placeholder="Town or ZIP" autocomplete="off">
+        <button type="button" class="mqx-nearme" onclick="hmNearMe()">📍 Near Me</button>
         <button type="submit">Search</button>
       </form>
       <div class="mqx-hero-ctas">
         <a class="mqx-cta" href="/nearby?choose=town">Explore the Lights Map</a>
         <a class="mqx-ghost-btn" href="/tour">Build a Free Tour</a>
-        <span class="mqx-app-badges"><span>📱 App Coming soon</span><span>iOS · Android</span></span>
       </div>
-      <p class="mqx-trust">100% Verified Displays · Updated Nightly · Free to Browse (No account required to explore)</p>
+      {# App-launch capture (Dan, Dec 3, 2026 — hero elevation
+         staging): replaces the two dashed app pills ("App Coming
+         soon" / "iOS · Android"). Posts to the existing /subscribe
+         list with the App Waitlist tag — the same mechanism the
+         shop notify page uses (location carries the tag, interest
+         Christmas); no second list. /subscribe redirects back with
+         ?subscribed=1 / ?sub_error=1. #}
+      {% if request.query_params.get('subscribed') %}
+      <p class="mqx-appnotify-done">You are on the list — one email when the app launches.</p>
+      {% else %}
+      <form class="mqx-appnotify" method="post" action="/subscribe">
+        <label class="mqx-appnotify-label" for="mqx-app-email">Get notified when the app launches</label>
+        {% if request.query_params.get('sub_error') %}<p class="mqx-appnotify-err">That email did not take — check it and try once more.</p>{% endif %}
+        <span class="mqx-appnotify-row">
+          <input id="mqx-app-email" type="email" name="email" placeholder="you@email.com" required>
+          <input type="hidden" name="location" value="App Waitlist">
+          <input type="hidden" name="interest" value="Christmas">
+          <button type="submit">Notify me</button>
+        </span>
+      </form>
+      {% endif %}
+      <p class="mqx-trust">990+ verified displays · Updated nightly · Free to browse</p>
     </div>
 
 </section>
+
+  {# Quest strip (Dan, Dec 3, 2026 — hero elevation staging): the
+     three-step flow, the honest counts, the Golden Nights line and
+     the page's one gold CTA, seated directly under the hero in the
+     elevated glass language. The quest section further down
+     (#mqx-quest) keeps its own deeper steps and cast panel — this
+     strip is the summary up top, not a copy of it. Step 1 links
+     the trailer (the env-set premiere URL when present, else the
+     Chapter 1 page that hosts it); the trailer itself unlocks
+     nothing, so the step says only "Watch the trailer". #}
+  <section class="mqx-queststrip" aria-label="How the quest works">
+    <h2 class="mqx-qs-h">The Holiday Quest</h2>
+    <div class="mqx-qs-steps">
+      <p class="mqx-qs-step"><b>1</b>{% if chapter1_trailer_url %}<a href="{{ chapter1_trailer_url }}">Watch the trailer</a>{% else %}<a href="/chapter-1">Watch the trailer</a>{% endif %}</p>
+      <span class="mqx-qs-arrow" aria-hidden="true">&rarr;</span>
+      <p class="mqx-qs-step"><b>2</b>Check in at a real display</p>
+      <span class="mqx-qs-arrow" aria-hidden="true">&rarr;</span>
+      <p class="mqx-qs-step"><b>3</b>Capture the Luminary</p>
+    </div>
+    <p class="mqx-qs-stats"><b>990+</b> displays &middot; <b>450+</b> towns &middot; <b>43</b> states</p>
+    <p class="mqx-qs-golden">Golden Nights: December Fridays, Christmas Eve and Christmas Day</p>
+    <a class="mqx-qs-cta" href="/quest">Start the Quest</a>
+  </section>
 
   {# Virtual Tour / Aurora Bitfrost TV strip (Dan, Dec 2, 2026): the
      Christmas homepage's seat for the same button row HauntMap's
