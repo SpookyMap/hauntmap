@@ -13939,6 +13939,21 @@ def admin_fanart_delete(fid: int, request: Request):
 # The aggregate sits behind _ttl_cached like every other hot admin
 # aggregate (fortification pass 2) — an admin render never re-scans
 # the analytics tables inline.
+
+# --------------------------------------- Aurora story pages (Dec 3, 2026)
+# Dan's ask: a track counting how long people spend READING the
+# Aurora story pages — the trailer-teaser chapters today, the
+# universe story page when it ships. THE LIST: every surface that
+# reports story-page reading time (the per-page time labels below,
+# the always-shown force-include in _page_time_build, and the
+# dedicated Story Pages section built by _story_time_build) reads
+# this one list — a new story page joins all of them by adding ONE
+# (path, label) pair here, nothing else.
+STORY_PAGES = [
+    ("/chapter-1", "Chapter 1: Horizon Lost"),
+    ("/chapter-2", "Chapter 2: The Wrong List"),
+]
+
 _PAGE_TIME_LABELS = {
     "/": "Home", "/events": "Events", "/map": "Map", "/nearby": "Nearby",
     "/tours": "Tours", "/tour": "Tours", "/auto-tour": "Auto Tour",
@@ -13968,6 +13983,8 @@ _PAGE_TIME_LABELS = {
     "/terms": "Terms of Service",
     "/embed-test": "Embed Test (diagnostic)",
 }
+# Story pages carry their canonical labels from the one list above.
+_PAGE_TIME_LABELS.update(dict(STORY_PAGES))
 
 
 def _fmt_attention(sec: float) -> str:
@@ -14002,9 +14019,16 @@ def _page_time_build(brand: str = "haunt") -> list:
             "GROUP BY path ORDER BY views DESC LIMIT 40", frag_params).fetchall()
         # Money pages are ALWAYS shown (Dan, Nov 4): HauntMart and Plus
         # keep their timing rows even when they fall below the top-40
-        # view cut, so their stats never vanish from this table.
+        # view cut, so their stats never vanish from this table. The
+        # Aurora story pages get the same guarantee on the MerryQuest
+        # view (Dan, Dec 3, 2026): chapter traffic is small next to
+        # the homepage firehose, and a reading-time row that vanishes
+        # under the cut is a track that reads as zero.
         have = {r["path"] for r in cand}
-        missing = [p for p in ("/plus", "/shop") if p not in have]
+        always = ["/plus", "/shop"]
+        if brand == "merryquest":
+            always += [p for p, _label in STORY_PAGES]
+        missing = [p for p in always if p not in have]
         if missing:
             mm = ",".join("?" * len(missing))
             extra = conn.execute(
@@ -14096,6 +14120,96 @@ def _admin_ttl_cached(key: str, build):
 def _page_time_stats(brand: str = "haunt") -> list:
     return _admin_ttl_cached(f"admin:page_time:{brand}",
                              lambda: _page_time_build(brand))
+
+
+def _story_time_build(brand: str = "merryquest") -> list:
+    """Per-story-page reading time (Dan, Dec 3, 2026): for each page
+    in STORY_PAGES, the last 7 days of views + attention and a
+    per-day breakdown (views, total reading time, avg reading time
+    per day) — the shape that answers 'are people actually reading
+    the chapters, and for how long'.
+
+    Same sources and screens as _page_time_build, narrowed to the
+    story list: views are human page_views for the brand (machine
+    screen + host predicate); attention is SUM(seconds) over the
+    engaged beacon's rows, brand-split by the same sid proxy the
+    per-page table uses. Days are the stats page's own day stamps —
+    COALESCE(day, date(viewed_at)) for views (the Views by day
+    convention), date(created_at) for beacon rows. Avg follows the
+    per-page convention: total attention / ALL views, unmeasured
+    bounces included in the denominator. Median + measured count
+    ride the pvid dwell groups, 7-day window only."""
+    _host_sql = _stats_host_sql(brand)
+    frag, frag_params = _human_ua_sql()
+    paths = [p for p, _label in STORY_PAGES]
+    marks = ",".join("?" * len(paths))
+    today = datetime.now(timezone.utc).date()
+    days = [(today - timedelta(days=i)).isoformat()
+            for i in range(6, -1, -1)]
+    views_day: dict = {}
+    views_tot: dict = {}
+    att_day: dict = {}
+    att_tot: dict = {}
+    dwell: dict = {}
+    with get_conn(DB_PATH) as conn:
+        for r in conn.execute(
+                "SELECT path, COALESCE(day, date(viewed_at)) AS d, "
+                "COUNT(*) AS views FROM page_views "
+                "WHERE viewed_at >= datetime('now', '-7 days') "
+                f"AND path IN ({marks}) AND {frag} AND ({_host_sql}) "
+                "GROUP BY path, d", paths + list(frag_params)):
+            views_day[(r["path"], r["d"])] = r["views"]
+            views_tot[r["path"]] = views_tot.get(r["path"], 0) + r["views"]
+        for r in conn.execute(
+                "SELECT path, date(created_at) AS d, "
+                "SUM(seconds) AS secs FROM engagement_events "
+                "WHERE event = 'engaged' "
+                "AND created_at >= datetime('now', '-7 days') "
+                f"AND sid IN (SELECT sid FROM page_views "
+                f"WHERE {_host_sql}) "
+                f"AND path IN ({marks}) GROUP BY path, d", paths):
+            att_day[(r["path"], r["d"])] = r["secs"] or 0
+            att_tot[r["path"]] = att_tot.get(r["path"], 0) + (r["secs"] or 0)
+        for r in conn.execute(
+                "SELECT path, SUM(seconds) AS secs FROM engagement_events "
+                "WHERE event = 'engaged' AND pvid IS NOT NULL "
+                "AND created_at >= datetime('now', '-7 days') "
+                f"AND sid IN (SELECT sid FROM page_views "
+                f"WHERE {_host_sql}) "
+                f"AND path IN ({marks}) GROUP BY path, pvid", paths):
+            dwell.setdefault(r["path"], []).append(r["secs"] or 0)
+    rows_out = []
+    for path, label in STORY_PAGES:
+        views = views_tot.get(path, 0)
+        total_secs = att_tot.get(path, 0)
+        ds = sorted(dwell.get(path, []))
+        n = len(ds)
+        median = 0.0
+        if n:
+            mid = n // 2
+            median = ds[mid] if n % 2 else (ds[mid - 1] + ds[mid]) / 2
+        day_rows = []
+        for d in days:
+            dv = views_day.get((path, d), 0)
+            dsecs = att_day.get((path, d), 0)
+            day_rows.append({
+                "day": d, "views": dv,
+                "avg_s": _fmt_dur_admin(dsecs / dv) if dv else "—",
+                "total_s": _fmt_attention(dsecs),
+            })
+        rows_out.append({
+            "path": path, "label": label, "views": views,
+            "avg_s": _fmt_dur_admin(total_secs / views) if views else "0s",
+            "median_s": _fmt_dur_admin(median) if n else None,
+            "total_s": _fmt_attention(total_secs),
+            "measured": n, "days": day_rows,
+        })
+    return rows_out
+
+
+def _story_time_stats(brand: str = "merryquest") -> list:
+    return _admin_ttl_cached(f"admin:story_time:{brand}",
+                             lambda: _story_time_build(brand))
 
 
 # ------------------------------------------ brand-aware admin stats
@@ -14826,6 +14940,7 @@ def _warm_admin_stats_caches() -> None:
             _traffic_tracker(brand)
             _us_states_stats(brand)
             _page_time_stats(brand)
+            _story_time_stats(brand)
             _admin_engagement(brand)
     except Exception:
         logger.exception("admin stats warm failed; cold-start "
@@ -14924,6 +15039,8 @@ def admin_stats(request: Request):
          "us_states": _us_states_stats(stats_brand),
          "ip_geo_since": _IP_GEO_COLLECTING_SINCE,
          "page_time": _page_time_stats(stats_brand),
+         "story_time": (_story_time_stats(stats_brand)
+                        if stats_brand == "merryquest" else []),
          "stats_brand": stats_brand,
          "quest_stats": quest_stats})
 
