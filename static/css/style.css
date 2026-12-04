@@ -7890,11 +7890,27 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
 .xmq-btn:hover { filter: brightness(1.07); }
 .xmq-note { font-size: 13.5px; font-weight: 700; letter-spacing: 0.06em; color: #9be9ff; text-transform: uppercase; }
 .xmq-side { flex: 0 1 44%; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.xmq-art { display: block; }
+.xmq-art { display: block; position: relative; }
 .xmq-art img {
   display: block; width: 100%; height: auto; border-radius: 16px;
   border: 1px solid rgba(110, 230, 255, 0.5); box-shadow: 0 0 26px rgba(110, 230, 255, 0.25);
 }
+/* Trailer play chip + quest link (Dec 3, 2026): the band's art is the
+   trailer thumbnail; the chip makes the tap-to-watch affordance explicit. */
+.xmq-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066, #ffb52e); color: #241103;
+  font-size: 24px; line-height: 64px; text-align: center; text-indent: 4px;
+  box-shadow: 0 6px 28px rgba(255, 181, 46, 0.55), 0 0 0 6px rgba(10, 4, 30, 0.35);
+  pointer-events: none;
+}
+.xmq-art:hover .xmq-play { filter: brightness(1.08); }
+.xmq-side-link {
+  align-self: center; font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em;
+  color: #9be9ff; text-decoration: none;
+}
+.xmq-side-link:hover { text-decoration: underline; }
 @media (max-width: 1100px) {
   .xmq-band { margin: 24px 0; padding: 0; }
   .xmq-in { flex-direction: column; align-items: stretch; gap: 20px; padding: 24px 20px; }
