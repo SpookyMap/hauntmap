@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% block title %}Aurora Bitfrost: Find Christmas Light Displays Near You + Quest{% endblock %}
+{% block meta_description %}Find Christmas light displays near you on Aurora Bitfrost — verified neighborhood displays, synchronized music shows and local holiday events, ready-made driving tours, and the quest for the 32 Guardians of the Glow.{% endblock %}
 {% from "_display_card.html" import display_card, family_feature_card with context %}
 {% block content %}
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
@@ -210,6 +212,10 @@
      the same boards HauntMap's homepage block renders), Aurora
      panel styling in _mq_top10_home.html + merryquest-rail.css. #}
   {% include "_mq_top10_home.html" %}
+
+  {# Route-optimizer demo (Plus/SEO staging, Dec 3, 2026): the free
+     4-stop taste of Plus, seated under the Top 10 block. #}
+  {% include "_route_demo.html" %}
 
   {# Meet Pip + New on the Map rail row (Dan, Nov 26, later;
      layout revised Dec 2, 2026): the rail sits UNDER the Meet

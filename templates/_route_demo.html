@@ -1,0 +1,65 @@
+{# Route-optimizer demo (Plus/SEO staging, Dec 3, 2026): a free taste
+   of Plus. The button POSTs to /api/tours/optimize-preview with no
+   pins, so the endpoint answers with the Bay Shore, NY showcase
+   cluster; it renders the visitor's order vs. the optimized order and
+   the drive minutes each way. The full optimizer (up to 30 stops, on
+   YOUR pins) stays behind Plus — the copy says exactly that. #}
+<section class="mqx-section mqx-haunted" id="mqx-route-demo">
+  <h2>&#x1F9ED; See what route optimization does</h2>
+  <p>Four great displays, driven in the order you'd pick them — or in the order
+     Aurora Bitfrost Plus picks. Same stops, less backtracking.</p>
+  <button type="button" class="btn" id="routeDemoBtn">Run the Bay Shore demo</button>
+  <div id="routeDemoOut" hidden>
+    <div class="route-demo-cols" style="display:grid;gap:14px;grid-template-columns:1fr;margin-top:14px">
+      <div>
+        <h3>Your order — <span id="routeDemoVisitorMin"></span> min of driving</h3>
+        <ol id="routeDemoVisitor"></ol>
+      </div>
+      <div>
+        <h3>Optimized — <span id="routeDemoOptMin"></span> min of driving</h3>
+        <ol id="routeDemoOptimized"></ol>
+      </div>
+    </div>
+    <p id="routeDemoSaved" style="font-weight:700"></p>
+    <p>That's the free demo, capped at 4 stops. <a href="/plus">Plus optimizes up to 30 stops</a> on any tour you build.</p>
+  </div>
+</section>
+<script>
+(function () {
+  var btn = document.getElementById('routeDemoBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    btn.textContent = 'Routing…';
+    fetch('/api/tours/optimize-preview', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      var byId = {};
+      (d.stops || []).forEach(function (s) { byId[s.id] = s.title; });
+      function fill(el, order) {
+        el.innerHTML = '';
+        order.forEach(function (id) {
+          var li = document.createElement('li');
+          li.textContent = byId[id] || ('Stop ' + id);
+          el.appendChild(li);
+        });
+      }
+      fill(document.getElementById('routeDemoVisitor'), d.visitor_order || []);
+      fill(document.getElementById('routeDemoOptimized'), d.optimized_order || []);
+      document.getElementById('routeDemoVisitorMin').textContent = d.visitor_minutes;
+      document.getElementById('routeDemoOptMin').textContent = d.optimized_minutes;
+      document.getElementById('routeDemoSaved').textContent =
+        d.saved_minutes > 0
+          ? 'Same four stops — ' + d.saved_minutes + ' minutes less driving.'
+          : 'Same four stops, already in a smart order — Plus keeps them that way as your tour grows.';
+      document.getElementById('routeDemoOut').hidden = false;
+      btn.style.display = 'none';
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = 'Run the Bay Shore demo';
+    });
+  });
+})();
+</script>

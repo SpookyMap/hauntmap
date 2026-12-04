@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site_name }}{% endblock %}</title>
+{# SEO/social meta (Plus/SEO, Dec 3, 2026): base.html previously had
+   NO meta description and NO Open Graph tags anywhere. Pages override
+   meta_description where they have a better one (town pages do);
+   og:title / twitter:title reuse the page's own title block. #}
+<meta name="description" content="{% block meta_description %}{% if brand | default('haunt') == 'merryquest' %}Find the best Christmas light displays near you, build a driving tour in seconds, and hunt the 32 Guardians of the Glow on Aurora Bitfrost.{% else %}Find the best Halloween displays, haunted houses and events near you — photos, directions and custom tours on HauntMap.{% endif %}{% endblock %}">
+<meta property="og:site_name" content="{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.meta_description() }}">
+<meta property="og:url" content="{{ request.url }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ self.title() }}">
+<meta name="twitter:description" content="{{ self.meta_description() }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">

@@ -11238,6 +11238,128 @@ def _town_nearby_displays(label: str, category: str,
     return out, radius_used
 
 
+# ------------------------------------------------- Town guides + SEO
+# (Plus/SEO staging — Dan approved Dec 3, 2026.) TOWN_GUIDES holds
+# hand-written guidance for the five Christmas towns with the most
+# production detail-page views (re-ranked Dec 3, 2026 from the LIVE
+# town pages' view counts — the backup mirror's page_views table is
+# corrupt and was NOT used): Bristol, PA 714 · Levittown, NY 708 ·
+# Bay Shore, NY 699 · Centereach, NY 630 · Wantagh, NY 622. Guide text
+# follows the truth rule: general driving guidance only, except facts
+# that come from the town's own entry data (named below per town).
+# The loops are computed at render from the town's real pins, ranked
+# by views and ordered by _auto_tour_route: the short loop is the
+# top 4-5 stops ("plan about 30 minutes"), the long loop the top 8-9
+# ("plan about 60 minutes"); distances are the routed haversine path
+# x1.3 (road factor), rounded.
+TOWN_GUIDES = {
+    # Data fact: most of Bristol's 15 stops are Radcliffe St addresses
+    # (incl. the 12 Days of Christmas houses) — a one-street cluster.
+    "Bristol, PA": {
+        "intro": "Bristol's Christmas lights are famously concentrated: most of the town's displays line a single historic street, which makes this one of the easiest towns on the map to drive well. The winning move is to park once near the middle of the cluster and walk the densest stretch, then drive the handful of stops beyond it.",
+        "tip": "Go early in the evening before the street fills up, and drive the cluster in one direction instead of doubling back — on a street this dense, backtracking is the only way to lose time.",
+    },
+    # General guidance only — a planned community of residential
+    # lanes; no single-street claim is made.
+    "Levittown, NY": {
+        "intro": "Levittown spreads its displays across a grid of quiet residential lanes, so no single street tells the whole story. A planned loop beats wandering: group the stops by neighborhood, drive each cluster in order, and let the route carry you from one lane to the next without crossing town twice.",
+        "tip": "Weeknights are the calmest time to drive the lanes. Start with the loop below and add any extra stops that sit on the same streets — detours here are short, so the loop flexes well.",
+    },
+    # Data fact: Bay Shore's 12 stops split between Bay Shore and
+    # Islip addresses (several pins are titled "— Islip").
+    "Bay Shore, NY": {
+        "intro": "Bay Shore's displays fall into two loose clusters — Bay Shore proper and a group just over in Islip — so the order you drive them in matters more here than the distance between any two stops. Pick the cluster nearest you first, finish it, then cross over once.",
+        "tip": "The loops below already run the clusters in a sensible order. If you're coming from the highway, start with whichever cluster you reach first and drive the loop from that end.",
+    },
+    # Data fact: the town's most-viewed pin is the Fabris Family
+    # Christmas Wonderland, a named destination display.
+    "Centereach, NY": {
+        "intro": "Centereach is anchored by one big destination display — the Fabris Family Christmas Wonderland, the town's most-viewed stop — with neighborhood displays spread around it. Build the night around the anchor: give it the time it deserves, then sweep the surrounding stops in a single loop instead of crisscrossing.",
+        "tip": "Hit the anchor display first while everyone's fresh, then run the loop. The smaller stops are quick drive-bys, so the long loop still fits comfortably in an evening.",
+    },
+    # General guidance only.
+    "Wantagh, NY": {
+        "intro": "Wantagh's displays sit in classic Long Island residential neighborhoods — close enough together that a single loop covers the town nicely, spread out enough that the order matters. Drive it as one circuit: nearest stop first, always moving forward, no doubling back down the same blocks.",
+        "tip": "The loops below are ordered the way a local would drive them. Add a hot-chocolate stop in the middle and the long loop makes an easy full evening for kids.",
+    },
+}
+
+
+def _town_guide(label, entries):
+    """Guide context for a TOWN_GUIDES town, or None. Loops are the
+    town's top-viewed coord-carrying pins, routed from their own
+    centroid; stop counts follow the 30/60-minute bands (4-5 / 8-9)."""
+    g = TOWN_GUIDES.get(label)
+    if not g:
+        return None
+    pins = [e for e in entries
+            if e.get("lat") is not None and e.get("lng") is not None]
+    pins.sort(key=lambda e: e.get("_views", 0), reverse=True)
+    if len(pins) < 3:
+        return None
+
+    def loop(take, band):
+        stops = pins[:take]
+        clat = sum(e["lat"] for e in stops) / len(stops)
+        clng = sum(e["lng"] for e in stops) / len(stops)
+        route = _auto_tour_route(list(stops), clat, clng)
+        miles, prev = 0.0, (clat, clng)
+        for e in route:
+            miles += haversine_miles(prev[0], prev[1],
+                                     e["lat"], e["lng"])
+            prev = (e["lat"], e["lng"])
+        return {"band": band,
+                "titles": [e["title"] for e in route],
+                "stops": len(route),
+                "miles": round(miles * 1.3, 1)}
+
+    return {"intro": g["intro"], "tip": g["tip"],
+            "short": loop(5, "about 30 minutes"),
+            "long": loop(9, "about 60 minutes")}
+
+
+def _town_json_ld(request, label, slug, entries):
+    """schema.org JSON-LD for a town page: BreadcrumbList + an
+    ItemList of the first 20 rendered entries. Event nodes are added
+    ONLY for genuine dated events — entries in the events category
+    whose titles parse to real dates via parse_event_dates; displays
+    never become Events."""
+    base = ("https://aurorabitfrost.com"
+            if _brand_of(request) == "merryquest"
+            else "https://gethauntmap.com")
+    graph = [
+        {"@type": "BreadcrumbList",
+         "itemListElement": [
+             {"@type": "ListItem", "position": 1, "name": "Home",
+              "item": base + "/"},
+             {"@type": "ListItem", "position": 2, "name": "Towns",
+              "item": base + "/towns"},
+             {"@type": "ListItem", "position": 3, "name": label,
+              "item": f"{base}/towns/{slug}"}]},
+        {"@type": "ItemList",
+         "name": f"Christmas lights in {label}",
+         "itemListElement": [
+             {"@type": "ListItem", "position": i + 1,
+              "name": e["title"], "url": f"{base}/d/{e['id']}"}
+             for i, e in enumerate(entries[:20])]},
+    ]
+    for e in entries[:20]:
+        if e.get("category") != "events":
+            continue
+        span = parse_event_dates(e.get("title") or "")
+        if not span:
+            continue
+        graph.append({
+            "@type": "Event", "name": e["title"],
+            "startDate": span[0].isoformat(),
+            "endDate": span[1].isoformat(),
+            "location": {"@type": "Place",
+                         "name": e.get("town_label") or label},
+            "url": f"{base}/d/{e['id']}"})
+    return json.dumps({"@context": "https://schema.org",
+                       "@graph": graph})
+
+
 @app.get("/towns/{slug}", response_class=HTMLResponse)
 def town_page(request: Request, slug: str, states: str = ""):
     label = None
@@ -11305,6 +11427,12 @@ def town_page(request: Request, slug: str, states: str = ""):
     # the town label itself (see stay22_map_url for why town-level
     # centering).
     stay22_url = stay22_map_url(label, campaign=f"town_{slug}")
+    # Plus/SEO (Dec 3, 2026): JSON-LD on every town page; the written
+    # guide + computed loops on the five TOWN_GUIDES towns (MQ only —
+    # the guides are Christmas-town content).
+    json_ld = _town_json_ld(request, label, slug, entries)
+    guide = _town_guide(label, entries) if _town_cat == "christmas" \
+        else None
     return templates.TemplateResponse(
         request, "town.html",
         {"label": label, "entries": entries, "site_name": SITE_NAME,
@@ -11312,7 +11440,8 @@ def town_page(request: Request, slug: str, states: str = ""):
          "nearby_entries": nearby_entries,
          "nearby_radius": nearby_radius,
          "nearby_multi": nearby_multi,
-         "nearby_state": extract_state(label)},
+         "nearby_state": extract_state(label),
+         "json_ld": json_ld, "guide": guide},
     )
 
 
@@ -20693,12 +20822,34 @@ def profile_photo_delete(request: Request, photo_id: int):
 # syncs via the /stripe/webhook endpoint (env STRIPE_WEBHOOK_SECRET).
 # Activation also lands on the checkout return page as a fallback.)
 
+# December Pass (Dan, Dec 3, 2026): the $3.99 tier is a December-only,
+# NON-renewing pass — not a monthly subscription. Dan creates its
+# Stripe Payment Link as a one-time payment. PLUS_LINK_DECEMBER is the
+# canonical env name; PLUS_LINK_MONTHLY (the retired monthly tier's
+# var) is read as a fallback so an already-configured link keeps
+# working. The "monthly" key stays in PLUS_LINKS because the /plus
+# December Pass card reads links.monthly.
+_DECEMBER_LINK = (os.environ.get("PLUS_LINK_DECEMBER", "")
+                  or os.environ.get("PLUS_LINK_MONTHLY", ""))
 PLUS_LINKS = {
-    "monthly": os.environ.get("PLUS_LINK_MONTHLY", ""),
+    "monthly": _DECEMBER_LINK,
+    "december": _DECEMBER_LINK,
     "yearly": os.environ.get("PLUS_LINK_YEARLY", ""),
     "lifetime": os.environ.get("PLUS_LINK_LIFETIME", ""),
 }
-PLUS_PLAN_BY_AMOUNT = {399: "monthly", 2999: "yearly", 5999: "lifetime"}
+# Ruled pricing (Dan, Nov 19 + Dec 3, 2026): Season Pass $14.99/yr,
+# Lifetime $59.99 one-time, December Pass $3.99. The retired $29.99
+# yearly amount maps to NOTHING — an unrecognized amount must never
+# silently activate a plan.
+PLUS_PLAN_BY_AMOUNT = {399: "december", 1499: "yearly", 5999: "lifetime"}
+# December Pass expiry: FIXED, not purchase-relative. A pass bought on
+# any December day runs through the end of the season — midnight US
+# Eastern on Jan 1, 2027 (EST = UTC-5). Purchase + 31 days was the
+# alternative; it would sell "December-only" access stretching into
+# late January, so the fixed season end is the honest read of Dan's
+# ruling. Written into current_period_end at activation; _plus_active
+# honors it.
+DECEMBER_PASS_END = "2027-01-01T05:00:00+00:00"
 _plus_ready = False
 
 
@@ -20734,7 +20885,24 @@ def _plus_row(user_id):
 
 def _plus_active(user_id) -> bool:
     row = _plus_row(user_id)
-    return bool(row and row["status"] in ("trialing", "active"))
+    if not row or row["status"] not in ("trialing", "active"):
+        return False
+    # Honor a stored period end (Plus/SEO, Dec 3, 2026): the December
+    # Pass writes DECEMBER_PASS_END into current_period_end, and a
+    # lapsed subscription period ends access even if a status webhook
+    # was missed. Rows with no period end (checkout-fallback
+    # activations) keep the historic status-only behavior.
+    end = row.get("current_period_end")
+    if end:
+        try:
+            when = datetime.fromisoformat(str(end).replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            if when <= datetime.now(timezone.utc):
+                return False
+        except ValueError:
+            pass
+    return True
 
 
 def _plus_upsert(user_id, **fields):
@@ -20810,7 +20978,7 @@ def plus_page(request: Request):
         links[plan] = url
     return templates.TemplateResponse(request, "plus.html", {
         "member": member, "plus_row": row,
-        "is_plus": bool(row and row["status"] in ("trialing", "active")),
+        "is_plus": _plus_active(member["id"]) if member else False,
         "links": links,
         "creator": _plus_creator_stats(member) if member else None,
         "alerts_set": request.query_params.get("alerts") == "1",
@@ -20823,7 +20991,7 @@ def plus_welcome(request: Request):
     row = _plus_row(member["id"]) if member else None
     return templates.TemplateResponse(request, "plus_welcome.html", {
         "member": member, "plus_row": row,
-        "is_plus": bool(row and row["status"] in ("trialing", "active")),
+        "is_plus": _plus_active(member["id"]) if member else False,
     })
 
 
@@ -20932,6 +21100,131 @@ async def tours_optimize(request: Request):
                          "distance_km": round(route_len(route), 1)})
 
 
+# ------------------------------------------------- Plus route demo
+# (Plus/SEO staging — Dan approved Dec 3, 2026.) A public, no-login
+# teaser for the Plus optimizer. It reuses the UNGATED _auto_tour_route
+# ordering engine (the same one /auto-tour runs for free) — the
+# Plus-gated /api/tours/optimize above is NOT punched through. The
+# demo is hard-capped at PREVIEW_MAX_STOPS stops and returns only a
+# drive-time comparison, never a saved tour. Drive times come from
+# OSRM (the same router the tour pages call client-side); when OSRM
+# is unreachable the times fall back to a haversine road estimate and
+# the response says so in times_source.
+
+PREVIEW_MAX_STOPS = 4
+_PREVIEW_SHOWCASE_TOWN = "Bay Shore, NY"
+
+
+def _osrm_route_minutes(points):
+    """Drive minutes for an ordered [(lat, lng), ...] path via OSRM,
+    or None when the router can't be reached."""
+    if len(points) < 2:
+        return 0.0
+    coords = ";".join(f"{lng},{lat}" for lat, lng in points)
+    url = (f"https://router.project-osrm.org/route/v1/driving/{coords}"
+           "?overview=false")
+    try:
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "HauntMap-Preview/1.0"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        routes = data.get("routes") or []
+        if routes:
+            return round(routes[0]["duration"] / 60.0, 1)
+    except Exception:
+        pass
+    return None
+
+
+def _route_minutes(points):
+    """(minutes, source) for an ordered path — OSRM first, haversine
+    road estimate (x1.3 road factor at a 25 mph neighborhood pace)
+    when the router is unreachable."""
+    m = _osrm_route_minutes(points)
+    if m is not None:
+        return m, "osrm"
+    miles = 0.0
+    for a, b in zip(points, points[1:]):
+        miles += haversine_miles(a[0], a[1], b[0], b[1])
+    return round(miles * 1.3 / 25.0 * 60.0, 1), "estimate"
+
+
+def _preview_showcase_stops():
+    """Fallback demo cluster: the top christmas displays in Bay Shore,
+    NY (the approved showcase town), ranked by all-time detail views."""
+    with get_conn(DB_PATH) as conn:
+        rows = conn.execute(
+            "SELECT * FROM entries WHERE category = 'christmas' "
+            "AND town = ? AND lat IS NOT NULL AND lng IS NOT NULL "
+            "AND (hidden IS NULL OR hidden = 0)",
+            (_PREVIEW_SHOWCASE_TOWN,)).fetchall()
+    stops = [row_to_dict(r) for r in rows]
+    views = _views_by_id()
+    stops.sort(key=lambda e: views.get(e["id"], 0), reverse=True)
+    return stops[:PREVIEW_MAX_STOPS]
+
+
+@app.post("/api/tours/optimize-preview")
+async def tours_optimize_preview(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    pin_ids = []
+    for p in (body.get("pin_ids") or []):
+        try:
+            pin_ids.append(int(p))
+        except (TypeError, ValueError):
+            continue
+    pin_ids = pin_ids[:PREVIEW_MAX_STOPS]  # hard cap — the full
+    # optimizer (30 stops) stays behind Plus at /api/tours/optimize.
+    stops = []
+    if pin_ids:
+        with get_conn(DB_PATH) as conn:
+            rows = conn.execute(
+                "SELECT * FROM entries WHERE id IN (%s)"
+                % ",".join("?" for _ in pin_ids), pin_ids).fetchall()
+        by_id = {r["id"]: row_to_dict(r) for r in rows}
+        stops = [by_id[p] for p in pin_ids
+                 if p in by_id and by_id[p].get("lat") is not None
+                 and by_id[p].get("lng") is not None]
+    showcase = len(stops) < 2
+    if showcase:
+        stops = _preview_showcase_stops()
+    if len(stops) < 2:
+        return JSONResponse({"error": "no_route_available"},
+                            status_code=503)
+    start = None
+    if body.get("start_lat") is not None \
+            and body.get("start_lng") is not None:
+        try:
+            start = (float(body["start_lat"]), float(body["start_lng"]))
+        except (TypeError, ValueError):
+            start = None
+    if start is None:
+        start = (sum(e["lat"] for e in stops) / len(stops),
+                 sum(e["lng"] for e in stops) / len(stops))
+    optimized = _auto_tour_route(list(stops), start[0], start[1])
+    v_min, v_src = _route_minutes(
+        [start] + [(e["lat"], e["lng"]) for e in stops])
+    o_min, o_src = _route_minutes(
+        [start] + [(e["lat"], e["lng"]) for e in optimized])
+    slim = lambda e: {"id": e["id"], "title": e["title"],
+                      "town": e.get("town_label") or e.get("town") or ""}
+    return JSONResponse({
+        "stops": [slim(e) for e in stops],
+        "visitor_order": [e["id"] for e in stops],
+        "optimized_order": [e["id"] for e in optimized],
+        "visitor_minutes": v_min,
+        "optimized_minutes": o_min,
+        "saved_minutes": round(max(v_min - o_min, 0.0), 1),
+        "max_stops": PREVIEW_MAX_STOPS,
+        "showcase": showcase,
+        "times_source": "osrm" if v_src == o_src == "osrm"
+                        else "estimate",
+    })
+
+
 @app.get("/plus/town-pack", response_class=HTMLResponse)
 def plus_town_pack(request: Request, town: str = "", state: str = ""):
     member = current_member(request)
@@ -20996,12 +21289,19 @@ async def stripe_webhook(request: Request):
                 uid = u["id"] if u else None
         if uid:
             plan = PLUS_PLAN_BY_AMOUNT.get(obj.get("amount_total"))
-            _plus_upsert(
-                int(uid),
-                plan=plan,
-                status="active" if obj.get("mode") == "payment" else "trialing",
-                stripe_customer=obj.get("customer"),
-                stripe_subscription=obj.get("subscription"))
+            fields = {
+                "plan": plan,
+                "status": ("active" if obj.get("mode") == "payment"
+                           else "trialing"),
+                "stripe_customer": obj.get("customer"),
+                "stripe_subscription": obj.get("subscription"),
+            }
+            if plan == "december":
+                # One-time payment, no subscription will ever send a
+                # period end — stamp the fixed season end so
+                # _plus_active lapses the pass on Jan 1 (ET).
+                fields["current_period_end"] = DECEMBER_PASS_END
+            _plus_upsert(int(uid), **fields)
     elif etype in ("customer.subscription.created",
                    "customer.subscription.updated",
                    "customer.subscription.deleted"):

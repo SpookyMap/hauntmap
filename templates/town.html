@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% if brand == 'merryquest' %}Christmas lights in {{ label }} · {{ site_name }}{% else %}Halloween displays in {{ label }} · {{ site_name }}{% endif %}{% endblock %}
-{% block head %}<meta name="description" content="{% if brand == 'merryquest' %}The best Christmas lights and displays in {{ label }} — photos, directions, ready-made routes, and 32 legends hiding among them on Aurora Bitfrost.{% else %}The best Halloween displays, haunted houses and events in {{ label }} — photos, directions and custom tours on HauntMap.{% endif %}">{% endblock %}
+{% block meta_description %}{% if brand == 'merryquest' %}The best Christmas lights and displays in {{ label }} — photos, directions, ready-made routes, and 32 legends hiding among them on Aurora Bitfrost.{% else %}The best Halloween displays, haunted houses and events in {{ label }} — photos, directions and custom tours on HauntMap.{% endif %}{% endblock %}
+{% block head %}{% if json_ld %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endif %}{% endblock %}
 {% block content %}
 <h1>{% if brand == 'merryquest' %}&#x1F384; Christmas lights{% else %}&#x1F383; Halloween displays{% endif %} in {{ label }}</h1>
 <p class="town-sub">{{ entries|length }} {% if brand == 'merryquest' %}festive{% else %}spooky{% endif %} stop{{ 's' if entries|length != 1 }} in {{ label }} — tap any card for directions, or add a few to a custom tour.</p>
@@ -26,6 +27,34 @@
   });
 })();
 </script>
+{% endif %}
+{% if guide %}
+<style>
+  .town-guide{margin:18px 0;padding:16px 18px;border:1px solid rgba(230,177,109,.35);border-radius:14px;background:rgba(230,177,109,.06)}
+  .town-guide h3{margin:0 0 8px}
+  .town-guide-loops{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:760px){.town-guide-loops{grid-template-columns:1fr 1fr}}
+  .town-guide-loop h4{margin:0 0 6px}
+  .town-guide-loop ol{margin:0 0 6px;padding-left:20px}
+  .town-guide-loop p,.town-guide-tip{opacity:.85}
+</style>
+<div class="town-guide">
+  <h3>&#x1F4D6; The {{ label }} Christmas lights guide</h3>
+  <p>{{ guide.intro }}</p>
+  <div class="town-guide-loops">
+    <div class="town-guide-loop">
+      <h4>The short loop — plan {{ guide.short.band }}</h4>
+      <ol>{% for t in guide.short.titles %}<li>{{ t }}</li>{% endfor %}</ol>
+      <p>{{ guide.short.stops }} stops · about {{ guide.short.miles }} miles of driving, in the order we'd drive them.</p>
+    </div>
+    <div class="town-guide-loop">
+      <h4>The long loop — plan {{ guide.long.band }}</h4>
+      <ol>{% for t in guide.long.titles %}<li>{{ t }}</li>{% endfor %}</ol>
+      <p>{{ guide.long.stops }} stops · about {{ guide.long.miles }} miles of driving, in the order we'd drive them.</p>
+    </div>
+  </div>
+  <p class="town-guide-tip">{{ guide.tip }}</p>
+</div>
 {% endif %}
 {% if tstrip %}{% include "_tonight_strip.html" %}{% endif %}
 <div class="seen-strip" id="seen-strip" hidden>
