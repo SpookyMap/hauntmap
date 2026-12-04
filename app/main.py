@@ -21726,7 +21726,7 @@ def _dec_ordinal(n: int) -> str:
 # THE SWAP: set the CHAPTER1_TRAILER_URL env var to the premiere URL
 # and the button becomes a live "Watch the Trailer" link with no
 # code or template change.
-CHAPTER1_TRAILER_URL = os.environ.get("CHAPTER1_TRAILER_URL", "").strip()
+CHAPTER1_TRAILER_URL = os.environ.get("CHAPTER1_TRAILER_URL", "https://youtu.be/Il_9ahAe5T0").strip()
 
 
 @app.get("/chapter-1")
@@ -21750,7 +21750,7 @@ async def merryquest_chapter1(request: Request):
 # carries a dead link. THE SWAP: set the CHAPTER2_TRAILER_URL env
 # var and the button becomes a live "Watch the Trailer" link with
 # no code or template change.
-CHAPTER2_TRAILER_URL = os.environ.get("CHAPTER2_TRAILER_URL", "").strip()
+CHAPTER2_TRAILER_URL = os.environ.get("CHAPTER2_TRAILER_URL", "https://youtu.be/Il_9ahAe5T0").strip()
 
 
 @app.get("/chapter-2")
