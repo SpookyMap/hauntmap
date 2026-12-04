@@ -13,10 +13,44 @@
 </div>
 <p class="adv-note">Want the full picture? See our <a href="/media-kit">media kit</a> for dated audience numbers, coverage and what's on the site.</p>
 
+{% if brand | default('haunt') == 'merryquest' %}
+<h2 class="adv-h2">&#x1F384; Sponsor the places people drive to</h2>
+<p class="adv-note">You don't need the whole internet — you need the families driving <em>your</em> streets this month. Aurora Bitfrost players plan a route, drive it, and check in at the displays on it. These are the labeled placements that put your business on that route:</p>
+<div class="adv-packages">
+  <article class="adv-pack">
+    <h3 class="pack-drip">Sponsored Display</h3>
+    <p class="adv-tier">Included with Featured · $250/yr</p>
+    <p class="adv-blurb">Your name on the lights: a display's page carries &ldquo;Presented by [Your Business]&rdquo;, and your stop is slotted into Build My Tour routes that pass you by — labeled as a sponsored stop, never hidden inside the rankings.</p>
+  </article>
+  <article class="adv-pack">
+    <h3 class="pack-drip">Display of the Day Presenter</h3>
+    <p class="adv-tier">Included with Premium · $500/yr</p>
+    <p class="adv-blurb">One display is featured on the homepage every day of the season. Its presenter is named right on the feature — the most-seen single slot on the site.</p>
+  </article>
+  <article class="adv-pack">
+    <h3 class="pack-drip">Town Sponsorship</h3>
+    <p class="adv-tier">Included with Premium · $500/yr</p>
+    <p class="adv-blurb">One local business owns each town's page for the year — your logo and link at the top of the page, above every display in town. 450+ Christmas towns to pick from, and yours is exclusive: one sponsor per town.</p>
+  </article>
+  <article class="adv-pack">
+    <h3 class="pack-drip">Tonight's Quest Location</h3>
+    <p class="adv-tier">Included with Premium · $500/yr</p>
+    <p class="adv-blurb">Every night's quest has an anchor stop. Present it, and every player hunting that night sees your name on the stop they're driving to. Always labeled a sponsored stop — and the game stays fair: <strong>No purchase, no prizes to win.</strong></p>
+  </article>
+  <article class="adv-pack">
+    <h3 class="pack-drip">Golden Night Presenter</h3>
+    <p class="adv-tier">Included with Title Sponsor · $1,000/yr</p>
+    <p class="adv-blurb">Golden Nights — the December Fridays and the Christmas Eve &amp; Day window — are the season's biggest nights, and one sponsor presents all of them: your name on the night, everywhere the quest runs.</p>
+  </article>
+</div>
+<p class="adv-note"><strong>Made for the stops on the route:</strong> restaurants and bars near big displays, Christmas markets, tree farms, event venues, and hot cocoa &amp; coffee spots — the places families already pull into on lights night.</p>
+<p class="adv-note"><strong>Always labeled, always honest:</strong> every placement is marked &ldquo;Sponsored&rdquo; or &ldquo;Presented by&rdquo;. We never sell banner ads in the homepage hero or inside the story chapters. Every sponsor link carries UTM tags and every click is tracked — you get a monthly report with your placement's page views, your clicks, and quest check-ins at your location.</p>
+{% endif %}
+
 {% if example %}
 <div class="adv-example">
   <p class="adv-example-label">Live example — a current featured sponsor:</p>
-  <a href="/sponsor/click/{{ example.id }}" target="_blank" rel="noopener sponsored" class="sponsor-card tier-{{ example.tier }}">
+  <a href="/sponsor/click/{{ example.id }}?p=advertise" target="_blank" rel="noopener sponsored" class="sponsor-card tier-{{ example.tier }}">
     {% if example.logo_path %}<img src="/media/{{ example.logo_path }}" alt="{{ example.business_name }} logo" class="sponsor-logo" loading="lazy">{% endif %}
     <span class="sponsor-meta"><span class="sponsor-name">{{ example.business_name }}</span>{% if example.banner_text %}<span class="sponsor-text">{{ example.banner_text }}</span>{% endif %}</span>
   </a>
@@ -117,6 +151,7 @@
 .adv-price { font-size: 1.6rem; font-weight: 800; color: #ff9d5c; margin: 0.2rem 0 0; }
 .adv-price span { font-size: 0.85rem; color: #9a8fb8; font-weight: 400; }
 .adv-price-both { color: #ffd98a; font-weight: 700; margin: 0.1rem 0 0.3rem; }
+.adv-tier { color: #ffd98a; font-weight: 700; font-size: 0.9rem; margin: 0.15rem 0 0.35rem; }
 .adv-blurb { color: #c9bce8; margin: 0.3rem 0 0.6rem; }
 .adv-pack ul { margin: 0; padding-left: 1.1rem; color: #e8e6e3; line-height: 1.5; }
 .adv-buy { display: grid; gap: 0.45rem; margin-top: 0.8rem; }

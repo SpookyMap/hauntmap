@@ -1,10 +1,46 @@
 {% extends "base.html" %}
 {% block title %}{{ site_name }} Media Kit · Audience &amp; Coverage{% endblock %}
-{% block head %}<meta name="description" content="HauntMap media kit — real, dated audience numbers, map coverage, games and sponsorship inventory.">{% endblock %}
+{% block head %}<meta name="description" content="{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost media kit — real, dated audience numbers, Christmas coverage (990+ displays, 450+ towns, 43 states) and sponsorship placements.{% else %}HauntMap media kit — real, dated audience numbers, map coverage, games and sponsorship inventory.{% endif %}">{% endblock %}
 {% block content %}
-<h1>&#x1F4CA; HauntMap Media Kit</h1>
+<h1>&#x1F4CA; {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %} Media Kit</h1>
 <p class="mk-sub">Everything a sponsor needs to know — with real numbers pulled from the site itself, not estimates.</p>
 <p class="mk-updated">Updated {{ kit.updated }}</p>
+
+{% if brand | default('haunt') == 'merryquest' %}
+<h2 class="mk-h2">Local first</h2>
+<p class="mk-note">Aurora Bitfrost is a map of neighborhoods, so sponsors don't buy generic &ldquo;traffic&rdquo; — they buy the families in one town or county who are actively driving to see lights this week. <strong>Reach families in Nassau County who are actively driving to see lights</strong> is the pitch, and the map is built to deliver exactly that: every display has a verified address, every town has its own page, and quest players check in <em>in person</em> at the displays they visit.</p>
+
+<h2 class="mk-h2">Audience</h2>
+<div class="mk-stats">
+  <div class="mk-stat"><strong>{{ '{:,}'.format(kit.visitors_week) }}</strong><span>visitors this week</span></div>
+  <div class="mk-stat"><strong>{{ '{:,}'.format(kit.visitors_today) }}</strong><span>visitors today</span></div>
+  <div class="mk-stat"><strong>{{ '{:,}'.format(kit.views_30d) }}</strong><span>human page views, last 30 days</span></div>
+  <div class="mk-stat"><strong>{{ '{:,}'.format(kit.visitors_30d) }}</strong><span>visitors, last 30 days</span></div>
+</div>
+<p class="mk-note"><strong>How we count:</strong> figures are human page views only — automated traffic (health checks, search crawlers, link previews) is excluded. Audience is counted across the Aurora Bitfrost + HauntMap network, which shares one member list and one newsletter; in December, this is the audience planning Christmas lights nights.</p>
+
+<h2 class="mk-h2">Christmas coverage</h2>
+<div class="mk-stats">
+  <div class="mk-stat"><strong>{{ '{:,}'.format((kit.xmas_pins // 10) * 10) }}+</strong><span>Christmas displays on the map</span></div>
+  <div class="mk-stat"><strong>{{ '{:,}'.format((kit.xmas_towns // 10) * 10) }}+</strong><span>towns with Christmas displays</span></div>
+  <div class="mk-stat"><strong>{{ kit.xmas_states }}{% if kit.xmas_has_dc %} + DC{% endif %}</strong><span>US states covered</span></div>
+</div>
+<p class="mk-note">Counts are the Christmas map's own, pulled live from the site and rounded <em>down</em> — the map only ever claims less than it has. Coverage grows weekly through the season.</p>
+
+<h2 class="mk-h2">More than a map</h2>
+<ul class="mk-list">
+  <li><strong>The Quest</strong> — a nightly treasure hunt layered on the displays: players drive to lit displays and check in in person to catch the legends hidden there. Golden Nights (December Fridays + the Christmas Eve/Day window) are the season's peak nights.</li>
+  <li><strong>Build My Tour</strong> — visitors build their own driving tours and share them; sponsor stops slot into the route as labeled &ldquo;Tour Fuel.&rdquo;</li>
+  <li><strong>Display of the Day</strong> — one display featured on the homepage every day, with a named presenting sponsor.</li>
+  <li><strong>Town pages</strong> — every covered town has its own page, so a sponsorship can own exactly one town.</li>
+</ul>
+
+<h2 class="mk-h2">Newsletter</h2>
+<p class="mk-note">Our email runs all year on one list — <strong>Jolly Weekly</strong> every week through the Christmas season and <strong>Haunt Weekly</strong> every week the rest of the year, plus a monthly off-season edition of each. It's on Beehiiv, with sign-ups collected on-site and tagged by town, ZIP and interest. Sponsor spots in the email are part of the Premium and Title Sponsor packages.</p>
+
+<h2 class="mk-h2">Sponsorship</h2>
+<p class="mk-note">Business packages run <strong>$250&ndash;$1,000</strong>, and <strong>every tier is a full year</strong> — site, social media, and the newsletter for 12 months from purchase, through the same holiday next year. The inventory is specific, labeled placements: a <strong>Sponsored Display</strong> (&ldquo;Presented by&rdquo; on a display page and in Build My Tour), the <strong>Display of the Day</strong> presenter slot, <strong>Town Sponsorship</strong> (one business owns a town's page), the <strong>Tonight's Quest</strong> anchor location, and the <strong>Golden Night</strong> presenter. Every placement is labeled, every sponsor link carries UTM tags, and clicks are tracked — sponsors receive a monthly report with their placement's page views, their clicks, and quest check-ins at their location. See the placements and buy on the <a href="/advertise">Advertise page</a>, or email <a href="mailto:gomerryquest@gmail.com">gomerryquest@gmail.com</a>.</p>
+{% else %}
 
 <h2 class="mk-h2">Audience</h2>
 <div class="mk-stats">
@@ -57,6 +93,7 @@
 
 <h2 class="mk-h2">Sponsorship</h2>
 <p class="mk-note">Two ladders: <strong>Business Sponsor packages run $250&ndash;$1,000</strong>, and homeowners can feature their own display at Founding-Sponsor Rates from <strong>$49 a season</strong>. <strong>Premium is a full year of sponsorship</strong> — featured on the site, our social media, and the newsletter for a full 12 months from purchase: buy after Halloween and your year runs through next Halloween; buy after Christmas, through next Christmas. <strong>And that full-year term covers every business tier</strong> — Featured, Premium and Title Sponsor each include all four quarters of sponsorship on the site, our social media, and the newsletter, 12 months from purchase through the same holiday next year. Every sponsor click is tracked, and sponsors receive a monthly click report. See packages and buy on the <a href="/advertise">Advertise page</a>, or email <a href="mailto:gethauntmap@gmail.com">gethauntmap@gmail.com</a>.</p>
+{% endif %}
 
 <style>
 .mk-sub { color: #c9bce8; max-width: 640px; line-height: 1.55; }

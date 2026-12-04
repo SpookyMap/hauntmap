@@ -11419,8 +11419,14 @@ def advertise(request: Request):
     except Exception:
         pass
     try:
-        stats["pins"] = sum(_category_counts().values())
-        stats["towns"] = _mk_geo()["town_count"]
+        if _brand_of(request) == "merryquest":
+            # Aurora sponsors buy the Christmas map: quote its real
+            # coverage, not the platform-wide totals (Dec 3, 2026).
+            stats["pins"] = _category_counts().get("christmas", 0)
+            stats["towns"] = _mk_geo_christmas()["town_count"]
+        else:
+            stats["pins"] = sum(_category_counts().values())
+            stats["towns"] = _mk_geo()["town_count"]
     except Exception:
         pass
     with get_conn(DB_PATH) as conn:
@@ -11430,9 +11436,19 @@ def advertise(request: Request):
     pkg = request.query_params.get("pkg", "")
     if pkg not in {o["id"] for o in SPONSOR_ORDER_OPTIONS}:
         pkg = ""
+    business_packages = BUSINESS_PACKAGES
+    if _brand_of(request) == "merryquest":
+        # The shared tier blurbs are Halloween-worded; Aurora renders
+        # its own (Dec 3, 2026). Prices/tiers/links are NOT touched.
+        _mq_blurbs = {
+            "featured": "Your business in front of local Christmas-light lovers.",
+        }
+        business_packages = [
+            {**p, "blurb": _mq_blurbs.get(p["id"], p["blurb"])}
+            for p in BUSINESS_PACKAGES]
     return templates.TemplateResponse(
         request, "advertise.html",
-        {"packages": SPONSOR_PACKAGES, "business_packages": BUSINESS_PACKAGES,
+        {"packages": SPONSOR_PACKAGES, "business_packages": business_packages,
          "stats": stats, "example": sponsors[0] if sponsors else None,
          "towns": towns("halloween"), "site_name": SITE_NAME,
          "order_options": SPONSOR_ORDER_OPTIONS, "order_groups": SPONSOR_ORDER_GROUPS,
@@ -13497,13 +13513,80 @@ def _mk_geo() -> dict:
     return {**b, "states": list(b["states"])}
 
 
+def _mk_geo_christmas() -> dict:
+    """Christmas-only geographic spread for the Aurora Bitfrost
+    sponsor surfaces (/advertise stats strip + /media-kit on the
+    merryquest brand): distinct town labels + US states among visible
+    christmas entries. Mirrors _mk_geo's shape, TTL-cached the same
+    way — the Aurora pages must quote the Christmas map's real
+    coverage, not the platform-wide totals (Dec 3, 2026)."""
+    def build():
+        with get_conn(DB_PATH) as conn:
+            town_rows = conn.execute(
+                "SELECT DISTINCT town FROM entries "
+                "WHERE hidden = 0 AND category = 'christmas'").fetchall()
+        labels: set[str] = set()
+        state_set: set[str] = set()
+        for r in town_rows:
+            label = extract_city_state(r["town"] or "")
+            if label:
+                labels.add(label)
+            st = extract_state(r["town"] or "")
+            if st:
+                state_set.add(st)
+        b = _coverage_buckets(state_set)
+        return {"town_count": len(labels), "states": sorted(state_set),
+                "state_count": b["us_count"], "has_dc": b["has_dc"]}
+    b = _ttl_cached("mkgeo:xmas", build)
+    return {**b, "states": list(b["states"])}
+
+
 @app.get("/media-kit", response_class=HTMLResponse)
 def media_kit(request: Request):
     # HauntMap's sponsor kit (Nov 25, 2026): its figures are the
-    # HauntMap catalog's — the page does not render on MerryQuest
-    # rather than reword it with invented MerryQuest numbers.
+    # HauntMap catalog's. The page used to 404 on MerryQuest rather
+    # than reword it with invented MerryQuest numbers; since Dec 3,
+    # 2026 the Aurora kit renders with the Christmas map's OWN live
+    # numbers (christmas category counts + _mk_geo_christmas), so
+    # /advertise's media-kit link works on aurorabitfrost.com too.
     if _brand_of(request) == "merryquest":
-        raise HTTPException(status_code=404)
+        now = datetime.now(timezone.utc)
+        today_d = now.date()
+        fmt_day = "%B %-d, %Y"
+        kit = {
+            "updated": today_d.strftime(fmt_day),
+            "visitors_today": 0,
+            "visitors_week": 0,
+            "views_30d": 0,
+            "visitors_30d": 0,
+            "xmas_pins": 0,
+            "xmas_towns": 0,
+            "xmas_states": 0,
+            "xmas_has_dc": False,
+        }
+        try:
+            vis = _mk_visitors(today_d)
+            kit["visitors_today"] = vis["today"]
+            kit["visitors_week"] = vis["week"]
+        except Exception:
+            pass
+        try:
+            last30 = _mk_last30()
+            kit["views_30d"] = last30["views"]
+            kit["visitors_30d"] = last30["visitors"]
+        except Exception:
+            pass
+        try:
+            kit["xmas_pins"] = _category_counts().get("christmas", 0)
+            geo = _mk_geo_christmas()
+            kit["xmas_towns"] = geo["town_count"]
+            kit["xmas_states"] = geo["state_count"]
+            kit["xmas_has_dc"] = geo["has_dc"]
+        except Exception:
+            pass
+        return templates.TemplateResponse(
+            request, "media_kit.html", {"kit": kit, "site_name": SITE_NAME},
+        )
     now = datetime.now(timezone.utc)
     today_d = now.date()
     week_start_d = today_d - timedelta(days=6)
@@ -15943,22 +16026,56 @@ async def admin_media(entry_id: int, request: Request, media: UploadFile = File(
 # ---------------------------------------------------------------- sponsors
 
 @app.get("/sponsor/click/{sponsor_id}")
-def sponsor_click(sponsor_id: int):
-    """Track a sponsor banner click, then redirect to the sponsor's website."""
+def sponsor_click(sponsor_id: int, request: Request, p: str = ""):
+    """Track a sponsor banner click, then redirect to the sponsor's website.
+
+    Dec 3, 2026 (sponsor tracking spec): in addition to the lifetime
+    clicks counter, each click is logged as a timestamped row in
+    sponsor_click_events with its placement code (?p=home|advertise|
+    display|town|dotd|quest|tour|email — default 'site') so monthly
+    sponsor reports are real per-month numbers, not counter deltas.
+    The outbound URL gains the standard sponsor UTMs (utm_source =
+    the brand the click happened on, utm_medium=sponsor,
+    utm_campaign = the sponsor's tier) unless the sponsor's own URL
+    already carries utm_source. See SPONSOR_TRACKING_SPEC.md."""
+    placement = p if p in ("home", "advertise", "display", "town",
+                           "dotd", "quest", "tour", "email") else "site"
     with get_conn(DB_PATH) as conn:
         row = conn.execute(
-            "SELECT id, website_url, is_active FROM sponsors WHERE id = ?",
+            "SELECT id, website_url, is_active, tier FROM sponsors WHERE id = ?",
             (sponsor_id,)).fetchone()
         if not row:
             raise HTTPException(404, "Sponsor not found")
         if row["is_active"]:
             conn.execute("UPDATE sponsors SET clicks = clicks + 1 WHERE id = ?", (sponsor_id,))
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS sponsor_click_events "
+                "(id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER NOT NULL, "
+                "clicked_at TEXT NOT NULL, placement TEXT NOT NULL DEFAULT 'site', "
+                "brand TEXT NOT NULL DEFAULT 'haunt')")
+            conn.execute(
+                "INSERT INTO sponsor_click_events (sponsor_id, clicked_at, placement, brand) "
+                "VALUES (?, ?, ?, ?)",
+                (sponsor_id, datetime.now(timezone.utc).isoformat(),
+                 placement, _brand_of(request)))
             conn.commit()
         url = (row["website_url"] or "").strip()
+        tier = row["tier"] or "featured"
     if not url:
         raise HTTPException(404, "Sponsor has no website")
     if not url.startswith(("http://", "https://")):
         url = "https://" + url
+    try:
+        parts = urllib.parse.urlsplit(url)
+        qs = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+        if not any(k == "utm_source" for k, _ in qs):
+            qs += [("utm_source", "aurorabitfrost" if _brand_of(request) == "merryquest" else "hauntmap"),
+                   ("utm_medium", "sponsor"),
+                   ("utm_campaign", tier)]
+            url = urllib.parse.urlunsplit(parts._replace(
+                query=urllib.parse.urlencode(qs)))
+    except Exception:
+        pass
     return RedirectResponse(url, status_code=302)
 
 

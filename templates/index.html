@@ -694,7 +694,7 @@ document.addEventListener('click', function (ev) {
   <p class="sponsor-sub">Support the local businesses that keep HauntMap free.</p>
   <div class="sponsor-grid">
     {% for s in sponsors %}
-    <a href="/sponsor/click/{{ s.id }}" target="_blank" rel="noopener sponsored" class="sponsor-card tier-{{ s.tier }}">
+    <a href="/sponsor/click/{{ s.id }}?p=home" target="_blank" rel="noopener sponsored" class="sponsor-card tier-{{ s.tier }}">
       {% if s.logo_path %}
       <img src="/media/{{ s.logo_path }}" alt="{{ s.business_name }} logo" class="sponsor-logo" loading="lazy">
       {% endif %}
