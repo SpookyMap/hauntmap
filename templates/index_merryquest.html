@@ -127,12 +127,13 @@
 
   {# The Glow Wire (Dan, Dec 4, 2026): the homepage's holiday
      pop-culture news wire — front and center, the first section
-     under the hero. The lead dispatch is the item Dan sends in;
-     further dispatches append as .mqx-gw-item cards in the MORE
-     FROM THE WIRE rail beside it (wide layout, same day: the
-     section takes the wide breakout seat of the other homepage
-     blocks and the stories sit across its width in .mqx-gw-grid).
-     Embeds are direct TikTok player iframes
+     under the hero. Hero-wide strip (same day, later): the
+     section takes the hero's full-bleed width and the quest
+     box's height, and the dispatches sit as compact cards in
+     ONE row inside a capped scroll region (.mqx-gw-scroll) —
+     further dispatches append as more cards in the row and
+     scroll down inside the block as the wire grows. Embeds are
+     direct TikTok player iframes
      (embed/v2) — NO blockquote + embed.js: the SDK chain left
      the raw blockquote fallback text stranded on phones (Dan's
      report, Dec 4; same failure class as the Dec 2 hmLoadTikTok
@@ -146,6 +147,7 @@
       <h2 class="mqx-gw-title">THE GLOW WIRE</h2>
       <p class="mqx-gw-tag">The season&rsquo;s loudest holiday moments &mdash; premieres, surprises and the displays everyone is talking about.</p>
     </header>
+    <div class="mqx-gw-scroll" tabindex="0" aria-label="Glow Wire stories — scroll down for more">
     <div class="mqx-gw-grid">
     <article class="mqx-gw-lead">
       <div class="mqx-gw-media">
@@ -160,10 +162,8 @@
         <a class="mqx-gw-related" href="/characters/ebenezer-scrooge">Our Scrooge steps out of the dark today &mdash; meet him &rarr;</a>
       </div>
     </article>
-    <div class="mqx-gw-more">
-      <h3 class="mqx-gw-more-h">MORE FROM THE WIRE</h3>
       <article class="mqx-gw-item">
-        <div class="mqx-gw-media mqx-gw-media--sm">
+        <div class="mqx-gw-media">
           <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7715224880152710430" title="TikTok video by Ro Roaming (@roroaming): Long Island Holiday House Hunt, North Bellmore snowfall house" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
         </div>
         <div class="mqx-gw-story">
