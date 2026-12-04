@@ -128,8 +128,11 @@
   {# The Glow Wire (Dan, Dec 4, 2026): the homepage's holiday
      pop-culture news wire — front and center, the first section
      under the hero. The lead dispatch is the item Dan sends in;
-     further dispatches append as .mqx-gw-item rows under MORE
-     FROM THE WIRE. Embeds are direct TikTok player iframes
+     further dispatches append as .mqx-gw-item cards in the MORE
+     FROM THE WIRE rail beside it (wide layout, same day: the
+     section takes the wide breakout seat of the other homepage
+     blocks and the stories sit across its width in .mqx-gw-grid).
+     Embeds are direct TikTok player iframes
      (embed/v2) — NO blockquote + embed.js: the SDK chain left
      the raw blockquote fallback text stranded on phones (Dan's
      report, Dec 4; same failure class as the Dec 2 hmLoadTikTok
@@ -143,6 +146,7 @@
       <h2 class="mqx-gw-title">THE GLOW WIRE</h2>
       <p class="mqx-gw-tag">The season&rsquo;s loudest holiday moments &mdash; premieres, surprises and the displays everyone is talking about.</p>
     </header>
+    <div class="mqx-gw-grid">
     <article class="mqx-gw-lead">
       <div class="mqx-gw-media">
         <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7706952135488883982" title="TikTok video by E! News (@enews): Johnny Depp surprises fans as Ebenezer Scrooge at Bryant Park" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
@@ -169,6 +173,7 @@
           <p class="mqx-gw-credit">Video: Ro Roaming (<a href="https://www.tiktok.com/@roroaming" target="_blank" rel="noopener">@roroaming</a>) &middot; Dec 3, 2026</p>
         </div>
       </article>
+    </div>
     </div>
   </section>
 

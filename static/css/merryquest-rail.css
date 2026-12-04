@@ -2775,17 +2775,21 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   font-size: 0.72rem; white-space: nowrap;
 }
 /* North Pole bar (Dan, Dec 3, 2026): the block's header becomes a
-   labeled bar across the very top — "Fresh from the North Pole"
-   in gold Cinzel caps on the dark strip language (.mqx-panel-cap's
-   #1b1440), dead-center, flanked by ALL SIX public faces in gold-
-   ring medallions filling the dead space: Santa, Krampus and Ded
-   Moroz in the left zone (in reveal order), Scrooge, La Befana
-   and Pip in the right. The block's own name rides the left zone
-   as a small silver label after Ded Moroz (Dan: "New on the Map"
-   to the left of the line). A 3-zone grid with equal 1fr side
-   zones — and min-width: 0 on the zones, so their content can
-   never push a track wider than its share — keeps the gold
-   label centered whatever the medallions do.
+   labeled bar across the very top on the dark strip language
+   (.mqx-panel-cap's #1b1440), flanked by ALL SIX public faces in
+   gold-ring medallions filling the dead space: Santa, Krampus
+   and Ded Moroz in the left zone (in reveal order), Scrooge,
+   La Befana and Pip in the right. A 3-zone grid with equal 1fr
+   side zones — and min-width: 0 on the zones, so their content
+   can never push a track wider than its share — keeps the
+   center stack centered whatever the medallions do.
+   Hierarchy (Dan, Dec 4, 2026): the center stack is now the
+   block's name as the headline — "NEW ON THE MAP" in big ice-
+   white Cinzel caps, the bar's dominant line — over "Fresh
+   from the North Pole" as the smaller gold subline. The Dec 3
+   arrangement (tagline as the headline, the name as a small
+   silver label in the left zone) is superseded; the medallion
+   flanks stay symmetric, three a side.
    LAPTOP-ONLY (Dan, Dec 3, later: "not necessary on the phone
    view but I want it on the laptop view"): at 760px and under
    the bar does not render at all and the head row below keeps
@@ -2794,12 +2798,11 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
    row's title and tagline spans are hidden there (badge only).
    Medallions are 72px CSS ≈ 58px rendered through the seat's
    0.8 zoom (Dan, Dec 3: at 32px rendered the faces were too
-   small to read); the gaps and bar padding narrowed a notch
-   to buy the room without touching the gold label. */
+   small to read). */
 .mqx-piprow .mqx-newmap .mqx-nom-bar {
   flex: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr;
   align-items: center; column-gap: 0.4rem;
-  padding: 0.4rem 0.6rem;
+  padding: 0.55rem 0.6rem;
   background: linear-gradient(90deg, rgba(27, 20, 64, 0.95), rgba(43, 30, 96, 0.92) 50%, rgba(27, 20, 64, 0.95));
   border-bottom: 1px solid var(--mq-line);
 }
@@ -2820,14 +2823,19 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   filter: saturate(1.12) brightness(1.08);
   box-shadow: 0 0 0 3px rgba(7, 8, 26, 0.9), 0 0 20px rgba(255, 200, 44, 0.5), 0 0 34px rgba(64, 200, 255, 0.32);
 }
-.mqx-piprow .mqx-newmap .mqx-nom-side-label {
-  font-family: 'Cinzel', Georgia, serif; font-weight: 700;
-  font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: #c3cede; white-space: nowrap;
+.mqx-piprow .mqx-newmap .mqx-nom-bar-center {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.18rem; min-width: 0; text-align: center;
+}
+.mqx-piprow .mqx-newmap .mqx-nom-bar-title {
+  font-family: 'Cinzel', Georgia, serif; font-weight: 900;
+  font-size: 1.85rem; line-height: 1.05; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #f2f9ff; white-space: nowrap;
+  text-shadow: 0 0 18px rgba(64, 200, 255, 0.35);
 }
 .mqx-piprow .mqx-newmap .mqx-nom-bar-label {
-  font-family: 'Cinzel', Georgia, serif; font-weight: 900;
-  font-size: 0.98rem; letter-spacing: 0.22em; text-transform: uppercase;
+  font-family: 'Cinzel', Georgia, serif; font-weight: 700;
+  font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase;
   color: #ffc82c; text-align: center; white-space: nowrap;
   text-shadow: 0 0 14px rgba(255, 200, 44, 0.35);
 }
@@ -2839,9 +2847,9 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   .mqx-piprow .mqx-newmap .mqx-nom-bar { display: none; }
 }
 @media (min-width: 761px) {
-  /* Laptop/desktop: the bar carries the block's name (silver
-     label) and the tagline (gold label), so the head row under
-     it drops both text spans and keeps Pip's badge alone. */
+  /* Laptop/desktop: the bar carries the block's name (big
+     headline) and the tagline (gold subline), so the head row
+     under it drops both text spans and keeps Pip's badge alone. */
   .mqx-piprow .mqx-newmap .wn-rail-title,
   .mqx-piprow .mqx-newmap .wn-rail-tagline { display: none; }
 }
@@ -3032,9 +3040,55 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
 .ch1x-page > .mqx-chapter1.ch1x {
   width: 100vw; margin: 0 calc(50% - 50vw); padding: 0;
 }
-/* Santa's Chapter 1 link card (Dec 2, 2026): one modest card on
-   his character page, in the character pages' own navy palette,
-   linking to the standalone /chapter-1 page. */
+/* Santa's Chapter 1 box (Dan, Dec 4, 2026): his character page
+   opens with the chapter — a clean navy card in the character
+   pages' own palette (the .mqx-char-chapter shell), seated
+   directly under the hero picture and above the Patriarch of
+   the North film block. Kicker + title mirror the /chapter-1
+   page's title treatment; the teaser is two sentences from the
+   chapter's own story; the Read More button is the site's gold
+   CTA. It replaces Santa's "The story" section and supersedes
+   the Dec 2 link card below (which now serves Krampus only).
+   The title restates its full treatment explicitly — the site's
+   global h2 rules (game font, uppercase, gold, glow in
+   style.css; white sans for body.brand-merryquest) would
+   otherwise leak into it, the same trap the .ch1x headings
+   document below. */
+.mqx-char .mqx-char-ch1box {
+  margin-top: 34px; text-align: left;
+  background: #0E1830; border: 1.5px solid #2A3A5F; border-radius: 20px;
+  padding: 26px 30px 28px;
+}
+.mqx-char .mqx-char-ch1box-kicker {
+  color: #F0C454; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.24em; text-transform: uppercase; margin: 0 0 8px;
+}
+.mqx-char .mqx-char-ch1box-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(30px, 5vw, 40px); font-weight: 700;
+  line-height: 1.12; letter-spacing: normal;
+  color: #ffffff; text-transform: none; text-shadow: none;
+  margin: 0 0 12px;
+}
+.mqx-char .mqx-char-ch1box-teaser {
+  color: #C9D6EE; font-size: 17.5px; line-height: 1.65;
+  max-width: 640px; margin: 0 0 20px;
+}
+.mqx-char .mqx-char-ch1box-btn {
+  display: inline-block; background: var(--mqx-grad); color: #131313;
+  text-decoration: none; font-weight: 800; font-size: 15px;
+  padding: 11px 24px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.mqx-char .mqx-char-ch1box-btn:hover { filter: brightness(1.05); }
+@media (max-width: 760px) {
+  .mqx-char .mqx-char-ch1box { padding: 22px 20px 24px; }
+}
+/* Chapter link card (Dec 2, 2026): one modest card on a
+   character page, in the character pages' own navy palette,
+   linking to the character's standalone chapter page —
+   Krampus's Chapter 2 card today; Santa's Chapter 1 card was
+   superseded by the box above (Dan, Dec 4, 2026). */
 .mqx-char-chapter {
   display: block; margin-top: 54px; text-decoration: none;
   background: #0E1830; border: 1.5px solid #2A3A5F; border-radius: 20px;
@@ -3633,15 +3687,28 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
    the hero, in the quest strip's dark-glass language: Cinzel
    masthead, gold/ice accents. The lead dispatch pairs a direct
    TikTok player iframe (embed/v2, no embed.js) with a headline
-   column; further dispatches
-   stack as .mqx-gw-item rows under MORE FROM THE WIRE. */
+   column; further dispatches sit as .mqx-gw-item cards in the
+   MORE FROM THE WIRE rail beside the lead.
+   Wide layout (Dan, Dec 4, later): "make the Glow Wire wide
+   like the rest of the blocks and fit multiple video stories
+   across its width" — the section leaves the 1060px column for
+   the wide breakout seat the Top 10 / split / piprow blocks
+   use (width min(1100px, 100vw - 2rem) at zoom 0.8, centered
+   by the left-50% / translateX recipe; phone at zoom 1 and
+   calc(100vw - 12px), mirroring .mqx-top10's phone rule), and
+   the stories lay out across it in .mqx-gw-grid: lead feature
+   left, wire rail right. Under 1000px the grid stacks to one
+   column and the rail becomes a ruled-off row again. */
 .mqx-glowwire {
-  margin: 26px auto 0; max-width: 1060px; text-align: left;
+  position: relative; left: 50%; transform: translateX(-50%);
+  width: min(1100px, calc(100vw - 2rem)); zoom: 0.8;
+  margin-top: 26px; text-align: left;
   padding: 28px 28px 30px; border-radius: 22px;
   background: rgba(9, 15, 28, 0.72); border: 1px solid rgba(186, 230, 255, 0.22);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 18px 48px rgba(2, 6, 16, 0.35);
 }
+.mqx-gw-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: start; }
 .mqx-gw-masthead { text-align: center; margin: 0 0 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 200, 44, 0.28); }
 .mqx-gw-kicker { color: #e6c87a; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; margin: 0 0 10px; }
 .mqx-gw-dot {
@@ -3655,13 +3722,18 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   color: #f2f9ff; margin: 0 0 8px;
 }
 .mqx-gw-tag { color: #c9d8e8; font-size: 14.5px; margin: 0; }
-.mqx-gw-lead { display: flex; gap: 28px; align-items: flex-start; }
-.mqx-gw-media { flex: 0 0 340px; max-width: 340px; }
+.mqx-gw-lead { display: flex; gap: 28px; align-items: stretch; }
+/* In the wide grid the lead's player narrows a notch (340 -> 290)
+   so its headline column keeps a readable measure beside it;
+   the stacked layouts below restore the 340px player. */
+.mqx-gw-media { flex: 0 0 290px; max-width: 290px; }
 .mqx-gw-frame {
   display: block; width: 100%; aspect-ratio: 9 / 16;
   border: 0; border-radius: 14px; background: #000;
 }
 .mqx-gw-story { flex: 1 1 auto; min-width: 0; padding-top: 6px; }
+.mqx-gw-lead .mqx-gw-story { display: flex; flex-direction: column; }
+.mqx-gw-lead .mqx-gw-related { margin-top: auto; align-self: flex-start; }
 .mqx-gw-eyebrow { color: #7dd3fc; font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em; margin: 0 0 10px; }
 .mqx-gw-headline {
   font-family: "Cinzel", Georgia, serif; font-weight: 700;
@@ -3677,21 +3749,33 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   text-decoration: none; border-bottom: 1px solid rgba(255, 200, 44, 0.45); padding-bottom: 2px;
 }
 .mqx-gw-related:hover { color: #ffd968; }
-.mqx-gw-more { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--mqx-line); }
+.mqx-gw-more { margin-top: 2px; }
 .mqx-gw-more-h {
   font-family: "Cinzel", Georgia, serif; font-weight: 700; font-size: 15px;
   letter-spacing: 0.24em; color: #e6c87a; margin: 0 0 18px;
 }
-.mqx-gw-item { display: flex; gap: 24px; align-items: flex-start; }
-.mqx-gw-media--sm { flex-basis: 300px; max-width: 300px; }
+/* Rail cards (wide layout): the player sits on top of the card,
+   story text under it — a vertical story card in the rail. */
+.mqx-gw-item { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.mqx-gw-media--sm { flex: 0 0 auto; width: 100%; max-width: 320px; }
 .mqx-gw-item-h {
   font-family: "Cinzel", Georgia, serif; font-weight: 700;
   font-size: clamp(20px, 2.6vw, 26px); line-height: 1.2;
   color: #ffffff; margin: 0 0 10px;
 }
 .mqx-gw-item .mqx-gw-deck { font-size: 15px; }
+@media (max-width: 1000px) {
+  /* One column: the rail drops under the lead and its cards go
+     back to the horizontal row form (player left, story right),
+     ruled off from the lead like the original stacked layout. */
+  .mqx-gw-grid { grid-template-columns: minmax(0, 1fr); }
+  .mqx-gw-media { flex: 0 0 340px; max-width: 340px; }
+  .mqx-gw-more { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--mqx-line); }
+  .mqx-gw-item { flex-direction: row; gap: 24px; }
+  .mqx-gw-media--sm { flex: 0 0 300px; width: auto; max-width: 300px; }
+}
 @media (max-width: 760px) {
-  .mqx-glowwire { margin: 20px 12px 0; padding: 22px 16px 24px; }
+  .mqx-glowwire { width: calc(100vw - 12px); zoom: 1; margin-top: 20px; padding: 22px 16px 24px; }
   .mqx-gw-lead, .mqx-gw-item { flex-direction: column; }
   .mqx-gw-media, .mqx-gw-media--sm { flex: 0 0 auto; max-width: 340px; width: 100%; margin: 0 auto; }
 }

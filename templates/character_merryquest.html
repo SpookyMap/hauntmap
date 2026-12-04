@@ -15,6 +15,23 @@
         <p class="mqx-char-flavor">{{ char_flavor }}</p>
       </div>
     </div>
+    {% if char_slug == "santa-claus" %}
+    {# Chapter 1 box (Dan, Dec 4, 2026): Santa's page opens with
+       his chapter, not his lore — directly under the hero
+       picture, above the Patriarch of the North film block.
+       Title in the chapter treatment (kicker + Horizon Lost),
+       a two-sentence teaser tightened from the /chapter-1
+       story's own words, and a Read More button into the full
+       chapter. It replaces "The story" section below (skipped
+       for Santa) and supersedes the Dec 2 link card that used
+       to sit at the foot of his page. #}
+    <section class="mqx-char-ch1box" aria-label="Chapter 1: Horizon Lost">
+      <p class="mqx-char-ch1box-kicker">Chapter 1</p>
+      <h2 class="mqx-char-ch1box-title">Horizon Lost</h2>
+      <p class="mqx-char-ch1box-teaser">On Christmas Eve, the Static Night rose, the grid failed from horizon to horizon, and Santa&rsquo;s sleigh descended into darkness. Now Santa needs your help &mdash; follow the lights to the Guardians of the Glow hidden in your town.</p>
+      <a class="mqx-char-ch1box-btn" href="/chapter-1">Read More</a>
+    </section>
+    {% endif %}
     {% if char_film %}
     <div class="mqx-char-film">
       <h2 class="mqx-h2 mqx-char-film-h">{{ char_film_title }}</h2>
@@ -29,20 +46,13 @@
     {% elif char_image and char_slug not in ("santa-claus", "ded-moroz") %}
     <img class="mqx-char-media" src="{{ char_image }}" alt="{{ char_name }} in action">
     {% endif %}
+    {% if char_slug != "santa-claus" %}
     <h2 class="mqx-h2 mqx-char-story-h">The story</h2>
     <p class="mqx-char-story">{{ char_story }}</p>
+    {% endif %}
     <div class="mqx-char-ctas">
       <a class="mqx-cta" href="/map">Find displays near you</a>
     </div>
-    {% if char_slug == "santa-claus" %}
-    {# Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Santa's chapter
-       lives on its own page (/chapter-1, Dan's own HTML design);
-       his character page carries only this one link card to it. #}
-    <a class="mqx-char-chapter" href="/chapter-1">
-      <span class="mqx-char-chapter-title">Chapter 1: Horizon Lost</span>
-      <span class="mqx-char-chapter-sub">The night the lights went out. Read his chapter &rarr;</span>
-    </a>
-    {% endif %}
     {% if char_slug == "krampus" %}
     {# Chapter 2 — The Wrong List (Dan, Dec 2, 2026): Krampus's
        chapter lives on its own page (/chapter-2); his character
