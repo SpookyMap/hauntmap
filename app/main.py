@@ -1479,9 +1479,72 @@ app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 
 # ---------------------------------------------------------------- helpers
 
+_EVENT_DATEISH_RE = re.compile(
+    r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"
+    r"|\b(mon|tue|wed|thu|fri|sat|sun)\b"
+    r"|^\s*\d"
+    r"|\b\d{1,2}\s*(am|pm)\b"
+    r"|^(free|nightly|daily|weekends?|weekdays?)$", re.I)
+
+
+def _event_card_title(title: str, town_label: str, display_name) -> str:
+    """Short card title for an event entry (lower-page polish, Dan,
+    Dec 3, 2026): the stored title is the composed string
+    "Name — Venue/Town · Date range" — five or six lines on a phone
+    card. The card shows the name alone: drop the trailing
+    date/time " · " segments, then drop a trailing " — X" segment
+    when X is only the town (already the subtitle) or the venue
+    (display_name, already the meta line's second half). Anything
+    unrecognized is kept — an over-long title beats a wrong one."""
+    s = (title or "").strip()
+    if not s:
+        return s
+    parts = s.split(" · ")
+    dropped = 0
+    while len(parts) > 1 and dropped < 3 and \
+            _EVENT_DATEISH_RE.search(parts[-1]):
+        parts.pop()
+        dropped += 1
+    s = " · ".join(parts).strip()
+    if " — " in s:
+        head, _, last = s.rpartition(" — ")
+        last = last.strip()
+        city = (town_label or "").split(",")[0].strip()
+        dn = (display_name or "").strip()
+        if last and (last == city or last == dn
+                     or (city and last.endswith(", " + city))):
+            s = head.strip()
+    return s or (title or "").strip()
+
+
+def _event_dates_short(title: str) -> str:
+    """"Nov 11 – Jan 3" from an event title's parsed span ("" when the
+    title carries no parseable dates). Same parse_event_dates the
+    /events board groups by — one date semantics site-wide."""
+    span = parse_event_dates(title or "")
+    if not span:
+        return ""
+    a, b = span
+    fa = a.strftime("%b ") + str(a.day)
+    if b == a:
+        return fa
+    return fa + " – " + b.strftime("%b ") + str(b.day)
+
+
 def row_to_dict(row: sqlite3.Row) -> dict:
     d = dict(row)
     d["town_label"] = extract_city_state(d.get("town") or "") or d.get("town") or ""
+    # Card title/subtitle split for events (lower-page polish, Dan,
+    # Dec 3, 2026): cards print _title_short as the title and
+    # town_label + _dates_short as the muted subtitle instead of the
+    # composed six-line title. Derived here because every card macro
+    # on every surface eats row_to_dict dicts.
+    d["_title_short"] = d.get("title") or ""
+    d["_dates_short"] = ""
+    if d.get("category") == "events":
+        d["_title_short"] = _event_card_title(
+            d.get("title") or "", d["town_label"], d.get("display_name"))
+        d["_dates_short"] = _event_dates_short(d.get("title") or "")
     d["is_new"] = False
     if d.get("created_at"):
         try:

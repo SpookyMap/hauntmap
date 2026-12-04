@@ -3420,3 +3420,64 @@ body.brand-merryquest .vt-frame-note {
 .mqx-live-list { display: flex; flex-direction: column; gap: 26px;
   margin-top: 22px; }
 .mqx-live-empty { color: #cfdccf; font-size: 16px; margin-top: 22px; }
+
+/* ---------- Lower-page polish (Dan, Dec 3, 2026) ----------
+   Three fixes from Dan's mobile review of the page below the hero:
+   1) Branded card-media fallback: a card with no thumbnail (or a
+      doubly-dead one, revealed by the templates' fallback layer)
+      shows a glowing Bitfrost snowflake on deep ice-navy — never
+      the 📅 calendar emoji, never a raw broken-image icon. The
+      emoji glyph stays in the DOM for the HauntMap skin; here it
+      is silenced (font-size: 0) and the snowflake takes its place.
+   2) The Virtual Tour / ABTV / Top 100 row becomes a single-line
+      scrollable chip row (.mqx-chiprow on the homepage strip).
+   3) Section headers take the hero's Cinzel serif in title case,
+      retiring the Russo One all-caps treatment down the page. */
+body.brand-merryquest .dcard-media-empty,
+body.brand-merryquest .card-media-empty,
+body.brand-merryquest .mqx-card-empty {
+  font-size: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Cpath%20d%3D%22M60.0%2050.0L60.0%2020.0%20M60.0%2033.0L46.5%2030.4%20M60.0%2033.0L73.5%2030.4%20M68.7%2055.0L94.6%2040.0%20M83.4%2046.5L78.8%2033.5%20M83.4%2046.5L92.4%2056.9%20M68.7%2065.0L94.6%2080.0%20M83.4%2073.5L92.4%2063.1%20M83.4%2073.5L78.8%2086.5%20M60.0%2070.0L60.0%20100.0%20M60.0%2087.0L73.5%2089.6%20M60.0%2087.0L46.5%2089.6%20M51.3%2065.0L25.4%2080.0%20M36.6%2073.5L41.2%2086.5%20M36.6%2073.5L27.6%2063.1%20M51.3%2055.0L25.4%2040.0%20M36.6%2046.5L27.6%2056.9%20M36.6%2046.5L41.2%2033.5%22%20fill%3D%22none%22%20stroke%3D%22%237dd3fc%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%226.5%22%20fill%3D%22%23ffc82c%22%2F%3E%3C%2Fsvg%3E")
+      center / 76px 76px no-repeat,
+    radial-gradient(600px 300px at 50% 0%, #123a6b 0%, #050b16 72%);
+}
+body.brand-merryquest .mqx-chiprow {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  gap: 0.5rem; padding: 0.1rem 0.05rem 0.3rem;
+  -webkit-mask-image: linear-gradient(90deg, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, #000 93%, transparent);
+}
+body.brand-merryquest .mqx-chiprow::-webkit-scrollbar { display: none; }
+body.brand-merryquest .mqx-chiprow a {
+  flex: 0 0 auto; white-space: nowrap;
+  padding: 0.5rem 0.95rem; border-radius: 999px;
+}
+body.brand-merryquest .mqx-chiprow .vt-label {
+  white-space: nowrap; text-transform: none; letter-spacing: 0.02em;
+}
+body.brand-merryquest .mqx-chiprow .vt-l1,
+body.brand-merryquest .mqx-chiprow .vt-l2 {
+  display: inline; font-size: 12.5px;
+}
+@media (min-width: 761px) {
+  body.brand-merryquest .mqx-chiprow { justify-content: center; }
+}
+body.brand-merryquest .mqx-h2 {
+  font-family: "Cinzel", "Playfair Display", serif;
+  font-weight: 700; text-transform: none; transform: none;
+  letter-spacing: 0.01em;
+}
+/* Event-card title case + subtitle slate (item 3's other half):
+   the global h2/h3 game-font layer in style.css uppercases every
+   card title, and the rail's own .dcard-meta rule paints every
+   card meta gold — the restructured event cards (the ones carrying
+   .dcard-meta-ev) opt out of both, on this brand only. */
+body.brand-merryquest .dcard:has(.dcard-meta-ev) .dcard-title {
+  text-transform: none; letter-spacing: 0.005em;
+}
+body.brand-merryquest .ev-card h3 {
+  text-transform: none; letter-spacing: 0.005em;
+}
+body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }

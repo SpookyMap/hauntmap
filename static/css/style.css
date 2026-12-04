@@ -425,6 +425,18 @@ a { color: var(--accent); }
   height: 100%; display: flex; align-items: center; justify-content: center;
   font-size: 3rem; background: radial-gradient(600px 300px at 50% 0%, #0f2e54 0%, #05080a 70%);
 }
+/* Card-image fallback layer (lower-page polish, Dan, Dec 3, 2026):
+   every card macro renders its empty-state under the <img>; the
+   img's two-stage onerror swaps card->full thumb once, then hides
+   itself so this branded layer shows — a dead thumbnail can never
+   surface the browser's broken-image icon or spill its alt text
+   across the card again. Structural only; each brand skins the
+   layer through its own empty-state rules. */
+.dcard-media-fallback, .card-media-fallback {
+  position: absolute; inset: 0; height: auto; z-index: 0;
+}
+.dcard-media:has(.dcard-media-fallback) img,
+.card-media:has(.card-media-fallback) img { position: relative; z-index: 1; }
 .dcard-tags {
   position: absolute; top: 10px; left: 10px; z-index: 3;
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
@@ -455,6 +467,13 @@ a { color: var(--accent); }
 .dcard-meta {
   margin: 0; color: #ffb03a; font-weight: 700; font-size: 0.78rem;
   letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.45;
+}
+/* Event-card subtitle (lower-page polish, Dan, Dec 3, 2026): city +
+   short date range under the short title — muted slate, sentence
+   case, none of the caps-gold address treatment display cards use. */
+.dcard-meta-ev {
+  color: var(--muted); text-transform: none; letter-spacing: 0.01em;
+  font-weight: 600; font-size: 0.8rem;
 }
 .dcard .votes { margin-top: 0.4rem; }
 .dcard .views-line { margin-top: 0.2rem; }

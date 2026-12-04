@@ -14,10 +14,10 @@
     <div class="card-media">
       {% if e.media_path %}
       {% if e.media_type == 'video' %}
-      {% if e.thumb_path %}<img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">{% else %}<div class="card-media-empty">&#x1F3AC;</div>{% endif %}
+      {% if e.thumb_path %}<div class="card-media-empty card-media-fallback" aria-hidden="true">🎬</div><img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='{{ e.thumb_url }}';}else{this.style.display='none';}">{% else %}<div class="card-media-empty">&#x1F3AC;</div>{% endif %}
       <span class="play-badge">&#x25B6;</span>
       {% else %}
-      <img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">
+      <div class="card-media-empty card-media-fallback" aria-hidden="true">📅</div><img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='{{ e.thumb_url }}';}else{this.style.display='none';}">
       {% endif %}
       {% else %}
       <div class="card-media-empty">&#x1F4C5;</div>
@@ -26,9 +26,9 @@
       {% if day %}<span class="ev-date-badge"><span class="ev-db-mon">{{ day.strftime('%b') }}</span><span class="ev-db-day">{{ day.day }}</span><span class="ev-db-dow">{{ day.strftime('%a') }}</span></span>{% endif %}
     </div>
     <div class="card-body">
-      <h3>{{ e.title }}</h3>
+      <h3>{{ e._title_short or e.title }}</h3>
       {% if show_day and e._day_short %}<p class="meta ev-when">&#x1F4C5; {{ e._day_short }}{% if e._start_label %} &middot; {{ e._start_label }}{% endif %}</p>{% endif %}
-      <p class="meta">{{ e.town_label }}{% if e.get('_dist') is not none and e.get('_dist') <= 50 %} &middot; {{ "%.1f"|format(e.get('_dist')) }} mi{% endif %}{% if e.display_name %} &middot; {{ e.display_name }}{% endif %}</p>
+      <p class="meta">{{ e.town_label }}{% if e._dates_short %} &middot; {{ e._dates_short }}{% endif %}{% if e.get('_dist') is not none and e.get('_dist') <= 50 %} &middot; {{ "%.1f"|format(e.get('_dist')) }} mi{% endif %}{% if e.display_name and e.display_name != e._title_short and e.display_name not in (e._title_short or '') %} &middot; {{ e.display_name }}{% endif %}</p>
       {% if e._start_label and not show_day %}<p class="meta ev-when">&#x1F550; Starts {{ e._start_label }}</p>{% endif %}
       {% if e.ev_type or e.ev_genre or e.ev_venue %}
       <p class="ev-chips">{% if e.ev_type %}<span class="ev-chip">{{ e.ev_type }}</span>{% endif %}{% if e.ev_genre %}<span class="ev-chip">{{ e.ev_genre }}</span>{% endif %}{% if e.ev_venue %}<span class="ev-chip">{{ e.ev_venue }}</span>{% endif %}</p>
@@ -250,10 +250,10 @@ function hmEventsNearGo() {
   <div class="ev-spot-media">
     {% if s.media_path %}
     {% if s.media_type == 'video' %}
-    {% if s.thumb_path %}<img src="{{ s.thumb_url }}" alt="{{ s.title }}" width="1200" height="800" loading="lazy">{% else %}<div class="card-media-empty">&#x1F3AC;</div>{% endif %}
+    {% if s.thumb_path %}<div class="card-media-empty card-media-fallback" aria-hidden="true">🎬</div><img src="{{ s.thumb_url }}" alt="{{ s.title }}" width="1200" height="800" loading="lazy" onerror="if(this.dataset.fbk){this.style.display='none';}else{this.dataset.fbk='1';}">{% else %}<div class="card-media-empty">&#x1F3AC;</div>{% endif %}
     <span class="play-badge">&#x25B6;</span>
     {% else %}
-    <img src="{{ s.thumb_url }}" alt="{{ s.title }}" width="1200" height="800" loading="lazy">
+    <div class="card-media-empty card-media-fallback" aria-hidden="true">📅</div><img src="{{ s.thumb_url }}" alt="{{ s.title }}" width="1200" height="800" loading="lazy" onerror="if(this.dataset.fbk){this.style.display='none';}else{this.dataset.fbk='1';}">
     {% endif %}
     {% else %}
     <div class="card-media-empty">&#x1F3AA;</div>

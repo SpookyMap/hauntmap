@@ -17,13 +17,20 @@
    town line, exactly like the detail page. #}
 {% macro display_card(e, views_all=false) %}
 {% set has_video = e.media_type == 'video' or (e.tiktok_url and '/video/' in e.tiktok_url) %}
+{# Lower-page polish (Dan, Dec 3, 2026): event cards print the short
+   title (row_to_dict's _title_short) with a town + short-dates
+   subtitle; a doubly-dead thumbnail hides itself and reveals the
+   branded fallback layer under it — never the browser's broken-image
+   icon with the alt text spilling over the card. #}
+{% set _is_ev = e.category == 'events' and e._title_short and e._title_short != e.title %}
+{% set _fb = '🎬' if e.media_type == 'video' else ('📅' if e.category == 'events' else ('🔴' if e.category == 'live' else ('🎄' if brand | default('haunt') == 'merryquest' else '🎃'))) %}
 <a class="dcard" href="/d/{{ e.id }}">
   <div class="dcard-media">
     {% if e.media_path %}
     {% if e.media_type == 'video' %}
-    {% if e.thumb_path %}<img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">{% else %}<div class="dcard-media-empty">&#x1F3AC;</div>{% endif %}
+    {% if e.thumb_path %}<div class="dcard-media-empty dcard-media-fallback" aria-hidden="true">{{ _fb }}</div><img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='{{ e.thumb_url }}';}else{this.style.display='none';}">{% else %}<div class="dcard-media-empty">&#x1F3AC;</div>{% endif %}
     {% else %}
-    <img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">
+    <div class="dcard-media-empty dcard-media-fallback" aria-hidden="true">{{ _fb }}</div><img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='{{ e.thumb_url }}';}else{this.style.display='none';}">
     {% endif %}
     {% elif e.tiktok_url %}
     <div class="dcard-media-empty">&#x1F3AC;</div>
@@ -39,8 +46,12 @@
     <span class="tour-add-btn" role="button" tabindex="0" data-tour-btn data-id="{{ e.id }}" data-title="{{ e.title }}" data-town="{{ e.town }}" data-lat="{{ e.lat if e.lat is not none else '' }}" data-lng="{{ e.lng if e.lng is not none else '' }}" data-thumb="{{ e.thumb_url }}">+ Tour</span>
   </div>
   <div class="dcard-body">
-    <h3 class="dcard-title">{{ e.title }}</h3>
+    <h3 class="dcard-title">{{ e._title_short if _is_ev else e.title }}</h3>
+    {% if _is_ev %}
+    <p class="dcard-meta dcard-meta-ev">{{ e.town_label or e.town }}{% if e._dates_short %} • {{ e._dates_short }}{% endif %}{% if e.distance is defined and e.distance is not none %} &middot; {{ "%.1f"|format(e.distance) }} mi away{% endif %}</p>
+    {% else %}
     <p class="dcard-meta">{% if e.address and e.loc_source != 'inferred' %}{{ e.address }}{% else %}{{ e.town }}{% endif %}{% if e.distance is defined and e.distance is not none %} &middot; {{ "%.1f"|format(e.distance) }} mi away{% endif %}</p>
+    {% endif %}
     {% if e.votes %}<p class="votes">{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %} {{ e.votes }} vote{{ 's' if e.votes != 1 }}</p>{% endif %}
     {% if (views_all or has_video) and e._views and (brand | default('haunt') != 'merryquest' or e._views >= views_floor) %}<p class="views-line">&#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</p>{% endif %}
   </div>
@@ -66,16 +77,18 @@
    merryquest-rail.css, which HauntMap never loads. #}
 {% macro family_feature_card(e, views_all=false) %}
 {% set has_video = e.media_type == 'video' or (e.tiktok_url and '/video/' in e.tiktok_url) %}
+{% set _is_ev = e.category == 'events' and e._title_short and e._title_short != e.title %}
+{% set _fb = '🎬' if e.media_type == 'video' else ('📅' if e.category == 'events' else ('🔴' if e.category == 'live' else ('🎄' if brand | default('haunt') == 'merryquest' else '🎃'))) %}
 <div class="dcard mqx-ff-card">
   <div class="dcard-media">
     {% if e.media_type == 'video' and e.media_path %}
     <div class="mqx-ff-facade" data-ff-src="{{ e.media_url }}" data-ff-poster="{{ e.thumb_url }}" role="button" tabindex="0" aria-label="Play video: {{ e.title }}">
-      {% if e.thumb_path %}<img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">{% else %}<div class="dcard-media-empty">&#x1F3AC;</div>{% endif %}
+      {% if e.thumb_path %}<div class="dcard-media-empty dcard-media-fallback" aria-hidden="true">{{ _fb }}</div><img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='{{ e.thumb_url }}';}else{this.style.display='none';}">{% else %}<div class="dcard-media-empty">&#x1F3AC;</div>{% endif %}
       <span class="tt-play">&#x25B6;</span>
       <span class="tt-facade-label">&#x1F3B5; Tap to play video</span>
     </div>
     {% elif e.media_path %}
-    <img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">
+    <div class="dcard-media-empty dcard-media-fallback" aria-hidden="true">{{ _fb }}</div><img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='{{ e.thumb_url }}';}else{this.style.display='none';}">
     {% elif e.tiktok_url %}
     <div class="dcard-media-empty">&#x1F3AC;</div>
     {% else %}
@@ -91,8 +104,12 @@
   </div>
   <a class="mqx-ff-bodylink" href="/d/{{ e.id }}">
     <div class="dcard-body">
-      <h3 class="dcard-title">{{ e.title }}</h3>
+      <h3 class="dcard-title">{{ e._title_short if _is_ev else e.title }}</h3>
+      {% if _is_ev %}
+      <p class="dcard-meta dcard-meta-ev">{{ e.town_label or e.town }}{% if e._dates_short %} • {{ e._dates_short }}{% endif %}{% if e.distance is defined and e.distance is not none %} &middot; {{ "%.1f"|format(e.distance) }} mi away{% endif %}</p>
+      {% else %}
       <p class="dcard-meta">{% if e.address and e.loc_source != 'inferred' %}{{ e.address }}{% else %}{{ e.town }}{% endif %}{% if e.distance is defined and e.distance is not none %} &middot; {{ "%.1f"|format(e.distance) }} mi away{% endif %}</p>
+      {% endif %}
       {% if e.votes %}<p class="votes">{% if brand | default('haunt') == 'merryquest' %}&#x1F384;{% else %}&#x1F383;{% endif %} {{ e.votes }} vote{{ 's' if e.votes != 1 }}</p>{% endif %}
       {% if (views_all or has_video) and e._views and (brand | default('haunt') != 'merryquest' or e._views >= views_floor) %}<p class="views-line">&#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</p>{% endif %}
     </div>
