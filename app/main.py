@@ -1699,7 +1699,7 @@ def _warm_hot_caches() -> None:
             _trending("christmas")
             _trending(exclude_christmas=True)
             _family_fun_home()
-            _live_home()
+            _live_rooms()
     except Exception:
         logger.exception("hot-cache warm failed; cold-start fallback "
                          "will build on first request")
@@ -3873,34 +3873,37 @@ def _family_fun_home() -> list[dict]:
     return [dict(d) for d in _ttl_cached("familyfun:mq", build)]
 
 
-def _live_home() -> dict | None:
-    """Homepage featured LIVE room (MerryQuest only, Dan, Dec 3,
-    2026): the newest visible category='live' entry — the exact
-    entry shape HauntMap's Live board (/?cat=live) and pin pages
-    already carry, virtual rooms included (town "Online / Virtual",
-    no street address, no coords). Dan features a room by adding
-    it; the newest one headlines the section, the same newest-first
-    language the Live board and the What's New rail's "New Live"
-    group speak. TTL-cached like _trending / _family_fun_home;
-    callers get a copy. The creator handle rides along parsed from
-    the room URL, the way the pin page derives primary_creator."""
+def _live_rooms() -> list[dict]:
+    """Live rooms for the Aurora Live page (MerryQuest only, Dan,
+    Dec 3, 2026): every visible category='live' entry, newest
+    first — the same set HauntMap's Live board (/?cat=live) and
+    pin pages already carry, virtual rooms included (town
+    "Online / Virtual", no street address, no coords). The rooms
+    launched this morning as a featured section on the Aurora
+    homepage; Dan moved them onto their own page (/live) the same
+    day ("Remove live from earlier and put it into live section
+    page"), and this list is that page's driver — no hardcoded
+    ids, a room Dan adds headlines the page. TTL-cached like
+    _trending / _family_fun_home; callers get copies. Each room's
+    creator handle rides along parsed from its URL, the way the
+    pin page derives primary_creator."""
     def build():
         with get_conn(DB_PATH) as conn:
-            row = conn.execute(
+            rows = conn.execute(
                 "SELECT * FROM entries WHERE hidden = 0 "
-                "AND category = 'live' ORDER BY id DESC LIMIT 1"
-            ).fetchone()
-            if row is None:
-                return None
-            d = row_to_dict(row)
-            handle = ""
-            url = d.get("tiktok_url") or ""
-            if "/@" in url:
-                handle = url.split("/@", 1)[1].split("/")[0]
-            d["live_handle"] = handle
-            return d
-    got = _ttl_cached("livehome:mq", build)
-    return dict(got) if got else None
+                "AND category = 'live' ORDER BY id DESC"
+            ).fetchall()
+            rooms = []
+            for row in rows:
+                d = row_to_dict(row)
+                handle = ""
+                url = d.get("tiktok_url") or ""
+                if "/@" in url:
+                    handle = url.split("/@", 1)[1].split("/")[0]
+                d["live_handle"] = handle
+                rooms.append(d)
+            return rooms
+    return [dict(d) for d in _ttl_cached("liverooms:mq", build)]
 
 
 def _category_counts() -> dict:
@@ -4284,11 +4287,6 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
         # only on that brand — the HauntMap host is untouched.
         family_fun = _family_fun_home() \
             if _brand_of(request) == "merryquest" else []
-        # Featured LIVE room (Dan, Dec 3, 2026): rendered only by
-        # the MerryQuest homepage template, so it is built only on
-        # that brand — the HauntMap host is untouched.
-        live_feature = _live_home() \
-            if _brand_of(request) == "merryquest" else None
         # Near-you towns now come from the Item 1 resolution (geo-aware
         # when Cloudflare headers are present, biggest-site-wide when
         # not) computed above; the counts are the same live halloween
@@ -4488,7 +4486,6 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          # Pop Haunt Culture block (see FALL_EVENTS_HOME_IDS).
          "fall_events_home": fall_events_home,
          "trending": trending, "family_fun": family_fun,
-         "live_feature": live_feature,
          "near_towns": near_towns,
          "home_top10": home_top10,
          "top10_menu": top10_menu,
@@ -9069,10 +9066,10 @@ def detail(request: Request, entry_id: int):
     # below still mirrors its board (bright Christmas events 404
     # there, as they do not list there).
     # Live-section fix (Dan, Dec 3, 2026): live rooms are exempt
-    # from this gate too — Aurora's homepage now features a live
-    # room (see _mq_live_home.html), and its card links here; a
-    # featured room that 404s on its own brand is the same
-    # dead-end the event-links fix closed this morning. Live
+    # from this gate too — Aurora's Live page (/live) lists the
+    # rooms, and its cards link here; a listed room that 404s on
+    # its own brand is the same dead-end the event-links fix
+    # closed this morning. Live
     # rooms are online/virtual listings, not Halloween or
     # Christmas content, so the HauntMap mirror below is
     # unaffected (they already open there).
@@ -20785,6 +20782,29 @@ async def merryquest_chapter2(request: Request):
         raise HTTPException(status_code=404)
     return templates.TemplateResponse(request, "chapter2_merryquest.html", {
         "chapter2_trailer_url": CHAPTER2_TRAILER_URL,
+    })
+
+
+@app.get("/live")
+async def merryquest_live(request: Request):
+    # Live page (Dan, Dec 3, 2026): "Remove live from earlier and
+    # put it into live section page" — Aurora's live rooms launched
+    # this morning as a featured section on the homepage (under the
+    # VT/TV strip); Dan moved them onto their own page the same
+    # day. Every visible category='live' room, newest first
+    # (_live_rooms), in the same live-card treatment the homepage
+    # feature wore (templates/_mq_live_card.html): the room's own
+    # photo, pulsing LIVE badge, Watch Live pill, tap through to
+    # the room's pin page — TikTok offers no in-page player for
+    # LIVE rooms, so the pin page carries the Watch Live button,
+    # exactly like HauntMap's rooms. MQ-only: 404 on HauntMap, the
+    # same brand separation as the chapter pages; HauntMap keeps
+    # its own Live board at /?cat=live and gains nothing here.
+    if _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(request, "live_merryquest.html", {
+        "site_name": SITE_NAME,
+        "live_rooms": _live_rooms(),
     })
 
 

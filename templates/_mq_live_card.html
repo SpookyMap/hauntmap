@@ -1,0 +1,30 @@
+{# Live room card — Aurora Bitfrost (Dan, Dec 3, 2026): one
+   category='live' entry (the `room` loop variable from
+   _live_rooms in app/main.py) wearing the live treatment the
+   homepage feature launched with this morning, now carried by
+   the Live page (/live): the room's own photo behind a bottom
+   shade, a pulsing red LIVE badge, a gold-ring play affordance
+   and the Watch Live pill; the whole card is the link to the
+   room's pin page, where the live treatment completes (the
+   🌐 Online / Virtual note + the pulsing 🔴 Watch Live button).
+   TikTok offers no in-page player for LIVE rooms — embed.js and
+   the player endpoints serve /video/ URLs only — so the card
+   follows the same pattern as every other Aurora tile:
+   thumbnail first, tap to open the room's page. Aurora styling
+   only (.mqx-live* in merryquest-rail.css, a stylesheet
+   HauntMap never loads). #}
+<a class="mqx-live-card" href="/d/{{ room.id }}">
+  {% if room.thumb_url %}
+  <img class="mqx-live-img" src="{{ room.thumb_url }}" alt="{{ room.title }}" loading="lazy">
+  {% else %}
+  <span class="mqx-live-blank">&#x1F534;</span>
+  {% endif %}
+  <span class="mqx-live-badge"><span class="mqx-live-dot"></span>Live</span>
+  <span class="mqx-live-play" aria-hidden="true">&#x25B6;</span>
+  <span class="mqx-live-body">
+    <span class="mqx-live-title">{{ room.title }}</span>
+    {% if room.live_handle %}<span class="mqx-live-credit">by @{{ room.live_handle }} on TikTok</span>{% endif %}
+    {% if room.virtual %}<span class="mqx-live-meta">&#x1F310; Online / Virtual &mdash; join from anywhere</span>{% elif room.town_label %}<span class="mqx-live-meta">{{ room.town_label }}</span>{% endif %}
+  </span>
+  <span class="mqx-live-watch">&#x1F534; Watch Live</span>
+</a>

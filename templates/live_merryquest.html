@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Live Right Now &middot; {{ site_name }}{% endblock %}
+{% block content %}
+{# Live page — Aurora Bitfrost (Dan, Dec 3, 2026): "Remove live
+   from earlier and put it into live section page." The live
+   rooms launched this morning as a featured section on the
+   homepage; they live here now — every visible category='live'
+   room, newest first (live_rooms, from _live_rooms in
+   app/main.py — no hardcoded ids), each in the shared live-card
+   treatment (templates/_mq_live_card.html): photo, pulsing LIVE
+   badge, Watch Live pill, tap through to the room's pin page.
+   The seat is the standalone-page grammar the character pages
+   use (.mqx-wrap column, mosaic head), NOT a homepage section —
+   nothing of this page sits on the homepage. MQ-only: the /live
+   route 404s on the HauntMap host, and .mqx-live* styling lives
+   in merryquest-rail.css, which HauntMap never loads. #}
+<div class="mqx-wrap mqx-live-page">
+  <div class="mqx-mosaic-head mqx-live-head">
+    <p class="mqx-eyebrow">&#x1F534; Live</p>
+    <h2 class="mqx-h2">Live right now</h2>
+    <p class="mqx-live-sub">Creators streaming the season as it happens &mdash; tree lightings, walk-throughs and holiday nights out, live on TikTok. Tap a room to open it and watch live.</p>
+  </div>
+  {% if live_rooms %}
+  <div class="mqx-live-list">
+    {% for room in live_rooms %}{% include "_mq_live_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="mqx-live-empty">No rooms are live right now &mdash; check back tonight, when the lights come on.</p>
+  {% endif %}
+</div>
+{% endblock %}

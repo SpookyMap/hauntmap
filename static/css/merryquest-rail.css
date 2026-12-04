@@ -3087,17 +3087,19 @@ body.brand-merryquest .vt-frame-note {
   color: var(--ch2x-gold); border-top: 1px solid var(--ch2x-border);
 }
 
-/* Featured LIVE room — Aurora homepage section (Dan, Dec 3, 2026):
-   the live section HauntMap carries as its Live board + pin-page
-   Watch Live treatment, seated on Aurora as one wide feature
-   card under the VT/TV strip. The card is the pin's own photo
-   behind a bottom shade, a pulsing red LIVE badge (the shared
-   .btn-live red, #ff2d55), a gold-ring play affordance and the
-   Watch Live pill; the whole card is the link to the room's pin
-   page, like every other Aurora homepage tile. MQ-only: this
-   stylesheet never loads on HauntMap. The wrap matches the
-   Family Fun / Trending rows' seat (.dgrid-padded: 1180px,
-   0 20px) so the section stacks in the same column. */
+/* LIVE rooms — Aurora Live page (Dan, Dec 3, 2026): the live
+   treatment HauntMap carries as its Live board + pin-page Watch
+   Live button, seated on Aurora as wide cards. The rooms
+   launched as one featured card on the homepage (under the
+   VT/TV strip); Dan moved them onto their own page (/live) the
+   same day, and the cards below now stack in that page's list.
+   The card is the pin's own photo behind a bottom shade, a
+   pulsing red LIVE badge (the shared .btn-live red, #ff2d55), a
+   gold-ring play affordance and the Watch Live pill; the whole
+   card is the link to the room's pin page, like every other
+   Aurora tile. MQ-only: this stylesheet never loads on
+   HauntMap. The wrap matches the Family Fun / Trending rows'
+   seat (.dgrid-padded: 1180px, 0 20px). */
 .mqx-live-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 .mqx-live-card { position: relative; display: block; border-radius: 18px;
   overflow: hidden; text-decoration: none; color: #fff;
@@ -3157,3 +3159,16 @@ body.brand-merryquest .vt-frame-note {
 .mqx-ff-video { position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; display: block; background: #000; }
 .mqx-ff-bodylink { display: block; text-decoration: none; color: inherit; }
+
+/* Live page stack (Dan, Dec 3, 2026): /live seats its rooms in
+   the standalone-page column (.mqx-wrap), so the mosaic head
+   drops its own centering padding, the intro line rides the
+   homepage sub's voice, and the cards stack with air between
+   them. The empty state speaks in the same voice. */
+.mqx-live-page { padding-top: 34px; }
+.mqx-live-head { max-width: none; margin: 0; padding: 0 0 4px; }
+.mqx-live-sub { color: #cfdccf; font-size: 16px; line-height: 1.5;
+  max-width: 62ch; margin: 0; }
+.mqx-live-list { display: flex; flex-direction: column; gap: 26px;
+  margin-top: 22px; }
+.mqx-live-empty { color: #cfdccf; font-size: 16px; margin-top: 22px; }
