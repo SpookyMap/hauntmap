@@ -3792,20 +3792,32 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   display: block; width: 100%; height: 100%;
   border: 0; border-radius: 10px; background: #000;
 }
-.mqx-gw-story { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.mqx-gw-eyebrow { color: #7dd3fc; font-size: 10.5px; font-weight: 800; letter-spacing: 0.18em; margin: 0 0 5px; }
+/* CENTERED COPY (Dan, Dec 4, 2026): the copy block beside
+   each player is composed centered in its space — text
+   centered horizontally and the stack balanced vertically
+   against the player's height — with an even 8px rhythm
+   between blocks on every card (no cramped or orphaned
+   lines; headline/deck wrap balanced). */
+.mqx-gw-story { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.mqx-gw-eyebrow { color: #7dd3fc; font-size: 10.5px; font-weight: 800; letter-spacing: 0.18em; margin: 0 0 8px; }
 .mqx-gw-headline, .mqx-gw-item-h {
   font-family: "Cinzel", Georgia, serif; font-weight: 700;
   font-size: 21.5px; line-height: 1.2;
-  color: #ffffff; margin: 0 0 6px;
+  color: #ffffff; margin: 0 0 8px; text-wrap: balance;
 }
 .mqx-gw-deck {
-  color: #dbe7f3; font-size: 14.5px; line-height: 1.5; margin: 0 0 8px;
+  color: #dbe7f3; font-size: 14.5px; line-height: 1.5; margin: 0 0 8px; text-wrap: balance;
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
 }
-.mqx-gw-meta { color: #e6c87a; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 5px; }
+.mqx-gw-meta { color: #e6c87a; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 8px; }
 .mqx-gw-credit { color: #8fa6bd; font-size: 12px; line-height: 1.45; margin: 0; }
 .mqx-gw-credit a { color: #7dd3fc; }
+/* LEAD STACK AIR (Dan, Dec 4, 2026): the lead card's title
+   stack breathes — a wider gap under the eyebrow and looser
+   headline leading so LEAD DISPATCH / Kevin, IRL never reads
+   cramped. */
+.mqx-gw-lead .mqx-gw-eyebrow { margin-bottom: 13px; }
+.mqx-gw-lead .mqx-gw-headline { line-height: 1.3; }
 .mqx-gw-related {
   display: inline-block; color: #ffc82c; font-weight: 700; font-size: 13px;
   text-decoration: none; border-bottom: 1px solid rgba(255, 200, 44, 0.45); padding-bottom: 2px;
