@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_display_card.html" import display_card with context %}
+{% block title %}Adults Only &middot; Christmas Bars &middot; {{ site_name }}{% endblock %}
+{% block head %}<meta name="description" content="Aurora Bitfrost's Adults Only list: the Christmas bars, pop-ups and bar takeovers of the season — strictly 21+. Frosty's Christmas Bar, Oscar Wilde and every Christmas-themed bar pouring this December.">
+<style>
+.ao-hero { text-align: center; margin: 0 auto 1.2rem; max-width: 640px; }
+.ao-hero .ao-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; opacity: .85; }
+.ao-badge { display: inline-block; border: 1px solid rgba(255,200,44,.55); color: #ffc82c; border-radius: 999px; padding: .18rem .8rem; font-weight: 700; letter-spacing: .08em; margin: .4rem 0 .2rem; background: rgba(255,200,44,.08); }
+.ao-note { text-align: center; font-size: .9rem; opacity: .85; margin: 0 auto 1.4rem; max-width: 560px; }
+.ao-empty { text-align: center; padding: 2.4rem 1rem; opacity: .9; }
+</style>{% endblock %}
+{% block content %}
+{# Adults Only (Dan, Dec 3, 2026): "adults only for bars with
+   Christmas theme" — the 21+ Christmas bars page. Data-driven from
+   the route: visible christmas-category entries carrying the '21+'
+   tag. MQ-only (the route 404s on HauntMap and the nav link below
+   renders only in the MQ header/footer), so no HauntMap surface
+   ever carries this page. #}
+<div class="ao-hero">
+  <p class="ao-kicker">&#x1F384; Aurora Bitfrost &middot; After Dark</p>
+  <h1>&#x1F378; Adults Only</h1>
+  <p><span class="ao-badge">21+</span></p>
+  <p class="lede">The Christmas bars — pop-ups, takeovers and tinsel-draped watering holes where the cocoa is spiked and the carols run late. Grown-ups only: bring your ID, leave the reindeer games to the kids.</p>
+</div>
+
+<p class="ao-note">Every spot on this page is strictly 21+. New Christmas bars pour in all season — if a favourite is missing, it may not be tagged yet.</p>
+
+{% if entries %}
+<div class="dgrid">
+  {% for e in entries %}{{ display_card(e, true) }}{% endfor %}
+</div>
+{% else %}
+<div class="ao-empty">
+  <p>&#x1F378; The Christmas bars are still being strung with lights — the first pours land here soon.</p>
+</div>
+{% endif %}
+
+<p class="music-crosslink">&#x1F384; Bringing the whole crew instead? <a href="/christmas-markets">Christmas Markets &rarr;</a> &middot; <a href="/events">All Events &rarr;</a></p>
+{% endblock %}

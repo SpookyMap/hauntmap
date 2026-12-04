@@ -5433,6 +5433,38 @@ def christmas_markets_page(request: Request):
     )
 
 
+@app.get("/adults-only", response_class=HTMLResponse)
+def adults_only_page(request: Request):
+    # Adults Only (Dan, Dec 3, 2026): Aurora Bitfrost's 21+ Christmas
+    # bars — "adults only for bars with Christmas theme" (Dan). The
+    # Christmas pop-up bars and bar takeovers where the cocoa is
+    # spiked. MQ-only: 404 on HauntMap, same brand separation as
+    # /christmas-markets and the chapter pages. The set is
+    # data-driven: every visible Christmas-category entry carrying
+    # the canonical '21+' tag (comma-list predicate, the same form
+    # the tag whitelist uses). Scoping to category='christmas' is
+    # what keeps the 800+ Halloween-season 21+ party events (DJ
+    # nights, festivals — dated, non-bar, non-Christmas) out: Dan's
+    # definition is Christmas-themed bars, not every adults-only
+    # listing on the platform. Census at staging (Dec 3, 2026):
+    # exactly two entries qualify — Frosty's Christmas Bar (9715)
+    # and Oscar Wilde (9857), both NYC Christmas bars.
+    if _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    with get_conn(DB_PATH) as conn:
+        rows = conn.execute(
+            "SELECT * FROM entries WHERE hidden = 0 "
+            "AND category = 'christmas' "
+            "AND (',' || COALESCE(tags,'') || ',') LIKE '%,21+,%' "
+            "ORDER BY votes DESC, id DESC").fetchall()
+        entries = [row_to_dict(r) for r in rows]
+        _attach_views(conn, entries)
+    return templates.TemplateResponse(
+        request, "adults_only.html",
+        {"site_name": SITE_NAME, "entries": entries},
+    )
+
+
 @app.get("/markets", response_class=HTMLResponse)
 def markets_page(request: Request, town: str = "", state: str = "",
                  near: str = "", area: str = "", lat: str = "",
