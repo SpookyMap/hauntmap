@@ -30,19 +30,36 @@
    staged in merryquest-rail.css: default = Cinzel throughout the
    display text; the .mqx-top10--cormorant section modifier swaps
    the headline to Cormorant Garamond 600 (Dan picks).
-   Dec 4 (latest, Dan): the picker seat changes once more — the
+   Dec 4 (later, Dan): the picker seat changes once more — the
    button row is CENTERED, directly ABOVE the headline: eyebrow,
    then the button, then the headline, then the deck, all
    centered; the menu centers on the button (the phone panel
    keeps its full-width rule). Dan picked Variant B, so the
-   section carries .mqx-top10--cormorant. #}
+   section carries .mqx-top10--cormorant.
+   Dec 4 (final, Dan — from his photo: "Top ten by state written
+   3x there"): header dedupe + three-part row. The phrase now
+   appears ONCE, in the headline: the "✦ Top 10 by State"
+   eyebrow is removed, and the picker button no longer repeats
+   it — the button wears the SHOWING state's name ("New York
+   ▾", synced from load()'s d.name like the headline; the
+   combined board reads "All States ▾"). The header row is
+   three-part: the 🏆 — split out of the headline text into its
+   own gold chip in the pill's size family — at the LEFT, the
+   headline centered, the picker at the RIGHT; the menu panel
+   anchors to the button's right edge instead of centering on
+   it. On phone the three-part row crowds at 390px (measured:
+   ~395px of content vs ~342px of block), so the picker drops
+   to its own right-aligned row under the headline and the
+   panel keeps its full-width rule. #}
 <section class="mqx-top10 mqx-top10--cormorant{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
   {% if home_top10 %}
   <div class="mqx-top10-head">
-  <p class="mqx-eyebrow">&#x2726; Top 10 by State</p>
+  <div class="mqx-top10-headrow">
+    <span class="mqx-top10-trophy" aria-hidden="true">&#x1F3C6;</span>
+    <h2 class="mqx-h2 mqx-top10-title">Top <span data-mq-top10-n>{{ home_top10.entries|length }}</span> in <span data-mq-top10-state>{{ home_top10.name }}</span></h2>
   {% if top10_menu %}
   <div class="mqx-top10-menu-wrap">
-    <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false">Top 10 by State <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
+    <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false"><span data-mq-top10-btnlabel>{{ home_top10.name }}</span> <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
     <div class="mqx-top10-menu" hidden role="menu" aria-label="Pick a state Top 10">
       <button type="button" class="mqx-top10-menu-all" data-mq-top10-all role="menuitem"><span class="mqx-top10-menu-item-name">&#x1F30E; All States</span><span class="mqx-top10-menu-count">{{ top10_menu | sum(attribute='count') }}</span></button>
       <button type="button" class="mqx-top10-menu-reset" data-mq-top10-reset hidden>&#x21A9; Your state &mdash; {{ home_top10.name }}</button>
@@ -54,7 +71,7 @@
     </div>
   </div>
   {% endif %}
-    <h2 class="mqx-h2 mqx-top10-title">&#x1F3C6; Top <span data-mq-top10-n>{{ home_top10.entries|length }}</span> in <span data-mq-top10-state>{{ home_top10.name }}</span></h2>
+  </div>
   <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat]|lower }} displays in your state">The most-viewed {{ cat_labels[cat]|lower }} displays in your state</p>
   </div>
   <ol class="mqx-top10-list" data-mq-top10-list>
@@ -113,6 +130,8 @@
           var home = sec.getAttribute("data-home-state");
           sec.querySelector("[data-mq-top10-n]").textContent = d.entries.length;
           sec.querySelector("[data-mq-top10-state]").textContent = d.name;
+          var btnLabel = sec.querySelector("[data-mq-top10-btnlabel]");
+          if (btnLabel) btnLabel.textContent = d.name;
           var sub = sec.querySelector("[data-mq-top10-sub]");
           sub.textContent = (d.code === home)
             ? sub.getAttribute("data-own-sub")

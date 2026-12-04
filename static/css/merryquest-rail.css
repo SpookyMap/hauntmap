@@ -1932,7 +1932,22 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
    restored in the phone rule so its full-width panel is
    unaffected. Anchoring mechanics unchanged: wrap stays
    position:relative, menu still opens at top:calc(100% + 8px).
-   Dan picked Variant B (Cormorant headline). */
+   Dan picked Variant B (Cormorant headline).
+   Dec 4, 2026 (final, Dan): header dedupe + three-part row,
+   superseding the centered stack above. "Top 10 by State" is
+   written ONCE — the eyebrow is removed and the picker button
+   wears the showing state's name instead (its label syncs in
+   load()). The header row (.mqx-top10-headrow) is a 1fr/auto/1fr
+   grid: the 🏆, split out of the headline into a gold chip
+   (.mqx-top10-trophy, the pill's own size family — same gold
+   border/fill/radius), sits LEFT; the headline stays centered;
+   the picker sits RIGHT and the menu panel anchors to the
+   button's right edge (right:0, no centering transform) so it
+   opens under the button without spilling past the block.
+   Phone (<=760px): the three-part row needs ~395px against the
+   block's ~342px, so the picker drops to its own row under the
+   headline, right-aligned (wrap spans the row, button pushed
+   right), and the panel keeps its full-width rule. */
 .mqx-top10{position:relative;left:50%;transform:translateX(-50%);
   width:min(1100px,calc(100vw - 2rem));zoom:0.8;margin-top:32px;
   padding:26px 30px;border-radius:22px;
@@ -1943,21 +1958,27 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
   border:1px solid rgba(230, 177, 109, 0.5);
   box-shadow:0 0 24px rgba(64, 200, 255, 0.12)}
 .mqx-top10-head{text-align:center}
+.mqx-top10-headrow{display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:.8rem}
+.mqx-top10-trophy{justify-self:start;display:inline-flex;align-items:center;
+  justify-content:center;font-size:1.02rem;line-height:1;
+  padding:.42rem .55rem;border-radius:999px;
+  background:rgba(255,200,44,.08);border:1px solid rgba(255,200,44,.55)}
 body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px);
   font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.03em;
   text-align:center}
-.mqx-top10 .mqx-eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:900;
-  text-align:center}
+.mqx-top10-headrow .mqx-top10-title{justify-self:center}
 .mqx-top10-sub{color:var(--muted);margin:6px 0 14px;text-align:center}
 .mqx-top10-menu-wrap{position:relative;display:flex;justify-content:center;
   margin:0 0 10px}
+.mqx-top10-headrow .mqx-top10-menu-wrap{justify-self:end;margin:0}
 .mqx-top10-menu-btn{background:rgba(255,200,44,.08);border:1px solid rgba(255,200,44,.55);
   color:#ffd968;font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.05em;
   font-size:.85rem;padding:.42rem .8rem;
   border-radius:999px;cursor:pointer}
 .mqx-top10-menu-btn:hover,.mqx-top10-menu-btn[aria-expanded="true"]{background:rgba(255,200,44,.16)}
 .mqx-top10-menu-caret{color:#ffc82c;font-size:.75rem}
-.mqx-top10-menu{position:absolute;left:50%;right:auto;transform:translateX(-50%);top:calc(100% + 8px);z-index:40;width:280px;
+.mqx-top10-menu{position:absolute;left:auto;right:0;top:calc(100% + 8px);z-index:40;width:280px;
   max-height:340px;overflow-y:auto;overscroll-behavior:contain;
   background:#101812;border:1px solid rgba(230,177,109,.5);border-radius:14px;
   padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);
@@ -2052,6 +2073,15 @@ body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
   letter-spacing:.01em;font-size:clamp(27px,3.4vw,38px)}
 @media (max-width:760px){
   .mqx-top10{width:calc(100vw - 12px);zoom:1;margin-top:30px;padding:18px}
+  /* Phone: the three-part header row (trophy + headline + picker)
+     needs ~395px against the block's ~342px, so the picker drops
+     to its own row under the headline, right-aligned: the wrap
+     spans the row and the button is pushed right inside it. The
+     full-width menu panel below resolves against that full-width
+     wrap, exactly as it did against the old centered stack. */
+  .mqx-top10-headrow{grid-template-columns:auto 1fr;row-gap:.55rem}
+  .mqx-top10-headrow .mqx-top10-menu-wrap{grid-column:1/-1;grid-row:2;
+    justify-self:stretch;justify-content:flex-end}
   /* Phone: the menu stretches full-width under the picker button.
      The wrap must stay position:relative (its base rule): with the
      wrap static, the menu's top:calc(100% + 8px) resolves against
