@@ -3848,7 +3848,11 @@ def _family_fun_home() -> list[dict]:
             displays = [row_to_dict(r) for r in conn.execute(
                 "SELECT * FROM entries WHERE hidden = 0 "
                 "AND category = 'christmas' "
-                "AND scare_level = 'family'").fetchall()]
+                "AND scare_level = 'family' "
+                "AND (COALESCE(ev_venue,'') <> '' "
+                "OR (',' || COALESCE(tags,'') || ',') LIKE '%,ticketed,%') "
+                "AND (',' || COALESCE(tags,'') || ',') NOT LIKE '%,21+,%'"
+                ).fetchall()]
         pool = [d for d in events
                 if (_is_christmas_event(d) or _is_dark_christmas(d))
                 and (d.get("ev_type") == "Family Event"
