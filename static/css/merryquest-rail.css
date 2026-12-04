@@ -3075,9 +3075,12 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   max-width: 640px; margin: 0 0 20px;
 }
 .mqx-char .mqx-char-ch1box-btn {
-  display: inline-block; background: var(--mqx-grad); color: #131313;
-  text-decoration: none; font-weight: 800; font-size: 15px;
-  padding: 11px 24px; border-radius: 999px;
+  /* Smaller + centered (Dan, Dec 4, 2026 — supersedes the
+     first cut's full-size left-seated button). */
+  display: block; width: fit-content; margin: 0 auto;
+  background: var(--mqx-grad); color: #131313;
+  text-decoration: none; font-weight: 800; font-size: 13px;
+  padding: 8px 18px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
 .mqx-char .mqx-char-ch1box-btn:hover { filter: brightness(1.05); }
