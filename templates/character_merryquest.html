@@ -16,19 +16,30 @@
       </div>
     </div>
     {% if char_slug == "santa-claus" %}
-    {# Chapter 1 box (Dan, Dec 4, 2026): Santa's page opens with
-       his chapter, not his lore — directly under the hero
-       picture, above the Patriarch of the North film block.
-       Title in the chapter treatment (kicker + Horizon Lost),
-       a two-sentence teaser tightened from the /chapter-1
-       story's own words, and a Read More button into the full
-       chapter. It replaces "The story" section below (skipped
-       for Santa) and supersedes the Dec 2 link card that used
-       to sit at the foot of his page. #}
+    {# Santa Trailer + Chapter 1 band (Dan, Dec 4, 2026): Santa's
+       page opens with his trailer and his chapter, not his lore —
+       directly under the hero picture, above the Patriarch of
+       the North film block. First the official Chapter 1 trailer
+       (Dan's own YouTube upload, rev13) in a gold-trimmed 16:9
+       frame under a SANTA TRAILER kicker; below it the Chapter 1
+       box reshaped from the tall card into a WIDE, THIN band:
+       kicker + Horizon Lost on the left, the teaser condensed
+       to two short lines in the middle, Read More into the full
+       chapter on the right. It replaces "The story" section
+       below (skipped for Santa) and supersedes the Dec 2 link
+       card that used to sit at the foot of his page. #}
+    <section class="mqx-char-ch1trailer" aria-label="Santa Trailer">
+      <p class="mqx-char-ch1trailer-kicker">Santa Trailer</p>
+      <div class="mqx-char-ch1trailer-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/Il_9ahAe5T0" title="Aurora Bitfrost — Chapter 1: Horizon Lost (Official Trailer)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </section>
     <section class="mqx-char-ch1box" aria-label="Chapter 1: Horizon Lost">
-      <p class="mqx-char-ch1box-kicker">Chapter 1</p>
-      <h2 class="mqx-char-ch1box-title">Horizon Lost</h2>
-      <p class="mqx-char-ch1box-teaser">On Christmas Eve, the Static Night rose, the grid failed from horizon to horizon, and Santa&rsquo;s sleigh descended into darkness. Now Santa needs your help &mdash; follow the lights to the Guardians of the Glow hidden in your town.</p>
+      <div class="mqx-char-ch1box-head">
+        <p class="mqx-char-ch1box-kicker">Chapter 1</p>
+        <h2 class="mqx-char-ch1box-title">Horizon Lost</h2>
+      </div>
+      <p class="mqx-char-ch1box-teaser">On Christmas Eve, the Static Night rose and the grid failed; Santa&rsquo;s sleigh descended into darkness. Follow the lights to the Guardians of the Glow hidden in your town.</p>
       <a class="mqx-char-ch1box-btn" href="/chapter-1">Read More</a>
     </section>
     {% endif %}

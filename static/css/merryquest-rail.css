@@ -3070,52 +3070,73 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
 .ch1x-page > .mqx-chapter1.ch1x {
   width: 100vw; margin: 0 calc(50% - 50vw); padding: 0;
 }
-/* Santa's Chapter 1 box (Dan, Dec 4, 2026): his character page
-   opens with the chapter — a clean navy card in the character
-   pages' own palette (the .mqx-char-chapter shell), seated
-   directly under the hero picture and above the Patriarch of
-   the North film block. Kicker + title mirror the /chapter-1
-   page's title treatment; the teaser is two sentences from the
-   chapter's own story; the Read More button is the site's gold
-   CTA. It replaces Santa's "The story" section and supersedes
-   the Dec 2 link card below (which now serves Krampus only).
-   The title restates its full treatment explicitly — the site's
-   global h2 rules (game font, uppercase, gold, glow in
+/* Santa Trailer + Chapter 1 band (Dan, Dec 4, 2026): his
+   character page opens with the trailer and the chapter,
+   seated directly under the hero picture and above the
+   Patriarch of the North film block. The trailer is Dan's own
+   YouTube upload of the official Chapter 1 trailer (rev13) in
+   a gold-trimmed 16:9 frame under a SANTA TRAILER kicker,
+   same width as the band below it. The Chapter 1 box is a
+   WIDE, THIN band in the character pages' own navy palette —
+   kicker + Horizon Lost grouped on the left, the teaser
+   condensed to two short lines in the middle, the gold Read
+   More CTA on the right; everything vertically centered with
+   even side padding so the band reads tailored, not squeezed.
+   It replaces Santa's "The story" section and supersedes the
+   Dec 2 link card below (which now serves Krampus only).
+   The title restates its full treatment explicitly — the
+   site's global h2 rules (game font, uppercase, gold, glow in
    style.css; white sans for body.brand-merryquest) would
    otherwise leak into it, the same trap the .ch1x headings
    document below. */
-.mqx-char .mqx-char-ch1box {
-  margin-top: 34px; text-align: left;
-  background: #0E1830; border: 1.5px solid #2A3A5F; border-radius: 20px;
-  padding: 26px 30px 28px;
-}
-.mqx-char .mqx-char-ch1box-kicker {
+.mqx-char .mqx-char-ch1trailer { margin-top: 34px; }
+.mqx-char .mqx-char-ch1trailer-kicker {
   color: #F0C454; font-size: 12.5px; font-weight: 700;
-  letter-spacing: 0.24em; text-transform: uppercase; margin: 0 0 8px;
+  letter-spacing: 0.24em; text-transform: uppercase; margin: 0 0 10px;
+}
+.mqx-char .mqx-char-ch1trailer-frame {
+  position: relative; aspect-ratio: 16 / 9; background: #000;
+  border: 2px solid #F0C454; border-radius: 16px; overflow: hidden;
+}
+.mqx-char .mqx-char-ch1trailer-frame iframe {
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%; border: 0;
+}
+.mqx-char .mqx-char-ch1box {
+  margin-top: 22px; text-align: left;
+  display: flex; align-items: center; gap: 20px;
+  background: #0E1830; border: 1.5px solid #2A3A5F; border-radius: 16px;
+  padding: 18px 22px;
+}
+.mqx-char .mqx-char-ch1box-head { flex: 0 0 auto; }
+.mqx-char .mqx-char-ch1box-kicker {
+  color: #F0C454; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.24em; text-transform: uppercase; margin: 0 0 4px;
 }
 .mqx-char .mqx-char-ch1box-title {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(30px, 5vw, 40px); font-weight: 700;
-  line-height: 1.12; letter-spacing: normal;
+  font-size: 23px; font-weight: 700;
+  line-height: 1.1; letter-spacing: normal;
   color: #ffffff; text-transform: none; text-shadow: none;
-  margin: 0 0 12px;
+  margin: 0; white-space: nowrap;
 }
 .mqx-char .mqx-char-ch1box-teaser {
-  color: #C9D6EE; font-size: 17.5px; line-height: 1.65;
-  max-width: 640px; margin: 0 0 20px;
+  flex: 1 1 auto; color: #C9D6EE; font-size: 14.5px; line-height: 1.5;
+  margin: 0; text-wrap: balance;
 }
 .mqx-char .mqx-char-ch1box-btn {
-  /* Smaller + centered (Dan, Dec 4, 2026 — supersedes the
-     first cut's full-size left-seated button). */
-  display: block; width: fit-content; margin: 0 auto;
+  flex: 0 0 auto; display: inline-block;
   background: var(--mqx-grad); color: #131313;
   text-decoration: none; font-weight: 800; font-size: 13px;
-  padding: 8px 18px; border-radius: 999px;
+  padding: 8px 16px; border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
 .mqx-char .mqx-char-ch1box-btn:hover { filter: brightness(1.05); }
 @media (max-width: 760px) {
-  .mqx-char .mqx-char-ch1box { padding: 22px 20px 24px; }
+  .mqx-char .mqx-char-ch1box {
+    flex-direction: column; gap: 10px;
+    padding: 18px 20px; text-align: center;
+  }
 }
 /* Chapter link card (Dec 2, 2026): one modest card on a
    character page, in the character pages' own navy palette,
