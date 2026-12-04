@@ -3,8 +3,12 @@
 {% block content %}
 <section class="soc-auth">
   <h1>&#x1F384; Add your lights</h1>
-  <p class="soc-note">Your house, on the map, in about a minute. Four boxes, no account, no emailing anyone — when you submit, your display goes live and you land on its page.</p>
+  {% if submitted %}
+  <p class="soc-note" style="border:1px solid rgba(120,220,150,.5);border-radius:12px;padding:12px 14px;">&#x2705; <strong>Got it — your display is in the review queue.</strong> We check the address and photo, and once it&rsquo;s approved it appears on the map and in your town&rsquo;s list. Most submissions are reviewed the same day. No account needed — if you left an email, we&rsquo;ll only use it if something about the listing needs a fix.</p>
+  {% endif %}
+  <p class="soc-note">Your house, on the map, in about a minute. Four boxes, no account, no emailing anyone — when you submit, your display goes into a quick review (address + photo check) and then live on its own page.</p>
   <form method="post" action="/upload" enctype="multipart/form-data">
+    <input type="hidden" name="source" value="add_lights">
     <input type="hidden" name="category" value="{% if brand | default('haunt') == 'merryquest' %}christmas{% else %}halloween{% endif %}">
     <p><label>What do you call your display?<br>
       <input type="text" name="title" required maxlength="120" placeholder="e.g. The Johnson Family Light Show" style="width:100%"></label></p>

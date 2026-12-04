@@ -5415,11 +5415,15 @@ def upload_form(request: Request):
 
 
 @app.get("/add-lights", response_class=HTMLResponse)
-def add_lights_form(request: Request):
+def add_lights_form(request: Request, submitted: str = ""):
     # Owner-simple submission (Dan, Nov 20): four fields, posts to the
-    # existing /upload endpoint (same street-address gate, same
-    # redirect to the new pin). Linked from MerryQuest town pages.
-    return templates.TemplateResponse(request, "add_lights.html", {"request": request})
+    # existing /upload endpoint (same street-address gate). Linked
+    # from MerryQuest town pages and the quest/town empty states.
+    # Staged change (Dec 3, 2026): quick submissions enter the review
+    # queue (see upload_submit's source=add_lights path) and land
+    # back here with ?submitted=1 instead of going straight live.
+    return templates.TemplateResponse(request, "add_lights.html",
+        {"request": request, "submitted": bool(submitted)})
 
 
 @app.get("/nearby", response_class=HTMLResponse)
@@ -8625,6 +8629,7 @@ async def upload_submit(
     description: str = Form(""),
     uploader_email: str = Form(""),
     virtual: str = Form(""),
+    source: str = Form(""),
     media: UploadFile = File(None),
 ):
     error: str | None = None
@@ -8756,22 +8761,34 @@ async def upload_submit(
             with get_conn(DB_PATH) as conn:
                 for col, ddl in (("uploader_email", "TEXT"),
                                  ("notify_votes", "INTEGER DEFAULT 0"),
-                                 ("virtual", "INTEGER NOT NULL DEFAULT 0")):
+                                 ("virtual", "INTEGER NOT NULL DEFAULT 0"),
+                                 ("pending_review", "INTEGER NOT NULL DEFAULT 0")):
                     try:
                         conn.execute(f"ALTER TABLE entries ADD COLUMN {col} {ddl}")
                     except Exception:
                         pass  # column already exists
+                # Add Yours queue (staged, Dec 3, 2026): submissions
+                # from the quick /add-lights form are born hidden +
+                # pending_review, so the existing gates (street-
+                # address format + geocode above, photo processing)
+                # are joined by a human review in /admin before the
+                # pin can go live — the fan-art pending pattern
+                # applied to displays. The full /upload form keeps
+                # its born-live behaviour unchanged.
+                quick_submit = (source or "").strip() == "add_lights"
                 cur = conn.execute(
                     """INSERT INTO entries
                        (title, town, display_name, media_path, thumb_path, media_type,
                         lat, lng, votes, flagged, hidden, is_sample, category, created_at,
                         scare_level, tags, tiktok_url, uploader_email, notify_votes,
-                        address, description, virtual)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        address, description, virtual, pending_review)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (title, town, display_name or None, media_rel or "", thumb_rel,
-                     media_type or "none", lat_f, lng_f, category, now, scare_level, tags,
+                     media_type or "none", lat_f, lng_f,
+                     1 if quick_submit else 0, category, now, scare_level, tags,
                      tiktok_url or None, uploader_email or None, notify_votes,
-                     address or None, description or None, is_virtual),
+                     address or None, description or None, is_virtual,
+                     1 if quick_submit else 0),
                 )
                 new_id = cur.lastrowid
                 # Multi-video pins (Oct 27): the uploaded pin's TikTok
@@ -8808,6 +8825,11 @@ async def upload_submit(
         }
         return templates.TemplateResponse(request, "upload.html", {"request": request, "error": error, "values": values}, status_code=400
         )
+    if entry_id and (source or "").strip() == "add_lights":
+        # Quick-path submissions wait in the review queue: no
+        # announcement, no live pin yet — the submitter lands on the
+        # form's confirmation state instead of the pin page.
+        return RedirectResponse("/add-lights?submitted=1", status_code=303)
     # Frank announces the site (brief §4): the room hears about the
     # new listing, throttled + batched inside the helper.
     if entry_id:
@@ -10973,8 +10995,69 @@ def _entry_has_video(e: dict) -> bool:
     return (e.get("media_path") or "").lower().endswith((".mp4", ".webm", ".mov"))
 
 
+# ------------------------------------------------ town-page nearby ring
+# Empty-state expansion (staged, Dan's audit, Dec 3, 2026): a thin
+# town page borrows the nearest LIT displays so a visitor lands on a
+# full, ready-to-drive set instead of a one-stop page. The town's
+# own displays stay first under their own heading; the borrowed ring
+# renders separately under "More lit displays nearby". The radius
+# grows 15 -> 20 -> 25 mi until the floor is met (or the ladder runs
+# out — the ring then shows what honestly exists).
+TOWN_NEARBY_FLOOR = 10        # a town page thinner than this borrows
+TOWN_NEARBY_MAX = 15          # the borrowed ring never exceeds this
+TOWN_NEARBY_RADII = (15, 20, 25)
+
+
+def _town_nearby_displays(label: str, category: str,
+                          town_entries: list,
+                          multi_state: bool = False):
+    """(ring rows, radius used) for a thin town page. State rule
+    (Dan, Oct 27, 2026 — the NEAR-ME STATE RULE): the ring stays
+    inside the town's own state by default; cross-state pins enter
+    only when the visitor opted in (?states=1 — the same toggle
+    grammar as /nearby and Auto Tour), so a border town never pulls
+    the next state over by default. Distances are measured from the
+    town's own displays' centroid."""
+    state = extract_state(label)
+    own_ids = {e["id"] for e in town_entries}
+    pts = [(e["lat"], e["lng"]) for e in town_entries
+           if e.get("lat") is not None and e.get("lng") is not None]
+    if not pts:
+        return [], None
+    clat = sum(p[0] for p in pts) / len(pts)
+    clng = sum(p[1] for p in pts) / len(pts)
+    pool = []
+    for e in _category_rows(category):
+        if e["id"] in own_ids or e.get("lat") is None \
+                or e.get("lng") is None:
+            continue
+        if e.get("lit_status") != "lit":
+            continue
+        if not multi_state and state \
+                and extract_state(e.get("town") or "") != state:
+            continue
+        pool.append((haversine_miles(clat, clng, e["lat"], e["lng"]), e))
+    if not pool:
+        return [], None
+    pool.sort(key=lambda t: t[0])
+    radius_used = TOWN_NEARBY_RADII[-1]
+    for radius in TOWN_NEARBY_RADII:
+        radius_used = radius
+        if len(town_entries) + sum(1 for d, _ in pool if d <= radius) \
+                >= TOWN_NEARBY_FLOOR:
+            break
+    out = []
+    for d, e in pool:
+        if d > radius_used or len(out) >= TOWN_NEARBY_MAX:
+            break
+        row = dict(e)
+        row["_distance_mi"] = round(d, 1)
+        out.append(row)
+    return out, radius_used
+
+
 @app.get("/towns/{slug}", response_class=HTMLResponse)
-def town_page(request: Request, slug: str):
+def town_page(request: Request, slug: str, states: str = ""):
     label = None
     _town_cat = "christmas" if _brand_of(request) == "merryquest" \
         else "halloween"
@@ -11015,6 +11098,18 @@ def town_page(request: Request, slug: str):
     # Item 7: town-page cards show all-time view counts (one grouped query).
     with get_conn(DB_PATH) as conn:
         _attach_views(conn, entries)
+    # Empty-state expansion (staged, Dec 3, 2026): below the floor,
+    # borrow the nearest lit displays in-state (see
+    # _town_nearby_displays) so the page arrives as a ready route.
+    nearby_entries: list = []
+    nearby_radius = None
+    nearby_multi = _states_opt_in(states)
+    if len(entries) < TOWN_NEARBY_FLOOR:
+        nearby_entries, nearby_radius = _town_nearby_displays(
+            label, _town_cat, entries, multi_state=nearby_multi)
+        if nearby_entries:
+            with get_conn(DB_PATH) as conn:
+                _attach_views(conn, nearby_entries)
     # Retention Wave 3, Item 5: the "Tonight" strip under the town header
     # — this town is the anchor; displays lit = its halloween pins (the
     # entries list itself), events on = parsed events in this town.
@@ -11027,7 +11122,11 @@ def town_page(request: Request, slug: str):
     return templates.TemplateResponse(
         request, "town.html",
         {"label": label, "entries": entries, "site_name": SITE_NAME,
-         "tstrip": tstrip, "stay22_url": stay22_url},
+         "tstrip": tstrip, "stay22_url": stay22_url, "slug": slug,
+         "nearby_entries": nearby_entries,
+         "nearby_radius": nearby_radius,
+         "nearby_multi": nearby_multi,
+         "nearby_state": extract_state(label)},
     )
 
 
@@ -13906,6 +14005,26 @@ def admin_fanart_approve(fid: int, request: Request):
     return RedirectResponse("/admin", status_code=303)
 
 
+@app.post("/admin/entries/{entry_id}/approve")
+def admin_entry_approve(entry_id: int, request: Request):
+    """Add Yours queue approval (staged, Dec 3, 2026): the pin goes
+    live (hidden off, queue flag cleared). Rejection rides the
+    existing /admin/delete/{id}, which removes the row and its
+    media — the fan-art approve/delete pairing, applied to pins."""
+    if not is_admin(request):
+        return RedirectResponse("/admin", status_code=303)
+    with get_conn(DB_PATH) as conn:
+        try:
+            conn.execute("ALTER TABLE entries ADD COLUMN pending_review INTEGER NOT NULL DEFAULT 0")
+        except Exception:
+            pass  # column already exists
+        conn.execute(
+            "UPDATE entries SET hidden = 0, pending_review = 0 "
+            "WHERE id = ?", (entry_id,))
+        conn.commit()
+    return RedirectResponse("/admin", status_code=303)
+
+
 @app.post("/admin/fan-art/{fid}/delete")
 def admin_fanart_delete(fid: int, request: Request):
     if not is_admin(request):
@@ -14667,6 +14786,17 @@ def admin(request: Request):
                 f.get("category") or "other", "🎃 Other")
         feedback_count = conn.execute(
             "SELECT COUNT(*) FROM feedback").fetchone()[0]
+        # Add Yours review queue (staged, Dec 3, 2026): quick-form
+        # submissions waiting on a human approve/reject. The column
+        # is created lazily by upload_submit; ensure it here too so
+        # the dashboard never breaks on a DB that predates it.
+        try:
+            conn.execute("ALTER TABLE entries ADD COLUMN pending_review INTEGER NOT NULL DEFAULT 0")
+        except Exception:
+            pass  # column already exists
+        pending_entries = [row_to_dict(r) for r in conn.execute(
+            "SELECT * FROM entries WHERE pending_review = 1 "
+            "ORDER BY created_at DESC").fetchall()]
         conn.execute(FANART_SQL)
         fanart_pending = [dict(r) for r in conn.execute(
             "SELECT * FROM fan_art WHERE approved = 0 ORDER BY created_at DESC").fetchall()]
@@ -14685,6 +14815,7 @@ def admin(request: Request):
         {"request": request, "logged_in": True, "flagged": flagged,
          "all_entries": all_entries, "subs": subs, "sub_count": sub_count, "error": None,
          "town_reqs": town_reqs, "town_req_count": town_req_count,
+         "pending_entries": pending_entries,
          "claims_rows": claims_rows, "claims_count": claims_count,
          "feedback_rows": feedback_rows, "feedback_count": feedback_count,
          "fanart_pending": fanart_pending, "fanart_live": fanart_live,
@@ -21545,6 +21676,85 @@ def _quest_scope(conn, town=None, county_fips=None,
             "clat": clat, "clng": clng}
 
 
+# Radius scope (staged, Dan's audit, Dec 3, 2026): when the town and
+# county scopes together still can't fill a set, tonight's quest is
+# built from the nearest spawn locations around the hunter (or the
+# named town), the radius growing 15 -> 20 -> 25 mi until the floor
+# is met. The visitor lands on a full, ready-to-drive route instead
+# of a 2-stop county or "No quest here yet".
+QUEST_NEARBY_FLOOR = 10       # a scope thinner than this borrows
+QUEST_NEARBY_MAX = 15         # a nearby set never exceeds this
+QUEST_NEARBY_RADII = (15, 20, 25)
+
+
+def _quest_nearby_scope(conn, town=None, ulat=None, ulng=None,
+                        multi_state: bool = False) -> dict | None:
+    """The radius fallback scope, or None when nothing spawnable is
+    within 25 mi at all. State rule (Dan, Oct 27, 2026): pins stay
+    inside the anchor's state by default — a border town's set never
+    crosses the line unless the hunter opted in (?states=1, the
+    /nearby grammar). county is None ON PURPOSE: County Cleared and
+    county progress stay county-scope business (check-ins still log
+    each pin's own county from the pin itself); a nearby set is a
+    driving route, not a county."""
+    _ensure_county_tags(conn)
+    clat, clng = ulat, ulng
+    anchor_town = town
+    if clat is None and anchor_town:
+        t = conn.execute(
+            "SELECT AVG(lat) AS la, AVG(lng) AS ln FROM entries "
+            "WHERE town = ? AND lat IS NOT NULL AND lng IS NOT NULL",
+            (anchor_town,)).fetchone()
+        if t and t["la"] is not None:
+            clat, clng = t["la"], t["ln"]
+    if clat is None:
+        return None
+    state = extract_state(anchor_town or "")
+    dist = []
+    for p in conn.execute(
+            "SELECT id, title, category, address, lat, lng, votes, "
+            "is_handpicked, is_featured, town, county_fips, "
+            "county_name FROM entries "
+            f"WHERE {_quest_spawn_where()}",
+            QUEST_SPAWN_CATEGORIES).fetchall():
+        d = _haversine_ft(clat, clng, p["lat"], p["lng"]) / 5280.0
+        dist.append((d, p))
+    if not dist:
+        return None
+    dist.sort(key=lambda t: t[0])
+    if anchor_town is None:
+        # Label the set by its nearest pin's town (the same adoption
+        # _quest_scope makes inside its 25 mi rule) — and take the
+        # state filter from that town, so a position-only anchor
+        # still stays in its own state by default.
+        anchor_town = dist[0][1]["town"]
+        if not state:
+            state = extract_state(anchor_town or "")
+    if not multi_state and state:
+        dist = [(d, p) for d, p in dist
+                if extract_state(p["town"] or "") == state]
+        if not dist:
+            return None
+    chosen: list = []
+    radius_used = QUEST_NEARBY_RADII[-1]
+    for radius in QUEST_NEARBY_RADII:
+        radius_used = radius
+        chosen = [p for d, p in dist if d <= radius]
+        if len(chosen) >= QUEST_NEARBY_FLOOR:
+            break
+    chosen = chosen[:QUEST_NEARBY_MAX]
+    if not chosen:
+        return None
+    ranked = _quest_rank_locations(conn, chosen)
+    return {"kind": "nearby",
+            "key": f"mq-near:{round(clat, 2)},{round(clng, 2)}",
+            "label": f"Near {anchor_town}" if anchor_town else "Near you",
+            "town": anchor_town, "county": None,
+            "locations": ranked,
+            "anchor": ranked[0] if ranked else None,
+            "clat": clat, "clng": clng, "radius_mi": radius_used}
+
+
 def _quest_assignments_v2(conn, scope: dict, today,
                           ulat=None, ulng=None) -> dict:
     """Tonight's set for a scope: the stops nearest the player (up
@@ -22462,6 +22672,7 @@ def _quest_scope_payload(conn, scope, today, ulat=None, ulng=None,
                     "state": scope["county"]["state"]}
                    if scope["county"] else None),
         "pool_size": len(scope["locations"]),
+        "radius_mi": scope.get("radius_mi"),
         "golden": _quest_is_golden_night(today),
         "stops": stops,
         "caught_count": len(caught_ids),
@@ -22507,7 +22718,7 @@ async def quest_county_resolve(request: Request):
 
 @app.get("/quest", response_class=HTMLResponse)
 def quest_page(request: Request, town: str = "", county: str = "",
-               lat: float = None, lng: float = None):
+               lat: float = None, lng: float = None, states: str = ""):
     """Tonight's Quest — the player's own quest line: their town's
     set, expanded to their county when the town is thin (Dan, Nov
     24, 2026). MerryQuest brand + quest layer + county engine only;
@@ -22537,6 +22748,22 @@ def quest_page(request: Request, town: str = "", county: str = "",
             payload = _quest_scope_payload(
                 conn, scope, today, ulat=ulat, ulng=ulng,
                 member=member)
+        # Radius expansion (staged, Dec 3, 2026): a scope that is
+        # missing or still thin after the town->county expansion
+        # borrows the nearest spawn locations out to 25 mi, so the
+        # hunter lands on a full route instead of a stub.
+        if scope is None or len(scope["locations"]) < QUEST_NEARBY_FLOOR:
+            near = _quest_nearby_scope(
+                conn,
+                town=town or (scope["town"] if scope else None),
+                ulat=ulat, ulng=ulng,
+                multi_state=_states_opt_in(states))
+            if near is not None and (scope is None
+                    or len(near["locations"]) > len(scope["locations"])):
+                scope = near
+                payload = _quest_scope_payload(
+                    conn, scope, today, ulat=ulat, ulng=ulng,
+                    member=member)
         fallback = None
         if scope is None or len(scope["locations"]) < 5:
             fallback = _quest_nearest_active_county(

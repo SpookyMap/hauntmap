@@ -83,8 +83,44 @@
 {% else %}
 <div class="empty">
   <p class="empty-emoji">&#x1F47B;</p>
-  <p>No displays here yet — <a href="/upload">be the first to add one</a>.</p>
+  <p>No displays here yet — <a href="/add-lights">be the first to add one</a>.</p>
 </div>
+{% endif %}
+{% if nearby_entries %}
+<section class="town-nearby">
+  <h2>&#x1F4A1; More lit displays nearby</h2>
+  <p class="town-nearby-sub">{{ label }} is just getting started — these are the nearest confirmed-lit displays within about {{ nearby_radius }} miles{% if nearby_state and not nearby_multi %}, all in {{ nearby_state }}{% endif %}. One ready-to-drive loop:</p>
+  <div class="grid">
+    {% for e in nearby_entries %}
+    <a class="card" href="/d/{{ e.id }}">
+      <div class="card-media">
+        {% if e.media_path %}
+        {% if e.media_type == 'video' %}
+        {% if e.thumb_path %}<img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">{% else %}<div class="card-media-empty">&#x1F3AC;</div>{% endif %}
+        <span class="play-badge">&#x25B6;</span>
+        {% else %}
+        <img src="{{ e.thumb_card_url or e.thumb_url }}" alt="{{ e.title }}" width="800" height="600" loading="lazy" onerror="this.onerror=null;this.src='{{ e.thumb_url }}'">
+        {% endif %}
+        {% else %}
+        <div class="card-media-empty">&#x1F383;</div>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <h3>{{ e.title }}</h3>
+        <p class="meta">{{ e.town_label }}{% if e.display_name %} &middot; {{ e.display_name }}{% endif %}{% if e._distance_mi is not none %} &middot; {{ e._distance_mi }} mi away{% endif %}</p>
+        {% if e.votes %}
+        <p class="votes">&#x1F383; {{ e.votes }} vote{{ 's' if e.votes != 1 }}</p>
+        {% elif e.is_new %}
+        <p class="votes votes-new">&#x2728; New this week</p>
+        {% endif %}
+        {% if e._views %}<p class="views-line">&#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</p>{% endif %}
+        <span class="tour-add-btn" role="button" tabindex="0" data-tour-btn data-id="{{ e.id }}" data-title="{{ e.title }}" data-town="{{ e.town }}" data-lat="{{ e.lat if e.lat is not none else '' }}" data-lng="{{ e.lng if e.lng is not none else '' }}" data-thumb="{{ e.thumb_url }}">+ Tour</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="town-nearby-toggle">{% if nearby_multi %}<a href="/towns/{{ slug }}">In-state only &rarr;</a>{% else %}<a href="/towns/{{ slug }}?states=1">Include nearby states &rarr;</a>{% endif %}</p>
+</section>
 {% endif %}
 {% with map_label = label %}{% include "_town_map_strip.html" %}{% endwith %}
 {% if stay22_url %}
@@ -101,6 +137,9 @@
 .town-route li { margin: .25rem 0; }
 .town-share-btn { margin-left: .5rem; }
 .town-owner { text-align: center; margin-top: 1.2rem; color: #ffd98a; }
+.town-nearby { margin-top: 1.6rem; }
+.town-nearby-sub { color: #c9bce8; }
+.town-nearby-toggle { text-align: center; margin-top: .8rem; }
 .town-more { margin-top: 1.2rem; text-align: center; }
 </style>
 {% endblock %}

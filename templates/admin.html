@@ -58,6 +58,26 @@
 <p class="muted">Nothing flagged. Spooky season is peaceful.</p>
 {% endif %}
 
+<h2>&#x1F384; Display submissions — pending review ({{ pending_entries|length }})</h2>
+{% if pending_entries %}
+<div class="admin-list">
+  {% for e in pending_entries %}
+  <div class="admin-row">
+    {% if e.thumb_path %}<img src="{{ e.thumb_url }}" alt="{{ e.title }}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;">{% endif %}
+    <span><strong>{{ e.title }}</strong><br>
+    <span class="meta">{{ e.address or '' }} &middot; {{ e.town }} &middot; {{ e.category }}{% if e.uploader_email %} &middot; {{ e.uploader_email }}{% endif %}</span></span>
+    <span class="admin-actions">
+      <form method="post" action="/admin/entries/{{ e.id }}/approve" class="inline-form"><button class="btn btn-small">Approve &amp; go live</button></form>
+      <form method="post" action="/admin/delete/{{ e.id }}" class="inline-form"
+            onsubmit="return confirm('Permanently delete this submission and its media?');"><button class="btn btn-small btn-danger">Reject</button></form>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">No display submissions waiting for review.</p>
+{% endif %}
+
 <h2>&#x1F3A8; Fan art — pending approval ({{ fanart_pending|length }})</h2>
 {% if fanart_pending %}
 <div class="admin-list">

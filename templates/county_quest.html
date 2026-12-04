@@ -14,11 +14,14 @@
   {% endif %}
 
   {% if quest %}
-  <h2 class="cq-line">{% if quest.kind == 'county' %}The {{ quest.county.name }} Quest{% else %}The {{ quest.town }} Quest{% endif %}</h2>
+  <h2 class="cq-line">{% if quest.kind == 'county' %}The {{ quest.county.name }} Quest{% elif quest.kind == 'nearby' %}The Quest Near {{ quest.town }}{% else %}The {{ quest.town }} Quest{% endif %}</h2>
   <p class="cq-scope">
-    {% if quest.kind == 'county' %}Your town&rsquo;s displays are just the start tonight &mdash; this quest spans all of {{ quest.county.name }}, {{ quest.county.state }} ({{ quest.pool_size }} stops).{% else %}{{ quest.pool_size }} stops in {{ quest.town }} tonight.{% endif %}
+    {% if quest.kind == 'county' %}Your town&rsquo;s displays are just the start tonight &mdash; this quest spans all of {{ quest.county.name }}, {{ quest.county.state }} ({{ quest.pool_size }} stops).{% elif quest.kind == 'nearby' %}{{ quest.town }} is just getting started, so tonight&rsquo;s set reaches out to the nearest lit displays and Quest Stops within about {{ quest.radius_mi }} miles &mdash; {{ quest.pool_size }} stops, one ready-to-drive route.{% else %}{{ quest.pool_size }} stops in {{ quest.town }} tonight.{% endif %}
     {% if member %}You&rsquo;ve caught {{ quest.caught_count }} of the {{ quest.hosted_count }} characters hiding here tonight.{% endif %}
   </p>
+  {% if quest.kind == 'nearby' %}
+  <p class="cq-note">Nearby sets stay in-state by default &mdash; <a href="/quest?states=1{% if quest.town %}&amp;town={{ quest.town|urlencode }}{% endif %}">include nearby states</a> if you hunt across the line.</p>
+  {% endif %}
 
   {% set anchor = quest.stops | selectattr('is_anchor') | first %}
   {% if anchor %}
@@ -44,7 +47,7 @@
   <div class="cq-empty">
     <h2 class="cq-line">No quest here yet</h2>
     <p>No lit displays or Quest Stops are live in this area tonight, so there&rsquo;s no quest to hunt &mdash; yet. The moment the first display here is confirmed lit, this county&rsquo;s quest switches itself on.</p>
-    <p><a class="btn" href="/upload">Add your display &rarr;</a></p>
+    <p><a class="btn" href="/add-lights">Add your display &rarr;</a></p>
   </div>
   {% endif %}
 
