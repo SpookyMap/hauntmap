@@ -33,7 +33,8 @@
       <div class="mqx-epic-art">
         <img src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
       </div>
-      <h1 class="mqx-h1">A guide to the best Christmas displays <span class="mqx-grad">in your city</span></h1>
+      <p class="mqx-eyebrow">THE INTERACTIVE HOLIDAY LIGHTS MAP &amp; TOUR PLANNER</p>
+      <h1 class="mqx-h1">Find the Best Christmas Lights <span class="mqx-grad">Near You</span>—And Drive the Fastest Route.</h1>
       {# Countdown digits are SERVER-RENDERED (Dan, Nov 26, 2026):
          the cells used to ship "--" and rely on the JS tick to fill
          every unit, so a client that failed to fill or paint one
@@ -58,16 +59,17 @@
         </div>
         <p class="mqx-santacd-done" id="mqx-santa-done"{% if not cd_santa.done %} hidden{% endif %}>Chapter 1 is here!</p>
       </div>
-      <p class="mqx-sub">The story doesn't end at home. Watch the two-minute trailer, and it sends you to a real display in your town — the Sack reward is what gets you out of the car. Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it's yours, with its story and seal, safe in your Sack. Nothing to buy, nothing to win — just the hunt.</p>
+      <p class="mqx-sub">Explore thousands of verified neighborhood displays, synchronized music shows, and local holiday events. Build a custom driving loop in seconds, or unlock Aurora Bitfrost Plus for turn-by-turn route optimization and offline maps.</p>
       <form class="mqx-search" method="get" action="/nearby" role="search">
         <input type="text" name="q" placeholder="Town or ZIP" autocomplete="off">
         <button type="submit">Search</button>
       </form>
       <div class="mqx-hero-ctas">
-        <a class="mqx-cta" href="/nearby?choose=town">Choose my town</a>
-        <a class="mqx-ghost-btn" href="#mqx-quest">How the quest works</a>
+        <a class="mqx-cta" href="/nearby?choose=town">Explore the Lights Map</a>
+        <a class="mqx-ghost-btn" href="/tour">Build a Free Tour</a>
         <span class="mqx-app-badges"><span>📱 App Coming soon</span><span>iOS · Android</span></span>
       </div>
+      <p class="mqx-trust">100% Verified Displays · Updated Nightly · Free to Browse (No account required to explore)</p>
     </div>
 
 </section>

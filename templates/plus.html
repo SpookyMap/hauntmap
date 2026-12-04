@@ -32,15 +32,38 @@
   .plus-faq{max-width:680px;margin:26px auto 0}
   .plus-faq h2{text-align:center}
   .plus-faq p{opacity:.88}
+  .plus-compare{margin:26px 0 6px;overflow-x:auto}
+  .plus-compare h2{text-align:center}
+  .plus-compare table{width:100%;border-collapse:collapse;min-width:520px}
+  .plus-compare th,.plus-compare td{padding:10px 12px;text-align:left;
+    border-bottom:1px solid rgba(230,177,109,.22);font-size:.95rem}
+  .plus-compare th{color:#F9E5C2}
+  .plus-compare td.c,.plus-compare th.c{text-align:center}
+  .plus-compare td.plus-col{color:#E6B16D;font-weight:700}
 </style>
 <div class="plus-wrap">
   <div class="plus-hero">
-    <span class="plus-pill">&#x1F451; {% if brand | default('haunt') == 'merryquest' %}MERRYQUEST PLUS{% else %}HAUNTMAP PLUS{% endif %}</span>
+    <span class="plus-pill">&#x1F451; {% if brand | default('haunt') == 'merryquest' %}AURORA BITFROST PLUS{% else %}HAUNTMAP PLUS{% endif %}</span>
+    {% if brand | default('haunt') == 'merryquest' %}
+    <h1>Less Backtracking. Zero Dead Zones. <span class="gold">More Holiday Magic.</span></h1>
+    <p>Upgrade your family's light-viewing night with smart multi-stop route optimization, downloadable offline town packs, and year-round access to both Christmas and Halloween maps.</p>
+    {% if not is_plus %}
+    {% if links.yearly %}
+    <a class="plus-btn" href="{{ links.yearly }}">Start Your 7-Day Free Trial</a>
+    {% elif member %}
+    <span class="plus-btn disabled">Checkout opens at launch</span>
+    {% else %}
+    <a class="plus-btn" href="/login">Sign in to start free</a>
+    {% endif %}
+    <p class="plus-note" style="margin-top:10px">Then $14.99/year. Cancel anytime in one click.</p>
+    {% endif %}
+    {% else %}
     <h1>Your Best Night Out, <span class="gold">Built For You.</span></h1>
     <p>The map stays free — it always will. Plus builds the perfect night on top of it:
        the best route, first alerts when new displays land near you, and packs you can
-       take on the road. One membership covers <strong>{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost and HauntMap{% else %}HauntMap and Jolly Map{% endif %}</strong> —
-       {% if brand | default('haunt') == 'merryquest' %}Christmas, Halloween,{% else %}Halloween, Christmas,{% endif %} and every spotlight in between.</p>
+       take on the road. One membership covers <strong>HauntMap and Jolly Map</strong> —
+       Halloween, Christmas, and every spotlight in between.</p>
+    {% endif %}
   </div>
 
   {% if is_plus %}
@@ -51,6 +74,22 @@
   </div>
   {% endif %}
 
+  {% if brand | default('haunt') == 'merryquest' %}
+  <div class="plus-grid">
+    <div class="plus-card">
+      <h3>&#x1F9ED; One-Click Route Optimization</h3>
+      <p>Stop zigzagging across town. Add up to 30 displays to your tour and let Aurora Bitfrost Plus automatically reorder every stop into the shortest, fastest driving loop—saving gas, time, and backseat impatience.</p>
+    </div>
+    <div class="plus-card">
+      <h3>&#x1F392; Printable &amp; Offline Town Packs</h3>
+      <p>Never lose your map in a weak-signal neighborhood. Download clean, turn-by-turn PDF route sheets and offline town guides before you leave the driveway so rural roads and dead zones never stall your night.</p>
+    </div>
+    <div class="plus-card">
+      <h3>&#x2728; Two Seasons, One Membership</h3>
+      <p>Includes full access to both Christmas Lights and Halloween Haunts. Your membership unlocks premium routing, secret community drops, and custom tour saving across both our winter holiday map and our October haunt map.</p>
+    </div>
+  </div>
+  {% else %}
   <div class="plus-grid">
     <div class="plus-card">
       <h3>&#x1F5FA;&#xFE0F; Perfect Night, auto-built</h3>
@@ -73,6 +112,23 @@
          exclusive Gold Pin profile theme.</p>
     </div>
   </div>
+  {% endif %}
+
+  {% if brand | default('haunt') == 'merryquest' and not is_plus %}
+  <div class="plus-compare">
+    <h2>Free vs. Aurora Bitfrost Plus</h2>
+    <table>
+      <tr><th>Feature</th><th class="c">Free Explorer</th><th class="c">Aurora Bitfrost Plus</th></tr>
+      <tr><td>Interactive Lights Map &amp; Nightly "Lit" Status</td><td class="c">Included</td><td class="c plus-col">Included</td></tr>
+      <tr><td>Search Displays, Music Shows &amp; Holiday Events</td><td class="c">Included</td><td class="c plus-col">Included</td></tr>
+      <tr><td>Manual Tour Builder</td><td class="c">Included</td><td class="c plus-col">Included</td></tr>
+      <tr><td>Automatic Fastest-Route Optimization</td><td class="c">&mdash;</td><td class="c plus-col">Included</td></tr>
+      <tr><td>Offline &amp; Printable PDF Town Route Packs</td><td class="c">&mdash;</td><td class="c plus-col">Included</td></tr>
+      <tr><td>Save &amp; Share Custom Family Tours</td><td class="c">Included</td><td class="c plus-col">Included</td></tr>
+      <tr><td>Two-Season Pass (Christmas + Halloween Haunts)</td><td class="c">&mdash;</td><td class="c plus-col">Included</td></tr>
+    </table>
+  </div>
+  {% endif %}
 
   {% if is_plus %}
   <div class="plus-card" style="margin-bottom:14px">
@@ -112,23 +168,25 @@
   {% if not is_plus %}
   <div class="plus-price">
     <div class="plus-card price-card">
-      <h3>Monthly</h3>
+      <h3>December Pass</h3>
       <div class="amt">$3.99</div>
-      <div class="per">per month</div>
+      <div class="per">December only — no renewal</div>
+      <p style="margin-top:8px">Full access to route optimization, offline town packs, and ad-free browsing, all December long.</p>
       {% if links.monthly %}
-      <a class="plus-btn" href="{{ links.monthly }}">Start 7 days free</a>
+      <a class="plus-btn" href="{{ links.monthly }}">Get the December Pass</a>
       {% elif member %}
       <span class="plus-btn disabled">Checkout opens at launch</span>
       {% else %}
-      <a class="plus-btn" href="/login">Sign in to start free</a>
+      <a class="plus-btn" href="/login">Sign in to get Plus</a>
       {% endif %}
     </div>
     <div class="plus-card price-card" style="border-color:#E6B16D">
-      <h3>Yearly &#x2B50; Best value</h3>
-      <div class="amt">$29.99</div>
-      <div class="per">per year — two seasons, one price</div>
+      <h3>Season Pass &#x2B50; Best Value</h3>
+      <div class="amt">$14.99</div>
+      <div class="per">per year</div>
+      <p style="margin-top:8px">Covers both this Christmas season and next October's Halloween Haunt season. Priority access to new city packs and seasonal quests.</p>
       {% if links.yearly %}
-      <a class="plus-btn" href="{{ links.yearly }}">Start 7 days free</a>
+      <a class="plus-btn" href="{{ links.yearly }}">Start Free Trial</a>
       {% elif member %}
       <span class="plus-btn disabled">Checkout opens at launch</span>
       {% else %}
@@ -149,11 +207,16 @@
     </div>
   </div>
   <p class="plus-note">Subscriptions start with a 7-day free trial — no charge until it ends.
-     Cancel anytime. {% if brand | default('haunt') == 'merryquest' %}Other Christmas lights maps charge more than double for just one map — Plus is $3.99 and covers two: both Aurora Bitfrost and HauntMap.{% else %}Other Halloween maps charge more than double for just one map — Plus is $3.99 and covers two: both HauntMap and Jolly Map.{% endif %}</p>
+     Cancel anytime. {% if brand | default('haunt') == 'merryquest' %}One pass covers both Aurora Bitfrost and HauntMap.{% else %}Other Halloween maps charge more than double for just one map — Plus is $3.99 and covers two: both HauntMap and Jolly Map.{% endif %}</p>
   {% endif %}
 
   <div class="plus-faq">
     <h2>Good questions</h2>
+    {% if brand | default('haunt') == 'merryquest' %}
+    <p><strong>Do I need an account or Plus to view the map?</strong> No. Browsing the map, checking nightly lit statuses, and viewing display details on Aurora Bitfrost are completely free. Upgrade to Plus when you want automatic route optimization, offline PDF packs, and saved tours.</p>
+    <p><strong>What happens after my 7-day free trial?</strong> You will not be charged today. If you love driving optimized routes, your chosen plan begins automatically after 7 days. You can cancel in one click from your account settings at any time.</p>
+    <p><strong>How does the Two-Season Pass work?</strong> One Aurora Bitfrost Plus membership unlocks premium features on both our winter Christmas lights platform and our sister Halloween haunt map—no separate subscription required.</p>
+    {% else %}
     <p><strong>Does the map stay free?</strong> Yes — the map, pins, basic tours, games and
        {% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %} are free forever. Plus is the layer that plans the night for you.</p>
     <p><strong>{% if brand | default('haunt') == 'merryquest' %}Does Plus work on HauntMap?{% else %}Does Plus work on Jolly Map?{% endif %}</strong> Yes. One membership, both maps,
@@ -162,6 +225,21 @@
        you keep Plus until the period you paid for ends.</p>
     <p><strong>Do I need the app?</strong> No. Plus bought here works on the website
        today and in the apps the day they launch — just sign in.</p>
+    {% endif %}
   </div>
+
+  {% if brand | default('haunt') == 'merryquest' and not is_plus %}
+  <div class="plus-card" style="text-align:center;margin-top:26px">
+    <h3 style="font-size:1.4rem;margin-bottom:8px">Ready to Map Tonight's Drive?</h3>
+    <p>Start your 7-day free trial of Aurora Bitfrost Plus and turn a chaotic list of addresses into an effortless holiday tradition.</p>
+    {% if links.yearly %}
+    <a class="plus-btn" href="{{ links.yearly }}">Unlock Aurora Bitfrost Plus Free for 7 Days</a>
+    {% elif member %}
+    <span class="plus-btn disabled">Checkout opens at launch</span>
+    {% else %}
+    <a class="plus-btn" href="/login">Sign in to start free</a>
+    {% endif %}
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
