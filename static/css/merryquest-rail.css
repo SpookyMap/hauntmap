@@ -2001,7 +2001,12 @@ body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)
 .mqx-top10-cta-sub{color:var(--muted);font-size:.88rem;font-weight:600}
 @media (max-width:760px){
   .mqx-top10{width:calc(100vw - 12px);zoom:1;margin-top:30px;padding:18px}
-  .mqx-top10-menu-wrap{position:static}
+  /* Phone: the menu stretches full-width under the picker button.
+     The wrap must stay position:relative (its base rule): with the
+     wrap static, the menu's top:calc(100% + 8px) resolves against
+     the section (.mqx-top10, position:relative) and the open menu
+     lands below the whole board, off-screen — the Dec 4, 2026
+     "dropdown does nothing on phone" bug. */
   .mqx-top10-menu{left:.6rem;right:.6rem;width:auto;max-height:46vh}
 }
 @media (max-width:520px){
