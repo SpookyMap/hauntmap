@@ -132,6 +132,45 @@
     <a class="mqx-qs-cta" href="/quest">Start the Quest</a>
   </section>
 
+  {# Above the fold (Dan, Dec 3, 2026): the three-step quest
+     section (with Tonight's quest card) moved up to sit
+     directly under the hero — with the trailer CTA and
+     "Choose my town" in the hero, the fold now carries the
+     whole pitch; every directory section keeps its relative
+     order below. The block itself is byte-identical to its
+     old seat under Meet Pip; only its position changed. #}
+  <section class="mqx-split mqx-haunted" id="mqx-quest">
+    <div class="mqx-split-copy">
+      <p class="mqx-eyebrow">✦ The quest ✦</p>
+      <h2 class="mqx-h2 mqx-h2-magic">Assemble the Guardians of the Glow</h2>
+      <p class="mqx-p">Capture characters at real displays in your city. Arrive, check in, and whoever’s hiding there lands in your Sack — build the whole cast of 32 before the season ends.</p>
+      <ol class="mqx-steps">
+        <li><b>1</b> Watch a two-minute chapter</li>
+        <li><b>2</b> Drive to the display it points at</li>
+        <li><b>3</b> Check in within 150 ft — claim the episode's reward</li>
+      </ol>
+    </div>
+    <div class="mqx-cast-panel">
+      <p class="mqx-cast-head">The cast of 32</p>
+      <div class="mqx-cast">
+        {% for chip in cast_chips %}<span{% if chip.cls %} class="{{ chip.cls }}"{% endif %}>{{ chip.label }}</span>{% endfor %}
+      </div>
+    </div>
+    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Aurora Bitfrost Quest has begun</a>{% endif %}
+  </section>
+  {% if tonight %}
+  <a class="mqx-quest-card" href="/d/{{ tonight.id }}">
+    <span class="mqx-quest-kicker">⭐ Tonight's quest</span>
+    <span class="mqx-quest-title">{{ tonight.title }}</span>
+    {% if tonight.quest_scope_label %}
+    <span class="mqx-quest-meta">{{ tonight.quest_scope_label }} · {{ tonight.quest_character }} is waiting here{% if tonight.quest_golden %} · ✨ Golden night{% endif %}</span>
+    <span class="mqx-quest-meta">Check in within 150 ft to capture · <span style="text-decoration:underline">See tonight's quest →</span></span>
+    {% else %}
+    <span class="mqx-quest-meta">{{ tonight.town_label }} · Check in within 150 ft to capture a character</span>
+    {% endif %}
+  </a>
+  {% if tonight.quest_scope_label %}<a class="mqx-quest-card" href="/quest" style="margin-top:8px"><span class="mqx-quest-meta">🗺️ Open the full {{ tonight.quest_scope_label }} quest — every stop tonight →</span></a>{% endif %}
+  {% endif %}
   {# Virtual Tour / Aurora Bitfrost TV strip (Dan, Dec 2, 2026): the
      Christmas homepage's seat for the same button row HauntMap's
      homepage carries under its hero — only the buttons whose routes
@@ -298,38 +337,6 @@
   </section>
     {% include "_mq_new_on_map_rail.html" %}
   </div>
-  <section class="mqx-split mqx-haunted" id="mqx-quest">
-    <div class="mqx-split-copy">
-      <p class="mqx-eyebrow">✦ The quest ✦</p>
-      <h2 class="mqx-h2 mqx-h2-magic">Assemble the Guardians of the Glow</h2>
-      <p class="mqx-p">Capture characters at real displays in your city. Arrive, check in, and whoever’s hiding there lands in your Sack — build the whole cast of 32 before the season ends.</p>
-      <ol class="mqx-steps">
-        <li><b>1</b> Watch a two-minute chapter</li>
-        <li><b>2</b> Drive to the display it points at</li>
-        <li><b>3</b> Check in within 150 ft — claim the episode's reward</li>
-      </ol>
-    </div>
-    <div class="mqx-cast-panel">
-      <p class="mqx-cast-head">The cast of 32</p>
-      <div class="mqx-cast">
-        {% for chip in cast_chips %}<span{% if chip.cls %} class="{{ chip.cls }}"{% endif %}>{{ chip.label }}</span>{% endfor %}
-      </div>
-    </div>
-    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Aurora Bitfrost Quest has begun</a>{% endif %}
-  </section>
-  {% if tonight %}
-  <a class="mqx-quest-card" href="/d/{{ tonight.id }}">
-    <span class="mqx-quest-kicker">⭐ Tonight's quest</span>
-    <span class="mqx-quest-title">{{ tonight.title }}</span>
-    {% if tonight.quest_scope_label %}
-    <span class="mqx-quest-meta">{{ tonight.quest_scope_label }} · {{ tonight.quest_character }} is waiting here{% if tonight.quest_golden %} · ✨ Golden night{% endif %}</span>
-    <span class="mqx-quest-meta">Check in within 150 ft to capture · <span style="text-decoration:underline">See tonight's quest →</span></span>
-    {% else %}
-    <span class="mqx-quest-meta">{{ tonight.town_label }} · Check in within 150 ft to capture a character</span>
-    {% endif %}
-  </a>
-  {% if tonight.quest_scope_label %}<a class="mqx-quest-card" href="/quest" style="margin-top:8px"><span class="mqx-quest-meta">🗺️ Open the full {{ tonight.quest_scope_label }} quest — every stop tonight →</span></a>{% endif %}
-  {% endif %}
   <section class="mqx-try mqx-haunted" id="mqx-try">
     <p class="mqx-eyebrow">✦ How to play ✦</p>
     <h2 class="mqx-h2">The quest, in three steps</h2>
@@ -385,8 +392,8 @@
   <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Check in <b>&#x2605;</b> Capture <b>&#x2605;</b> Collect <b>&#x2605;</b> Golden nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
 
   <div class="mqx-stats">
-    <div><b>850+</b><span>Christmas displays</span></div>
-    <div><b>1,700+</b><span>Towns</span></div>
+    <div><b>990+</b><span>Christmas displays</span></div>
+    <div><b>450+</b><span>Towns</span></div>
     <div><b>32</b><span>Characters to capture</span></div>
     <div><b>150 ft</b><span>Check-in radius</span></div>
   </div>
@@ -442,7 +449,7 @@
           </article>
   </section>
   <section class="mqx-universe mqx-bleed mqx-haunted" id="mqx-universe">
-    <p class="mqx-eyebrow">The reveal begins Dec 1</p>
+    <p class="mqx-eyebrow">The reveal · Dec 1–6</p>
     <h2 class="mqx-h2">The Aurora Bitfrost Universe</h2>
     <div class="mqx-lineup">
       <a class="mqx-fig" href="/characters/krampus"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Krampus</span></a>
@@ -455,8 +462,8 @@
       <img src="/static/img/pip-tech.jpg" alt="Pip the Star Pin — your Aurora Bitfrost guide" loading="lazy">
       <span class="mqx-universe-guide-txt"><span class="mqx-universe-guide-name">Pip the Star Pin</span><span class="mqx-universe-guide-tag">Your guide</span></span>
     </a>
-    <p class="mqx-universe-note">Five revealed. Twenty-seven still in the dark.</p>
-    <p class="mqx-universe-next">Next legend steps out of the dark <b>{{ next_reveal_label }}</b> — then a new reveal every day until you join forces with all 32 Guardians of the Glow.</p>
+    <p class="mqx-universe-note">The five Guardians lead the cast of 32 — the rest are stepping out of the dark.</p>
+    <p class="mqx-universe-next">Next batch steps out of the dark <b>{{ next_reveal_label }}</b>. New legends are revealed in batches every day through Dec 6 — all 32 Guardians of the Glow in the light by Dec 6.</p>
   </section>
   <section class="mqx-golden">
     <p class="mqx-eyebrow">✦ Golden Nights</p>
@@ -487,10 +494,10 @@
       <p><span class="mqx-tier-pill mqx-tier-{{ cotd.tier }}">{{ cotd.tier_label }}</span></p>
       <p class="mqx-p">{{ cotd.flavor }}</p>
       {% if cotd.mode == "teaser" %}
-      <p class="mqx-p">A new batch steps out into the light every day from Dec 1 — and the whole cast is hiding out there in the lights.</p>
+      <p class="mqx-p">New legends are revealed in batches every day through Dec 6 — all 32 Guardians of the Glow in the light by Dec 6. And the whole cast is hiding out there in the lights.</p>
       <a class="mqx-cta" href="/signup">Join free for launch day</a>
       {% elif cotd.mode == "drip" %}
-      <p class="mqx-p">A new batch of legends steps into the light today — five at a time, every day through Dec 6.</p>
+      <p class="mqx-p">A new batch of legends steps into the light today. New legends are revealed in batches every day through Dec 6 — all 32 Guardians of the Glow in the light by Dec 6.</p>
       <a class="mqx-cta" href="/signup">Join free for launch day</a>
       {% else %}
       <p class="mqx-p">Hiding somewhere out there tonight. Check in at a display to find out who's waiting.</p>
@@ -517,7 +524,7 @@
   <section class="mqx-finale mqx-haunted">
     <div class="mqx-finale-card">
       <h2 class="mqx-finale-h">Be there when chapter one drops.</h2>
-      <p class="mqx-finale-p">Free. iOS and Android on December 1. We'll send the first film and your town's opening route — nothing else.</p>
+      <p class="mqx-finale-p">Free to join. The app is coming soon on iOS and Android. We'll send the first film and your town's opening route — nothing else.</p>
       <form method="post" action="/subscribe" class="mqx-finale-form">
         <input type="email" name="email" placeholder="you@email.com" required aria-label="Email address">
         <input type="hidden" name="location" value="Aurora Bitfrost Chapter One">

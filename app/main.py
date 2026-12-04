@@ -17388,9 +17388,34 @@ def push_test(request: Request):
 # brand field of their own, so the tag is the brand signal (see
 # _announcement_visible_on): the two Tour Fuel drops announce
 # HauntMap-only category feeds in HauntMap copy and are tagged
-# "haunt"; the chat and Near You posts announce shared features
-# and stay untagged.
+# "haunt"; the Near You post announces a shared feature and stays
+# untagged. The Haunt Chat post is tagged "haunt" (Dan, Dec 3,
+# 2026, later): it names the HauntSocial chat room, which is
+# HauntMap's social layer — off-theme on Aurora Bitfrost, whose
+# Site Updates carry quest news instead (the merryquest-tagged
+# posts below: reveals, Golden Nights, new towns).
 SITE_ANNOUNCEMENTS = [
+    {"date": "2026-12-03", "emoji": "✨", "brand": "merryquest",
+     "title": "New legends step out of the dark",
+     "body": "The reveal is on: new legends are revealed in "
+             "batches every day through Dec 6 — all 32 Guardians "
+             "of the Glow in the light by Dec 6. Meet them in the "
+             "Universe, then go find them in the lights. 🎄",
+     "href": "/#mqx-universe"},
+    {"date": "2026-12-03", "emoji": "🌟", "brand": "merryquest",
+     "title": "Friday night is a Golden Night",
+     "body": "Tomorrow night — Friday, Dec 4 — a Legendary hides "
+             "at the best display in every town, out for one night "
+             "only. Pick your town and be out there when it "
+             "glows. ✨",
+     "href": "/quest"},
+    {"date": "2026-12-02", "emoji": "🗺️", "brand": "merryquest",
+     "title": "New towns join the map",
+     "body": "Fresh towns are lighting up on the map — new "
+             "displays, new streets, new places to hunt. Browse "
+             "the towns, and if yours isn't there yet, ask for "
+             "it: towns real people ask for get hunted first. 🎄",
+     "href": "/towns"},
     {"date": "2026-10-27", "emoji": "🍦", "brand": "haunt",
      "title": "Ice Cream joins Tour Fuel",
      "body": "Tour Fuel just got sweeter — Ice Cream is now a stop on "
@@ -17398,7 +17423,7 @@ SITE_ANNOUNCEMENTS = [
              "soft-serve bar in Sleepy Hollow, NY. Yes, THAT Sleepy "
              "Hollow. 🐴",
      "href": "/?cat=ice_cream"},
-    {"date": "2026-10-27", "emoji": "💬",
+    {"date": "2026-10-27", "emoji": "💬", "brand": "haunt",
      "title": "Haunt Chat went real-time",
      "body": "The HauntSocial chat room got its real-time upgrade — "
              "messages land the second they're sent, and you can see "
@@ -17454,19 +17479,26 @@ def _site_update_stream(pin_limit: int = 240, since=None,
     created_at instead of relying on the newest-pin_limit window —
     the /updates time buttons pass the current ET week's start so a
     flood day can't push a whole day out of the window.
-    'brand' (Dec 3, 2026): the default "" keeps the original
-    stream byte-for-byte (every existing caller). brand=
-    "merryquest" scopes the stream to Aurora Bitfrost: SITE_
-    ANNOUNCEMENTS posts tagged for another brand drop out
-    (_announcement_visible_on) and non-Christmas EVENTS drop out
-    (Christmas-only events on the brand, Dan Dec 3, 2026); other
-    pin categories keep the stream's existing behaviour."""
+    'brand' (Dec 3, 2026): brand="merryquest" scopes the stream
+    to Aurora Bitfrost: SITE_ANNOUNCEMENTS posts tagged for
+    another brand drop out (_announcement_visible_on) and
+    non-Christmas EVENTS drop out (Christmas-only events on the
+    brand, Dan Dec 3, 2026); other pin categories keep the
+    stream's existing behaviour. The default "" is the HauntMap
+    stream: its pins are unchanged, and its announcements read
+    as "haunt" so a merryquest-tagged post never leaks onto
+    HauntMap's blog or rail (symmetric with the MQ scoping)."""
     from zoneinfo import ZoneInfo
     et = ZoneInfo("America/New_York")
     items: list = []
     for a in SITE_ANNOUNCEMENTS:
-        if brand == "merryquest" \
-                and not _announcement_visible_on(a, brand):
+        # Brand-scoped announcements (Dec 3, 2026): a post tagged
+        # for one brand never runs on the other. brand="" is the
+        # HauntMap stream (every pre-existing caller), so it reads
+        # announcements as "haunt" — merryquest-tagged quest news
+        # stays off HauntMap's blog/rail exactly as haunt-tagged
+        # posts stay off Aurora's.
+        if not _announcement_visible_on(a, brand or "haunt"):
             continue
         try:
             d = datetime.strptime(a["date"], "%Y-%m-%d").date()
