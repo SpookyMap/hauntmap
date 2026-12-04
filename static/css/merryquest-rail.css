@@ -3823,12 +3823,18 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   .mqx-gw-scroll { height: 609.4px; }
   .mqx-gw-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
   .mqx-gw-lead, .mqx-gw-item { padding: 12px; gap: 12px; }
-  /* Phone players grow ~40% too (84px -> 118px); the frame
-     goes back to natural 9:16 here — stacked cards size to
-     content, so no fixed-height fill is needed. */
-  .mqx-gw-media { flex: 0 0 118px; max-width: 118px; display: block; }
+  /* Phone refinement (Dan, Dec 4, 2026): "the text can be
+     smaller but the video should be sizable" — the player
+     grows again (118px -> 160px, natural 9:16; stacked cards
+     size to content, so no fixed-height fill is needed) and
+     the card text steps DOWN to make room: headline 17.5 ->
+     15.5px, deck 13 -> 12px, meta/credit 12 -> 11px,
+     eyebrow 9.5 -> 9px. Laptop untouched. */
+  .mqx-gw-media { flex: 0 0 160px; max-width: 160px; display: block; }
   .mqx-gw-frame { height: auto; aspect-ratio: 9 / 16; }
-  .mqx-gw-headline, .mqx-gw-item-h { font-size: 17.5px; }
-  .mqx-gw-deck { font-size: 13px; -webkit-line-clamp: 5; }
-  .mqx-gw-eyebrow { font-size: 9.5px; }
+  .mqx-gw-headline, .mqx-gw-item-h { font-size: 15.5px; }
+  .mqx-gw-deck { font-size: 12px; -webkit-line-clamp: 6; }
+  .mqx-gw-meta { font-size: 11px; }
+  .mqx-gw-credit { font-size: 11px; }
+  .mqx-gw-eyebrow { font-size: 9px; }
 }
