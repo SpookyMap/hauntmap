@@ -15,6 +15,12 @@
         <p class="mqx-char-flavor">{{ char_flavor }}</p>
       </div>
     </div>
+    {% if char_film %}
+    <div class="mqx-char-film">
+      <h2 class="mqx-h2 mqx-char-film-h">The Legend Film</h2>
+      <video class="mqx-char-film-media" controls preload="none" playsinline poster="{{ char_film_poster }}" src="{{ char_film }}"></video>
+    </div>
+    {% endif %}
     {% if char_video %}
     <video class="mqx-char-media" autoplay muted loop playsinline src="{{ char_video }}"></video>
     {% elif char_image %}

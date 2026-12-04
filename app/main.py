@@ -21678,6 +21678,13 @@ async def merryquest_character(request: Request, slug: str):
                        if slug != "pip-the-star-pin" else None),
         "char_image": ("/static/img/card-checkin.jpg"
                        if slug == "pip-the-star-pin" else None),
+        # Featured click-to-play legend film (Dan, Dec 3, 2026): Santa
+        # only for now — his 47s template teaser, staged ahead of the
+        # other legends' films. Ambient loop above stays untouched.
+        "char_film": ("/static/img/story/santa-claus-legend-film.mp4"
+                      if slug == "santa-claus" else None),
+        "char_film_poster": ("/static/img/story/santa-claus-legend-film.jpg"
+                             if slug == "santa-claus" else None),
         "char_slug": slug,
         "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
         "others": others,

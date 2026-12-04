@@ -2260,6 +2260,13 @@ body.brand-merryquest .state-top10 .leader-list .tour-add-btn{
 .mqx-char-flavor { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 19.5px; line-height: 1.5; color: #c3cede; margin: 0; }
 .mqx-char-media { width: 100%; display: block; border-radius: 18px; margin-top: 34px;
   border: 1px solid rgba(120, 220, 255, 0.4); box-shadow: 0 0 26px rgba(64, 200, 255, 0.22); }
+/* Featured legend film (Dan, Dec 3, 2026): click-to-play, gold-framed so
+   it reads as the premiere piece, distinct from the ice-blue ambient loop. */
+.mqx-char-film { margin-top: 34px; text-align: center; }
+.mqx-char-film-h { margin: 0 0 16px; }
+.mqx-char-film-media { width: 100%; max-width: 380px; aspect-ratio: 9 / 16; display: block; margin: 0 auto;
+  border-radius: 18px; background: #05070f;
+  border: 1px solid rgba(255, 200, 44, 0.45); box-shadow: 0 0 26px rgba(255, 200, 44, 0.18); }
 .mqx-char-story-h { margin-top: 38px; }
 .mqx-char-story { font-size: 18.5px; line-height: 1.78; color: #dbe4f5; max-width: 730px; margin: 0; }
 .mqx-char-ctas { margin-top: 32px; }
