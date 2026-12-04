@@ -1779,4 +1779,63 @@ def init_db(db_path: Path) -> None:
         wcols = {r["name"] for r in conn.execute("PRAGMA table_info(wall_comments)").fetchall()}
         if wcols and "sticker" not in wcols:
             conn.execute("ALTER TABLE wall_comments ADD COLUMN sticker TEXT")
+        # Dan-sent Adults Only feature (Dec 4, 2026): @anna_knows_nyc's
+        # "10 Beautiful Christmas Bars in NYC" TikTok (video
+        # 7711019977796537614 — Anna's holiday bar-hopping list, the
+        # cover frame reading "10 Beautiful Christmas Bars in NYC"
+        # over a floor-to-ceiling tinsel-draped bar; 23s, 166K plays)
+        # joins the Adults Only page. That page is entries-driven
+        # (see adults_only_page in main.py): visible christmas-
+        # category entries carrying the canonical '21+' tag, ordered
+        # by votes DESC then id DESC. A citywide bar guide has no one
+        # bar's pin to attach to, so the seed creates the video's ONE
+        # entry when no entry carries it yet — dedupe is the
+        # codebase's own key, the TikTok video id in entry_videos
+        # (the mirror backfill earlier in this init has already
+        # listed any primary a post may have set, so the check
+        # covers both). Fields: category christmas + the '21+' tag
+        # is exactly the page's pool — and the tag is also what
+        # keeps this entry OUT of the December Family Fun displays
+        # pool, which excludes 21+ entries by the same predicate.
+        # The cover is the video's own frame, committed at
+        # static/img/tt_7711019977796537614.jpg and named as the
+        # entry's media so the card and the detail facade carry the
+        # real thumbnail. Location is central Manhattan with
+        # loc_source 'inferred' — a multi-stop guide prints its
+        # town line, never a street address. No hand-picked flag
+        # and no seeded votes: the page's standing order seats the
+        # guide behind the resident bars (Frosty's Christmas Bar,
+        # Oscar Wilde) on their votes. Repeat boots are no-ops:
+        # the entry is found by its video id and nothing changes.
+        _ao_url = ("https://www.tiktok.com/@anna_knows_nyc/video/"
+                   "7711019977796537614")
+        _ao_row = conn.execute(
+            "SELECT entry_id FROM entry_videos WHERE video_id = ?",
+            ("7711019977796537614",)).fetchone()
+        if _ao_row is None:
+            _ao_cur = conn.execute(
+                "INSERT INTO entries (title, town, display_name, "
+                "media_path, thumb_path, media_type, lat, lng, "
+                "category, scare_level, tags, description, "
+                "loc_source, created_at) VALUES "
+                "(?, ?, ?, ?, NULL, 'photo', ?, ?, 'christmas', "
+                "NULL, '21+', ?, 'inferred', ?)",
+                ("10 Beautiful Christmas Bars in NYC",
+                 "New York, NY",
+                 "@anna_knows_nyc",
+                 "tt_7711019977796537614.jpg",
+                 40.7549, -73.9840,
+                 "Anna (@anna_knows_nyc) saves you the legwork: "
+                 "her holiday bar-hopping list of the ten most "
+                 "beautiful Christmas bars in New York City — the "
+                 "pop-ups and tinsel-draped rooms where the "
+                 "decorations run floor to ceiling and the cocoa "
+                 "is spiked. Strictly grown-ups' territory: 21+ "
+                 "to pour. Video by @anna_knows_nyc (Anna — what "
+                 "to see, eat and drink in NYC).",
+                 datetime.now(timezone.utc).isoformat()),
+            )
+            add_entry_video(
+                conn, _ao_cur.lastrowid, _ao_url,
+                "/static/img/tt_7711019977796537614.jpg")
         conn.commit()
