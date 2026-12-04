@@ -3710,12 +3710,28 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   width: 125vw; zoom: 0.8;
   margin-top: 26px; text-align: left;
   padding: 11px 20px 12px; border-radius: 0;
-  background: rgba(9, 15, 28, 0.72);
+  background: #060b19;
   border-top: 1px solid rgba(186, 230, 255, 0.22);
   border-bottom: 1px solid rgba(186, 230, 255, 0.22);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 18px 48px rgba(2, 6, 16, 0.35);
 }
+/* Festive city backdrop (Dan, Dec 4, 2026): the ANTLERS UP
+   poster's neon winter city — cityscape only, no Santa, no
+   text — generated as glowwire-city-bg.webp (aurora sky, snow,
+   gold window/string light). It sits on a ::before layer UNDER
+   the masthead and cards, veiled by a deep-polar-midnight
+   gradient (0.78 -> 0.90) so the white headlines, decks and
+   the gold masthead stay perfectly legible; the story cards
+   keep their own surfaces above it. Cover-cropped, so the
+   wide laptop strip and the tall phone strip each take the
+   part of the city that fits. */
+.mqx-glowwire::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 11, 25, 0.78) 0%, rgba(6, 11, 25, 0.84) 55%, rgba(6, 11, 25, 0.90) 100%),
+    url("/static/img/glowwire-city-bg.webp?v=1") center 38% / cover no-repeat;
+}
+.mqx-gw-masthead, .mqx-gw-scroll { position: relative; z-index: 1; }
 .mqx-gw-masthead { text-align: center; margin: 0 0 7px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 200, 44, 0.28); }
 .mqx-gw-kicker { color: #e6c87a; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; margin: 0 0 5px; }
 .mqx-gw-dot {
