@@ -129,9 +129,12 @@
      pop-culture news wire — front and center, the first section
      under the hero. The lead dispatch is the item Dan sends in;
      further dispatches append as .mqx-gw-item rows under MORE
-     FROM THE WIRE. Embeds are TikTok's official blockquote embed
-     (same pattern as /christmas-markets); one embed.js include
-     at the foot of the section serves every item. Headlines and
+     FROM THE WIRE. Embeds are direct TikTok player iframes
+     (embed/v2) — NO blockquote + embed.js: the SDK chain left
+     the raw blockquote fallback text stranded on phones (Dan's
+     report, Dec 4; same failure class as the Dec 2 hmLoadTikTok
+     note). The iframe has no JS dependency and cannot strand
+     raw text. Headlines and
      decks state only what the linked video itself shows/says,
      with the creator credited on each dispatch. #}
   <section class="mqx-glowwire" aria-label="The Glow Wire — holiday pop culture news">
@@ -142,9 +145,7 @@
     </header>
     <article class="mqx-gw-lead">
       <div class="mqx-gw-media">
-        <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@enews/video/7706952135488883982" data-video-id="7706952135488883982" style="max-width: 605px;min-width: 325px;">
-          <section><a target="_blank" title="@enews" href="https://www.tiktok.com/@enews?refer=embed">@enews</a> Bah! Humbug! Johnny Depp surprises fans as Ebenezer Scrooge at Bryant Park. (&#x1F3A5;: Catherine Dosier via Storyful) <a title="holiday" target="_blank" href="https://www.tiktok.com/tag/holiday?refer=embed">#holiday</a></section>
-        </blockquote>
+        <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7706952135488883982" title="TikTok video by E! News (@enews): Johnny Depp surprises fans as Ebenezer Scrooge at Bryant Park" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
       </div>
       <div class="mqx-gw-story">
         <p class="mqx-gw-eyebrow">LEAD DISPATCH &middot; BRYANT PARK, NYC</p>
@@ -159,9 +160,7 @@
       <h3 class="mqx-gw-more-h">MORE FROM THE WIRE</h3>
       <article class="mqx-gw-item">
         <div class="mqx-gw-media mqx-gw-media--sm">
-          <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@roroaming/video/7715224880152710430" data-video-id="7715224880152710430" style="max-width: 605px;min-width: 325px;">
-            <section><a target="_blank" title="@roroaming" href="https://www.tiktok.com/@roroaming?refer=embed">@roroaming</a> Long Island Holiday House Hunt: Part 3 &#x1F384;&#x2744;&#xFE0F; This one comes with snowfall and Christmas lights synced to music! &#x1F4CD; 2557 Acorn Place, North Bellmore, NY <a title="christmaslights" target="_blank" href="https://www.tiktok.com/tag/christmaslights?refer=embed">#christmaslights</a></section>
-          </blockquote>
+          <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7715224880152710430" title="TikTok video by Ro Roaming (@roroaming): Long Island Holiday House Hunt, North Bellmore snowfall house" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
         </div>
         <div class="mqx-gw-story">
           <p class="mqx-gw-eyebrow">NORTH BELLMORE &middot; LONG ISLAND, NY</p>
@@ -171,7 +170,6 @@
         </div>
       </article>
     </div>
-    <script async src="https://www.tiktok.com/embed.js"></script>
   </section>
 
   {# Quest strip (Dan, Dec 3, 2026 — hero elevation staging): the

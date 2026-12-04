@@ -3571,8 +3571,9 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
 /* ============ THE GLOW WIRE (Dan, Dec 4, 2026) ============
    Homepage holiday pop-culture news wire — first section under
    the hero, in the quest strip's dark-glass language: Cinzel
-   masthead, gold/ice accents. The lead dispatch pairs TikTok's
-   official embed with a headline column; further dispatches
+   masthead, gold/ice accents. The lead dispatch pairs a direct
+   TikTok player iframe (embed/v2, no embed.js) with a headline
+   column; further dispatches
    stack as .mqx-gw-item rows under MORE FROM THE WIRE. */
 .mqx-glowwire {
   margin: 26px auto 0; max-width: 1060px; text-align: left;
@@ -3596,7 +3597,10 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
 .mqx-gw-tag { color: #c9d8e8; font-size: 14.5px; margin: 0; }
 .mqx-gw-lead { display: flex; gap: 28px; align-items: flex-start; }
 .mqx-gw-media { flex: 0 0 340px; max-width: 340px; }
-.mqx-gw-media .tiktok-embed { margin: 0 auto; }
+.mqx-gw-frame {
+  display: block; width: 100%; aspect-ratio: 9 / 16;
+  border: 0; border-radius: 14px; background: #000;
+}
 .mqx-gw-story { flex: 1 1 auto; min-width: 0; padding-top: 6px; }
 .mqx-gw-eyebrow { color: #7dd3fc; font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em; margin: 0 0 10px; }
 .mqx-gw-headline {
