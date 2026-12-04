@@ -142,6 +142,172 @@
      decks state only what the linked video itself shows/says,
      with the creator credited on each dispatch. #}
   <section class="mqx-glowwire" aria-label="The Glow Wire — holiday pop culture news">
+    {# Cyberpunk neon light strands (Dan, Dec 4, 2026): an
+       Aurora Bitfrost strand — elongated neon nodes in cyan /
+       violet / gold / mint with crimson accents on a thin dark
+       tech cable — strung AROUND the Wire's frame (top swags,
+       side drapes, bottom swags) and THROUGH it (one slim
+       strand under the masthead, above the card row). Pure
+       inline SVG, decorative only: the layer is absolutely
+       positioned, pointer-events none, z-index 0 — under the
+       masthead and cards (z-index 1), over the city backdrop.
+       Two variants (desktop / phone viewBoxes) swap at the
+       760px breakpoint so nodes never distort. #}
+    <div class="mqx-gw-lights" aria-hidden="true">
+    <svg class="lg-d" viewBox="0 0 1800 662.0" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+    <defs>
+    <g id="gwn">
+    <line x1="0" y1="0" x2="0" y2="4.4" stroke="#2a3c5f" stroke-width="1.3"/>
+    <ellipse cx="0" cy="14" rx="13" ry="19" fill="currentColor" opacity="0.16"/>
+    <ellipse cx="0" cy="14" rx="8" ry="12" fill="currentColor" opacity="0.30"/>
+    <path d="M0 4.6 C2.9 7.6 5 10 5 13.9 A5 5.6 0 1 1 -5 13.9 C-5 10 -2.9 7.6 0 4.6 Z" fill="currentColor"/>
+    <ellipse cx="0" cy="14.6" rx="2.1" ry="3.5" fill="#ffffff" opacity="0.92"/>
+    <rect x="-1.8" y="1.6" width="3.6" height="3.8" rx="1.1" fill="#0c1424" stroke="#31456a" stroke-width="0.6"/>
+    </g>
+    </defs>
+    <path class="gw-wire-glow" d="M0,8 Q225,68 450,8 L450,8 Q675,68 900,8 L900,8 Q1125,68 1350,8 L1350,8 Q1575,68 1800,8"/>
+    <path class="gw-wire" d="M0,8 Q225,68 450,8 L450,8 Q675,68 900,8 L900,8 Q1125,68 1350,8 L1350,8 Q1575,68 1800,8"/>
+    <path class="gw-wire-glow" d="M6,4 C30,132 30,298 14,450 C6,543 8,616 14,652"/>
+    <path class="gw-wire" d="M6,4 C30,132 30,298 14,450 C6,543 8,616 14,652"/>
+    <path class="gw-wire-glow" d="M1794,4 C1770,132 1770,298 1786,450 C1794,543 1792,616 1786,652"/>
+    <path class="gw-wire" d="M1794,4 C1770,132 1770,298 1786,450 C1794,543 1792,616 1786,652"/>
+    <path class="gw-wire-glow" d="M0,622 Q225,670 450,622 L450,622 Q675,670 900,622 L900,622 Q1125,670 1350,622 L1350,622 Q1575,670 1800,622"/>
+    <path class="gw-wire" d="M0,622 Q225,670 450,622 L450,622 Q675,670 900,622 L900,622 Q1125,670 1350,622 L1350,622 Q1575,670 1800,622"/>
+    <path class="gw-wire-glow" d="M0,126 Q150,148 300,126 L300,126 Q450,148 600,126 L600,126 Q750,148 900,126 L900,126 Q1050,148 1200,126 L1200,126 Q1350,148 1500,126 L1500,126 Q1650,148 1800,126"/>
+    <path class="gw-wire" d="M0,126 Q150,148 300,126 L300,126 Q450,148 600,126 L600,126 Q750,148 900,126 L900,126 Q1050,148 1200,126 L1200,126 Q1350,148 1500,126 L1500,126 Q1650,148 1800,126"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(58.5,21.6) rotate(5.0) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(130.5,32.7) rotate(2.9) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(225.0,38.0) rotate(0.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#10B981" transform="translate(319.5,32.7) rotate(-2.9) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(391.5,21.6) rotate(-5.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(508.5,21.6) rotate(5.0) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#EF4444" transform="translate(580.5,32.7) rotate(2.9) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(675.0,38.0) rotate(0.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#10B981" transform="translate(769.5,32.7) rotate(-2.9) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(841.5,21.6) rotate(-5.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(958.5,21.6) rotate(5.0) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(1030.5,32.7) rotate(2.9) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(1125.0,38.0) rotate(0.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#10B981" transform="translate(1219.5,32.7) rotate(-2.9) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(1291.5,21.6) rotate(-5.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(1408.5,21.6) rotate(5.0) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#EF4444" transform="translate(1480.5,32.7) rotate(2.9) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(1575.0,38.0) rotate(0.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#10B981" transform="translate(1669.5,32.7) rotate(-2.9) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(1741.5,21.6) rotate(-5.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#10B981" transform="translate(18.4,93.6) rotate(-2.8) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(25.1,227.3) rotate(-0.2) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(20.4,376.3) rotate(2.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#EF4444" transform="translate(9.8,515.7) rotate(1.2) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(8.9,582.3) rotate(-0.5) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#10B981" transform="translate(11.6,633.3) rotate(-2.8) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(1781.6,93.6) rotate(2.8) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#10B981" transform="translate(1774.9,227.3) rotate(0.2) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(1779.6,376.3) rotate(-2.0) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(1790.2,515.7) rotate(-1.2) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#EF4444" transform="translate(1791.1,582.3) rotate(0.5) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(1788.4,633.3) rotate(2.8) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(58.5,632.9) rotate(4.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(130.5,641.8) rotate(2.3) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#10B981" transform="translate(225.0,646.0) rotate(0.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(319.5,641.8) rotate(-2.3) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(391.5,632.9) rotate(-4.0) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#EF4444" transform="translate(508.5,632.9) rotate(4.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(580.5,641.8) rotate(2.3) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#10B981" transform="translate(675.0,646.0) rotate(0.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(769.5,641.8) rotate(-2.3) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(841.5,632.9) rotate(-4.0) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(958.5,632.9) rotate(4.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(1030.5,641.8) rotate(2.3) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#10B981" transform="translate(1125.0,646.0) rotate(0.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(1219.5,641.8) rotate(-2.3) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(1291.5,632.9) rotate(-4.0) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#EF4444" transform="translate(1408.5,632.9) rotate(4.0) scale(1.05)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(1480.5,641.8) rotate(2.3) scale(0.97)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#10B981" transform="translate(1575.0,646.0) rotate(0.0) scale(1.02)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(1669.5,641.8) rotate(-2.3) scale(1.00)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(1741.5,632.9) rotate(-4.0) scale(0.94)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(60.0,133.0) rotate(2.3) scale(0.65)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(150.0,137.0) rotate(0.0) scale(0.60)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#EF4444" transform="translate(240.0,133.0) rotate(-2.3) scale(0.63)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(360.0,133.0) rotate(2.3) scale(0.62)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#10B981" transform="translate(450.0,137.0) rotate(0.0) scale(0.58)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(540.0,133.0) rotate(-2.3) scale(0.65)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(660.0,133.0) rotate(2.3) scale(0.60)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(750.0,137.0) rotate(0.0) scale(0.63)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(840.0,133.0) rotate(-2.3) scale(0.62)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#10B981" transform="translate(960.0,133.0) rotate(2.3) scale(0.58)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(1050.0,137.0) rotate(0.0) scale(0.65)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(1140.0,133.0) rotate(-2.3) scale(0.60)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#EF4444" transform="translate(1260.0,133.0) rotate(2.3) scale(0.63)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(1350.0,137.0) rotate(0.0) scale(0.62)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#10B981" transform="translate(1440.0,133.0) rotate(-2.3) scale(0.58)"/>
+    <use href="#gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(1560.0,133.0) rotate(2.3) scale(0.65)"/>
+    <use href="#gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(1650.0,137.0) rotate(0.0) scale(0.60)"/>
+    <use href="#gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(1740.0,133.0) rotate(-2.3) scale(0.63)"/>
+    </svg>
+    <svg class="lg-p" viewBox="0 0 390 786.0" preserveAspectRatio="none" focusable="false" aria-hidden="true">
+    <defs>
+    <g id="p-gwn">
+    <line x1="0" y1="0" x2="0" y2="4.4" stroke="#2a3c5f" stroke-width="1.3"/>
+    <ellipse cx="0" cy="14" rx="13" ry="19" fill="currentColor" opacity="0.16"/>
+    <ellipse cx="0" cy="14" rx="8" ry="12" fill="currentColor" opacity="0.30"/>
+    <path d="M0 4.6 C2.9 7.6 5 10 5 13.9 A5 5.6 0 1 1 -5 13.9 C-5 10 -2.9 7.6 0 4.6 Z" fill="currentColor"/>
+    <ellipse cx="0" cy="14.6" rx="2.1" ry="3.5" fill="#ffffff" opacity="0.92"/>
+    <rect x="-1.8" y="1.6" width="3.6" height="3.8" rx="1.1" fill="#0c1424" stroke="#31456a" stroke-width="0.6"/>
+    </g>
+    </defs>
+    <path class="gw-wire-glow" d="M0,5 Q65,31 130,5 L130,5 Q195,31 260,5 L260,5 Q325,31 390,5"/>
+    <path class="gw-wire" d="M0,5 Q65,31 130,5 L130,5 Q195,31 260,5 L260,5 Q325,31 390,5"/>
+    <path class="gw-wire-glow" d="M6,4 C30,157 30,354 14,534 C6,645 8,731 14,774"/>
+    <path class="gw-wire" d="M6,4 C30,157 30,354 14,534 C6,645 8,731 14,774"/>
+    <path class="gw-wire-glow" d="M384,4 C360,157 360,354 376,534 C384,645 382,731 376,774"/>
+    <path class="gw-wire" d="M384,4 C360,157 360,354 376,534 C384,645 382,731 376,774"/>
+    <path class="gw-wire-glow" d="M0,750 Q65,774 130,750 L130,750 Q195,774 260,750 L260,750 Q325,774 390,750"/>
+    <path class="gw-wire" d="M0,750 Q65,774 130,750 L130,750 Q195,774 260,750 L260,750 Q325,774 390,750"/>
+    <path class="gw-wire-glow" d="M0,158 Q65,176 130,158 L130,158 Q195,176 260,158 L260,158 Q325,176 390,158"/>
+    <path class="gw-wire" d="M0,158 Q65,176 130,158 L130,158 Q195,176 260,158 L260,158 Q325,176 390,158"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(23.4,12.7) rotate(6.5) scale(0.68)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(65.0,18.0) rotate(0.0) scale(0.64)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(106.6,12.7) rotate(-6.5) scale(0.71)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#10B981" transform="translate(153.4,12.7) rotate(6.5) scale(0.66)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(195.0,18.0) rotate(0.0) scale(0.69)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(236.6,12.7) rotate(-6.5) scale(0.68)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#EF4444" transform="translate(283.4,12.7) rotate(6.5) scale(0.64)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(325.0,18.0) rotate(0.0) scale(0.71)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#10B981" transform="translate(366.6,12.7) rotate(-6.5) scale(0.66)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(18.4,110.8) rotate(-2.3) scale(0.69)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#10B981" transform="translate(25.1,269.8) rotate(-0.2) scale(0.68)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(20.4,446.7) rotate(1.7) scale(0.64)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(9.8,612.3) rotate(1.0) scale(0.71)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#EF4444" transform="translate(8.9,691.4) rotate(-0.4) scale(0.66)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(11.6,751.9) rotate(-2.4) scale(0.69)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(371.6,110.8) rotate(2.3) scale(0.68)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(364.9,269.8) rotate(0.2) scale(0.64)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#10B981" transform="translate(369.6,446.7) rotate(-1.7) scale(0.71)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(380.2,612.3) rotate(-1.0) scale(0.66)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(381.1,691.4) rotate(0.4) scale(0.69)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#EF4444" transform="translate(378.4,751.9) rotate(2.4) scale(0.68)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#38BDF8" transform="translate(23.4,757.1) rotate(6.0) scale(0.64)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(65.0,762.0) rotate(0.0) scale(0.71)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(106.6,757.1) rotate(-6.0) scale(0.66)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#10B981" transform="translate(153.4,757.1) rotate(6.0) scale(0.69)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#38BDF8" transform="translate(195.0,762.0) rotate(0.0) scale(0.68)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#FBBF24" transform="translate(236.6,757.1) rotate(-6.0) scale(0.64)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#EF4444" transform="translate(283.4,757.1) rotate(6.0) scale(0.71)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#A855F7" transform="translate(325.0,762.0) rotate(0.0) scale(0.66)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#10B981" transform="translate(366.6,757.1) rotate(-6.0) scale(0.69)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#A855F7" transform="translate(26.0,163.8) rotate(4.2) scale(0.42)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#10B981" transform="translate(65.0,167.0) rotate(0.0) scale(0.40)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(104.0,163.8) rotate(-4.2) scale(0.44)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#FBBF24" transform="translate(156.0,163.8) rotate(4.2) scale(0.41)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#EF4444" transform="translate(195.0,167.0) rotate(0.0) scale(0.43)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#A855F7" transform="translate(234.0,163.8) rotate(-4.2) scale(0.42)"/>
+    <use href="#p-gwn" class="gw-node tw0" style="color:#10B981" transform="translate(286.0,163.8) rotate(4.2) scale(0.40)"/>
+    <use href="#p-gwn" class="gw-node tw1" style="color:#FBBF24" transform="translate(325.0,167.0) rotate(0.0) scale(0.44)"/>
+    <use href="#p-gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(364.0,163.8) rotate(-4.2) scale(0.41)"/>
+    </svg>
+    </div>
     <header class="mqx-gw-masthead">
       <p class="mqx-gw-kicker"><span class="mqx-gw-dot" aria-hidden="true"></span>ON THE WIRE &middot; HOLIDAY POP CULTURE, AS IT HAPPENS</p>
       <h2 class="mqx-gw-title">THE GLOW WIRE</h2>
