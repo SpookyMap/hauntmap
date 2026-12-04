@@ -17,13 +17,16 @@
     </div>
     {% if char_film %}
     <div class="mqx-char-film">
-      <h2 class="mqx-h2 mqx-char-film-h">The Legend Film</h2>
+      <h2 class="mqx-h2 mqx-char-film-h">The Patriarch of The North</h2>
       <video class="mqx-char-film-media" controls preload="none" playsinline poster="{{ char_film_poster }}" src="{{ char_film }}"></video>
     </div>
     {% endif %}
-    {% if char_video %}
+    {% if char_video and char_slug != "santa-claus" %}
+    {# Ambient loop (Dan, Dec 3, 2026): removed on Santa's page only —
+       his Legend Film above is the page's one video now. Every other
+       character keeps their loop. #}
     <video class="mqx-char-media" autoplay muted loop playsinline src="{{ char_video }}"></video>
-    {% elif char_image %}
+    {% elif char_image and char_slug != "santa-claus" %}
     <img class="mqx-char-media" src="{{ char_image }}" alt="{{ char_name }} in action">
     {% endif %}
     <h2 class="mqx-h2 mqx-char-story-h">The story</h2>
