@@ -1923,7 +1923,16 @@ main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spa
    Variant B — the .mqx-top10--cormorant modifier on the section
    swaps ONLY the headline to Cormorant Garamond 600 (loaded in
    base.html alongside Cinzel), everything else stays Cinzel.
-   Card titles and body text keep var(--mq-sans) in both. */
+   Card titles and body text keep var(--mq-sans) in both.
+   Dec 4, 2026 (latest, Dan): the picker seat changes once more —
+   the button row is CENTERED directly ABOVE the headline
+   (eyebrow, button, headline, deck — all centered), superseding
+   the right-side seat above; the menu panel centers on the
+   button via left:50% + translateX(-50%), with transform:none
+   restored in the phone rule so its full-width panel is
+   unaffected. Anchoring mechanics unchanged: wrap stays
+   position:relative, menu still opens at top:calc(100% + 8px).
+   Dan picked Variant B (Cormorant headline). */
 .mqx-top10{position:relative;left:50%;transform:translateX(-50%);
   width:min(1100px,calc(100vw - 2rem));zoom:0.8;margin-top:32px;
   padding:26px 30px;border-radius:22px;
@@ -1940,7 +1949,7 @@ body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)
 .mqx-top10 .mqx-eyebrow{font-family:'Cinzel',Georgia,serif;font-weight:900;
   text-align:center}
 .mqx-top10-sub{color:var(--muted);margin:6px 0 14px;text-align:center}
-.mqx-top10-menu-wrap{position:relative;display:flex;justify-content:flex-end;
+.mqx-top10-menu-wrap{position:relative;display:flex;justify-content:center;
   margin:0 0 10px}
 .mqx-top10-menu-btn{background:rgba(255,200,44,.08);border:1px solid rgba(255,200,44,.55);
   color:#ffd968;font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.05em;
@@ -1948,7 +1957,7 @@ body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)
   border-radius:999px;cursor:pointer}
 .mqx-top10-menu-btn:hover,.mqx-top10-menu-btn[aria-expanded="true"]{background:rgba(255,200,44,.16)}
 .mqx-top10-menu-caret{color:#ffc82c;font-size:.75rem}
-.mqx-top10-menu{position:absolute;left:auto;right:0;top:calc(100% + 8px);z-index:40;width:280px;
+.mqx-top10-menu{position:absolute;left:50%;right:auto;transform:translateX(-50%);top:calc(100% + 8px);z-index:40;width:280px;
   max-height:340px;overflow-y:auto;overscroll-behavior:contain;
   background:#101812;border:1px solid rgba(230,177,109,.5);border-radius:14px;
   padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);
@@ -2049,7 +2058,7 @@ body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
      the section (.mqx-top10, position:relative) and the open menu
      lands below the whole board, off-screen — the Dec 4, 2026
      "dropdown does nothing on phone" bug. */
-  .mqx-top10-menu{left:.6rem;right:.6rem;width:auto;max-height:46vh}
+  .mqx-top10-menu{left:.6rem;right:.6rem;width:auto;max-height:46vh;transform:none}
 }
 @media (max-width:520px){
   .mqx-t10-thumb{width:52px;height:40px}

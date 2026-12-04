@@ -29,10 +29,17 @@
    and the menu still opens under the button. Font variants are
    staged in merryquest-rail.css: default = Cinzel throughout the
    display text; the .mqx-top10--cormorant section modifier swaps
-   the headline to Cormorant Garamond 600 (Dan picks). #}
+   the headline to Cormorant Garamond 600 (Dan picks).
+   Dec 4 (latest, Dan): the picker seat changes once more — the
+   button row is CENTERED, directly ABOVE the headline: eyebrow,
+   then the button, then the headline, then the deck, all
+   centered; the menu centers on the button (the phone panel
+   keeps its full-width rule). Dan picked Variant B, so the
+   section carries .mqx-top10--cormorant. #}
 <section class="mqx-top10 mqx-top10--cormorant{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
   {% if home_top10 %}
   <div class="mqx-top10-head">
+  <p class="mqx-eyebrow">&#x2726; Top 10 by State</p>
   {% if top10_menu %}
   <div class="mqx-top10-menu-wrap">
     <button type="button" class="mqx-top10-menu-btn" aria-haspopup="true" aria-expanded="false">Top 10 by State <span class="mqx-top10-menu-caret" aria-hidden="true">&#x25BE;</span></button>
@@ -47,7 +54,6 @@
     </div>
   </div>
   {% endif %}
-  <p class="mqx-eyebrow">&#x2726; Top 10 by State</p>
     <h2 class="mqx-h2 mqx-top10-title">&#x1F3C6; Top <span data-mq-top10-n>{{ home_top10.entries|length }}</span> in <span data-mq-top10-state>{{ home_top10.name }}</span></h2>
   <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat]|lower }} displays in your state">The most-viewed {{ cat_labels[cat]|lower }} displays in your state</p>
   </div>
