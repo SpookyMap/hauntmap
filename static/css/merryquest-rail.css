@@ -2739,10 +2739,17 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   flex-direction: column; align-items: stretch;
   width: auto; justify-self: stretch; min-height: 0;
 }
-/* Header band: one row across the whole top of the block. */
+/* Header band: one row across the whole top of the block.
+   Centered (Dan, Dec 4, 2026): Pip's badge + "New on the Map"
+   sit centered as a group on their line, and the tagline drops
+   to its own full-width line centered directly under the title
+   (the tagline rule below carries flex-basis 100%). At 761px+
+   the title/tagline spans stay hidden (the North Pole bar
+   carries both lines there), so the lone badge centers in the
+   row — the bar itself is untouched. */
 .mqx-piprow .mqx-newmap .wn-rail-head {
-  flex: 0 0 auto; flex-direction: row; align-items: center;
-  justify-content: flex-start; text-align: left;
+  flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+  justify-content: center; text-align: center;
   gap: 0.65rem; padding: 0.5rem 0.85rem;
   border-bottom: 1px solid var(--mq-line); border-right: 0;
   background: linear-gradient(90deg, rgba(255, 200, 44, 0.10), rgba(255, 255, 255, 0.02));
@@ -2755,7 +2762,7 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   font-size: 1.25rem; line-height: 1.1; white-space: nowrap;
 }
 .mqx-piprow .mqx-newmap .wn-rail-tagline {
-  margin-left: auto; text-align: right;
+  flex: 0 0 100%; margin-left: 0; text-align: center;
   font-size: 0.72rem; white-space: nowrap;
 }
 /* North Pole bar (Dan, Dec 3, 2026): the block's header becomes a
@@ -2903,14 +2910,16 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
   /* Phone band wraps to two lines: badge + title on the first,
      the tagline on its own line under them — at 390px the
      one-line row is ~50px too wide and the rail's
-     overflow:hidden clipped the tagline's tail. */
+     overflow:hidden clipped the tagline's tail. Both lines
+     centered (Dan, Dec 4, 2026) via the head rule above and
+     the tagline's text-align here. */
   .mqx-piprow .mqx-newmap .wn-rail-head {
     flex-wrap: wrap; gap: 0.15rem 0.5rem; padding: 0.5rem 0.65rem;
   }
   .mqx-piprow .mqx-newmap .wn-rail-badge { width: 34px; height: 34px; }
   .mqx-piprow .mqx-newmap .wn-rail-title { font-size: 1.08rem; }
   .mqx-piprow .mqx-newmap .wn-rail-tagline {
-    flex: 1 1 100%; margin-left: 0; text-align: right; font-size: 0.6rem;
+    flex: 1 1 100%; margin-left: 0; text-align: center; font-size: 0.6rem;
   }
 }
 
