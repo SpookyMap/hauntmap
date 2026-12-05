@@ -3817,9 +3817,14 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
 .mqx-gw-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
   gap: 16px; align-items: stretch;
-  /* One row fills the taller region; further rows size to
-     content and scroll (see .mqx-gw-scroll note above). */
-  height: 100%; grid-template-rows: minmax(0, 1fr);
+  /* Rows size to their content and the region scrolls (see
+     .mqx-gw-scroll note above). FOURTH DISPATCH (Dan, Dec 4,
+     2026): the old height:100% + minmax(0,1fr) first row got
+     only the space LEFT OVER after the wrapped second row
+     sized itself — with a 4th card on the wire the lead row
+     collapsed to ~119px and its copy spilled. Content-sized
+     rows (the phone treatment) keep every card full height;
+     the next row peeks as the scroll disclosure. */
 }
 /* Compact story cards: player left, story right. The lead and
    the wire items share the one card form now — the lead keeps
