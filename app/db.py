@@ -1913,3 +1913,75 @@ def init_db(db_path: Path) -> None:
             "UPDATE entries SET is_handpicked = 1 WHERE id = ?",
             (_rw_id,))
         conn.commit()
+        # Dan-sent Restaurhaunts listing (Dec 4, 2026): Julia's
+        # (@littlelocalmagic — Little Local Magic) TikTok (video
+        # 7715289574284610829 — her 10s walk-through of the
+        # Grinch-themed holiday pop-up, the Grinch himself greeting
+        # guests in the cover frame; posted Dec 3) becomes Cucina
+        # Calandra's listing in the restaurants lane — the pool the
+        # combined /restaurhaunts page reads (category restaurants;
+        # see RESTAURHAUNT_CATS in main.py). Same create-if-absent
+        # shape as the listings above: dedupe is the codebase's own
+        # key, the TikTok video id in entry_videos. The pin is a
+        # real venue pin: the address is VERIFIED — Cucina
+        # Calandra, inside the Best Western Plus Fairfield
+        # Executive Inn, 216 US Highway 46, Fairfield, NJ 07004
+        # (venue listings agree; forward geocode resolves the
+        # venue at street level and a reverse geocode of the
+        # coords returns the same full address in Fairfield,
+        # Dec 4, 2026) — so the coords are the venue's own and
+        # loc_source stays 'verified'. NOTE: the video's TikTok
+        # location tag reads "Cucina Calandra · Montville" — that
+        # tag is wrong; the verified town is Fairfield and the
+        # entry is seeded under Fairfield. Fields follow the
+        # Renault listing: media_type photo with the cover named
+        # as the entry's media, scare_level family (a family
+        # restaurant and character dining — no scare), and the
+        # description carries the pop-up facts (Grinch-themed
+        # restaurant AND bar, holiday decorations and themed
+        # cocktails, photo ops, character dining on select dates,
+        # running through January 14). The cover is the video's
+        # own frame, committed at
+        # static/img/tt_7715289574284610829.jpg. No hand-picked
+        # flag and no seeded votes: the lane's standing order
+        # (decked-for-Christmas score on the MerryQuest brand,
+        # then hand-picked, then newest) seats a fresh entry with
+        # footage and a decor-heavy description on its own merits.
+        # Repeat boots are no-ops: the entry is found by its
+        # video id and nothing changes.
+        _cc_url = ("https://www.tiktok.com/@littlelocalmagic/video/"
+                   "7715289574284610829")
+        _cc_row = conn.execute(
+            "SELECT entry_id FROM entry_videos WHERE video_id = ?",
+            ("7715289574284610829",)).fetchone()
+        if _cc_row is None:
+            _cc_cur = conn.execute(
+                "INSERT INTO entries (title, town, display_name, "
+                "media_path, thumb_path, media_type, lat, lng, "
+                "category, scare_level, description, "
+                "loc_source, created_at) VALUES "
+                "(?, ?, ?, ?, NULL, 'photo', ?, ?, 'restaurants', "
+                "'family', ?, 'verified', ?)",
+                ("Cucina Calandra",
+                 "Fairfield, NJ",
+                 "@littlelocalmagic",
+                 "tt_7715289574284610829.jpg",
+                 40.87442, -74.3011,
+                 "Cucina Calandra (216 US-46, inside the Best "
+                 "Western Plus Fairfield Executive Inn) has "
+                 "turned into a full Grinch-themed Christmas "
+                 "pop-up restaurant and bar for the holidays — "
+                 "Whoville decorations everywhere, themed "
+                 "cocktails, photo ops with the Grinch and "
+                 "character dining on select dates. The holiday "
+                 "pop-up runs through January 14. Julia "
+                 "(@littlelocalmagic) found it: \"There's an "
+                 "entire Grinch-themed restaurant in NJ.\" Video "
+                 "by @littlelocalmagic (Julia | Little Local "
+                 "Magic — NJ food, travel & local finds).",
+                 datetime.now(timezone.utc).isoformat()),
+            )
+            add_entry_video(
+                conn, _cc_cur.lastrowid, _cc_url,
+                "/static/img/tt_7715289574284610829.jpg")
+        conn.commit()
