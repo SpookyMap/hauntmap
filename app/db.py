@@ -1838,4 +1838,78 @@ def init_db(db_path: Path) -> None:
             add_entry_video(
                 conn, _ao_cur.lastrowid, _ao_url,
                 "/static/img/tt_7711019977796537614.jpg")
+        # Dan-sent Family Fun listing (Dec 4, 2026): Suze Bauer's
+        # (@suzebauer) "Vinter Wonderland" TikTok (video
+        # 7711495419347471647 — her walk through Renault Winery
+        # Resort's seasonal village, the giant wine-barrel Christmas
+        # tree lit behind her in the cover frame; 18s, 27K plays)
+        # becomes the venue's own listing AND joins the December
+        # Family Fun rail. Unlike the citywide guides above, this
+        # video has ONE place, so the seed follows the same
+        # create-if-absent shape (dedupe is the codebase's own key,
+        # the TikTok video id in entry_videos — the mirror backfill
+        # earlier in this init has already listed any primary a post
+        # may have set, so the check covers both) but the pin is a
+        # real venue pin: the address is VERIFIED — Renault Winery
+        # Resort, 72 N Bremen Ave, Egg Harbor City, NJ 08215
+        # (forward venue lookup and reverse geocode agree at street
+        # level, Dec 4, 2026) — so the coords are the venue's own
+        # and loc_source stays 'verified', the address-rule default.
+        # Fields follow the Dec 3 Macy's feature (9859): category
+        # events + the stored "Family Event" type + scare_level
+        # family is the rail pool (see _family_fun_home in main.py),
+        # and the description carries the classifier's "holiday
+        # village" core marker since the event's own name ("Vinter
+        # Wonderland") carries no title marker. The cover is the
+        # video's own frame, committed at
+        # static/img/tt_7711495419347471647.jpg and named as the
+        # entry's media so the card and the detail facade carry the
+        # real thumbnail. The hand-picked flag is asserted AFTER the
+        # enforcement block above on purpose: that block owns the
+        # standing set, and this block re-seats Dan's Family Fun
+        # listing on every boot behind it — the rail's sort keeps
+        # the Macy's feature (9859) at the head on views and this
+        # entry follows it. Repeat boots are no-ops: the entry is
+        # found by its video id and only the flag is re-asserted.
+        _rw_url = ("https://www.tiktok.com/@suzebauer/video/"
+                   "7711495419347471647")
+        _rw_row = conn.execute(
+            "SELECT entry_id FROM entry_videos WHERE video_id = ?",
+            ("7711495419347471647",)).fetchone()
+        if _rw_row is None:
+            _rw_cur = conn.execute(
+                "INSERT INTO entries (title, town, display_name, "
+                "media_path, thumb_path, media_type, lat, lng, "
+                "category, scare_level, ev_type, ev_venue, "
+                "description, loc_source, created_at) VALUES "
+                "(?, ?, ?, ?, NULL, 'photo', ?, ?, 'events', "
+                "'family', 'Family Event', 'Outdoor', ?, "
+                "'verified', ?)",
+                ("Vinter Wonderland at Renault Winery",
+                 "Egg Harbor City, NJ",
+                 "@suzebauer",
+                 "tt_7711495419347471647.jpg",
+                 39.54628, -74.6041,
+                 "Renault Winery Resort (72 N Bremen Ave, Egg "
+                 "Harbor City) turns its grounds into Vinter "
+                 "Wonderland for the season — a Hallmark-style "
+                 "holiday village under the lights, crowned by "
+                 "the giant wine-barrel Christmas tree. Entry is "
+                 "FREE: wander the little shops, skate the "
+                 "outdoor ice rink and warm up by the firepits. "
+                 "Open weekends through January 18. Suze Bauer "
+                 "(@suzebauer) puts it straight on the holiday "
+                 "bucket list. Video by @suzebauer (Suze Bauer "
+                 "— New Jersey experiences & day trips).",
+                 datetime.now(timezone.utc).isoformat()),
+            )
+            _rw_id = _rw_cur.lastrowid
+            add_entry_video(
+                conn, _rw_id, _rw_url,
+                "/static/img/tt_7711495419347471647.jpg")
+        else:
+            _rw_id = _rw_row["entry_id"]
+        conn.execute(
+            "UPDATE entries SET is_handpicked = 1 WHERE id = ?",
+            (_rw_id,))
         conn.commit()
