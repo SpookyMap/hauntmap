@@ -62,6 +62,7 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
   <a class="games-nav-btn games-nav-btn--minecraft" href="#minecraft-games"><span class="gnb-ic" aria-hidden="true">&#x26CF;</span><span class="gnb-label"><span class="gnb-l1">Minecraft</span> <span class="gnb-l2">Games</span></span></a>
   <a class="games-nav-btn games-nav-btn--roblox" href="#roblox-games"><span class="gnb-ic" aria-hidden="true">&#x1F7E5;</span><span class="gnb-label"><span class="gnb-l1">Roblox</span> <span class="gnb-l2">Games</span></span></a>
   <a class="games-nav-btn games-nav-btn--marvel" href="#marvel-games"><span class="gnb-ic" aria-hidden="true">&#x1F577;</span><span class="gnb-label"><span class="gnb-l1">Marvel &amp;</span> <span class="gnb-l2">Spider-Man</span></span></a>
+  <a class="games-nav-btn games-nav-btn--marvel" href="#lego-marvel-games"><span class="gnb-ic" aria-hidden="true">&#x1F9F1;</span><span class="gnb-label"><span class="gnb-l1">LEGO</span> <span class="gnb-l2">Marvel</span></span></a>
   <a class="games-nav-btn games-nav-btn--amongus" href="#among-us-games"><span class="gnb-ic" aria-hidden="true">&#x1F680;</span><span class="gnb-label"><span class="gnb-l1">Among Us</span> <span class="gnb-l2">Games</span></span></a>
   <a class="games-nav-btn" href="#iphone-games"><span class="gnb-ic" aria-hidden="true">&#x1F4F1;</span><span class="gnb-label"><span class="gnb-l1">iPhone</span> <span class="gnb-l2">Games</span></span></a>
 </div>{% if brand | default('haunt') == 'merryquest' %}
@@ -451,6 +452,38 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
   {% endfor %}
 </div>
 <p class="portal-note">Partner games are hosted by GamePix and the ads inside them are theirs. MARVEL, Spider-Man and the Avengers are trademarks of Marvel Entertainment; these are fan-favorite partner games, not published or endorsed by Marvel.</p>
+</section>
+
+{# LEGO MARVEL SHELF (Dan, Dec 7) — LINK-OUT cards only, the
+   Minecraft/Ninjago shape: LEGO publishes no browser-playable
+   Marvel game (its kids Marvel theme is videos and sets, and LEGO
+   blocks iframing with X-Frame-Options: SAMEORIGIN), so the three
+   official LEGO Marvel video games live here as cards to their
+   official pages — LEGO.com for the original, the publisher's
+   Steam listings for Super Heroes 2 and Avengers (their LEGO
+   detail pages now redirect to LEGO's generic games hub). Copy
+   says plainly that these are console/PC games. Audit trail over
+   LEGO_MARVEL_GAMES in app/main.py. #}
+<section class="games-sec" id="lego-marvel-games">
+<h2 class="games-sec-head">&#x1F9F1; LEGO Marvel Games</h2>
+<p class="games-sec-intro">The Marvel universe, rebuilt in bricks: the three official LEGO Marvel video games. These are the big console &amp; PC adventures (LEGO doesn't publish a browser version), so each card travels to the game's official page &mdash; LEGO.com for the original, Steam for the sequel and the Avengers.</p>
+
+<div class="portal-grid">
+  {% for g in lego_marvel_games %}
+  <div class="portal-card">
+    <div class="portal-frame" style="--pw: {{ g.w }}; --ph: {{ g.h }};">
+      <a class="portal-facade" href="{{ g.url }}" target="_blank" rel="noopener" aria-label="{{ g.title }} — {{ g.go }} (official)">
+        <img src="{{ g.img }}" alt="{{ g.title }} official art" loading="lazy">
+        <span class="portal-go" aria-hidden="true">{{ g.go }} &#x2197;</span>
+      </a>
+    </div>
+    <h3>{{ g.title }}</h3>
+    <p>{{ g.blurb }}</p>
+    <span class="portal-tag">{{ g.tag }}</span>
+  </div>
+  {% endfor %}
+</div>
+<p class="portal-note">LEGO&reg;, the LEGO logo, the Brick and Knob configurations and the Minifigure are trademarks of the LEGO Group. MARVEL, Spider-Man and the Avengers are trademarks of Marvel Entertainment. Neither sponsors, authorizes or endorses {{ site_name }}; the games are sold on the official pages these cards link to.</p>
 </section>
 
 {# AMONG US SHELF (Dan, Nov 10: "i meant among us games") — GamePix

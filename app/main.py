@@ -7144,6 +7144,69 @@ MARVEL_GAMES = [
      "tag": "Action \u00b7 plays here via GamePix", "w": 800, "h": 600},
 ]
 
+# ------------------------------------------- lego marvel shelf
+# LEGO MARVEL GAMES (Dan, Dec 7: "Can you put marvel Lego games in
+# GetHauntmap.com"). The LEGO Marvel video-game family, run under the
+# same IP discipline as the Ninjago and Minecraft shelves: LINK-OUT
+# cards to official pages only, official art only, nothing hosted,
+# ripped or embedded. Channels checked Dec 7, 2026, in order:
+#
+# (1) PLAYABLE WEB GAMES — none exist through a clean channel.
+# LEGO.com for Kids' Marvel theme is videos and sets (no games), and
+# LEGO's game pages send X-Frame-Options: SAMEORIGIN (the Oct 27
+# Ninjago finding), so embedding is blocked by LEGO itself. GamePix
+# has NO real LEGO Marvel title: the plausible slugs (lego-marvel,
+# lego-marvel-super-heroes-puzzle, ...) all answer HTTP 200 with the
+# SAME 8,435-byte generic placeholder cover — the archived-slug trap
+# from Oct 26 — so nothing there passes the seen-playing gate. The
+# "Universe in Peril" browser builds on clone portals are DS ROMs
+# (no license chain; rejected like every ROM result before them).
+# (2) OFFICIAL GAME PAGES — LEGO's Marvel games hub (lego.com/en-us/
+# themes/marvel/games) lists exactly three titles. The Super Heroes
+# detail page is live (HTTP 200, verified Dec 7); the Super Heroes 2
+# and Avengers detail pages now 301 to LEGO's generic games hub, so
+# those two cards travel to their official Steam listings instead
+# (Warner Bros. is the publisher on both; store pages verified live
+# Dec 7). These are console/PC games, and the shelf copy says so —
+# the Minecraft shelf set the precedent for buy-it franchise games.
+#
+# Cover art is each channel's own official art, SELF-HOSTED under
+# static/img/games/ per the Oct 28 thumbnail fix (hotlinked store/
+# LEGO art was the fragile link on Dan's machines) and eyeball-
+# verified Dec 7, 2026: the LEGO hub banner for Super Heroes (the
+# full minifigure cast on the Helicarrier deck) and Valve's Steam
+# capsules for Super Heroes 2 and Avengers.
+LEGO_MARVEL_GAMES = [
+    {"title": "LEGO Marvel Super Heroes",
+     "url": "https://www.lego.com/en-us/themes/marvel/games/super-heroes",
+     "img": "/static/img/games/lego-marvel-super-heroes.jpg",
+     "blurb": "The original: play as Iron Man, Spider-Man, the "
+              "Hulk, Captain America, Wolverine and 100+ more heroes "
+              "and villains, and stop Loki from assembling a "
+              "super-weapon \u2014 across LEGO Manhattan, the "
+              "Helicarrier, Stark Tower and the X-Mansion.",
+     "tag": "Console & PC \u00b7 official page on LEGO.com",
+     "go": "See it on LEGO.com", "w": 1152, "h": 450},
+    {"title": "LEGO Marvel Super Heroes 2",
+     "url": "https://store.steampowered.com/app/647830/",
+     "img": "/static/img/games/lego-marvel-super-heroes-2.jpg",
+     "blurb": "The sequel goes cosmic: Kang the Conqueror has "
+              "stitched every era into Chronopolis, and the heroes "
+              "battle across time and space \u2014 Ancient Egypt, the "
+              "Old West, Asgard and beyond \u2014 to take it back.",
+     "tag": "Console & PC \u00b7 official listing on Steam",
+     "go": "Get it on Steam", "w": 616, "h": 353},
+    {"title": "LEGO Marvel's Avengers",
+     "url": "https://store.steampowered.com/app/405310/",
+     "img": "/static/img/games/lego-marvel-avengers.jpg",
+     "blurb": "Play the movies in bricks: relive the biggest "
+              "battles from The Avengers and Avengers: Age of "
+              "Ultron \u2014 the Battle of New York included \u2014 with "
+              "200+ playable heroes and villains.",
+     "tag": "Console & PC \u00b7 official listing on Steam",
+     "go": "Get it on Steam", "w": 616, "h": 353},
+]
+
 # ------------------------------------------- among us shelf
 # AMONG US GAMES (Dan, Nov 10: "i meant among us games" — a GamePix
 # embed shelf like Marvel/Minecraft). GamePix's open webmaster embed
@@ -7369,6 +7432,7 @@ def games_page(request: Request):
            "minecraft_trailer": MINECRAFT_TRAILER,
            "roblox_games": ROBLOX_GAMES,
            "marvel_games": MARVEL_GAMES,
+           "lego_marvel_games": LEGO_MARVEL_GAMES,
            "among_us_games": AMONG_US_GAMES,
            "christmas_games": CHRISTMAS_GAMES,
            "iphone_games": IPHONE_GAMES}
