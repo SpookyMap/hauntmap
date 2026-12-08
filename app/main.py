@@ -21825,6 +21825,21 @@ def _dec_ordinal(n: int) -> str:
 CHAPTER1_TRAILER_URL = os.environ.get("CHAPTER1_TRAILER_URL", "https://youtu.be/Il_9ahAe5T0").strip()
 
 
+@app.get("/play")
+async def play_capture(request: Request):
+    # Aurora Bitfrost Capture, self-hosted (Dan, Dec 7, 2026): the
+    # exported game as one self-contained HTML file, served at /play
+    # on the merryquest brand only. Day-long cache header so repeat
+    # plays do not re-download the 3.2 MB file against the Render
+    # bandwidth allowance.
+    if _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    return FileResponse(
+        BASE_DIR / "static" / "capture-game.html",
+        media_type="text/html",
+        headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/chapter-1")
 async def merryquest_chapter1(request: Request):
     # Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Dan's own HTML as

@@ -99,7 +99,7 @@
           <img src="/static/img/capture-strip-pip.jpg" alt="Pip" loading="lazy" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FBBF24;">
           <span style="font-size:12px;color:#CBD5E1;">+30 more hiding in the lights</span>
         </div>
-        <a href="https://muse.ai/s/aurora-bitfrost-capture-xio6xjyz9qxoxp8/YW0WvDIUO3EryU4Uq6Yc_1x5deuXJEgxk6nnOoMKAHs" target="_blank" rel="noopener" style="display:inline-block;padding:12px 28px;border-radius:999px;background:linear-gradient(90deg,#7DD3FC,#C084FC);color:#160B2E;font-weight:800;text-decoration:none;">Play Now, Free</a>
+        <a href="/play" style="display:inline-block;padding:12px 28px;border-radius:999px;background:linear-gradient(90deg,#7DD3FC,#C084FC);color:#160B2E;font-weight:800;text-decoration:none;">Play Now, Free</a>
         <p style="margin:9px 0 0;font-size:12px;color:#94A3B8;">No download. Plays in your browser.</p>
       </div>
       {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
@@ -112,12 +112,17 @@
          play. The video id matches the CHAPTER1_TRAILER_URL code
          default in app/main.py. #}
       <div class="mqx-hero-trailer">
-        <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.18em;color:#7DD3FC;text-align:center;">WATCH THE TRAILER — THEN FIND YOUR FIRST LUMINARY</p>
-        <p class="mqx-hero-trailer-eyebrow">Chapter 1: Horizon Lost — Official Trailer</p>
+        
+        <p class="mqx-hero-trailer-eyebrow">Chapter 1: Horizon Lost &middot; Official Trailer</p>
+        <p style="margin:0 0 6px;font-size:24px;font-weight:800;color:#fff;text-align:center;">Santa Went Down With the Grid</p>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#CBD5E1;text-align:center;">Watch the three-minute trailer. It ends by sending you to a real Christmas display in your town.</p>
         <button type="button" class="mqx-trailer-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
           <img src="/static/img/aurora-trailer-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
           <span class="mqx-trailer-play" aria-hidden="true">&#9654;</span>
         </button>
+        <p style="margin:12px 0 10px;font-size:14px;line-height:1.5;color:#E2E8F0;text-align:center;">That&rsquo;s only half the story. The rest unlocks inside the game, once you find the Luminaries.</p>
+        <p style="text-align:center;margin:0;"><a href="/play" style="display:inline-block;padding:12px 28px;border-radius:999px;background:linear-gradient(90deg,#7DD3FC,#C084FC);color:#160B2E;font-weight:800;text-decoration:none;">Find Your First Luminary</a></p>
+        <p style="margin:9px 0 0;font-size:12px;color:#94A3B8;text-align:center;">Next golden night: Friday, Dec 11.</p>
       </div>
       {# App-launch capture (Dan, Dec 3, 2026 — hero elevation
          staging): replaces the two dashed app pills ("App Coming
@@ -130,7 +135,7 @@
       <p class="mqx-appnotify-done">You are on the list — one email when the app launches.</p>
       {% else %}
       <form class="mqx-appnotify" method="post" action="/subscribe">
-        <label class="mqx-appnotify-label" for="mqx-app-email">Want it on your home screen? Get a note when the app launches.</label>
+        <label class="mqx-appnotify-label" for="mqx-app-email">Want it on your home screen? Get notified when the app launches.</label>
         {% if request.query_params.get('sub_error') %}<p class="mqx-appnotify-err">That email did not take — check it and try once more.</p>{% endif %}
         <span class="mqx-appnotify-row">
           <input id="mqx-app-email" type="email" name="email" placeholder="you@email.com" required>
