@@ -21902,7 +21902,7 @@ async def play_capture(request: Request):
     return FileResponse(
         BASE_DIR / "static" / "capture-game.html",
         media_type="text/html",
-        headers={"Cache-Control": "public, max-age=86400"})
+        headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/chapter-1")
