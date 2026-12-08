@@ -86,66 +86,63 @@
          gameplay art, aurora gradient frame + CTA, story-hook copy,
          character strip, browser-play badge. Links out to the
          hosted game, so the hero pays no game bandwidth. #}
-      <section class="abf-invite-wrapper" aria-labelledby="abf-invite-heading">
-  <div class="abf-invite-card">
-    <div class="abf-media-col">
-      <div class="abf-keyart-frame">
-        <img src="/static/img/play-key-art.jpg" alt="A glowing Luminary hovering above a holiday light display" class="abf-keyart-img" loading="lazy" />
-        <div class="abf-keyart-vignette"></div>
-      </div>
-      <div class="abf-roster-row">
-        <div class="abf-avatar-stack">
-          <img src="/static/img/capture-strip-santa.jpg" alt="Santa" class="abf-avatar" loading="lazy" />
-          <img src="/static/img/capture-strip-krampus.jpg" alt="Krampus" class="abf-avatar" loading="lazy" />
-          <img src="/static/img/whelp-portrait.jpg" alt="The Aurora Whelp" class="abf-avatar" loading="lazy" />
+      <section class="abf-hud-wrapper" aria-labelledby="abf-hud-heading">
+  <div class="abf-hud-card">
+    <div class="abf-hud-media">
+      <img src="/static/img/play-key-art-hud.jpg" alt="A glowing Luminary hovering above a holiday light display" class="abf-hud-art" loading="lazy" />
+      <span class="abf-hud-detect">◎ LUMINARY DETECTED</span>
+      <div class="abf-hud-artbar">
+        <div class="abf-hud-faces">
+          <img src="/static/img/neon/santa.jpg" alt="Santa" loading="lazy" />
+          <img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy" />
+          <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy" />
+          <img src="/static/img/neon/scrooge-v2.jpg" alt="Scrooge" loading="lazy" />
+          <img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana" loading="lazy" />
+          <span class="abf-hud-plus">+32</span>
         </div>
-        <span class="abf-roster-label">+30 more hiding in the lights</span>
+        <span class="abf-hud-more">+32 more hiding in the lights</span>
+        <a class="abf-hud-watch" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch Trailer <span aria-hidden="true">▶</span></a>
       </div>
     </div>
-    <div class="abf-content-col">
-      <div class="abf-live-badge">
-        <span class="abf-live-dot"></span>
-        <span>CHAPTER 1 IS LIVE</span>
-      </div>
-      <h2 id="abf-invite-heading" class="abf-title">Play Aurora Bitfrost</h2>
-      <p class="abf-description">
-        Santa went down with the grid. Find the Luminaries hiding in real displays to bring the Glow back.
-      </p>
-      <a href="/play" class="abf-cta-img" aria-label="Play Now"><img src="/static/img/play-now-button.jpg" alt="Play Now" loading="lazy" /></a>
-      <p class="abf-subtext">Free. No download. Plays in your browser.</p>
-      <p class="abf-tagline">
-        Tap a glowing light. Throw the ornament. Catch them all!
-      </p>
+    <div class="abf-hud-content">
+      <div class="abf-hud-live"><span class="abf-hud-dot"></span><span>CHAPTER 1 IS LIVE</span></div>
+      <h2 id="abf-hud-heading" class="abf-hud-title">Play Aurora Bitfrost</h2>
+      <p class="abf-hud-desc">Santa went down with the grid. Team up with Pip to bring the Glow back.</p>
+      <div class="abf-hud-steps"><span>1. Find a Display 📍</span><i>·</i><span>2. Throw the Ornament ☄️</span><i>·</i><span>3. Catch All 32 🏆</span></div>
+      <a href="/play" class="abf-hud-cta"><span>PLAY NOW: BRING BACK THE GLOW</span><span aria-hidden="true">→</span></a>
+      <p class="abf-hud-sub">Free · Plays instantly in your browser · No download</p>
+      <a class="abf-hud-trailer" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch "Chapter I: Horizon Lost" Official Trailer 🎬</a>
     </div>
   </div>
 </section>
 
 <style>
-  .abf-invite-wrapper { width: 100%; max-width: 820px; margin: 24px auto 0; padding: 0 16px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-  .abf-invite-card { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 20px; border-radius: 18px; background: linear-gradient(145deg, rgba(11, 18, 32, 0.88) 0%, rgba(16, 22, 42, 0.92) 100%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(56, 229, 255, 0.14); border: 1px solid rgba(94, 234, 212, 0.35); overflow: hidden; }
-  .abf-invite-card::before { content: ""; position: absolute; inset: 0; border-radius: 18px; padding: 1.5px; background: linear-gradient(110deg, #38e5ff 0%, #818cf8 50%, #c084fc 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
-  .abf-media-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-  .abf-keyart-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56, 229, 255, 0.25); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
-  .abf-keyart-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
-  .abf-invite-card:hover .abf-keyart-img { transform: scale(1.03); }
-  .abf-keyart-vignette { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 15, 28, 0.45) 0%, transparent 45%); pointer-events: none; }
-  .abf-roster-row { display: flex; align-items: center; gap: 12px; }
-  .abf-avatar-stack { display: flex; align-items: center; }
-  .abf-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #1e293b; box-shadow: 0 0 10px rgba(56, 229, 255, 0.3); background: #0f172a; }
-  .abf-avatar + .abf-avatar { margin-left: -8px; }
-  .abf-roster-label { font-size: 13px; font-weight: 500; color: #94a3b8; }
-  .abf-content-col { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
-  .abf-live-badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: rgba(56, 229, 255, 0.12); border: 1px solid rgba(56, 229, 255, 0.3); color: #67e8f9; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 10px; }
-  .abf-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #38e5ff; box-shadow: 0 0 8px #38e5ff; animation: abf-pulse 2s infinite; }
-  @keyframes abf-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
-  .abf-title { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; line-height: 1.2; }
-  .abf-description { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
-  .abf-cta-img { display: inline-block; text-decoration: none; transition: transform 0.2s ease, filter 0.2s ease; }
-  .abf-cta-img img { width: 215px; max-width: 100%; display: block; border-radius: 8px; }
-  .abf-cta-img:hover { transform: translateY(-1px); filter: brightness(1.08); }
-  .abf-subtext { margin: 10px 0 8px; font-size: 12px; color: #94a3b8; }
-  .abf-tagline { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; color: #facc15; }
-  @media (max-width: 720px) { .abf-invite-card { grid-template-columns: 1fr; padding: 16px; gap: 18px; } .abf-title { font-size: 21px; } }
+  .abf-hud-wrapper { position: relative; left: 50%; transform: translateX(-50%); width: min(1040px, 96vw); margin: 26px 0 4px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  .abf-hud-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; padding: 18px; border-radius: 16px; background: linear-gradient(145deg, rgba(10, 17, 32, 0.92) 0%, rgba(14, 20, 40, 0.95) 100%); box-shadow: 0 20px 50px rgba(0,0,0,.65), 0 0 30px rgba(56,229,255,.13); border: 1px solid rgba(94,234,212,.35); overflow: hidden; }
+  .abf-hud-card::before { content: ""; position: absolute; inset: 0; border-radius: 16px; padding: 1.5px; background: linear-gradient(110deg, #38e5ff 0%, #818cf8 50%, #c084fc 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+  .abf-hud-media { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56,229,255,.25); min-height: 240px; }
+  .abf-hud-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .abf-hud-detect { position: absolute; top: 10px; left: 10px; background: linear-gradient(90deg, #f5c451, #eab308); color: #231a04; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 5px 12px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .abf-hud-artbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 22px 12px 10px; background: linear-gradient(to top, rgba(5,8,16,.88) 55%, transparent); }
+  .abf-hud-faces { display: flex; align-items: center; flex: none; }
+  .abf-hud-faces img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #16233c; background: #0f172a; }
+  .abf-hud-faces img + img { margin-left: -9px; }
+  .abf-hud-plus { margin-left: -9px; width: 30px; height: 30px; border-radius: 50%; background: #1e293b; border: 2px solid #16233c; color: #e2e8f0; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .abf-hud-more { color: #e2e8f0; font-size: 12.5px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .abf-hud-watch { margin-left: auto; flex: none; background: rgba(10,16,30,.85); color: #fff; border: 1px solid rgba(148,163,184,.45); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; text-decoration: none; }
+  .abf-hud-content { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 4px 6px; }
+  .abf-hud-live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px; background: rgba(167,139,250,.14); border: 1px solid rgba(167,139,250,.45); color: #c4b5fd; font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 10px; }
+  .abf-hud-dot { width: 7px; height: 7px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 8px #a78bfa; animation: abf-pulse 2s infinite; }
+  .abf-hud-title { margin: 0 0 6px; font-size: 27px; font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.15; }
+  .abf-hud-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+  .abf-hud-steps { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; background: rgba(15,23,42,.85); border: 1px solid rgba(100,116,139,.35); border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 16px; }
+  .abf-hud-steps i { color: #64748b; font-style: normal; }
+  .abf-hud-cta { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 14px 20px; border-radius: 999px; background: linear-gradient(90deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .03em; text-decoration: none; box-shadow: 0 6px 22px rgba(99,102,241,.45); box-sizing: border-box; transition: transform .2s ease, filter .2s ease; }
+  .abf-hud-cta:hover { transform: translateY(-1px); filter: brightness(1.07); }
+  .abf-hud-sub { margin: 10px 0 12px; font-size: 12px; color: #94a3b8; }
+  .abf-hud-trailer { color: #f5c451; font-size: 13px; font-weight: 600; text-decoration: none; }
+  .abf-hud-trailer:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .abf-hud-card { grid-template-columns: 1fr; padding: 14px; gap: 16px; } .abf-hud-media { min-height: 210px; } .abf-hud-title { font-size: 23px; } .abf-hud-more { display: none; } }
 </style>
 
       {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
