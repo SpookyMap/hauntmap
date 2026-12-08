@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Aurora Bitfrost Capture</title>
+<title>Play Aurora Bitfrost</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet" />
@@ -353,7 +353,7 @@
     </div>
   </section>
 
-  <p class="foot">Aurora Bitfrost Capture &mdash; a Christmas catching game in the world of Aurora Bitfrost.<br/>Pip rides along on every hunt. Progress saves right here in this browser &mdash; and to your account, on every device, when you're signed in.
+  <p class="foot">Play Aurora Bitfrost &mdash; a Christmas catching game in the world of Aurora Bitfrost.<br/>Pip rides along on every hunt. Progress saves right here in this browser &mdash; and to your account, on every device, when you're signed in.
   </p>
   <nav class="footnav">
     <a href="/">Home</a><a href="/map">Map</a><a href="/nearby">Displays</a><a href="/virtual-tour">Virtual Tour</a><a href="/virtual-tour?mode=tv">ABTV</a><a href="/play">Play</a><a href="/tour">Tours</a><a href="/sack">Santa's Sack</a><a href="/events">Events</a><a href="/live">Live</a><a href="/christmas-markets">Markets</a><a href="/adults-only">Adults Only</a><a href="/games">Games</a>
@@ -874,8 +874,8 @@ function dispatchesUnlocked(){ return Math.min(DISPATCHES.length, Math.floor(dis
 var RANKS = ["Spark Keeper","Lantern Bearer","Aurora Ranger","Keeper of the Glow","Master of the Aurora"];
 window._debriefText = "";
 function shareDebrief(){
-  var t = window._debriefText || "I'm hunting Luminaries in Aurora Bitfrost Capture \u2014 aurorabitfrost.com/play";
-  if (navigator.share){ navigator.share({ title:"Aurora Bitfrost Capture \u2014 Mission Debrief", text:t }).catch(function(){}); }
+  var t = window._debriefText || "I'm hunting Luminaries in Play Aurora Bitfrost \u2014 aurorabitfrost.com/play";
+  if (navigator.share){ navigator.share({ title:"Play Aurora Bitfrost \u2014 Mission Debrief", text:t }).catch(function(){}); }
   else if (navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ pipSay("Debrief copied, hunter. Paste it anywhere \u2014 let them see the Glow."); }); }
 }
 function renderBlackBox(host){
@@ -999,7 +999,7 @@ function showRewards(c, isNew, glowGain, completedSets, newBadges, wasOverload, 
   if (completedSets.length){
     var setsDone = setsDoneCount();
     var rank = RANKS[Math.min(RANKS.length-1, setsDone-1)];
-    window._debriefText = "\uD83C\uDF84 Aurora Bitfrost Capture \u2014 MISSION DEBRIEF: " + distinctCaught() + " Luminaries caught, " + state.glow + " Glow gathered, " + setsDone + "/5 sets complete. Rank: " + rank + ". The hidden half of the story is open in my Vault. Hunt with me: aurorabitfrost.com/play";
+    window._debriefText = "\uD83C\uDF84 Play Aurora Bitfrost \u2014 MISSION DEBRIEF: " + distinctCaught() + " Luminaries caught, " + state.glow + " Glow gathered, " + setsDone + "/5 sets complete. Rank: " + rank + ". The hidden half of the story is open in my Vault. Hunt with me: aurorabitfrost.com/play";
     html = '<div class="debrief"><h4>\u2726 MISSION DEBRIEF \u2726</h4><div class="rank">' + rank + '</div>' +
       '<p style="margin:.3rem 0 .6rem;">' + distinctCaught() + ' Luminaries caught \u00B7 ' + state.glow + ' Glow gathered \u00B7 ' + setsDone + '/5 sets complete</p>' +
       '<button class="btn primary" type="button" onclick="shareDebrief()">Share your debrief</button></div>' + html;
