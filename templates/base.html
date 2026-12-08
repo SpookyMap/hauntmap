@@ -88,10 +88,10 @@ two.parentNode.insertBefore(twenty, two);
       {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
       <a href="/map"{% if _p.startswith('/map') %} class="mqx-nav-on"{% endif %}>Map</a>
       <a href="/nearby"{% if _p in ['/', '/nearby'] or _p.startswith('/d/') or _p.startswith('/leaderboard') %} class="mqx-nav-on"{% endif %}>Displays</a>
+      <a href="/tour"{% if _p.startswith('/tour') %} class="mqx-nav-on"{% endif %}>Tours</a>
       <a href="/virtual-tour"{% if _p == '/virtual-tour' and _m != 'tv' %} class="mqx-nav-on"{% endif %}>Virtual Tour</a>
       <a href="/virtual-tour?mode=tv"{% if _p == '/virtual-tour' and _m == 'tv' %} class="mqx-nav-on"{% endif %}>ABTV</a>
       <a href="/play"{% if _p == '/play' %} class="mqx-nav-on"{% endif %}>Play</a>
-      <a href="/tour"{% if _p.startswith('/tour') %} class="mqx-nav-on"{% endif %}>Tours</a>
       {% if quest_enabled %}<a href="/sack"{% if _p == '/sack' %} class="mqx-nav-on"{% endif %}>Santa's Sack</a>{% endif %}
       <a href="/events"{% if _p.startswith('/events') %} class="mqx-nav-on"{% endif %}>Events</a>
       <a href="/live"{% if _p == '/live' %} class="mqx-nav-on"{% endif %}>Live</a>
