@@ -83,14 +83,41 @@
         <a class="mqx-cta" href="/nearby?choose=town">Explore the Lights Map</a>
         <a class="mqx-ghost-btn" href="/tour">Build a Free Tour</a>
       </div>
-      {# Game feature (Dan, Dec 7, 2026): Aurora Bitfrost Capture
-         featured directly under the hero search cluster. Links out
-         to the hosted game, so the hero pays no bandwidth for it. #}
-      <div class="mqx-game-feature" style="margin:18px auto 4px;max-width:560px;padding:16px 18px;border:1px solid #38BDF8;border-radius:14px;background:linear-gradient(160deg,rgba(56,189,248,.13),rgba(168,85,247,.13));text-align:center;">
-        <p style="margin:0 0 4px;font-size:11px;letter-spacing:.22em;color:#38BDF8;">NEW — THE AURORA BITFROST GAME</p>
+      {# Game feature v2 (Dan, Dec 7, 2026): design-review pass —
+         gameplay art, aurora gradient frame + CTA, story-hook copy,
+         character strip, browser-play badge. Links out to the
+         hosted game, so the hero pays no game bandwidth. #}
+      <div class="mqx-game-feature" style="margin:18px auto 4px;max-width:560px;padding:14px 16px 16px;border:1.5px solid transparent;border-radius:16px;background:linear-gradient(#0A1428,#0A1428) padding-box,linear-gradient(120deg,#38BDF8,#A855F7,#FBBF24) border-box;text-align:center;box-shadow:0 0 22px rgba(56,189,248,.25);">
+        <img src="/static/img/capture-game-preview.jpg" alt="Aurora Bitfrost Capture — catch the Luminaries" loading="lazy" style="width:100%;border-radius:10px;display:block;margin-bottom:12px;">
+        <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.22em;color:#7DD3FC;">CHAPTER 1 IS LIVE</p>
         <p style="margin:0 0 6px;font-size:22px;font-weight:700;color:#fff;">Aurora Bitfrost Capture</p>
-        <p style="margin:0 0 12px;font-size:14px;line-height:1.45;color:#dbe7f3;">The Christmas catching game. Find the Luminaries hiding at glowing displays, catch them with Pip, and unlock the hidden half of the story.</p>
-        <a href="https://muse.ai/s/aurora-bitfrost-capture-xio6xjyz9qxoxp8/YW0WvDIUO3EryU4Uq6Yc_1x5deuXJEgxk6nnOoMKAHs" target="_blank" rel="noopener" style="display:inline-block;padding:11px 26px;border-radius:999px;background:#FBBF24;color:#1c0a34;font-weight:700;text-decoration:none;">Play Capture — Free</a>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#E2E8F0;">Santa went down with the grid. Find the Luminaries hiding in real displays to bring the Glow back.</p>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#CBD5E1;">Catch the Luminaries at glowing displays near you, team up with Pip, and unlock the hidden half of the story.</p>
+        <div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:14px;">
+          <img src="/static/img/capture-strip-santa.jpg" alt="Santa" loading="lazy" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #38BDF8;">
+          <img src="/static/img/capture-strip-krampus.jpg" alt="Krampus" loading="lazy" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #A855F7;">
+          <img src="/static/img/capture-strip-pip.jpg" alt="Pip" loading="lazy" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #FBBF24;">
+          <span style="font-size:12px;color:#CBD5E1;">+30 more hiding in the lights</span>
+        </div>
+        <a href="https://muse.ai/s/aurora-bitfrost-capture-xio6xjyz9qxoxp8/YW0WvDIUO3EryU4Uq6Yc_1x5deuXJEgxk6nnOoMKAHs" target="_blank" rel="noopener" style="display:inline-block;padding:12px 28px;border-radius:999px;background:linear-gradient(90deg,#7DD3FC,#C084FC);color:#160B2E;font-weight:800;text-decoration:none;">Play Now, Free</a>
+        <p style="margin:9px 0 0;font-size:12px;color:#94A3B8;">No download. Plays in your browser.</p>
+      </div>
+      {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
+         trailer featured in the free space at the foot of the hero
+         stack, under the trust line. Click-to-play facade in the
+         site's yt-facade pattern — the poster (the same thumbnail
+         art the HauntMap promo band carries) renders with the page
+         and the youtube-nocookie iframe only loads on tap, so the
+         hero pays no third-party cost until a visitor presses
+         play. The video id matches the CHAPTER1_TRAILER_URL code
+         default in app/main.py. #}
+      <div class="mqx-hero-trailer">
+        <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.18em;color:#7DD3FC;text-align:center;">WATCH THE TRAILER — THEN FIND YOUR FIRST LUMINARY</p>
+        <p class="mqx-hero-trailer-eyebrow">Chapter 1: Horizon Lost — Official Trailer</p>
+        <button type="button" class="mqx-trailer-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
+          <img src="/static/img/aurora-trailer-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
+          <span class="mqx-trailer-play" aria-hidden="true">&#9654;</span>
+        </button>
       </div>
       {# App-launch capture (Dan, Dec 3, 2026 — hero elevation
          staging): replaces the two dashed app pills ("App Coming
@@ -103,7 +130,7 @@
       <p class="mqx-appnotify-done">You are on the list — one email when the app launches.</p>
       {% else %}
       <form class="mqx-appnotify" method="post" action="/subscribe">
-        <label class="mqx-appnotify-label" for="mqx-app-email">Get notified when the app launches</label>
+        <label class="mqx-appnotify-label" for="mqx-app-email">Want it on your home screen? Get a note when the app launches.</label>
         {% if request.query_params.get('sub_error') %}<p class="mqx-appnotify-err">That email did not take — check it and try once more.</p>{% endif %}
         <span class="mqx-appnotify-row">
           <input id="mqx-app-email" type="email" name="email" placeholder="you@email.com" required>
@@ -114,22 +141,6 @@
       </form>
       {% endif %}
       <p class="mqx-trust">990+ verified displays · Updated nightly · Free to browse</p>
-      {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
-         trailer featured in the free space at the foot of the hero
-         stack, under the trust line. Click-to-play facade in the
-         site's yt-facade pattern — the poster (the same thumbnail
-         art the HauntMap promo band carries) renders with the page
-         and the youtube-nocookie iframe only loads on tap, so the
-         hero pays no third-party cost until a visitor presses
-         play. The video id matches the CHAPTER1_TRAILER_URL code
-         default in app/main.py. #}
-      <div class="mqx-hero-trailer">
-        <p class="mqx-hero-trailer-eyebrow">Chapter 1: Horizon Lost — Official Trailer</p>
-        <button type="button" class="mqx-trailer-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
-          <img src="/static/img/aurora-trailer-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
-          <span class="mqx-trailer-play" aria-hidden="true">&#9654;</span>
-        </button>
-      </div>
     </div>
 
 </section>
