@@ -2485,10 +2485,10 @@ body.brand-merryquest .mq-ticker .nt-chip { background: #0E7EC2; color: #fff; }
   }
   .mqx-header .mqx-nav a { font-size: 17.1px; font-weight: 700; padding: 9.9px 12.6px; }
 }
-@media (min-width: 761px) and (max-width: 1240px) {
+@media (min-width: 761px) and (max-width: 1500px) {
   .mqx-header .mqx-nav a { font-size: 15.75px; padding: 9px 8.1px; }
 }
-@media (min-width: 761px) and (max-width: 1023px) {
+@media (min-width: 761px) and (max-width: 1180px) {
   .mqx-header-in { gap: 14px; }
   .mqx-header .mqx-nav a { font-size: 13.5px; padding: 8.1px 4.5px; }
   .mqx-header .mqx-actions { gap: 8px; }
