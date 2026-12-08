@@ -138,6 +138,7 @@
   .abf-hud-steps { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; background: rgba(15,23,42,.85); border: 1px solid rgba(100,116,139,.35); border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 16px; }
   .abf-hud-steps i { color: #64748b; font-style: normal; }
   .abf-hud-cta { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 14px 20px; border-radius: 999px; background: linear-gradient(90deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .03em; text-decoration: none; box-shadow: 0 6px 22px rgba(99,102,241,.45); box-sizing: border-box; transition: transform .2s ease, filter .2s ease; }
+  @media (min-width: 701px) { .abf-hud-cta { display: flex; width: fit-content; margin-left: auto; margin-right: auto; padding: 12px 26px; font-size: 14px; } }
   .abf-hud-cta:hover { transform: translateY(-1px); filter: brightness(1.07); }
   .abf-hud-sub { margin: 10px 0 12px; font-size: 12px; color: #94a3b8; }
   .abf-hud-trailer { color: #f5c451; font-size: 13px; font-weight: 600; text-decoration: none; }
@@ -436,7 +437,7 @@
 </section>
 
 <style>
-  .abf-wire-section { position: relative; width: 100%; padding: 48px 20px 64px; background: radial-gradient(circle at 50% 0%, rgba(56,229,255,.08), transparent 60%), #060911; color: #f8fafc; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  .abf-wire-section { position: relative; left: 50%; transform: translateX(-50%); width: min(1180px, calc(100vw - 2rem)); padding: 48px 20px 64px; background: radial-gradient(circle at 50% 0%, rgba(56,229,255,.08), transparent 60%), #060911; color: #f8fafc; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
   .abf-wire-section .mqx-gw-lights { z-index: 0; }
   .abf-wire-container { max-width: 1180px; margin: 0 auto; position: relative; z-index: 1; }
   .abf-wire-header { text-align: center; margin-bottom: 32px; }
@@ -445,9 +446,10 @@
   .abf-wire-title { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 38px); font-weight: 700; letter-spacing: .04em; color: #fff; }
   .abf-wire-subtitle { margin: 0 auto; max-width: 620px; font-size: 14px; color: #94a3b8; }
   .abf-lead-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 20px; border-radius: 18px; background: linear-gradient(145deg, rgba(13,25,42,.92), rgba(9,14,26,.96)); border: 1.5px solid rgba(94,234,212,.45); box-shadow: 0 20px 50px rgba(0,0,0,.65), 0 0 28px rgba(56,229,255,.14); margin-bottom: 24px; box-sizing: border-box; }
-  .abf-lead-embed { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
-  .abf-card-embed { aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #000; }
-  .abf-embed-frame { width: 100% !important; height: 100% !important; max-width: none !important; border: 0; border-radius: 0; display: block; }
+  .abf-lead-embed { height: 540px; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, rgba(56,189,248,.20), rgba(6,9,17,0) 55%), radial-gradient(100% 100% at 50% 115%, rgba(168,85,247,.16), rgba(6,9,17,0) 60%), #0a0f1e; display: flex; justify-content: center; }
+  .abf-card-embed { height: 400px; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, rgba(56,189,248,.16), rgba(6,9,17,0) 55%), radial-gradient(100% 100% at 50% 115%, rgba(168,85,247,.13), rgba(6,9,17,0) 60%), #0a0f1e; display: flex; justify-content: center; }
+  .abf-embed-frame { width: auto !important; height: 100% !important; aspect-ratio: 9 / 16; max-width: 100% !important; border: 0; border-radius: 0; display: block; box-shadow: 0 0 34px rgba(56,189,248,.22); }
+  @media (max-width: 700px) { .abf-lead-embed { height: 500px; } .abf-card-embed { height: 460px; } }
   .abf-lead-content { display: flex; flex-direction: column; align-items: flex-start; }
   .abf-tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; background: rgba(56,229,255,.14); color: #67e8f9; border: 1px solid rgba(56,229,255,.35); margin-bottom: 10px; }
   .abf-lead-headline { margin: 0 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; color: #fff; text-transform: uppercase; }
