@@ -7889,6 +7889,14 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
 }
 .xmq-btn:hover { filter: brightness(1.07); }
 .xmq-note { font-size: 13.5px; font-weight: 700; letter-spacing: 0.06em; color: #9be9ff; text-transform: uppercase; }
+/* PLAY NOW game button (Dan, Dec 8, 2026 — desktop mock): cyan glow
+   pill under the NOW PLAYING note, left column; links to the game. */
+.xmq-play-btn {
+  display: inline-block; margin-top: 18px; text-decoration: none; line-height: 0;
+  filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.65)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.xmq-play-btn svg { display: block; width: 248px; max-width: 82vw; height: auto; }
+.xmq-play-btn:hover { filter: drop-shadow(0 0 20px rgba(34, 211, 238, 0.9)) brightness(1.07); }
 .xmq-side { flex: 0 1 44%; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .xmq-art { display: block; position: relative; }
 .xmq-art img {
@@ -7931,8 +7939,9 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
   .xmq-art { order: 3; }
   .xmq-body { order: 4; font-size: 15.5px; }
   .xmq-cta-row { order: 5; justify-content: center; }
-  .xmq-btn { order: 6; align-self: center; font-size: 13px; padding: 10px 18px; }
-  .xmq-side-link { order: 7; }
+  .xmq-play-btn { order: 6; align-self: center; margin-top: 2px; }
+  .xmq-btn { order: 7; align-self: center; font-size: 13px; padding: 10px 18px; }
+  .xmq-side-link { order: 8; }
 }
 
 /* TikTok player frame (Dec 2, 2026): hmLoadTikTok() swaps facades for
