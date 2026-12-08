@@ -86,25 +86,67 @@
          gameplay art, aurora gradient frame + CTA, story-hook copy,
          character strip, browser-play badge. Links out to the
          hosted game, so the hero pays no game bandwidth. #}
-      <div class="mqx-game-feature mqx-hud" style="margin:18px auto 4px;width:min(648px,94vw);display:flex;align-items:center;gap:16px;padding:14px 18px;border:1.5px solid transparent;border-radius:16px;background:linear-gradient(rgba(6,17,34,.88),rgba(6,17,34,.88)) padding-box,linear-gradient(120deg,#38BDF8,#A855F7,#FBBF24) border-box;box-shadow:0 0 22px rgba(56,189,248,.25);backdrop-filter:blur(6px);">
-        <div style="position:relative;flex:none;width:92px;height:92px;">
-          <img src="/static/img/capture-strip-pip.jpg" alt="Pip, your guide" loading="lazy" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:2.5px solid #38BDF8;box-shadow:0 0 16px rgba(56,189,248,.65);display:block;">
-          <span style="position:absolute;top:-9px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;font-weight:800;letter-spacing:.08em;color:#0A1428;background:#FBBF24;border-radius:4px;padding:2px 5px;">LUMINARY DETECTED</span>
-          <img src="/static/img/capture-strip-santa.jpg" alt="Santa" loading="lazy" style="position:absolute;right:-8px;bottom:-4px;width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #A855F7;display:block;">
-          <span style="position:absolute;right:-13px;bottom:-9px;font-size:9px;font-weight:800;color:#fff;background:#1E293B;border:1.5px solid #38BDF8;border-radius:999px;padding:1px 5px;">+32</span>
-        </div>
-        <div style="flex:1;min-width:0;text-align:center;">
-          <p style="margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.22em;color:#7DD3FC;">CHAPTER 1 IS LIVE</p>
-          <p style="margin:0 0 7px;font-size:22px;font-weight:800;color:#fff;">Play Aurora Bitfrost</p>
-          <p style="margin:0 0 7px;display:inline-block;font-size:12px;color:#E2E8F0;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:5px 12px;">1. Find a Display &nbsp;&middot;&nbsp; 2. Throw the Ornament &nbsp;&middot;&nbsp; 3. Catch All 32</p>
-          <p style="margin:0;font-size:12.5px;color:#CBD5E1;">Santa went down with the grid. Team up with Pip &amp; bring back the glow.</p>
-        </div>
-        <div class="mqx-hud-cta" style="flex:none;text-align:center;">
-          <a href="/play" style="display:inline-block;padding:12px 26px;border-radius:999px;background:linear-gradient(90deg,#7DD3FC,#C084FC);color:#0A1428;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap;">Play Now &#9654;</a>
-          <p style="margin:7px 0 0;font-size:11px;color:#94A3B8;white-space:nowrap;">Free &middot; Browser Play</p>
-        </div>
+      <section class="abf-invite-wrapper" aria-labelledby="abf-invite-heading">
+  <div class="abf-invite-card">
+    <div class="abf-media-col">
+      <div class="abf-keyart-frame">
+        <img src="/static/img/play-key-art.jpg" alt="A glowing Luminary hovering above a holiday light display" class="abf-keyart-img" loading="lazy" />
+        <div class="abf-keyart-vignette"></div>
       </div>
-      <style>@media (max-width:640px){ .mqx-hud{ flex-wrap:wrap; justify-content:center; } .mqx-hud-cta{ width:100%; } }</style>
+      <div class="abf-roster-row">
+        <div class="abf-avatar-stack">
+          <img src="/static/img/capture-strip-santa.jpg" alt="Santa" class="abf-avatar" loading="lazy" />
+          <img src="/static/img/capture-strip-krampus.jpg" alt="Krampus" class="abf-avatar" loading="lazy" />
+          <img src="/static/img/whelp-portrait.jpg" alt="The Aurora Whelp" class="abf-avatar" loading="lazy" />
+        </div>
+        <span class="abf-roster-label">+30 more hiding in the lights</span>
+      </div>
+    </div>
+    <div class="abf-content-col">
+      <div class="abf-live-badge">
+        <span class="abf-live-dot"></span>
+        <span>CHAPTER 1 IS LIVE</span>
+      </div>
+      <h2 id="abf-invite-heading" class="abf-title">Play Aurora Bitfrost</h2>
+      <p class="abf-description">
+        Santa went down with the grid. Find the Luminaries hiding in real displays to bring the Glow back.
+      </p>
+      <a href="/play" class="abf-cta-img" aria-label="Play Now"><img src="/static/img/play-now-button.jpg" alt="Play Now" loading="lazy" /></a>
+      <p class="abf-subtext">Free. No download. Plays in your browser.</p>
+      <p class="abf-tagline">
+        Tap a glowing light. Throw the ornament. Catch them all!
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .abf-invite-wrapper { width: 100%; max-width: 820px; margin: 24px auto 0; padding: 0 16px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  .abf-invite-card { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; padding: 20px; border-radius: 18px; background: linear-gradient(145deg, rgba(11, 18, 32, 0.88) 0%, rgba(16, 22, 42, 0.92) 100%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(56, 229, 255, 0.14); border: 1px solid rgba(94, 234, 212, 0.35); overflow: hidden; }
+  .abf-invite-card::before { content: ""; position: absolute; inset: 0; border-radius: 18px; padding: 1.5px; background: linear-gradient(110deg, #38e5ff 0%, #818cf8 50%, #c084fc 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+  .abf-media-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .abf-keyart-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56, 229, 255, 0.25); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+  .abf-keyart-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+  .abf-invite-card:hover .abf-keyart-img { transform: scale(1.03); }
+  .abf-keyart-vignette { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 15, 28, 0.45) 0%, transparent 45%); pointer-events: none; }
+  .abf-roster-row { display: flex; align-items: center; gap: 12px; }
+  .abf-avatar-stack { display: flex; align-items: center; }
+  .abf-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #1e293b; box-shadow: 0 0 10px rgba(56, 229, 255, 0.3); background: #0f172a; }
+  .abf-avatar + .abf-avatar { margin-left: -8px; }
+  .abf-roster-label { font-size: 13px; font-weight: 500; color: #94a3b8; }
+  .abf-content-col { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
+  .abf-live-badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: rgba(56, 229, 255, 0.12); border: 1px solid rgba(56, 229, 255, 0.3); color: #67e8f9; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 10px; }
+  .abf-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #38e5ff; box-shadow: 0 0 8px #38e5ff; animation: abf-pulse 2s infinite; }
+  @keyframes abf-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+  .abf-title { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; line-height: 1.2; }
+  .abf-description { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+  .abf-cta-img { display: inline-block; text-decoration: none; transition: transform 0.2s ease, filter 0.2s ease; }
+  .abf-cta-img img { width: 215px; max-width: 100%; display: block; border-radius: 8px; }
+  .abf-cta-img:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .abf-subtext { margin: 10px 0 8px; font-size: 12px; color: #94a3b8; }
+  .abf-tagline { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; color: #facc15; }
+  @media (max-width: 720px) { .abf-invite-card { grid-template-columns: 1fr; padding: 16px; gap: 18px; } .abf-title { font-size: 21px; } }
+</style>
 
       {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
          trailer featured in the free space at the foot of the hero
@@ -625,15 +667,15 @@
   <section class="mqx-try mqx-haunted" id="mqx-try">
     <p class="mqx-eyebrow">✦ How to play ✦</p>
     <h2 class="mqx-h2">The quest, in three steps</h2>
-    <p class="mqx-p mqx-try-lead">The story doesn't end at home! Watch a quick two-minute chapter, and it'll point you to a real light display near you. Your Sack reward is the perfect reason to hop out of the car and explore. There are 32 legends hiding in the lights, and every one you find is yours to keep: the legend, its story, and its seal, all safe in your Aurora Bitfrost Sack. No purchase, no prizes to win. Just the fun of the hunt!</p>
+    <p class="mqx-p mqx-try-lead">The story doesn't end at home! Watch a quick two-minute chapter, and it'll point you to a real light display near you. Your Sack reward is the perfect reason to hop out of the car and explore. There are 32 legends hiding in the lights, and every one you find is yours to keep: the legend, its story, and its seal, all safe in your Aurora Bitfrost Sack.</p>
 
     <h3 class="mqx-try-h">1 · Open a chapter</h3>
     <div class="mqx-chapters">
-      <button type="button" class="mqx-chapter is-on" data-ch="santa" data-name="Santa" data-look="a rooftop sleigh scene"><img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy"><span class="mqx-chapter-t">Chapter 1 · Santa</span><span class="mqx-chapter-sub">“Horizon Lost”</span></button>
-      <button type="button" class="mqx-chapter" data-ch="krampus" data-name="Krampus" data-look="the darkest display in town — chains, horns, red light"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy"><span class="mqx-chapter-t">Chapter 2 · Krampus</span><span class="mqx-chapter-sub">“The Wrong List”</span></button>
-      <button type="button" class="mqx-chapter" data-ch="dedmoroz" data-name="Ded Moroz" data-look="a display drowned in blue and ice"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy"><span class="mqx-chapter-t">Interlude · Ded Moroz</span><span class="mqx-chapter-sub">“One Flake”</span></button>
-      <button type="button" class="mqx-chapter" data-ch="scrooge" data-name="Scrooge" data-look="a display with a single door standing open"><img src="/static/img/neon/scrooge-v2.jpg" alt="Scrooge" loading="lazy"><span class="mqx-chapter-t">Chapter 3 · Scrooge</span><span class="mqx-chapter-sub">“A Door Left Open”</span></button>
-      <div class="mqx-chapter mqx-chapter-locked" aria-label="Chapter 4 is locked until December 4"><span class="mqx-chapter-lock">🔒</span><span class="mqx-chapter-t">Chapter 4</span><span class="mqx-chapter-sub">Unlocks Fri, Dec 4</span></div>
+      <button type="button" class="mqx-chapter is-on" data-ch="santa" data-name="Santa" data-look="a rooftop sleigh scene"><img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy"><span class="mqx-chapter-t">Chapter 1<br>Santa</span><span class="mqx-chapter-sub">“Horizon Lost”</span></button>
+      <button type="button" class="mqx-chapter" data-ch="krampus" data-name="Krampus" data-look="the darkest display in town — chains, horns, red light"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy"><span class="mqx-chapter-t">Chapter 2<br>Krampus</span><span class="mqx-chapter-sub">“The Wrong List”</span></button>
+      <button type="button" class="mqx-chapter" data-ch="scrooge" data-name="Scrooge" data-look="a display with a single door standing open"><img src="/static/img/neon/scrooge-v2.jpg" alt="Scrooge" loading="lazy"><span class="mqx-chapter-t">Chapter 3<br>Scrooge</span><span class="mqx-chapter-sub">“A Door Left Open”</span></button>
+      <button type="button" class="mqx-chapter" data-ch="dedmoroz" data-name="Ded Moroz" data-look="a display drowned in blue and ice"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy"><span class="mqx-chapter-t">Chapter 4<br>Ded Moroz</span><span class="mqx-chapter-sub">“One Flake”</span></button>
+      <div class="mqx-chapter mqx-chapter-locked" aria-label="Chapter 5 is locked until December 5"><span class="mqx-chapter-lock">🔒</span><span class="mqx-chapter-t">Chapter 5</span><span class="mqx-chapter-sub">Unlocks Dec 5</span></div>
     </div>
     <p class="mqx-try-line" id="tryLook">The chapter points you at <b>a rooftop sleigh scene</b> — that's the kind of display to look for.</p>
 
@@ -683,58 +725,59 @@
     <div><b>150 ft</b><span>Check-in radius</span></div>
   </div>
 
-  <section class="mqx-trio mqx-haunted">
-    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-right" style="--tilt:3deg; top:0" src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async"></div>
-    <article class="mqx-panel mqx-panel-open" style="--rot:-8deg; z-index:2">
-      <p class="mqx-panel-cap">Chapter I · Check in</p>
-      <div class="mqx-panel-art">
-        <img src="/static/img/card-checkin.jpg" alt="Pip the Star Pin checking in at a glowing Christmas display" loading="lazy">
-        <span class="mqx-bubble">📍 You are here!</span>
-        <a class="mqx-panel-read" href="/chapter-1">Read Chapter 1 Teaser Now</a>
-      </div>
-      <h3>Check in</h3>
-      <p class="mqx-panel-txt">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
-      <a class="mqx-card-link" href="/chapter-1" aria-label="Read Chapter 1"></a>
-          </article>
-    <div class="mqx-panel mqx-panel-back" style="--rot:-4deg; z-index:3" aria-hidden="true">
-      <div class="mqx-back-frame">
-        <span class="mqx-back-star">&#9733;</span>
-        <img src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="">
-        <span class="mqx-back-tag">Capture the Magic</span>
-        <span class="mqx-back-star">&#9733;</span>
-      </div>
-    </div>
-    <article class="mqx-panel mqx-panel-open" style="--rot:0deg; --lift:-16px; z-index:5">
-      <p class="mqx-panel-cap">Chapter II · Capture</p>
-      <div class="mqx-panel-art">
-        <img src="/static/img/card-capture.jpg" alt="Krampus caught in the capture rings" loading="lazy">
-        <span class="mqx-burst">Gotcha!</span>
-        <a class="mqx-panel-read" href="/chapter-2">Read Chapter 2 Teaser Now</a>
-      </div>
-      <h3>Capture</h3>
-      <p class="mqx-panel-txt">A legend hides at every display. Check in to face the encounter — and claim your capture.</p>
-      <a class="mqx-card-link" href="/chapter-2" aria-label="Read Chapter 2"></a>
-          </article>
-    <div class="mqx-panel mqx-panel-back" style="--rot:4deg; z-index:4" aria-hidden="true">
-      <div class="mqx-back-frame">
-        <span class="mqx-back-star">&#9733;</span>
-        <img src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="">
-        <span class="mqx-back-tag">Capture the Magic</span>
-        <span class="mqx-back-star">&#9733;</span>
-      </div>
-    </div>
-    <article class="mqx-panel" style="--rot:8deg; z-index:3">
-      <p class="mqx-panel-cap">Chapter III · Collect</p>
-      <div class="mqx-panel-art">
-        <img src="/static/img/card-collect.jpg" alt="The revealed legends gathered around Santa's Sack" loading="lazy">
-        <span class="mqx-bubble">🎒 Into the Sack!</span>
-      </div>
-      <h3>Collect</h3>
-      <p class="mqx-panel-txt">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
-          </article>
+  <section class="abf-steps" aria-label="How the quest works">
+    <article class="abf-step-card abf-c1">
+      <span class="abf-step-tab">STEP 1</span>
+      <span class="abf-corner tl"></span><span class="abf-corner tr"></span><span class="abf-corner bl"></span><span class="abf-corner br"></span>
+      <div class="abf-step-art"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"></div>
+      <span class="abf-teaser-pill">Teaser</span>
+      <h3 class="abf-step-title">CHECK IN</h3>
+      <p class="abf-step-sub">Find a Display near you</p>
+      <p class="abf-step-txt">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
+      <a class="abf-step-btn" href="/chapter-1">How to Check In <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="abf-step-card abf-c2">
+      <span class="abf-step-tab">STEP 2</span>
+      <span class="abf-corner tl"></span><span class="abf-corner tr"></span><span class="abf-corner bl"></span><span class="abf-corner br"></span>
+      <div class="abf-step-art"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"></div>
+      <span class="abf-teaser-pill">Teaser</span>
+      <h3 class="abf-step-title">CAPTURE</h3>
+      <p class="abf-step-sub">Face the Luminaries</p>
+      <p class="abf-step-txt">A legend hides at every display. Check in to face the encounter and claim your capture.</p>
+      <a class="abf-step-btn" href="/chapter-2">How to Capture <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="abf-step-card abf-c3">
+      <span class="abf-step-tab">STEP 3</span>
+      <span class="abf-corner tl"></span><span class="abf-corner tr"></span><span class="abf-corner bl"></span><span class="abf-corner br"></span>
+      <div class="abf-step-art"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"></div>
+      <span class="abf-teaser-pill">Teaser</span>
+      <h3 class="abf-step-title">COLLECT</h3>
+      <p class="abf-step-sub">Assemble the 32 Legends</p>
+      <p class="abf-step-txt">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
+      <a class="abf-step-btn" href="/sack">How to Collect <span aria-hidden="true">→</span></a>
+    </article>
   </section>
+
+<style>
+  .abf-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; max-width: 1060px; margin: 34px auto 8px; padding: 0 16px; box-sizing: border-box; }
+  .abf-step-card { --acc: #22d3ee; position: relative; background: linear-gradient(180deg, #0b1a2e 0%, #081120 100%); border: 2px solid var(--acc); border-radius: 14px; padding: 26px 20px 22px; text-align: center; box-shadow: 0 0 22px rgba(0,0,0,.45), 0 0 14px color-mix(in srgb, var(--acc) 25%, transparent); }
+  .abf-step-card.abf-c2 { --acc: #f5c451; }
+  .abf-step-card.abf-c3 { --acc: #a78bfa; }
+  .abf-step-tab { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #0a1524; color: var(--acc); border: 1.5px solid var(--acc); border-radius: 6px; padding: 3px 20px; font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 900; letter-spacing: .14em; white-space: nowrap; }
+  .abf-corner { position: absolute; width: 9px; height: 9px; background: #0a1524; border: 1.5px solid var(--acc); transform: rotate(45deg); }
+  .abf-corner.tl { top: 7px; left: 7px; } .abf-corner.tr { top: 7px; right: 7px; } .abf-corner.bl { bottom: 7px; left: 7px; } .abf-corner.br { bottom: 7px; right: 7px; }
+  .abf-step-art { border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); }
+  .abf-step-art img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+  .abf-teaser-pill { display: inline-block; margin-top: -13px; position: relative; background: #0a1524; color: var(--acc); border: 1.5px solid var(--acc); border-radius: 999px; padding: 2px 16px; font-size: 12.5px; font-weight: 700; letter-spacing: .05em; }
+  .abf-step-title { color: #ffc82c; font-family: 'Cinzel', Georgia, serif; font-size: 23px; font-weight: 900; margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .05em; text-shadow: 0 0 14px rgba(255,200,44,.35); line-height: 1.15; }
+  .abf-step-sub { color: var(--acc); font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+  .abf-step-txt { color: #cbd5e1; font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
+  .abf-step-btn { display: inline-block; color: #e2e8f0; border: 1.5px solid var(--acc); border-radius: 999px; padding: 9px 22px; font-size: 14px; font-weight: 700; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
+  .abf-step-btn:hover { filter: brightness(1.25); transform: translateY(-1px); }
+  @media (max-width: 860px) { .abf-steps { grid-template-columns: 1fr; max-width: 430px; gap: 30px; } }
+</style>
   <section class="mqx-universe mqx-bleed mqx-haunted" id="mqx-universe">
-    <p class="mqx-eyebrow">The reveal · Dec 1–6</p>
+    <p class="mqx-eyebrow">The reveal · Dec 1–17th</p>
     <h2 class="mqx-h2">The Aurora Bitfrost Universe</h2>
     <div class="mqx-lineup">
       <a class="mqx-fig" href="/characters/krampus"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Krampus</span></a>
