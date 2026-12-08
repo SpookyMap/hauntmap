@@ -147,6 +147,20 @@
   .howto{ columns:1; } @media (min-width:760px){ .howto{ columns:2; column-gap:26px; } }
   .howto li{ margin-bottom:6px; line-height:1.5; break-inside:avoid; }
   @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+
+/* --- Feature pack (Dan, Dec 7, 2026): glitch wipe, overloads, black box, debrief --- */
+.pin.overload{ animation:ovlpulse 0.9s ease-in-out infinite; border-color:#f97316 !important; }
+@keyframes ovlpulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(249,115,22,.0),0 0 14px 2px rgba(249,115,22,.55);} 50%{ box-shadow:0 0 0 3px rgba(249,115,22,.45),0 0 26px 8px rgba(239,68,68,.65);} }
+.medwrap{ position:relative; width:132px; margin:0 auto; }
+#glitchCv{ position:absolute; left:0; top:8px; border-radius:50%; touch-action:none; cursor:crosshair; transition:opacity .35s ease; z-index:3; }
+#glitchHint{ margin-top:6px; font-weight:900; font-size:.8rem; letter-spacing:.06em; color:#fca5a5; text-align:center; }
+#ovlTimer{ margin:8px auto 0; font-weight:900; color:#fdba74; letter-spacing:.04em; text-align:center; }
+.dispatch{ border:1px solid var(--line); border-left:4px solid #0e7490; background:rgba(14,116,144,.10); border-radius:10px; padding:.6rem .8rem; margin:.5rem 0; text-align:left; }
+.dispatch.locked{ opacity:.55; border-left-color:#475569; background:rgba(71,85,105,.10); font-family:ui-monospace,Menlo,monospace; }
+.dispatch b{ color:#7dd3fc; }
+.debrief{ border:1.5px solid var(--gold); background:linear-gradient(160deg,rgba(251,191,36,.14),rgba(168,85,247,.10)); border-radius:14px; padding:.9rem 1rem; margin:0 0 .8rem; text-align:center; }
+.debrief h4{ margin:.1rem 0 .4rem; color:var(--gold); letter-spacing:.08em; }
+.debrief .rank{ font-size:1.15rem; font-weight:900; color:#fff; }
 </style>
 </head>
 <body>
@@ -202,12 +216,13 @@
 
     <div class="panel enc hidden" id="encPanel" aria-live="polite">
       <span class="tierchip" id="encTier">COMMON</span>
-      <div class="medallion" id="encMed">?</div>
+      <div class="medwrap"><div class="medallion" id="encMed">?</div><canvas id="glitchCv" width="132" height="132" class="hidden"></canvas><div id="glitchHint" class="hidden">GRID STATIC &mdash; wipe it away to reveal the light!</div></div>
       <h3 id="encName" style="font-size:1.45rem;">A wild Luminary appears!</h3>
       <p class="muted" id="encFlavor"></p>
       <p id="encSet" style="font-weight:800;"></p>
       <div class="timing" aria-hidden="true"><div class="sweet"></div><div class="perfect"></div><div class="marker" id="timingMarker"></div></div>
       <div class="timinglbl">Time your throw: stop the light inside the green &mdash; gold is a perfect throw.</div>
+      <p id="ovlTimer" class="hidden"></p>
       <div style="margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
         <button class="btn primary" id="throwBtn" type="button"><span class="orn" id="ornEl">&#9679;</span> Throw ornament</button>
         <button class="btn" id="fleeBtn" type="button">Walk away</button>
@@ -447,6 +462,8 @@ function dealSpawns(){
   STOPS.forEach(function(s, i){
     state.spawns["stop"+i] = { pinId:"stop"+i, x:s.x, y:s.y, name:s.name, kind:s.kind, charId:null, isStop:true };
   });
+  var ovlPool = Object.keys(state.spawns).filter(function(k){ var sp = state.spawns[k]; return sp.charId && !sp.secret && !sp.isStop; });
+  if (ovlPool.length){ state.spawns[ovlPool[Math.floor(Math.random()*ovlPool.length)]].overload = true; }
   renderMap(); renderPinPanel(null);
   document.getElementById("encPanel").classList.add("hidden");
 }
@@ -469,10 +486,11 @@ function renderMap(){
       if (!c){ b.textContent = "\u2026"; b.classList.add("done"); }
       else if (c.id==="secret"){ b.classList.add("secret","has"); b.textContent = "?"; b.style.setProperty("--pc", TIER_COLOR.secret); }
       else { b.classList.add("has"); b.textContent = c.glyph; b.style.setProperty("--pc", TIER_COLOR[c.tier]); }
+      if (sp.overload){ b.classList.add("overload"); b.setAttribute("aria-label", sp.name + " \u2014 OVERLOAD. Fifteen seconds to catch it. Tap to walk there."); }
       b.setAttribute("aria-label", sp.name + ". Tap to walk there.");
     }
     if (state.selectedPin===key) b.classList.add("sel");
-    var lbl = document.createElement("small"); lbl.textContent = sp.isStop ? "Quest Stop" : sp.name; b.appendChild(lbl);
+    var lbl = document.createElement("small"); lbl.textContent = sp.isStop ? "Quest Stop" : (sp.overload ? "\u26A1 " + sp.name : sp.name); b.appendChild(lbl);
     b.addEventListener("click", function(){ walkTo(key); });
     mapEl.appendChild(b);
   });
@@ -522,14 +540,16 @@ function renderPinPanel(key, msg){
 }
 
 /* ---------- Encounter / capture ---------- */
-var enc = { pinId:null, char:null, markerPos:0, dir:1, raf:null, locked:false };
+var enc = { pinId:null, char:null, markerPos:0, dir:1, raf:null, locked:false, overload:false, ovlInt:null, ovlDeadline:0, glitchToken:0 };
 function startEncounter(pinId, c){
   enc.pinId = pinId; enc.char = c; enc.locked = false;
+  enc.overload = !!(state.spawns[pinId] && state.spawns[pinId].overload);
   var p = document.getElementById("encPanel");
   p.classList.remove("hidden");
   if (p.scrollIntoView) { setTimeout(function(){ p.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); }
   var tierEl = document.getElementById("encTier");
   tierEl.textContent = c.id==="secret" ? "UNKNOWN SIGNAL" : TIER_LABEL[c.tier] + " — " + SETS[c.set].name.toUpperCase();
+  if (enc.overload){ tierEl.textContent = "\u26A1 OVERLOAD \u2014 15 SECONDS \u2014 " + tierEl.textContent; tierEl.className = "tierchip t-legendary"; }
   tierEl.className = "tierchip t-" + c.tier;
   var med = document.getElementById("encMed");
   med.textContent = c.glyph; med.classList.remove("shake","silhouette");
@@ -544,7 +564,7 @@ function startEncounter(pinId, c){
   pipSay(c.id==="secret" ? "That's it. That's the signal. No name, no record — hunter, throw TRUE." :
          c.tier==="legendary" ? "A LEGENDARY, hunter! " + c.name + " doesn't hide from just anyone. Make every ornament count." :
          c.name + " is hiding in the lights! Stop the sweeping light in the green and throw an ornament.");
-  startTiming();
+  beginPlay(c);;
   p.scrollIntoView({ behavior:"smooth", block:"center" });
 }
 function startTiming(){
@@ -555,7 +575,7 @@ function startTiming(){
   function step(ts){
     if (last===null) last = ts;
     var dt = Math.min(50, ts-last); last = ts;
-    enc.markerPos += enc.dir * dt * 0.085;
+    enc.markerPos += enc.dir * dt * 0.085 * (enc.overload ? 1.65 : 1);
     if (enc.markerPos>=100){ enc.markerPos=100; enc.dir=-1; }
     if (enc.markerPos<=0){ enc.markerPos=0; enc.dir=1; }
     marker.style.left = enc.markerPos + "%";
@@ -571,6 +591,130 @@ function throwBonus(){
   if (d<=24) return { bonus:.05, label:"Good throw." };
   return { bonus:0, label:"A wobbly throw..." };
 }
+
+/* ---------- Feature pack: glitch wipe / overload clock / black box / debrief ---------- */
+function beginPlay(c){
+  var needsGlitch = (c.tier !== "common") || (Math.random() < 0.5);
+  if (needsGlitch){ setupGlitch(c); }
+  else { startTiming(); if (enc.overload) startOverloadClock(); }
+}
+function setupGlitch(c){
+  var cv = document.getElementById("glitchCv"), hint = document.getElementById("glitchHint");
+  var ctx = cv.getContext("2d");
+  ctx.globalCompositeOperation = "source-over";
+  ctx.clearRect(0,0,132,132);
+  for (var i=0;i<2600;i++){
+    var g = 40 + Math.random()*120|0;
+    ctx.fillStyle = Math.random()<0.12 ? "rgba(56,189,248,0.95)" : (Math.random()<0.08 ? "rgba(239,68,68,0.95)" : "rgba("+g+","+g+","+(g+15)+",0.96)");
+    ctx.fillRect(Math.random()*132, Math.random()*132, 2+Math.random()*5, 2+Math.random()*5);
+  }
+  cv.classList.remove("hidden"); hint.classList.remove("hidden");
+  cv.style.opacity = "1";
+  document.getElementById("throwBtn").disabled = true;
+  document.getElementById("catchLog").textContent = "Static from the broken grid covers the light. Wipe it away with your finger or mouse!";
+  pipSay("Static! The grid's interference is all over this one, hunter. Wipe it clear, then throw true.");
+  var need = (c.tier === "common") ? 0.32 : 0.45;
+  var token = ++enc.glitchToken, drawing = false, strokes = 0;
+  function pos(e){ var r = cv.getBoundingClientRect(); var t = (e.touches && e.touches[0]) || e; return { x:(t.clientX-r.left)*(132/r.width), y:(t.clientY-r.top)*(132/r.height) }; }
+  function wipe(e){
+    if (!drawing || token !== enc.glitchToken) return;
+    e.preventDefault();
+    var pt = pos(e);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 26, 0, 6.2832); ctx.fill();
+    if (++strokes % 10 === 0){
+      var d = ctx.getImageData(0,0,132,132).data, clear = 0, tot = 0;
+      for (var yy=0; yy<132; yy+=4){ for (var xx=0; xx<132; xx+=4){
+        var dx = xx-66, dy = yy-66; if (dx*dx + dy*dy > 64*64) continue;
+        tot++; if (d[(yy*132+xx)*4+3] < 40) clear++;
+      } }
+      if (clear/tot >= need) clearGlitch();
+    }
+  }
+  function clearGlitch(){
+    if (token !== enc.glitchToken) return;
+    enc.glitchToken++;
+    cv.style.opacity = "0";
+    window.setTimeout(function(){ cv.classList.add("hidden"); hint.classList.add("hidden"); }, 380);
+    document.getElementById("throwBtn").disabled = false;
+    document.getElementById("catchLog").textContent = "Static cleared \u2014 the light shines through. Throw!";
+    startTiming(); if (enc.overload) startOverloadClock();
+  }
+  cv.onpointerdown = function(e){ drawing = true; try{ cv.setPointerCapture(e.pointerId); }catch(_){} wipe(e); };
+  cv.onpointermove = wipe;
+  cv.onpointerup = cv.onpointercancel = function(){ drawing = false; };
+}
+function glitchCancel(){
+  enc.glitchToken++;
+  var cv = document.getElementById("glitchCv"), hint = document.getElementById("glitchHint");
+  if (cv) cv.classList.add("hidden"); if (hint) hint.classList.add("hidden");
+  var tb = document.getElementById("throwBtn"); if (tb) tb.disabled = false;
+}
+function startOverloadClock(){
+  clearOverloadTimer();
+  enc.ovlDeadline = Date.now() + 15000;
+  var el = document.getElementById("ovlTimer");
+  el.classList.remove("hidden");
+  enc.ovlInt = window.setInterval(function(){
+    var left = enc.ovlDeadline - Date.now();
+    if (left <= 0){
+      if (enc.locked){ enc.ovlDeadline = Date.now() + 1500; return; }
+      overloadBlow(); return;
+    }
+    el.textContent = "\u26A1 OVERLOAD IN " + (left/1000).toFixed(1) + "s \u2014 catch it before it blows for +150 bonus Glow!";
+  }, 150);
+}
+function clearOverloadTimer(){
+  if (enc.ovlInt){ window.clearInterval(enc.ovlInt); enc.ovlInt = null; }
+  var el = document.getElementById("ovlTimer"); if (el) el.classList.add("hidden");
+}
+function overloadBlow(){
+  clearOverloadTimer(); stopTiming();
+  var c = enc.char;
+  if (enc.pinId && state.spawns[enc.pinId]){ state.spawns[enc.pinId].charId = null; state.spawns[enc.pinId].overload = false; }
+  enc.char = null; enc.overload = false;
+  glitchCancel();
+  document.getElementById("encPanel").classList.add("hidden");
+  renderMap(); updateHUD();
+  pipSay("IT BLEW! The overload surged and " + (c ? c.name : "the light") + " scattered into the aurora. Overloads don't wait, hunter \u2014 fifteen seconds, no more.");
+}
+var DISPATCHES = [
+  "NORTH POLE COMMAND \u2014 SLEIGH TELEMETRY, 24 DEC 02:03 \u2014 All sectors nominal. Grid heartbeat steady at sixty. The Patriarch is airborne. Repeat, airborne and\u2014 [SIGNAL SMEARS]",
+  "02:07 \u2014 Flight deck reports the heartbeat is TOO steady. Real power breathes. This doesn't. Engineer requests permission to\u2014 [STATIC]",
+  "02:09 \u2014 Attention error on the master board. Engine malfunction flags lighting in a pattern. It is not random. It is spelling something\u2014 [CUT]",
+  "02:11 \u2014 The sleigh is going down. Repeat, the sleigh is GOING DOWN over the\u2014 [LOCATION LOST]. Command to all stations: hold your lights. HOLD YOUR\u2014",
+  "02:14 \u2014 Ground teams: the displays are going dark in sequence, coast to coast, like something is reading the map backwards. If you can hear this, light a candle. Then light another.",
+  "02:19 \u2014 The Warden reports the North Gate is holding. Whatever came through the grid did not come through the gate. It was already inside. It used a key that was never taken back.",
+  "02:26 \u2014 A small light is still moving down there. Unregistered. It answers to 'Pip.' Command advises: follow it. It seems to know where the others are hiding.",
+  "02:31 \u2014 Final fragment: 'If the hunters gather the Glow, the story finishes itself. Tell them the second half is theirs to unlock.' \u2014 END OF RECOVERABLE SIGNAL."
+];
+function distinctCaught(){ return Object.keys(state.caught).filter(function(k){ return state.caught[k]; }).length; }
+function dispatchesUnlocked(){ return Math.min(DISPATCHES.length, Math.floor(distinctCaught()/3)); }
+var RANKS = ["Spark Keeper","Lantern Bearer","Aurora Ranger","Keeper of the Glow","Master of the Aurora"];
+window._debriefText = "";
+function shareDebrief(){
+  var t = window._debriefText || "I'm hunting Luminaries in Aurora Bitfrost Capture \u2014 aurorabitfrost.com/play";
+  if (navigator.share){ navigator.share({ title:"Aurora Bitfrost Capture \u2014 Mission Debrief", text:t }).catch(function(){}); }
+  else if (navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ pipSay("Debrief copied, hunter. Paste it anywhere \u2014 let them see the Glow."); }); }
+}
+function renderBlackBox(host){
+  var un = dispatchesUnlocked();
+  var div = document.createElement("div");
+  div.className = "vaultset" + (un ? " open" : "");
+  var h = '<div class="sethead" style="margin-top:0;"><h3>\uD83D\uDCFB Black Box \u2014 Sleigh Telemetry</h3>' +
+    '<span class="tierchip ' + (un ? "t-legendary" : "t-rare") + '">' + (un ? un + " / " + DISPATCHES.length + " RECOVERED" : "ENCRYPTED") + '</span></div>' +
+    '<p class="muted" style="text-align:left;">The sleigh\'s flight recorder, pulled from the static. Every three new Luminaries decrypt the next fragment of what happened the night the grid went down.</p>';
+  DISPATCHES.forEach(function(d, ix){
+    if (ix < un){ h += '<div class="dispatch"><b>TRANSMISSION ' + (ix+1) + '</b><p style="margin:.3rem 0 0;">' + d + '</p></div>'; }
+    else {
+      var needMore = (ix+1)*3 - distinctCaught();
+      h += '<div class="dispatch locked">\u2593\u2593 TRANSMISSION ' + (ix+1) + ' \u2014 ENCRYPTED \u00B7 catch ' + needMore + ' more ' + (needMore===1 ? "Luminary" : "Luminaries") + ' to decrypt</div>';
+    }
+  });
+  div.innerHTML = h;
+  host.appendChild(div);
+}
+
 document.getElementById("throwBtn").addEventListener("click", function(){
   var c = enc.char; if (!c || enc.locked) return;
   if (state.ornaments<=0){
@@ -599,6 +743,7 @@ document.getElementById("throwBtn").addEventListener("click", function(){
         log.textContent = "It broke free — and vanished into the aurora! The display goes quiet.";
         pipSay(c.id==="secret" ? "Gone. Like it was never there. It will come back, hunter. They always come back — start a New Night and watch for the trembling lantern." : c.name + " slipped away! Rarer Luminaries don't wait around. A New Night may bring them back to the lights.");
         state.spawns[enc.pinId].charId = null;
+        clearOverloadTimer(); enc.overload = false; glitchCancel();
         document.getElementById("encPanel").classList.add("hidden");
         renderMap(); updateHUD();
       } else {
@@ -611,12 +756,12 @@ document.getElementById("throwBtn").addEventListener("click", function(){
   }, 1250);
 });
 document.getElementById("fleeBtn").addEventListener("click", function(){
-  stopTiming(); enc.char = null; enc.locked = false;
+  stopTiming(); clearOverloadTimer(); enc.overload = false; glitchCancel(); enc.char = null; enc.locked = false;
   document.getElementById("encPanel").classList.add("hidden");
   pipSay("Walking away is a hunter's right. The lights will keep — start a New Night when you're ready for a fresh shuffle.");
 });
 document.getElementById("newNightBtn").addEventListener("click", function(){
-  state.night++; stopTiming(); enc.char = null;
+  state.night++; stopTiming(); clearOverloadTimer(); enc.overload = false; glitchCancel(); enc.char = null;
   dealSpawns(); updateHUD();
   pipSay("Night " + state.night + "! The aurora reshuffles and the cast hides anew. " + PIP_TIPS[tipIdx % PIP_TIPS.length]); tipIdx++;
 });
@@ -626,12 +771,16 @@ document.getElementById("howBtn").addEventListener("click", function(){
 
 /* ---------- Catch resolution & rewards ---------- */
 function onCatch(c){
+  clearOverloadTimer();
+  var wasOverload = enc.overload; enc.overload = false; glitchCancel();
+  var dispatchesBefore = dispatchesUnlocked();
   var isNew = !state.caught[c.id];
   var completedSets = [], newBadges = [];
   state.caught[c.id] = true;
   state.counts[c.id] = (state.counts[c.id]||0) + 1;
   state.totalCatches++;
   var glowGain = isNew ? (c.tier==="common"?10 : c.tier==="rare"?25 : c.tier==="epic"?50 : c.tier==="legendary"?120 : 300) : 5;
+  if (wasOverload) glowGain += 150;
   state.glow += glowGain;
   if (c.id!=="secret" && isNew && setComplete(c.set)) completedSets.push(c.set);
   var before = snapshot();
@@ -641,12 +790,13 @@ function onCatch(c){
   state.spawns[enc.pinId].charId = null;
   document.getElementById("encPanel").classList.add("hidden");
   renderMap(); updateHUD(); renderSack(); renderVault(); renderBadges();
-  showRewards(c, isNew, glowGain, completedSets, newBadges);
+  var dispatchJust = (isNew && dispatchesUnlocked() > dispatchesBefore) ? dispatchesUnlocked() : 0;
+  showRewards(c, isNew, glowGain, completedSets, newBadges, wasOverload, dispatchJust);
 }
 function rewardRow(icon, color, title, text){
   return '<div class="reward"><div class="ric" style="background:'+color+'">'+icon+'</div><div><b>'+title+'</b><p>'+text+'</p></div></div>';
 }
-function showRewards(c, isNew, glowGain, completedSets, newBadges){
+function showRewards(c, isNew, glowGain, completedSets, newBadges, wasOverload, dispatchJust){
   document.getElementById("sheetTitle").textContent = c.id==="secret" ? "You caught... it." : "Gotcha — " + c.name + "!";
   var html = "";
   if (isNew){
@@ -657,6 +807,20 @@ function showRewards(c, isNew, glowGain, completedSets, newBadges){
       "Repeat catches keep the lights warm. Its card was already yours — this one gathers extra Glow.");
   }
   html += rewardRow("\u2726", "#0e7490", "+" + glowGain + " Glow gathered", "Glow is the light you carry between displays. Total: " + state.glow + ".");
+  if (wasOverload){
+    html += rewardRow("\u26A1", "#ea580c", "OVERLOAD CONTAINED \u2014 +150 bonus Glow", "You beat the fifteen-second surge. The grid breathes a little easier where that light burned.");
+  }
+  if (dispatchJust){
+    html += rewardRow("\uD83D\uDCFB", "#0e7490", "BLACK BOX DECRYPTED \u2014 Transmission " + dispatchJust + " of 8", "Another fragment of the sleigh's final telemetry just cleared. Read it in the Story Vault, under Black Box.");
+  }
+  if (completedSets.length){
+    var setsDone = setsDoneCount();
+    var rank = RANKS[Math.min(RANKS.length-1, setsDone-1)];
+    window._debriefText = "\uD83C\uDF84 Aurora Bitfrost Capture \u2014 MISSION DEBRIEF: " + distinctCaught() + " Luminaries caught, " + state.glow + " Glow gathered, " + setsDone + "/5 sets complete. Rank: " + rank + ". The hidden half of the story is open in my Vault. Hunt with me: aurorabitfrost.com/play";
+    html = '<div class="debrief"><h4>\u2726 MISSION DEBRIEF \u2726</h4><div class="rank">' + rank + '</div>' +
+      '<p style="margin:.3rem 0 .6rem;">' + distinctCaught() + ' Luminaries caught \u00B7 ' + state.glow + ' Glow gathered \u00B7 ' + setsDone + '/5 sets complete</p>' +
+      '<button class="btn primary" type="button" onclick="shareDebrief()">Share your debrief</button></div>' + html;
+  }
   completedSets.forEach(function(key){
     var s = SETS[key];
     html += rewardRow("\u2723", "#7c3aed", "SET COMPLETE — " + s.name + ": the Vault door opens!",
@@ -764,6 +928,7 @@ function renderVault(){
       (done ? '<p>' + s.epText + '</p>' : '<p>Complete the ' + s.name + ' set to unlock this Legend episode card.</p>') + '</div>';
     div.innerHTML = h; host.appendChild(div);
   });
+  renderBlackBox(host);
 }
 function renderBadges(){
   var host = document.getElementById("badgeGrid"); host.innerHTML = "";
