@@ -458,7 +458,7 @@ var state = null;
 function freshState(){
   return { caught:{}, counts:{}, totalCatches:0, ornaments:20, glow:0, night:1, badges:{},
            spawns:{}, visitedStops:{}, playerStop:null, selectedPin:null, secretSeen:0, secretPity:0, encounter:null,
-           upgrades:{ magnet:0 }, flarePin:null };
+           upgrades:{ magnet:0 }, flarePin:null, bonus:{} };
 }
 state = freshState();
 
@@ -520,6 +520,7 @@ function cloudBoot(){
     fetch("/api/games/capture/save").then(function(r){ return r.json(); }).then(function(d){
       if (!d || !d.logged_in) return;
       cloudOn = true;
+      setTimeout(function(){ grantBonus("scribe"); }, 1600);
       if (d.state && d.state._savedAt && (!localStamp || d.state._savedAt > localStamp)){
         var fresh = freshState();
         for (var k in fresh) if (d.state[k] !== undefined) fresh[k] = d.state[k];
@@ -873,10 +874,40 @@ function distinctCaught(){ return Object.keys(state.caught).filter(function(k){ 
 function dispatchesUnlocked(){ return Math.min(DISPATCHES.length, Math.floor(distinctCaught()/3)); }
 var RANKS = ["Spark Keeper","Lantern Bearer","Aurora Ranger","Keeper of the Glow","Master of the Aurora"];
 window._debriefText = "";
+/* ---------- Bonus Luminaries (behavior rewards, outside the 32) ---------- */
+var BONUS = [
+ {id:"scribe", name:"Inkwell the Scribe", glyph:"\u270E", color:"#d97706",
+  how:"Sign in with a free account",
+  flavor:"Writes every hunter's name in the big book, in gold ink that never fades.",
+  lore:"Inkwell keeps the Sack ledger. The day you sign in, he writes your name in the front of the book \u2014 and from then on, your catches are remembered on every device you own.",
+  join:"Inkwell the Scribe has written your name in the big book, hunter \u2014 he rides in your Sack now, under Bonus Luminaries!"},
+ {id:"crier", name:"The Town Crier", glyph:"\uD83D\uDD14", color:"#0284c7",
+  how:"Share a Mission Debrief (after finishing a set)",
+  flavor:"Rings the news of the Glow from every rooftop in town.",
+  lore:"The Crier was the first voice raised the night the grid went down \u2014 and the first to ring out that the hunters were coming. Share a debrief, and he joins your Sack to spread the word further.",
+  join:"The Town Crier heard your debrief echo across town \u2014 and he's joined your Sack, under Bonus Luminaries!"},
+ {id:"whelp", name:"The Aurora Whelp", glyph:"\uD83D\uDC09", color:"#059669",
+  how:"Catch a Luminary on a Golden Night (Fridays)",
+  flavor:"A baby dragon hatched from the aurora itself. Shy, sparkly, impossible to keep.",
+  lore:"Once a week, when the aurora runs gold, a whelp tumbles out of the lights looking for a hunter it likes. Catch anyone while the sky is gold and it may choose your Sack to nap in.",
+  join:"Something sparkly tumbled out of the golden aurora \u2014 the Aurora Whelp has chosen your Sack!"}
+];
+function bonusById(id){ for (var i=0;i<BONUS.length;i++) if (BONUS[i].id===id) return BONUS[i]; return null; }
+function isGoldenNight(){ return new Date().getDay() === 5; }
+function grantBonus(id){
+  if (!state.bonus) state.bonus = {};
+  if (state.bonus[id]) return false;
+  state.bonus[id] = Date.now();
+  var b = bonusById(id);
+  if (b) pipSay(b.join, "excited");
+  saveGame(); renderSack();
+  return true;
+}
 function shareDebrief(){
   var t = window._debriefText || "I'm hunting Luminaries in Play Aurora Bitfrost \u2014 aurorabitfrost.com/play";
   if (navigator.share){ navigator.share({ title:"Play Aurora Bitfrost \u2014 Mission Debrief", text:t }).catch(function(){}); }
   else if (navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ pipSay("Debrief copied, hunter. Paste it anywhere \u2014 let them see the Glow."); }); }
+  setTimeout(function(){ grantBonus("crier"); }, 1200);
 }
 function renderBlackBox(host){
   var un = dispatchesUnlocked();
@@ -962,6 +993,8 @@ function onCatch(c){
   state.caught[c.id] = true;
   state.counts[c.id] = (state.counts[c.id]||0) + 1;
   state.totalCatches++;
+  var goldenJoin = false;
+  if (isGoldenNight() && !(state.bonus||{}).whelp){ state.bonus = state.bonus||{}; state.bonus.whelp = Date.now(); goldenJoin = true; }
   var glowGain = isNew ? (c.tier==="common"?10 : c.tier==="rare"?25 : c.tier==="epic"?50 : c.tier==="legendary"?120 : 300) : 5;
   if (wasOverload) glowGain += 150;
   state.glow += glowGain;
@@ -992,6 +1025,9 @@ function showRewards(c, isNew, glowGain, completedSets, newBadges, wasOverload, 
   html += rewardRow("\u2726", "#0e7490", "+" + glowGain + " Glow gathered", "Glow is the light you carry between displays. Total: " + state.glow + ".");
   if (wasOverload){
     html += rewardRow("\u26A1", "#ea580c", "OVERLOAD CONTAINED \u2014 +150 bonus Glow", "You beat the fifteen-second surge. The grid breathes a little easier where that light burned.");
+  }
+  if (goldenJoin){
+    html += rewardRow("\uD83D\uDC09", "#059669", "THE AURORA WHELP CHOSE YOU", "A baby dragon tumbled out of the golden aurora into your Sack. Find it in the Sack, under Bonus Luminaries.");
   }
   if (dispatchJust){
     html += rewardRow("\uD83D\uDCFB", "#0e7490", "BLACK BOX DECRYPTED \u2014 Transmission " + dispatchJust + " of 8", "Another fragment of the sleigh's final telemetry just cleared. Read it in the Story Vault, under Black Box.");
@@ -1093,6 +1129,25 @@ function renderSack(){
             : '<p class="locked-note">A silhouette on the grid with no name and no record. It appears rarely, flees easily, and almost nobody catches it.</p>') +
     '</article></div>';
   host.appendChild(sw);
+  // Bonus Luminaries
+  var bw = document.createElement("div");
+  var owned = BONUS.filter(function(b){ return state.bonus && state.bonus[b.id]; }).length;
+  var bhtml = '<div class="sethead"><h3>Bonus Luminaries</h3><span class="tierchip t-epic">' + owned + ' / ' + BONUS.length + ' EARNED</span></div><div class="grid">';
+  BONUS.forEach(function(b){
+    var got = !!(state.bonus && state.bonus[b.id]);
+    if (got){
+      bhtml += '<article class="ccard" style="--pc:' + b.color + '"><div class="med" style="--pc:' + b.color + ';--mc:' + b.color + '">' + b.glyph + '</div>' +
+        '<h4>' + b.name + '</h4><p><i>' + b.flavor + '</i></p><p>' + b.lore + '</p>' +
+        '<span class="countpill">BONUS \u2014 EARNED</span></article>';
+    } else {
+      bhtml += '<article class="ccard" style="--pc:#475569"><div class="med sil" style="--pc:#475569;--mc:#0f172a">' + b.glyph + '</div>' +
+        '<h4>' + b.name + '</h4><p class="locked-note">How to earn: ' + b.how + '.</p>' +
+        '<span class="countpill">BONUS \u2014 NOT YET EARNED</span></article>';
+    }
+  });
+  bhtml += '</div>';
+  bw.innerHTML = bhtml;
+  host.appendChild(bw);
 }
 function renderVault(){
   var host = document.getElementById("vaultSets"); host.innerHTML = "";
@@ -1157,6 +1212,9 @@ updateHUD(); renderSack(); renderVault(); renderBadges();
 setInterval(function(){ saveGame(); if (cloudOn && cloudDirty && Date.now() - lastPush > 8000) cloudPush(); }, 1500);
 window.addEventListener("beforeunload", function(){ saveGame(); cloudPush(); });
 cloudBoot();
+if (isGoldenNight() && _hadSave && !(state.bonus||{}).whelp){
+  setTimeout(function(){ pipSay("Tonight is a GOLDEN NIGHT, hunter \u2014 the aurora runs gold until midnight. Catch anyone tonight, and something sparkly may choose your Sack\u2026", "excited"); }, 2600);
+}
 </script>
 </body>
 </html>
