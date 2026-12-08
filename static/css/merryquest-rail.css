@@ -4092,3 +4092,26 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   .mqx-gw-credit { font-size: 11px; }
   .mqx-gw-eyebrow { font-size: 9px; }
 }
+
+/* Gold button standard + nav light-up (Dan, Dec 8, 2026, from his
+   Gemini preview + video): every yellow button on the Aurora brand
+   wears the "See all displays" treatment — translucent gold fill,
+   gold hairline border, gold text — and the nav item for the page
+   you are on lights up gold, like the blocks in his video. */
+.mqx-nav{gap:clamp(20px,3.2vw,58px)}
+.mqx-nav a{border:1px solid transparent;border-radius:8px;padding:4px 9px}
+.mqx-nav a.mqx-nav-on{color:#fcd34d;background:rgba(245,184,46,.10);
+  border-color:rgba(245,184,46,.28)}
+@media (max-width:1020px){
+  .mqx-header .mqx-nav a{padding:6px 10px}
+}
+.mqx-join,.mqx-cta,.mqx-qs-cta{
+  background:rgba(245,184,46,.15);color:#fcd34d;
+  border:1px solid rgba(245,184,46,.45);border-radius:12px;
+  box-shadow:0 4px 16px rgba(245,184,46,.12)}
+.mqx-join:hover,.mqx-cta:hover,.mqx-qs-cta:hover{background:rgba(245,184,46,.25)}
+.mqx-hero .mqx-cta{background:rgba(245,184,46,.15);color:#fcd34d;
+  border-color:rgba(245,184,46,.45);
+  box-shadow:0 4px 16px rgba(245,184,46,.12)}
+.mqx-top10-menu-btn{background:rgba(245,184,46,.15);
+  border-color:rgba(245,184,46,.45);color:#fcd34d;border-radius:12px}

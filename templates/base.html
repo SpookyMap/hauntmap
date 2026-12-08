@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:wght@600&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/style.css?v=20261208z264">
-{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261208r140">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261208r140">{% endif %}{% endif %}
+{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261208r141">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261208r141">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
    Screen; push on iOS works only from the installed PWA. #}
@@ -85,18 +85,19 @@ two.parentNode.insertBefore(twenty, two);
   <div class="mqx-header-in">
     <a class="mqx-brand" href="/"><img class="mqx-brand-wordmark" src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="Aurora Bitfrost" width="882" height="418"><span class="mqx-brand-text" aria-hidden="true"><span>AURORA</span><span>BITFROST</span></span></a>
     <nav class="mqx-nav">
-      <a href="/map">Map</a>
-      <a href="/nearby">Displays</a>
-      <a href="/virtual-tour">Virtual Tour</a>
-      <a href="/virtual-tour?mode=tv">ABTV</a>
-      <a href="/play">Play</a>
-      <a href="/tour">Tours</a>
-      {% if quest_enabled %}<a href="/sack">Santa's Sack</a>{% endif %}
-      <a href="/events">Events</a>
-      <a href="/live">Live</a>
-      <a href="/christmas-markets">Markets</a>
-      <a href="/adults-only">Adults Only</a>
-      <a href="/games">Games</a>
+      {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
+      <a href="/map"{% if _p.startswith('/map') %} class="mqx-nav-on"{% endif %}>Map</a>
+      <a href="/nearby"{% if _p in ['/', '/nearby'] or _p.startswith('/d/') or _p.startswith('/leaderboard') %} class="mqx-nav-on"{% endif %}>Displays</a>
+      <a href="/virtual-tour"{% if _p == '/virtual-tour' and _m != 'tv' %} class="mqx-nav-on"{% endif %}>Virtual Tour</a>
+      <a href="/virtual-tour?mode=tv"{% if _p == '/virtual-tour' and _m == 'tv' %} class="mqx-nav-on"{% endif %}>ABTV</a>
+      <a href="/play"{% if _p == '/play' %} class="mqx-nav-on"{% endif %}>Play</a>
+      <a href="/tour"{% if _p.startswith('/tour') %} class="mqx-nav-on"{% endif %}>Tours</a>
+      {% if quest_enabled %}<a href="/sack"{% if _p == '/sack' %} class="mqx-nav-on"{% endif %}>Santa's Sack</a>{% endif %}
+      <a href="/events"{% if _p.startswith('/events') %} class="mqx-nav-on"{% endif %}>Events</a>
+      <a href="/live"{% if _p == '/live' %} class="mqx-nav-on"{% endif %}>Live</a>
+      <a href="/christmas-markets"{% if _p.startswith('/christmas-markets') %} class="mqx-nav-on"{% endif %}>Markets</a>
+      <a href="/adults-only"{% if _p.startswith('/adults-only') %} class="mqx-nav-on"{% endif %}>Adults Only</a>
+      <a href="/games"{% if _p.startswith('/games') %} class="mqx-nav-on"{% endif %}>Games</a>
     </nav>
     <div class="mqx-actions">
       {% if request.state.member %}<a class="mqx-login" href="/@{{ request.state.member.handle }}">@{{ request.state.member.handle }}</a>{% else %}<a class="mqx-login" href="/login">Log in</a><a class="mqx-join" href="/signup">Join free</a>{% endif %}
