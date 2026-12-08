@@ -224,19 +224,8 @@
      raw text. Headlines and
      decks state only what the linked video itself shows/says,
      with the creator credited on each dispatch. #}
-  <section class="mqx-glowwire" aria-label="The Glow Wire — holiday pop culture news">
-    {# Cyberpunk neon light strands (Dan, Dec 4, 2026): an
-       Aurora Bitfrost strand — elongated neon nodes in cyan /
-       violet / gold / mint with crimson accents on a thin dark
-       tech cable — strung AROUND the Wire's frame (top swags,
-       side drapes, bottom swags) and THROUGH it (one slim
-       strand under the masthead, above the card row). Pure
-       inline SVG, decorative only: the layer is absolutely
-       positioned, pointer-events none, z-index 0 — under the
-       masthead and cards (z-index 1), over the city backdrop.
-       Two variants (desktop / phone viewBoxes) swap at the
-       760px breakpoint so nodes never distort. #}
-    <div class="mqx-gw-lights" aria-hidden="true">
+  <section class="abf-wire-section" aria-labelledby="abf-wire-heading">
+<div class="mqx-gw-lights" aria-hidden="true">
     <svg class="lg-d" viewBox="0 0 1800 662.0" preserveAspectRatio="none" focusable="false" aria-hidden="true">
     <defs>
     <g id="gwn">
@@ -391,62 +380,92 @@
     <use href="#p-gwn" class="gw-node tw2" style="color:#38BDF8" transform="translate(364.0,163.8) rotate(-4.2) scale(0.41)"/>
     </svg>
     </div>
-    <header class="mqx-gw-masthead">
-      <p class="mqx-gw-kicker"><span class="mqx-gw-dot" aria-hidden="true"></span>ON THE WIRE &middot; HOLIDAY POP CULTURE, AS IT HAPPENS</p>
-      <h2 class="mqx-gw-title">THE GLOW WIRE</h2>
-      <p class="mqx-gw-tag">The season&rsquo;s loudest holiday moments &mdash; premieres, surprises and the displays everyone is talking about.</p>
-    </header>
-    <div class="mqx-gw-scroll" tabindex="0" aria-label="Glow Wire stories — scroll down for more">
-    <div class="mqx-gw-grid">
-    <article class="mqx-gw-lead">
-      <div class="mqx-gw-media">
-        <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7715334769671703838" title="TikTok video by Joselyn (@joselynforever): Macaulay Culkin at the McDonald's Home Alone Challenge pop-up" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
+  <div class="abf-wire-container">
+    <header class="abf-wire-header">
+      <div class="abf-wire-eyebrow">
+        <span class="abf-wire-live-dot" aria-hidden="true"></span>
+        <span>ON THE WIRE • HOLIDAY POP CULTURE, AS IT HAPPENS</span>
       </div>
-      <div class="mqx-gw-story">
-        <p class="mqx-gw-eyebrow">LEAD DISPATCH &middot; McDONALD&rsquo;S HOME ALONE POP-UP</p>
-        <h3 class="mqx-gw-headline">Kevin, IRL: Macaulay Culkin Pops Up at McDonald&rsquo;s</h3>
-        <p class="mqx-gw-deck">Joselyn got the full Home Alone moment at McDonald&rsquo;s Home Alone Challenge pop-up: a selfie with Macaulay Culkin himself, Christmas lights everywhere, and a nostalgic bite of the movie-inspired meal &mdash; with &ldquo;White Christmas&rdquo; playing over it all.</p>
-        <p class="mqx-gw-meta">33.7K plays &middot; 4.7K likes on TikTok</p>
-        <p class="mqx-gw-credit">Video: Joselyn (<a href="https://www.tiktok.com/@joselynforever" target="_blank" rel="noopener">@joselynforever</a>) &middot; Dec 4, 2026</p>
+      <h2 id="abf-wire-heading" class="abf-wire-title">THE GLOW WIRE</h2>
+      <p class="abf-wire-subtitle">The season&rsquo;s loudest holiday moments — premieres, surprises and the displays everyone is talking about.</p>
+    </header>
+
+    <article class="abf-lead-card">
+      <div class="abf-lead-embed"><iframe class="mqx-gw-frame abf-embed-frame" src="https://www.tiktok.com/embed/v2/7715334769671703838" title="TikTok video by Joselyn (@joselynforever): Macaulay Culkin at the McDonald's Home Alone Challenge pop-up" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe></div>
+      <div class="abf-lead-content">
+        <span class="abf-tag">LEAD DISPATCH</span>
+        <h3 class="abf-lead-headline">Kevin, IRL: Macaulay Culkin Pops Up at McDonald&rsquo;s</h3>
+        <p class="abf-lead-copy">Joselyn got the full Home Alone moment at McDonald&rsquo;s Home Alone Challenge pop-up: a selfie with Macaulay Culkin himself, Christmas lights everywhere, and a nostalgic bite of the movie-inspired meal — with &ldquo;White Christmas&rdquo; playing over it all.</p>
+        <span class="abf-stat-pill">33.7K plays · 4.7K likes · Dec 4, 2026</span>
+        <p class="abf-credit">Video: Joselyn (<a href="https://www.tiktok.com/@joselynforever" target="_blank" rel="noopener">@joselynforever</a>)</p>
       </div>
     </article>
-      <article class="mqx-gw-item">
-        <div class="mqx-gw-media">
-          <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7706952135488883982" title="TikTok video by E! News (@enews): Johnny Depp surprises fans as Ebenezer Scrooge at Bryant Park" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
-        </div>
-        <div class="mqx-gw-story">
-          <p class="mqx-gw-eyebrow">BRYANT PARK, NYC</p>
-          <h3 class="mqx-gw-item-h">Bah, Humbug! Johnny Depp Surprises Fans as Scrooge</h3>
-          <p class="mqx-gw-deck">E! News caught the moment at Bryant Park: Johnny Depp, in character as Ebenezer Scrooge, surprising fans in the middle of New York City&rsquo;s holiday season.</p>
-          <p class="mqx-gw-credit">Video: E! News (<a href="https://www.tiktok.com/@enews" target="_blank" rel="noopener">@enews</a>) &middot; Filmed by Catherine Dosier via Storyful &middot; Nov 11, 2026</p>
-        </div>
-      </article>
-      <article class="mqx-gw-item">
-        <div class="mqx-gw-media">
-          <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7714821323372989709" title="TikTok video by New York Mickey (@mickmicknyc): Rockefeller Center Christmas tree lighting ceremony reminder" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
-        </div>
-        <div class="mqx-gw-story">
-          <p class="mqx-gw-eyebrow">ROCKEFELLER CENTER &middot; NYC</p>
-          <h3 class="mqx-gw-item-h">The Rockefeller Tree Lights Tonight &mdash; Mickey Has the Game Plan</h3>
-          <p class="mqx-gw-deck">New York Mickey&rsquo;s reminder from Rockefeller Center: the Tree Lighting Ceremony runs 7&ndash;10 PM, the big tree itself lights just before 10 &mdash; and NYPD street closures ring the plaza, so plan your way in.</p>
-          <p class="mqx-gw-meta">2.9M plays &middot; 435.9K likes on TikTok</p>
-          <p class="mqx-gw-credit">Video: New York Mickey (<a href="https://www.tiktok.com/@mickmicknyc" target="_blank" rel="noopener">@mickmicknyc</a>) &middot; Dec 3, 2026</p>
+
+    <div class="abf-wire-grid">
+      <article class="abf-wire-card abf-card-gold">
+        <div class="abf-card-embed"><iframe class="mqx-gw-frame abf-embed-frame" src="https://www.tiktok.com/embed/v2/7706952135488883982" title="TikTok video by E! News (@enews): Johnny Depp surprises fans as Ebenezer Scrooge at Bryant Park" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe></div>
+        <div class="abf-card-body">
+          <span class="abf-location-label">BRYANT PARK</span>
+          <h3 class="abf-card-headline">Bah, Humbug! Johnny Depp Surprises Fans as Scrooge</h3>
+          <p class="abf-card-copy">E! News caught the moment at Bryant Park: Johnny Depp, in character as Ebenezer Scrooge, surprising fans in the middle of New York City&rsquo;s holiday season.</p>
+          <p class="abf-credit">Video: E! News (<a href="https://www.tiktok.com/@enews" target="_blank" rel="noopener">@enews</a>) · Filmed by Catherine Dosier via Storyful · Nov 11, 2026</p>
         </div>
       </article>
-      <article class="mqx-gw-item">
-        <div class="mqx-gw-media">
-          <iframe class="mqx-gw-frame" src="https://www.tiktok.com/embed/v2/7715224880152710430" title="TikTok video by Ro Roaming (@roroaming): Long Island Holiday House Hunt, North Bellmore snowfall house" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe>
+
+      <article class="abf-wire-card abf-card-cyan">
+        <div class="abf-card-embed"><iframe class="mqx-gw-frame abf-embed-frame" src="https://www.tiktok.com/embed/v2/7714821323372989709" title="TikTok video by New York Mickey (@mickmicknyc): Rockefeller Center Christmas tree lighting ceremony reminder" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe></div>
+        <div class="abf-card-body">
+          <span class="abf-location-label">ROCKEFELLER CENTER</span>
+          <h3 class="abf-card-headline">The Rockefeller Tree Lights Tonight — Mickey Has the Game Plan</h3>
+          <p class="abf-card-copy">New York Mickey&rsquo;s reminder from Rockefeller Center: the Tree Lighting Ceremony runs 7–10 PM, the big tree itself lights just before 10 — and NYPD street closures ring the plaza, so plan your way in.</p>
+          <p class="abf-credit">Video: New York Mickey (<a href="https://www.tiktok.com/@mickmicknyc" target="_blank" rel="noopener">@mickmicknyc</a>) · Dec 3, 2026 · 2.9M plays</p>
         </div>
-        <div class="mqx-gw-story">
-          <p class="mqx-gw-eyebrow">NORTH BELLMORE &middot; LONG ISLAND, NY</p>
-          <h3 class="mqx-gw-item-h">It Snows at This House &mdash; Lights Synced to Music, Snowfall Included</h3>
-          <p class="mqx-gw-deck">Ro Roaming&rsquo;s Long Island Holiday House Hunt found a small-but-mighty display in North Bellmore: Christmas lights synced to music, with fake snow falling over the house at 2557 Acorn Place.</p>
-          <p class="mqx-gw-credit">Video: Ro Roaming (<a href="https://www.tiktok.com/@roroaming" target="_blank" rel="noopener">@roroaming</a>) &middot; Dec 3, 2026</p>
+      </article>
+
+      <article class="abf-wire-card abf-card-violet">
+        <div class="abf-card-embed"><iframe class="mqx-gw-frame abf-embed-frame" src="https://www.tiktok.com/embed/v2/7715224880152710430" title="TikTok video by Ro Roaming (@roroaming): Long Island Holiday House Hunt, North Bellmore snowfall house" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe></div>
+        <div class="abf-card-body">
+          <span class="abf-location-label">NORTH BELLMORE</span>
+          <h3 class="abf-card-headline">It Snows at This House — Lights Synced to Music, Snowfall Included</h3>
+          <p class="abf-card-copy">Ro Roaming&rsquo;s Long Island Holiday House Hunt found a small-but-mighty display in North Bellmore: Christmas lights synced to music, with fake snow falling over the house at 2557 Acorn Place.</p>
+          <p class="abf-credit">Video: Ro Roaming (<a href="https://www.tiktok.com/@roroaming" target="_blank" rel="noopener">@roroaming</a>) · Dec 3, 2026</p>
         </div>
       </article>
     </div>
-    </div>
-  </section>
+  </div>
+</section>
+
+<style>
+  .abf-wire-section { position: relative; width: 100%; padding: 48px 20px 64px; background: radial-gradient(circle at 50% 0%, rgba(56,229,255,.08), transparent 60%), #060911; color: #f8fafc; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+  .abf-wire-section .mqx-gw-lights { z-index: 0; }
+  .abf-wire-container { max-width: 1180px; margin: 0 auto; position: relative; z-index: 1; }
+  .abf-wire-header { text-align: center; margin-bottom: 32px; }
+  .abf-wire-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; color: #cbd5e1; margin-bottom: 8px; }
+  .abf-wire-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+  .abf-wire-title { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 38px); font-weight: 700; letter-spacing: .04em; color: #fff; }
+  .abf-wire-subtitle { margin: 0 auto; max-width: 620px; font-size: 14px; color: #94a3b8; }
+  .abf-lead-card { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 20px; border-radius: 18px; background: linear-gradient(145deg, rgba(13,25,42,.92), rgba(9,14,26,.96)); border: 1.5px solid rgba(94,234,212,.45); box-shadow: 0 20px 50px rgba(0,0,0,.65), 0 0 28px rgba(56,229,255,.14); margin-bottom: 24px; box-sizing: border-box; }
+  .abf-lead-embed { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+  .abf-card-embed { aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #000; }
+  .abf-embed-frame { width: 100% !important; height: 100% !important; max-width: none !important; border: 0; border-radius: 0; display: block; }
+  .abf-lead-content { display: flex; flex-direction: column; align-items: flex-start; }
+  .abf-tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; background: rgba(56,229,255,.14); color: #67e8f9; border: 1px solid rgba(56,229,255,.35); margin-bottom: 10px; }
+  .abf-lead-headline { margin: 0 0 12px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; color: #fff; text-transform: uppercase; }
+  .abf-lead-copy { margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: #cbd5e1; }
+  .abf-stat-pill { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(56,229,255,.12); border: 1px solid rgba(56,229,255,.28); color: #67e8f9; font-size: 12px; font-weight: 600; }
+  .abf-credit { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: #94a3b8; }
+  .abf-credit a { color: #7dd3fc; text-decoration: none; }
+  .abf-wire-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .abf-wire-card { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; padding: 14px; background: linear-gradient(180deg, rgba(16,24,42,.92), rgba(9,13,24,.97)); border: 1.5px solid var(--card-border, rgba(148,163,184,.3)); box-shadow: 0 14px 32px rgba(0,0,0,.55); box-sizing: border-box; }
+  .abf-card-gold { --card-border: rgba(250,204,21,.45); --card-accent: #facc15; }
+  .abf-card-cyan { --card-border: rgba(56,229,255,.45); --card-accent: #38e5ff; }
+  .abf-card-violet { --card-border: rgba(167,139,250,.5); --card-accent: #a78bfa; }
+  .abf-card-body { padding: 14px 4px 4px; display: flex; flex-direction: column; flex: 1; }
+  .abf-location-label { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; color: var(--card-accent, #94a3b8); margin-bottom: 6px; }
+  .abf-card-headline { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.3; color: #fff; text-transform: uppercase; }
+  .abf-card-copy { margin: 0; font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+  @media (max-width: 960px) { .abf-lead-card { grid-template-columns: minmax(0, 1fr); } .abf-wire-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
 
   {# Quest strip (Dan, Dec 3, 2026 — hero elevation staging): the
      three-step flow, the honest counts, the Golden Nights line and
