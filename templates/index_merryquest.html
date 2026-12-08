@@ -795,6 +795,61 @@
   </section>
   </div>
 
+  <section class="abf-howto" aria-label="How to play Aurora Bitfrost">
+    <p class="abf-howto-eyebrow">The Rules of the Hunt</p>
+    <h2 class="abf-howto-title">How to Play</h2>
+    <p class="abf-howto-lede">Two parts, one quest. Find a Luminary hiding at a real Christmas display — then catch it with a well-timed throw.</p>
+    <div class="abf-howto-grid">
+      <article class="abf-howto-card theme-cyan">
+        <div class="abf-howto-badge">Part 1</div>
+        <h3>Find the Luminary</h3>
+        <ol>
+          <li><strong>Pick a display.</strong> Open the map and choose a glowing Christmas display near you.</li>
+          <li><strong>Go there &amp; check in.</strong> Stand within 150 feet of the display and check in on your phone.</li>
+          <li><strong>The Luminary appears.</strong> Every display hides one. Checking in reveals it — now catch it.</li>
+        </ol>
+      </article>
+      <article class="abf-howto-card theme-gold">
+        <div class="abf-howto-badge">Part 2</div>
+        <h3>Throw the Ornament</h3>
+        <ol>
+          <li><strong>Time the bar.</strong> A marker sweeps back and forth, drifting with the aurora. Tap to throw.</li>
+          <li><strong>Green is good. Gold is perfect.</strong> Green adds up to +16% to your catch chance — the narrow gold center adds +28%.</li>
+          <li><strong>Every throw costs one ornament.</strong> You start with 20. Gift-box Quest Stops on the map refill you, free.</li>
+        </ol>
+      </article>
+    </div>
+    <article class="abf-howto-card theme-violet abf-howto-goal">
+      <div class="abf-howto-badge">The Goal</div>
+      <h3>Collect All 32</h3>
+      <p>Every catch goes into <strong>Santa's Sack</strong>. Finish a set to open its Story Vault door — and catch all <strong>32 Luminaries</strong> before the season's last night falls. Rarer Luminaries fight back: smaller gold zones, and some hide under glitch static you must wipe away first. Pip's shop sells a Magnetic Ornament that widens the zone when a tough one shows up.</p>
+    </article>
+    <p class="abf-howto-facts">Free to play · Plays in your browser · No download · No sign-up needed to start</p>
+  </section>
+
+<style>
+  .abf-howto { position: relative; left: 50%; transform: translateX(-50%); width: min(1180px, calc(100vw - 2rem)); margin-top: 40px; text-align: center; box-sizing: border-box; }
+  .abf-howto-eyebrow { color: #43d9e6; font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 6px; }
+  .abf-howto h2.abf-howto-title { font-family: 'Cinzel', Georgia, serif; font-size: 34px; font-weight: 800; letter-spacing: .05em; color: #eec27a; text-shadow: 0 0 18px rgba(238,194,122,.28); margin: 0 0 8px; }
+  .abf-howto-lede { color: #b9c6d4; font-size: 15.5px; line-height: 1.55; max-width: 640px; margin: 0 auto; }
+  .abf-howto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem; max-width: 1180px; margin: 26px auto 0; }
+  .abf-howto-card { --accent: #43d9e6; --glow: rgba(67,217,230,.35); --tint: rgba(67,217,230,.08); position: relative; border-radius: 18px; padding: 1.35rem 1.6rem 1.6rem; background: radial-gradient(circle at 50% 0%, var(--tint), transparent 65%), linear-gradient(180deg, rgba(19,30,44,.92) 0%, rgba(11,18,28,.96) 100%); border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent); box-shadow: 0 0 24px -4px var(--glow), inset 0 0 20px -6px var(--glow); text-align: left; box-sizing: border-box; }
+  .abf-howto-card::before { content: ""; position: absolute; inset: 6px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; }
+  .abf-howto-card.theme-gold { --accent: #e6b85c; --glow: rgba(230,184,92,.35); --tint: rgba(230,184,92,.08); }
+  .abf-howto-card.theme-violet { --accent: #9b6ef3; --glow: rgba(155,110,243,.38); --tint: rgba(155,110,243,.09); }
+  .abf-howto-badge { position: relative; z-index: 2; display: inline-block; margin-top: -1.35rem; margin-bottom: .9rem; padding: .35rem 1.4rem; background: #0d1622; border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); border-top: none; border-radius: 0 0 12px 12px; color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  .abf-howto-card h3 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #eec27a; margin: 0 0 12px; }
+  .abf-howto-card ol { margin: 0; padding-left: 1.25rem; color: #b9c6d4; font-size: 14.5px; line-height: 1.6; }
+  .abf-howto-card ol li { margin-bottom: 8px; }
+  .abf-howto-card ol li:last-child { margin-bottom: 0; }
+  .abf-howto-card p { color: #b9c6d4; font-size: 14.5px; line-height: 1.6; margin: 0; }
+  .abf-howto-card strong { color: #eef4fb; }
+  .abf-howto-goal { margin-top: 1.75rem; text-align: center; }
+  .abf-howto-goal p { max-width: 760px; margin: 0 auto; }
+  .abf-howto-facts { color: #8fa3b8; font-size: 13px; font-weight: 600; letter-spacing: .05em; margin: 20px 0 0; }
+  @media (max-width: 860px) { .abf-howto-grid { grid-template-columns: 1fr; } .abf-howto-title { font-size: 28px; } }
+</style>
+
 <style>
   .abf-steps-band { position: relative; left: 50%; transform: translateX(-50%); width: min(1320px, calc(100vw - 2rem)); box-sizing: border-box; margin-top: 26px; padding: 4px 22px 38px; border-radius: 22px; background-color: #0a111a; background-image: radial-gradient(ellipse 60% 35% at 20% 0%, rgba(45,165,185,.14), transparent 70%), radial-gradient(ellipse 55% 35% at 80% 0%, rgba(125,85,210,.14), transparent 70%), linear-gradient(180deg, #0b141f 0%, #091018 100%); }
   .abf-steps-band .mqx-stats { margin-top: 24px; }
