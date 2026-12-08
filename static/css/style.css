@@ -516,6 +516,11 @@ a { color: var(--accent); }
 .detail-media { border-radius: 18px; overflow: hidden; position: relative; background: #05080a; border: 1px solid #274860; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 /* TikTok facade (detail + watch): pin thumbnail + play button until tapped */
 .tt-facade { position: relative; cursor: pointer; }
+/* Listing cards (Dan, Dec 8, 2026 — uniform TikTok rule): a TikTok
+   pin's card media is a tap-to-play facade in the 4/3 media box, and
+   the swapped-in player frame fills the same box. */
+.dcard-media .tt-facade { position: absolute; inset: 0; }
+.dcard-media .tt-player-frame { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .tt-facade-blank { height: 340px; display: flex; align-items: center; justify-content: center; font-size: 4rem; background: radial-gradient(600px 300px at 50% 0%, #0f2e54 0%, #05080a 70%); }
 .tt-play {
   position: absolute; inset: 0; margin: auto; width: 74px; height: 74px;

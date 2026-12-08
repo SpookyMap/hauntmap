@@ -46,11 +46,7 @@
        directly — it needs no JS at all. #}
     {% set tt_id = entry.tiktok_url.split('/video/')[1].split('?')[0] %}
     <div class="tt-facade" data-tt-url="{{ entry.tiktok_url }}" data-tt-id="{{ tt_id }}" data-entry-id="{{ entry.id }}" role="button" tabindex="0" aria-label="Play TikTok video">
-      {% if entry.thumb_url %}
-      <img src="{{ entry.thumb_url }}" alt="{{ entry.title }}">
-      {% else %}
-      <div class="tt-facade-blank">&#x1F383;</div>
-      {% endif %}
+      <img src="{{ entry.thumb_url or ('/static/img/tt_' ~ tt_id ~ '.jpg') }}" alt="{{ entry.title }}" onerror="if(!this.dataset.fbk){this.dataset.fbk='1';this.src='/static/img/tt_{{ tt_id }}.jpg';}else{this.style.display='none';}">
       <span class="tt-play">&#x25B6;</span>
       <span class="tt-facade-label">&#x1F3B5; Tap to play video</span>
     </div>

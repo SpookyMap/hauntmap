@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cormorant+Garamond:wght@600&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/style.css?v=20261208z263">
+<link rel="stylesheet" href="/static/css/style.css?v=20261208z264">
 {% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261207r138">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261207r138">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
@@ -821,6 +821,26 @@ function hmLoadTikTok(facade) {
     facade.replaceWith(frame);
   }
 }
+
+// Uniform card facades (Dan, Dec 8, 2026): every .tt-facade on every
+// page — listing cards included — loads TikTok's own player on tap.
+// Capture phase + preventDefault, so a facade sitting inside a
+// card-wide link plays in place instead of navigating away.
+// hmLoadTikTok's dataset.loaded guard keeps pages that bind their
+// own handler (detail, DIY) from double-loading.
+document.addEventListener('click', function (ev) {
+  var f = ev.target && ev.target.closest ? ev.target.closest('.tt-facade') : null;
+  if (!f) return;
+  ev.preventDefault(); ev.stopPropagation();
+  hmLoadTikTok(f);
+}, true);
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  var f = ev.target && ev.target.closest ? ev.target.closest('.tt-facade') : null;
+  if (!f) return;
+  ev.preventDefault(); ev.stopPropagation();
+  hmLoadTikTok(f);
+}, true);
 </script>
 {# The seen system (hmSeenList / hmMarkSeen / hmSeenStrip + the Item 4
    cookie mirror + passport helpers) lives BEFORE <main> above — the
