@@ -7632,6 +7632,71 @@ def daily_page(request: Request):
     )
 
 
+
+# --- Aurora Bitfrost Capture: account cloud save (Dan, Dec 7, 2026) ---
+# The /play game saves its whole state in the player's browser; a signed-in
+# member ALSO gets the state stored here, keyed to their account, so the
+# Sack follows them across devices. Anonymous reads return logged_in:false
+# and the game simply stays in browser-save mode.
+def _capture_save_ensure():
+    with get_conn(DB_PATH) as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS game_saves ("
+            "user_id INTEGER PRIMARY KEY, state TEXT NOT NULL, "
+            "updated_at TEXT NOT NULL)")
+        conn.commit()
+
+
+@app.get("/api/games/capture/save")
+async def api_capture_save_get(request: Request):
+    member = current_member(request)
+    if member is None:
+        return JSONResponse({"logged_in": False, "state": None})
+    _capture_save_ensure()
+    with get_conn(DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT state, updated_at FROM game_saves WHERE user_id = ?",
+            (member["id"],)).fetchone()
+    if row is None:
+        return JSONResponse({"logged_in": True, "state": None})
+    try:
+        saved_state = json.loads(row["state"])
+    except Exception:
+        saved_state = None
+    return JSONResponse({"logged_in": True, "state": saved_state,
+                         "updated_at": row["updated_at"]})
+
+
+@app.post("/api/games/capture/save")
+async def api_capture_save_post(request: Request):
+    member = current_member(request)
+    if member is None:
+        return JSONResponse(
+            {"error": "Sign in to save your game."}, status_code=401)
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    st = data.get("state") if isinstance(data, dict) else None
+    if not isinstance(st, dict) or not isinstance(st.get("caught"), dict) \
+            or not isinstance(st.get("ornaments"), (int, float)):
+        return JSONResponse(
+            {"error": "That save doesn't look right."}, status_code=422)
+    blob = json.dumps(st)
+    if len(blob) > 200000:
+        return JSONResponse({"error": "Save too large."}, status_code=422)
+    _capture_save_ensure()
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn(DB_PATH) as conn:
+        conn.execute(
+            "INSERT INTO game_saves (user_id, state, updated_at) "
+            "VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET "
+            "state = excluded.state, updated_at = excluded.updated_at",
+            (member["id"], blob, now))
+        conn.commit()
+    return JSONResponse({"ok": True, "updated_at": now})
+
+
 @app.get("/api/duel")
 def api_duel():
     exclude = sorted(DUEL_EXCLUDE_IDS)
