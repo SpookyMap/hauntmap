@@ -468,6 +468,13 @@
   .abf-card-headline { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 17px; line-height: 1.3; color: #fff; text-transform: uppercase; }
   .abf-card-copy { margin: 0; font-size: 13px; line-height: 1.5; color: #cbd5e1; }
   @media (max-width: 960px) { .abf-lead-card { grid-template-columns: minmax(0, 1fr); } .abf-wire-grid { grid-template-columns: minmax(0, 1fr); } }
+  /* Phone/tablet: the three dispatch cards ride a sideways rail so the
+     Wire stops eating the page scroll (Dan, Dec 8, 2026). */
+  @media (max-width: 960px) {
+    .abf-wire-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; padding-bottom: 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .abf-wire-grid::-webkit-scrollbar { display: none; }
+    .abf-wire-card { flex: 0 0 84%; scroll-snap-align: start; }
+  }
 </style>
 
   {# Quest strip (Dan, Dec 3, 2026 — hero elevation staging): the
