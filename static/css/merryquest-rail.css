@@ -447,7 +447,7 @@ body.brand-merryquest {
   font-weight: 800; font-size: 21px; letter-spacing: -0.02em; color: #f2f5f1;
 }
 .mqx-wordmark b { color: #ffc82c; font-weight: 800; }
-.mqx-nav { display: flex; flex: 1; justify-content: center; align-items: center; gap: clamp(38px, 5vw, 76px); margin-left: 6px; }
+.mqx-nav { display: flex; flex: 1; min-width: 0; justify-content: center; align-items: center; gap: clamp(38px, 5vw, 76px); margin-left: 6px; }
 @media (min-width: 1080px) {
   .mqx-header-in { position: relative; }
   .mqx-nav { position: absolute; left: 50%; transform: translateX(-50%); flex: none; margin-left: 0; }
@@ -467,6 +467,22 @@ body.brand-merryquest {
   background: var(--mqx-grad); color: #131313; text-decoration: none;
   font-size: 11.2px; font-weight: 800; padding: 7.2px 14.4px; border-radius: 999px;
   box-shadow: 0 4px 22px rgba(235, 122, 44, 0.35);
+}
+@media (max-width: 900px) {
+  /* Header wrap tier (Dec 7, 2026): below ~995px the one-row header
+     overflowed the page and pushed the logo off-screen on laptop
+     windows. Wrap like the phone layout: nav gets its own row. */
+  .mqx-header { overflow-x: clip; }
+  .mqx-header-in { gap: 12px; padding: 10px 14px; flex-wrap: wrap; }
+  .mqx-brand-wordmark { height: 42px; }
+  .mqx-header .mqx-nav {
+    justify-content: flex-start; gap: 18px; flex: 1 1 100%; order: 3;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    padding: 4px 2px; margin: 0;
+  }
+  .mqx-header .mqx-nav::-webkit-scrollbar { display: none; }
+  .mqx-header .mqx-nav a { font-size: 14px; padding: 6px 2px; }
+  .mqx-actions { margin-left: auto; }
 }
 @media (max-width: 760px) {
   .mqx-header-in { gap: 14px; padding: 10px 14px; flex-wrap: wrap; }
@@ -2491,6 +2507,7 @@ body.brand-merryquest .mq-ticker .nt-chip { background: #0E7EC2; color: #fff; }
 @media (min-width: 761px) and (max-width: 1180px) {
   .mqx-header-in { gap: 14px; }
   .mqx-header .mqx-nav a { font-size: 13.5px; padding: 8.1px 4.5px; }
+  .mqx-brand-wordmark { height: 48px; }
   .mqx-header .mqx-actions { gap: 8px; }
   .mqx-header .mqx-login, .mqx-header .mqx-join { font-size: 10.4px; padding: 6.4px 9.6px; }
 }

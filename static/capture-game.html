@@ -196,6 +196,14 @@
 }
 @media (min-width:761px) and (max-width:1240px){ .mqx-header .mqx-nav a{ font-size:15.75px; padding:9px 8.1px; } }
 @media (min-width:761px) and (max-width:1023px){ .mqx-header-in{ gap:14px; } .mqx-header .mqx-nav a{ font-size:13.5px; padding:8.1px 4.5px; } }
+@media (max-width:900px){
+  .mqx-header{ overflow-x:clip; }
+  .mqx-header-in{ gap:12px; padding:10px 14px; flex-wrap:wrap; }
+  .mqx-brand-wordmark{ height:42px; }
+  .mqx-header .mqx-nav{ justify-content:flex-start; gap:18px; flex:1 1 100%; order:3; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:4px 2px; margin:0; }
+  .mqx-header .mqx-nav::-webkit-scrollbar{ display:none; }
+  .mqx-header .mqx-nav a{ font-size:14px; padding:6px 2px; }
+}
 @media (max-width:760px){
   .mqx-header-in{ gap:14px; padding:10px 14px; flex-wrap:wrap; }
   .mqx-brand-wordmark{ height:42px; }
