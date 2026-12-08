@@ -74,7 +74,7 @@
   </div>
   <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat] }} displays in your state">The most-viewed {{ cat_labels[cat] }} displays in your state</p>
   </div>
-  <div class="mqx-top10-boardbar"><span class="mqx-top10-boardbar-label">Season Leaderboard</span><button type="button" class="mqx-top10-expand" data-mq-top10-expand aria-expanded="false"{% if home_top10.entries|length <= 3 %} hidden{% endif %}><span class="mqx-exp-show">Show #4&ndash;#<span data-mq-top10-expand-n>{{ home_top10.entries|length }}</span> &darr;</span><span class="mqx-exp-hide">Collapse to Top 3 &uarr;</span></button></div>
+  <div class="mqx-top10-boardbar"><span class="mqx-top10-boardbar-label">Season Leaderboard</span></div>
   <ol class="mqx-top10-list" data-mq-top10-list>
     {% for e in home_top10.entries %}
     {% set _tp = e.title.split(' \u2014 ') %}
