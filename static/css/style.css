@@ -7911,12 +7911,28 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
   color: #9be9ff; text-decoration: none;
 }
 .xmq-side-link:hover { text-decoration: underline; }
+/* Responsive flow (Dan, Dec 8, 2026 — device mock): the band stays
+   side-by-side on laptop AND tablet; it stacks only at phone widths,
+   in mock order — eyebrow, logo, trailer card, body, watch button,
+   quest link. */
 @media (max-width: 1100px) {
   .xmq-band { margin: 24px 0; padding: 0; }
-  .xmq-in { flex-direction: column; align-items: stretch; gap: 20px; padding: 24px 20px; }
-  .xmq-side { flex: none; }
-  .xmq-eyebrow { flex: none; font-size: 11px; letter-spacing: 0.22em; text-align: center; }
-  .xmq-body { font-size: 15.5px; }
+  .xmq-in { gap: 14px 24px; padding: 26px 24px; }
+  .xmq-copy { flex: 1 1 54%; }
+  .xmq-side { flex: 0 1 42%; }
+  .xmq-logo { max-width: 520px; }
+  .xmq-body { font-size: 15px; }
+}
+@media (max-width: 700px) {
+  .xmq-in { flex-direction: column; align-items: stretch; gap: 16px; padding: 24px 18px; }
+  .xmq-copy, .xmq-side { display: contents; }
+  .xmq-eyebrow { order: 1; flex: none; font-size: 11px; letter-spacing: 0.22em; text-align: center; white-space: normal; }
+  .xmq-logo { order: 2; width: 100%; max-width: 440px; margin: 0 auto; }
+  .xmq-art { order: 3; }
+  .xmq-body { order: 4; font-size: 15.5px; }
+  .xmq-cta-row { order: 5; justify-content: center; }
+  .xmq-btn { order: 6; align-self: center; font-size: 13px; padding: 10px 18px; }
+  .xmq-side-link { order: 7; }
 }
 
 /* TikTok player frame (Dec 2, 2026): hmLoadTikTok() swaps facades for
