@@ -11785,7 +11785,7 @@ async def advertise_order(
 
 MEDIA_KIT_CATEGORY_LABELS = [
     ("halloween", "Halloween displays"),
-    ("christmas", "Christmas displays (Jolly Map)"),
+    ("christmas", "Christmas displays (Aurora Bitfrost)"),
     ("haunted_houses", "Haunted houses"),
     ("escape_rooms", "Haunted escape rooms"),
     ("events", "Events"),

@@ -54,10 +54,10 @@
 <div id="tour-map"></div>
 <div class="signup-strip signup-strip-slim tour-catcher-center" style="margin-bottom: 1rem;">
   {% if request.query_params.get('subscribed') %}
-  <p class="newsletter-success">&#x1F389; You're in! {% if brand | default('haunt') == 'merryquest' %}First word on new displays near your stops, all season long &#x1F384;{% else %}First word on new haunts near your stops — and first in line for the Jolly Map &#x1F384;{% endif %}</p>
+  <p class="newsletter-success">&#x1F389; You're in! {% if brand | default('haunt') == 'merryquest' %}First word on new displays near your stops, all season long &#x1F384;{% else %}First word on new haunts near your stops — and first in line for the Aurora Bitfrost &#x1F384;{% endif %}</p>
   {% else %}
   <h3>&#x1F514; Don't miss a stop</h3>
-  <p>{% if brand | default('haunt') == 'merryquest' %}New displays are added every day — be first to know when one lights up near your tour.{% else %}New haunts are added every day — be first to know when one lands near your tour, plus first access to the &#x1F384; Jolly Map this Christmas.{% endif %}</p>
+  <p>{% if brand | default('haunt') == 'merryquest' %}New displays are added every day — be first to know when one lights up near your tour.{% else %}New haunts are added every day — be first to know when one lands near your tour, plus first access to the &#x1F384; Aurora Bitfrost this Christmas.{% endif %}</p>
   <form method="post" action="/subscribe" class="newsletter-form">
     <input type="email" name="email" placeholder="you@email.com" required>
     <input type="text" name="location" placeholder="Your town (optional)">
