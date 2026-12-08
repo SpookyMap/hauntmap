@@ -910,9 +910,16 @@ body.brand-merryquest .detail-media { border-color: #372b5e; }
    minmax(230px, 1fr) made them ~336px, two-across). */
 body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 @media (min-width: 761px) {
+  /* Trending size, 5 in a row (Dan, Dec 8, 2026, reversing the
+     Dec 3 compact pass): "feature displays this size 5 in a row
+     as seen in picture 1, not this size in picture 2". The grid
+     breaks out of the page's 720px wrap to the same 1180px seat
+     the homepage Trending row uses and lays out five across. */
   body.brand-merryquest .dgrid-compact {
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: 1rem;
+    width: min(1180px, calc(100vw - 40px));
+    margin-left: 50%; transform: translateX(-50%);
   }
 }
 
@@ -2147,7 +2154,14 @@ body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
 .mqx-top10.is-open .mqx-exp-hide{display:inline}
 .mqx-top10.is-open .mqx-exp-show{display:none}
 .mqx-top10-expand[hidden]{display:none}
-.mqx-brand-text{display:none}
+.mqx-brand .mqx-brand-wordmark{display:none}
+.mqx-brand-text{display:flex;flex-direction:column;
+  font-family:'Cinzel Decorative','Cinzel',serif;font-weight:900;
+  font-size:24px;line-height:1.04;letter-spacing:.05em;
+  background:linear-gradient(180deg,#fff6dc 0%,#e7c986 45%,#8ecae6 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(142,202,230,.25))}
 @media (max-width:760px){
   .mqx-top10{background:linear-gradient(180deg,#231b35,#191427 55%,#13101e);
     border-color:rgba(245,184,46,.35);border-radius:26px;padding:16px;
