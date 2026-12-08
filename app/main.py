@@ -10735,6 +10735,7 @@ def api_top10(request: Request, state: str = "", cat: str = "halloween"):
                                   or ""),
                          "views": e.get("_views") or 0,
                          "featured": bool(e.get("is_featured")),
+                         "lat": e.get("lat"), "lng": e.get("lng"),
                          "thumb": (e.get("thumb_card_url")
                                    or e.get("thumb_url") or "")}
                         for e in top],
@@ -10754,6 +10755,7 @@ def api_top10(request: Request, state: str = "", cat: str = "halloween"):
                               or ""),
                      "views": e.get("_views") or 0,
                      "featured": bool(e.get("is_featured")),
+                     "lat": e.get("lat"), "lng": e.get("lng"),
                      "thumb": (e.get("thumb_card_url")
                                or e.get("thumb_url") or "")}
                     for e in board["entries"]],

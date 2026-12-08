@@ -51,7 +51,7 @@
    ~395px of content vs ~342px of block), so the picker drops
    to its own right-aligned row under the headline and the
    panel keeps its full-width rule. #}
-<section class="mqx-top10 mqx-top10--cormorant{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat]|lower }}"{% endif %}>
+<section class="mqx-top10 mqx-top10--cormorant{% if not home_top10 %} mqx-top10--cta{% endif %}" aria-label="Top 10 by state"{% if home_top10 %} data-mq-top10-block data-home-state="{{ home_top10.code }}" data-cat="{{ cat }}" data-cat-label="{{ cat_labels[cat] }}"{% endif %}>
   {% if home_top10 %}
   <div class="mqx-top10-head">
   <div class="mqx-top10-headrow">
@@ -72,29 +72,32 @@
   </div>
   {% endif %}
   </div>
-  <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat]|lower }} displays in your state">The most-viewed {{ cat_labels[cat]|lower }} displays in your state</p>
+  <p class="mqx-top10-sub" data-mq-top10-sub data-own-sub="The most-viewed {{ cat_labels[cat] }} displays in your state">The most-viewed {{ cat_labels[cat] }} displays in your state</p>
   </div>
+  <div class="mqx-top10-boardbar"><span class="mqx-top10-boardbar-label">Season Leaderboard</span><button type="button" class="mqx-top10-expand" data-mq-top10-expand aria-expanded="false"{% if home_top10.entries|length <= 3 %} hidden{% endif %}><span class="mqx-exp-show">Show #4&ndash;#<span data-mq-top10-expand-n>{{ home_top10.entries|length }}</span> &darr;</span><span class="mqx-exp-hide">Collapse to Top 3 &uarr;</span></button></div>
   <ol class="mqx-top10-list" data-mq-top10-list>
     {% for e in home_top10.entries %}
+    {% set _tp = e.title.split(' \u2014 ') %}
+    {% if _tp|length < 2 %}{% set _tp = e.title.split(' \u2013 ') %}{% endif %}
+    {% if _tp|length < 2 %}{% set _tp = e.title.split(' - ') %}{% endif %}
     <li>
       <a href="/d/{{ e.id }}">
-        {% if e.thumb_card_url or e.thumb_url %}<img class="mqx-t10-thumb" src="{{ e.thumb_card_url or e.thumb_url }}" alt="" loading="lazy">{% else %}<span class="mqx-t10-thumb mqx-t10-thumb--empty" aria-hidden="true">&#x1F384;</span>{% endif %}
-        <span class="mqx-t10-rank">#{{ loop.index }}</span>
-        <span class="mqx-t10-title">{{ e.title }}</span>
-        {% if e.is_featured %}<span class="featured-badge">&#x2B50; Featured</span>{% endif %}
-        <span class="mqx-t10-meta">{{ e.town_label or e.town }}{% if e._views >= views_floor %} &middot; &#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}{% endif %}</span>
+        <span class="mqx-t10-thumbwrap">{% if e.thumb_card_url or e.thumb_url %}<img class="mqx-t10-thumb" src="{{ e.thumb_card_url or e.thumb_url }}" alt="" loading="lazy">{% else %}<span class="mqx-t10-thumb mqx-t10-thumb--empty" aria-hidden="true">&#x1F384;</span>{% endif %}<span class="mqx-t10-rank {% if loop.index == 1 %}mqx-medal-1{% elif loop.index == 2 %}mqx-medal-2{% elif loop.index == 3 %}mqx-medal-3{% else %}mqx-medal-x{% endif %}">#{{ loop.index }}</span></span>
+        <span class="mqx-t10-text"><span class="mqx-t10-title">{{ _tp[0] }}</span>{% if e.is_featured %}<span class="featured-badge">&#x2B50; Featured</span>{% endif %}{% if _tp|length > 1 %}<span class="mqx-t10-sub">{{ _tp[1:] | join(' \u2014 ') }}</span>{% endif %}<span class="mqx-t10-meta"><span class="mqx-t10-town">{{ e.town_label or e.town }}</span>{% if e._views >= views_floor %}<span class="mqx-t10-views"> &middot; &#x1F441;&#xFE0F; {{ e._views }} view{{ 's' if e._views != 1 }}</span>{% endif %}</span></span>
       </a>
+      <span class="tour-add-btn mqx-t10-tour" role="button" tabindex="0" data-tour-btn data-id="{{ e.id }}" data-title="{{ e.title }}" data-town="{{ e.town_label or e.town }}" data-lat="{{ e.lat if e.lat is not none else '' }}" data-lng="{{ e.lng if e.lng is not none else '' }}" data-thumb="{{ e.thumb_url or '' }}">+ Tour</span>
     </li>
     {% endfor %}
   </ol>
   {% if top10_menu %}
+  <div class="mqx-top10-switchrow"><span class="mqx-top10-switch-label">Switch state</span><span class="mqx-top10-switch-total" data-mq-top10-total>{{ home_top10.count }} active displays</span></div>
   <div class="mqx-top10-bubbles" aria-label="Pick a state Top 10">
     {% for s in top10_menu %}
     <button type="button" class="mqx-top10-bubble{% if s.code == home_top10.code %} is-active{% endif %}" data-state="{{ s.code }}" aria-label="Top 10 in {{ s.name }}"><span class="mqx-top10-bubble-code">{{ s.code }}</span> &middot; <span class="mqx-top10-bubble-count">{{ s.count }}</span></button>
     {% endfor %}
   </div>
   {% endif %}
-  <a class="mqx-top10-more" data-mq-top10-more href="/leaderboard/states?cat={{ cat }}#state-{{ home_top10.code|lower }}">Let&rsquo;s see them all &rarr;</a>
+  <a class="mqx-top10-more" data-mq-top10-more href="/leaderboard/states?cat={{ cat }}#state-{{ home_top10.code|lower }}"><span class="mqx-more-full">Let&rsquo;s see them all &rarr;</span><span class="mqx-more-cta">See all <span data-mq-top10-more-count>{{ home_top10.count }}</span> displays in <span data-mq-top10-more-code>{{ home_top10.code }}</span> &rarr;</span></a>
   <script>
   (function () {
     if (window.__mqTop10Menu) return;
@@ -141,17 +144,38 @@
               : ("The most-viewed " + (sec.getAttribute("data-cat-label") || "christmas") +
                  " displays in " + d.name);
           list.innerHTML = d.entries.map(function (e, i) {
+            var tp = String(e.title || "").split(/\s+—\s+|\s+–\s+|\s+-\s+/);
+            var medal = i === 0 ? "mqx-medal-1" : i === 1 ? "mqx-medal-2" : i === 2 ? "mqx-medal-3" : "mqx-medal-x";
             return '<li><a href="/d/' + e.id + '">' +
+              '<span class="mqx-t10-thumbwrap">' +
               (e.thumb
                 ? '<img class="mqx-t10-thumb" src="' + esc(e.thumb) + '" alt="" loading="lazy">'
                 : '<span class="mqx-t10-thumb mqx-t10-thumb--empty" aria-hidden="true">🎄</span>') +
-              '<span class="mqx-t10-rank">#' + (i + 1) + "</span>" +
-              '<span class="mqx-t10-title">' + esc(e.title) + "</span>" +
+              '<span class="mqx-t10-rank ' + medal + '">#' + (i + 1) + "</span></span>" +
+              '<span class="mqx-t10-text"><span class="mqx-t10-title">' + esc(tp[0]) + "</span>" +
               (e.featured ? '<span class="featured-badge">⭐ Featured</span>' : "") +
-              '<span class="mqx-t10-meta">' + esc(e.town) +
-              (e.views >= {{ views_floor }} ? " &middot; 👁️ " + e.views +
-              " view" + (e.views === 1 ? "" : "s") : "") + "</span></a></li>";
+              (tp.length > 1 ? '<span class="mqx-t10-sub">' + esc(tp.slice(1).join(" — ")) + "</span>" : "") +
+              '<span class="mqx-t10-meta"><span class="mqx-t10-town">' + esc(e.town) + "</span>" +
+              (e.views >= {{ views_floor }} ? '<span class="mqx-t10-views"> &middot; 👁️ ' + e.views +
+              " view" + (e.views === 1 ? "" : "s") + "</span>" : "") + "</span></span>" +
+              "</a>" +
+              '<span class="tour-add-btn mqx-t10-tour" role="button" tabindex="0" data-tour-btn data-id="' + e.id + '" data-title="' + esc(e.title) + '" data-town="' + esc(e.town) + '" data-lat="' + (e.lat == null ? "" : e.lat) + '" data-lng="' + (e.lng == null ? "" : e.lng) + '" data-thumb="' + esc(e.thumb || "") + '">+ Tour</span></li>';
           }).join("");
+          if (window.hmTourSync) hmTourSync();
+          sec.classList.remove("is-open");
+          var expBtn = sec.querySelector("[data-mq-top10-expand]");
+          if (expBtn) {
+            expBtn.hidden = d.entries.length <= 3;
+            expBtn.setAttribute("aria-expanded", "false");
+            var expN = sec.querySelector("[data-mq-top10-expand-n]");
+            if (expN) expN.textContent = d.entries.length;
+          }
+          var tot = sec.querySelector("[data-mq-top10-total]");
+          if (tot) tot.textContent = d.count + " active displays";
+          var mc = sec.querySelector("[data-mq-top10-more-count]");
+          if (mc) mc.textContent = d.count;
+          var mcode = sec.querySelector("[data-mq-top10-more-code]");
+          if (mcode) mcode.textContent = d.code === "ALL" ? "all states" : d.code;
           var more = sec.querySelector("[data-mq-top10-more]");
           more.setAttribute("href", d.board_url);
           sec.querySelectorAll("[data-mq-top10-reset]").forEach(function (reset) {
@@ -172,6 +196,13 @@
         .catch(function () { list.style.opacity = ""; });
     }
     document.addEventListener("click", function (ev) {
+      var exp = ev.target.closest("[data-mq-top10-expand]");
+      if (exp) {
+        var esec = exp.closest("[data-mq-top10-block]");
+        var nowOpen = esec.classList.toggle("is-open");
+        exp.setAttribute("aria-expanded", String(nowOpen));
+        return;
+      }
       var btn = ev.target.closest(".mqx-top10-menu-btn");
       if (btn) {
         var menu = btn.closest(".mqx-top10-menu-wrap").querySelector(".mqx-top10-menu");
