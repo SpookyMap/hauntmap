@@ -394,7 +394,7 @@
     <article class="abf-lead-card">
       <div class="abf-lead-embed"><iframe class="mqx-gw-frame abf-embed-frame" src="https://www.tiktok.com/embed/v2/7715334769671703838" title="TikTok video by Joselyn (@joselynforever): Macaulay Culkin at the McDonald's Home Alone Challenge pop-up" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen scrolling="no"></iframe></div>
       <div class="abf-lead-content">
-        <span class="abf-tag">LEAD DISPATCH</span>
+        
         <h3 class="abf-lead-headline">Kevin, IRL: Macaulay Culkin Pops Up at McDonald&rsquo;s</h3>
         <p class="abf-lead-copy">Joselyn got the full Home Alone moment at McDonald&rsquo;s Home Alone Challenge pop-up: a selfie with Macaulay Culkin himself, Christmas lights everywhere, and a nostalgic bite of the movie-inspired meal — with &ldquo;White Christmas&rdquo; playing over it all.</p>
         <span class="abf-stat-pill">33.7K plays · 4.7K likes · Dec 4, 2026</span>
@@ -751,6 +751,7 @@
 
   <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Check in <b>&#x2605;</b> Capture <b>&#x2605;</b> Collect <b>&#x2605;</b> Golden nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
 
+  <div class="abf-steps-band">
   <div class="mqx-stats">
     <div><b>990+</b><span>Christmas displays</span></div>
     <div><b>450+</b><span>Towns</span></div>
@@ -758,56 +759,69 @@
     <div><b>150 ft</b><span>Check-in radius</span></div>
   </div>
 
-  <section class="abf-steps" aria-label="How the quest works">
-    <article class="abf-step-card abf-c1">
-      <span class="abf-step-tab">STEP 1</span>
-      <span class="abf-corner tl"></span><span class="abf-corner tr"></span><span class="abf-corner bl"></span><span class="abf-corner br"></span>
-      <div class="abf-step-art"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"></div>
-      <span class="abf-teaser-pill">Teaser</span>
-      <h3 class="abf-step-title">CHECK IN</h3>
-      <p class="abf-step-sub">Find a Display near you</p>
-      <p class="abf-step-txt">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
-      <a class="abf-step-btn" href="/chapter-1">How to Check In <span aria-hidden="true">→</span></a>
+  <section class="abf-steps-v2" aria-label="How the quest works">
+    <div class="steps-grid">
+    <article class="step-card theme-cyan">
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <div class="step-badge">Step 1</div>
+      <div class="card-media"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"></div>
+      <span class="teaser-tag">Teaser</span>
+      <h3 class="card-title">Check In</h3>
+      <p class="card-sub">Find a Display near you</p>
+      <p class="card-text">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
+      <a class="card-btn" href="/chapter-1">How to Check In <span aria-hidden="true">→</span></a>
     </article>
-    <article class="abf-step-card abf-c2">
-      <span class="abf-step-tab">STEP 2</span>
-      <span class="abf-corner tl"></span><span class="abf-corner tr"></span><span class="abf-corner bl"></span><span class="abf-corner br"></span>
-      <div class="abf-step-art"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"></div>
-      <span class="abf-teaser-pill">Teaser</span>
-      <h3 class="abf-step-title">CAPTURE</h3>
-      <p class="abf-step-sub">Face the Luminaries</p>
-      <p class="abf-step-txt">A legend hides at every display. Check in to face the encounter and claim your capture.</p>
-      <a class="abf-step-btn" href="/chapter-2">How to Capture <span aria-hidden="true">→</span></a>
+    <article class="step-card theme-gold">
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <div class="step-badge">Step 2</div>
+      <div class="card-media"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"></div>
+      <span class="teaser-tag">Teaser</span>
+      <h3 class="card-title">Capture</h3>
+      <p class="card-sub">Face the Luminaries</p>
+      <p class="card-text">A legend hides at every display. Check in to face the encounter and claim your capture.</p>
+      <a class="card-btn" href="/chapter-2">How to Capture <span aria-hidden="true">→</span></a>
     </article>
-    <article class="abf-step-card abf-c3">
-      <span class="abf-step-tab">STEP 3</span>
-      <span class="abf-corner tl"></span><span class="abf-corner tr"></span><span class="abf-corner bl"></span><span class="abf-corner br"></span>
-      <div class="abf-step-art"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"></div>
-      <span class="abf-teaser-pill">Teaser</span>
-      <h3 class="abf-step-title">COLLECT</h3>
-      <p class="abf-step-sub">Assemble the 32 Legends</p>
-      <p class="abf-step-txt">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
-      <a class="abf-step-btn" href="/sack">How to Collect <span aria-hidden="true">→</span></a>
+    <article class="step-card theme-violet">
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <div class="step-badge">Step 3</div>
+      <div class="card-media"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"></div>
+      <span class="teaser-tag">Teaser</span>
+      <h3 class="card-title">Collect</h3>
+      <p class="card-sub">Assemble the 32 Legends</p>
+      <p class="card-text">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
+      <a class="card-btn" href="/sack">How to Collect <span aria-hidden="true">→</span></a>
     </article>
+    </div>
   </section>
+  </div>
 
 <style>
-  .abf-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; max-width: 1060px; margin: 34px auto 8px; padding: 0 16px; box-sizing: border-box; }
-  .abf-step-card { --acc: #22d3ee; position: relative; background: linear-gradient(180deg, #0b1a2e 0%, #081120 100%); border: 2px solid var(--acc); border-radius: 14px; padding: 26px 20px 22px; text-align: center; box-shadow: 0 0 22px rgba(0,0,0,.45), 0 0 14px color-mix(in srgb, var(--acc) 25%, transparent); }
-  .abf-step-card.abf-c2 { --acc: #f5c451; }
-  .abf-step-card.abf-c3 { --acc: #a78bfa; }
-  .abf-step-tab { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #0a1524; color: var(--acc); border: 1.5px solid var(--acc); border-radius: 6px; padding: 3px 20px; font-family: 'Cinzel', Georgia, serif; font-size: 14px; font-weight: 900; letter-spacing: .14em; white-space: nowrap; }
-  .abf-corner { position: absolute; width: 9px; height: 9px; background: #0a1524; border: 1.5px solid var(--acc); transform: rotate(45deg); }
-  .abf-corner.tl { top: 7px; left: 7px; } .abf-corner.tr { top: 7px; right: 7px; } .abf-corner.bl { bottom: 7px; left: 7px; } .abf-corner.br { bottom: 7px; right: 7px; }
-  .abf-step-art { border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); }
-  .abf-step-art img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
-  .abf-teaser-pill { display: inline-block; margin-top: -13px; position: relative; background: #0a1524; color: var(--acc); border: 1.5px solid var(--acc); border-radius: 999px; padding: 2px 16px; font-size: 12.5px; font-weight: 700; letter-spacing: .05em; }
-  .abf-step-title { color: #ffc82c; font-family: 'Cinzel', Georgia, serif; font-size: 23px; font-weight: 900; margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .05em; text-shadow: 0 0 14px rgba(255,200,44,.35); line-height: 1.15; }
-  .abf-step-sub { color: var(--acc); font-size: 15px; font-weight: 700; margin: 0 0 10px; }
-  .abf-step-txt { color: #cbd5e1; font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
-  .abf-step-btn { display: inline-block; color: #e2e8f0; border: 1.5px solid var(--acc); border-radius: 999px; padding: 9px 22px; font-size: 14px; font-weight: 700; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
-  .abf-step-btn:hover { filter: brightness(1.25); transform: translateY(-1px); }
-  @media (max-width: 860px) { .abf-steps { grid-template-columns: 1fr; max-width: 430px; gap: 30px; } }
+  .abf-steps-band { position: relative; left: 50%; transform: translateX(-50%); width: min(1320px, calc(100vw - 2rem)); box-sizing: border-box; margin-top: 26px; padding: 4px 22px 38px; border-radius: 22px; background-color: #0a111a; background-image: radial-gradient(ellipse 60% 35% at 20% 0%, rgba(45,165,185,.14), transparent 70%), radial-gradient(ellipse 55% 35% at 80% 0%, rgba(125,85,210,.14), transparent 70%), linear-gradient(180deg, #0b141f 0%, #091018 100%); }
+  .abf-steps-band .mqx-stats { margin-top: 24px; }
+  .abf-steps-v2 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; max-width: 1180px; margin: 30px auto 0; }
+  .abf-steps-v2 .step-card { --accent: #43d9e6; --glow: rgba(67,217,230,.35); --tint: rgba(67,217,230,.08); position: relative; border-radius: 18px; padding: 1.35rem 1.35rem 1.75rem; background: radial-gradient(circle at 50% 0%, var(--tint), transparent 65%), linear-gradient(180deg, rgba(19,30,44,.92) 0%, rgba(11,18,28,.96) 100%); border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent); box-shadow: 0 0 24px -4px var(--glow), inset 0 0 20px -6px var(--glow); display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform .25s ease, box-shadow .25s ease; box-sizing: border-box; }
+  .abf-steps-v2 .step-card:hover { transform: translateY(-4px); box-shadow: 0 10px 32px -2px var(--glow), inset 0 0 24px -4px var(--glow); }
+  .abf-steps-v2 .step-card::before { content: ""; position: absolute; inset: 6px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; }
+  .abf-steps-v2 .theme-gold { --accent: #e6b85c; --glow: rgba(230,184,92,.35); --tint: rgba(230,184,92,.08); }
+  .abf-steps-v2 .theme-violet { --accent: #9b6ef3; --glow: rgba(155,110,243,.38); --tint: rgba(155,110,243,.09); }
+  .abf-steps-v2 .corner { position: absolute; width: 58px; height: 58px; background-repeat: no-repeat; background-size: contain; opacity: .9; pointer-events: none; z-index: 1; }
+  .abf-steps-v2 .theme-cyan .corner { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%20fill%3D%27none%27%20stroke%3D%27%2343d9e6%27%3E%3Cpath%20d%3D%27M2%2062%20V22%20Q2%202%2022%202%20H62%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M2%2040%20H11%20V11%20H40%27%20stroke-width%3D%271.3%27%20opacity%3D%27.75%27%2F%3E%3Cpath%20d%3D%27M27%2017%20a7.5%207.5%200%201%201%20-7.5%207.5%20a4.8%204.8%200%201%200%204.8%20-4.8%27%20stroke-width%3D%271.3%27%2F%3E%3Cpath%20d%3D%27M14%208.5%20L19.5%2014%20L14%2019.5%20L8.5%2014%20Z%27%20fill%3D%27%2343d9e6%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E"); }
+  .abf-steps-v2 .theme-gold .corner { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%20fill%3D%27none%27%20stroke%3D%27%23e6b85c%27%3E%3Cpath%20d%3D%27M2%2062%20V22%20Q2%202%2022%202%20H62%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M2%2040%20H11%20V11%20H40%27%20stroke-width%3D%271.3%27%20opacity%3D%27.75%27%2F%3E%3Cpath%20d%3D%27M27%2017%20a7.5%207.5%200%201%201%20-7.5%207.5%20a4.8%204.8%200%201%200%204.8%20-4.8%27%20stroke-width%3D%271.3%27%2F%3E%3Cpath%20d%3D%27M14%208.5%20L19.5%2014%20L14%2019.5%20L8.5%2014%20Z%27%20fill%3D%27%23e6b85c%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E"); }
+  .abf-steps-v2 .theme-violet .corner { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%20fill%3D%27none%27%20stroke%3D%27%239b6ef3%27%3E%3Cpath%20d%3D%27M2%2062%20V22%20Q2%202%2022%202%20H62%27%20stroke-width%3D%272.2%27%2F%3E%3Cpath%20d%3D%27M2%2040%20H11%20V11%20H40%27%20stroke-width%3D%271.3%27%20opacity%3D%27.75%27%2F%3E%3Cpath%20d%3D%27M27%2017%20a7.5%207.5%200%201%201%20-7.5%207.5%20a4.8%204.8%200%201%200%204.8%20-4.8%27%20stroke-width%3D%271.3%27%2F%3E%3Cpath%20d%3D%27M14%208.5%20L19.5%2014%20L14%2019.5%20L8.5%2014%20Z%27%20fill%3D%27%239b6ef3%27%20stroke%3D%27none%27%2F%3E%3C%2Fsvg%3E"); }
+  .abf-steps-v2 .corner.tl { top: 5px; left: 5px; }
+  .abf-steps-v2 .corner.tr { top: 5px; right: 5px; transform: scaleX(-1); }
+  .abf-steps-v2 .corner.bl { bottom: 5px; left: 5px; transform: scaleY(-1); }
+  .abf-steps-v2 .corner.br { bottom: 5px; right: 5px; transform: scale(-1, -1); }
+  .abf-steps-v2 .step-badge { position: relative; z-index: 2; margin-top: -1.35rem; margin-bottom: 1rem; padding: .35rem 1.65rem; background: #0d1622; border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); border-top: none; border-radius: 0 0 12px 12px; color: var(--accent); font-family: 'Inter', sans-serif; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  .abf-steps-v2 .card-media { position: relative; width: 100%; aspect-ratio: 9 / 5; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); overflow: hidden; }
+  .abf-steps-v2 .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .abf-steps-v2 .teaser-tag { position: relative; z-index: 2; margin-top: -13px; padding: 3px 16px; border-radius: 999px; background: #0d1622; border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); color: #e6edf5; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+  .abf-steps-v2 .card-title { font-family: 'Cinzel', Georgia, serif; font-size: 27px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #eec27a; text-shadow: 0 0 16px rgba(238,194,122,.30); margin: 14px 0 2px; line-height: 1.15; }
+  .abf-steps-v2 .card-sub { color: var(--accent); font-size: 15px; font-weight: 600; margin: 0 0 10px; }
+  .abf-steps-v2 .card-text { color: #b9c6d4; font-size: 14.5px; line-height: 1.55; margin: 0; flex: 1; }
+  .abf-steps-v2 .card-btn { margin-top: 18px; display: inline-block; padding: 10px 24px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent); background: rgba(13,22,34,.6); color: #eef4fb; font-size: 14.5px; font-weight: 600; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
+  .abf-steps-v2 .card-btn:hover { filter: brightness(1.3); transform: translateY(-1px); }
+  @media (max-width: 960px) { .abf-steps-v2 .steps-grid { grid-template-columns: 1fr; max-width: 420px; } .abf-steps-band { padding: 4px 14px 30px; } }
 </style>
   <section class="mqx-universe mqx-bleed mqx-haunted" id="mqx-universe">
     <p class="mqx-eyebrow">The reveal · Dec 1–17th</p>
