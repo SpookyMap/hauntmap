@@ -154,18 +154,16 @@
          hero pays no third-party cost until a visitor presses
          play. The video id matches the CHAPTER1_TRAILER_URL code
          default in app/main.py. #}
-      <div class="mqx-hero-trailer">
-        
-        <p class="mqx-hero-trailer-eyebrow">Chapter 1: Horizon Lost &middot; Official Trailer</p>
-        <p style="margin:0 0 6px;font-size:24px;font-weight:800;color:#fff;text-align:center;">Santa Went Down With the Grid</p>
-        <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#CBD5E1;text-align:center;">Watch the three-minute trailer. It ends by sending you to a real Christmas display in your town.</p>
-        <button type="button" class="mqx-trailer-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
-          <img src="/static/img/aurora-trailer-thumb.jpg" alt="" loading="lazy" width="1280" height="720">
-          <span class="mqx-trailer-play" aria-hidden="true">&#9654;</span>
+      <div class="mqx-hero-trailer abf-tv">
+        <p class="abf-tv-eyebrow"><span class="abf-tv-dot"></span>CHAPTER I: HORIZON LOST &bull; OFFICIAL TRAILER</p>
+        <p class="abf-tv-title">Santa Went Down With the Grid</p>
+        <p class="abf-tv-sub">Watch the 3-minute cinematic trailer, then travel to a real Christmas display to begin the quest.</p>
+        <button type="button" class="mqx-trailer-facade abf-tv-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
+          <img src="/static/img/trailer-facade-mock.jpg" alt="Santa in the sleigh cockpit as the grid fails" loading="lazy" width="628" height="366">
         </button>
-        <p style="margin:12px 0 10px;font-size:14px;line-height:1.5;color:#E2E8F0;text-align:center;">That&rsquo;s only half the story. The rest unlocks inside the game, once you find the Luminaries.</p>
-        <p style="text-align:center;margin:0;"><a href="/play" style="display:inline-block;padding:12px 28px;border-radius:999px;background:linear-gradient(90deg,#7DD3FC,#C084FC);color:#160B2E;font-weight:800;text-decoration:none;">Find Your First Luminary</a></p>
-        <p style="margin:9px 0 0;font-size:12px;color:#94A3B8;text-align:center;">Next golden night: Friday, Dec 11.</p>
+        <p class="abf-tv-half">That&rsquo;s only half the story. The rest unlocks inside the game once you find the Luminaries.</p>
+        <p class="abf-tv-cta-row"><a href="/play" class="abf-tv-cta">🧭 Find Your First Luminary ✨</a></p>
+        <p class="abf-tv-gold-row"><span class="abf-tv-gold">Next Golden Night: Friday, Dec 11</span></p>
       </div>
       {# App-launch capture (Dan, Dec 3, 2026 — hero elevation
          staging): replaces the two dashed app pills ("App Coming
@@ -184,11 +182,28 @@
           <input id="mqx-app-email" type="email" name="email" placeholder="you@email.com" required>
           <input type="hidden" name="location" value="App Waitlist">
           <input type="hidden" name="interest" value="Christmas">
-          <button type="submit">Notify me</button>
+          <button type="submit" class="abf-notify-btn">Notify Me</button>
         </span>
       </form>
       {% endif %}
-      <p class="mqx-trust">990+ verified displays · Updated nightly · Free to browse</p>
+      
+<style>
+  .abf-tv { text-align: center; }
+  .abf-tv-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(90deg, rgba(120,84,20,.55), rgba(146,104,26,.55)); border: 1px solid rgba(245,197,81,.65); color: #f5cf7d; font-family: "Cinzel", Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 7px 18px; border-radius: 999px; margin: 0 0 14px; }
+  .abf-tv-dot { width: 7px; height: 7px; border-radius: 50%; background: #f5c451; box-shadow: 0 0 8px #f5c451; }
+  .abf-tv-title { margin: 0 0 8px; font-family: "Cinzel", Georgia, serif; font-size: 31px; font-weight: 900; line-height: 1.15; color: #f7e3b0; text-shadow: 0 2px 18px rgba(245,197,81,.25); }
+  .abf-tv-sub { margin: 0 auto 16px; max-width: 52ch; font-size: 14.5px; line-height: 1.55; color: #cbd5e1; }
+  .abf-tv-facade { border: none !important; box-shadow: 0 18px 44px rgba(2,6,16,.55), 0 0 30px rgba(56,229,255,.12) !important; border-radius: 18px !important; aspect-ratio: 628 / 366 !important; }
+  .abf-tv-half { margin: 16px auto 16px; max-width: 54ch; font-size: 15px; line-height: 1.55; color: #e2e8f0; }
+  .abf-tv-cta-row { margin: 0 0 12px; }
+  .abf-tv-cta { display: inline-block; padding: 13px 34px; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #c084fc); color: #fff; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 8px 26px rgba(99,102,241,.45); }
+  .abf-tv-gold-row { margin: 0; }
+  .abf-tv-gold { display: inline-block; background: rgba(120,84,20,.35); border: 1px solid rgba(245,197,81,.55); color: #f5cf7d; font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 999px; }
+  .mqx-appnotify { background: rgba(10,18,34,.72); border: 1px solid rgba(100,116,139,.4); border-radius: 16px; padding: 16px 18px 18px; max-width: 560px; }
+  .mqx-appnotify-label { font-size: 14px; color: #e2e8f0; margin-bottom: 10px; }
+  .abf-notify-btn { background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #c084fc) !important; color: #fff !important; font-weight: 800 !important; border: none !important; }
+</style>
+      <p class="mqx-trust">📍 990+ verified displays · ✨ Updated nightly · ❄️ Free to browse</p>
     </div>
 
 </section>
