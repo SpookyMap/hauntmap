@@ -4,7 +4,7 @@
      "Free instantly" -> "Plays instantly" — free is off all
      house copy. Everything else verbatim as sent.)
      ========================================================= -->
-<section class="abf-arcade-section" aria-labelledby="abf-arcade-heading">
+<section class="abf-arcade-section" id="lane-c" aria-labelledby="abf-arcade-heading">
   <div class="abf-arcade-wrap">
 
     <header class="abf-arcade-header">
@@ -543,6 +543,8 @@
 
 <script>
   (function () {
+    const ABF_CFG = window.ABF_CONFIG || {};
+    const abfYt = (u) => (u && u.indexOf("REPLACE") === -1) ? u : "https://www.youtube.com/@AuroraBitFrost";
     const shell = document.getElementById("abfArenaShell");
     const titleEl = document.getElementById("abfArenaTitle");
     const scoreEl = document.getElementById("abfHudScore");
@@ -569,22 +571,19 @@
         title: "ORNAMENT SURGE",
         target: 5,
         instructions: "Tap or click inside the arena to launch an ornament and catch 5 Luminaries!",
-        winText: "You stabilized 5 Luminaries! Watch the Chapter II Sequel Trailer on YouTube.",
-        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+        winText: "You stabilized 5 Luminaries! Watch the Chapter II Sequel Trailer on YouTube."
       },
       grid: {
         title: "GRID-LINE ROUTE",
         target: 9,
         instructions: "Tap any conduit tile until every bar locks vertically (┃) to restore power!",
-        winText: "Grid power restored! Watch the Chapter III Sequel Trailer on YouTube.",
-        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+        winText: "Grid power restored! Watch the Chapter III Sequel Trailer on YouTube."
       },
       sprint: {
         title: "SLEIGH BEACON SPRINT",
         target: 6,
         instructions: "Click/tap or press ↑ / ↓ to switch lanes—collect 6 Aurora Shards & dodge red static!",
-        winText: "Sleigh beacon charged! Watch the Exclusive Sequel Dispatch on YouTube.",
-        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+        winText: "Sleigh beacon charged! Watch the Exclusive Sequel Dispatch on YouTube."
       }
     };
 
@@ -598,7 +597,8 @@
       stopLoops();
       const meta = GAME_META[currentGame];
       victoryCopy.textContent = meta.winText;
-      victoryYtLink.href = meta.ytUrl;
+      // Unlock URL read from ABF_CONFIG at clear time (Dan, Dec 9).
+      victoryYtLink.href = abfYt(ABF_CFG.arcadeUnlockUrls?.[currentGame]);
       victoryCard.hidden = false;
     }
 
@@ -862,5 +862,44 @@
       stopLoops();
       shell.hidden = true;
     });
+  })();
+</script>
+
+<script>
+  // applyAbfConfig (Dan, Dec 9, 2026): wires the lanes to ABF_CONFIG
+  // on load. One guard added: a REPLACE_* placeholder never replaces
+  // a working href — the button keeps its channel fallback until a
+  // real video ID lands in the config.
+  (function applyAbfConfig() {
+    const params = new URLSearchParams(window.location.search);
+    const campaignSponsor = params.get("sponsor") || ABF_CONFIG.sponsor.name;
+    const live = (u) => (u && u.indexOf("REPLACE") === -1) ? u : null;
+
+    // Lane B: thumbnails + chapter trailer links
+    document.querySelectorAll(".abf-chapter-card[data-chapter]").forEach((card) => {
+      const key = card.getAttribute("data-chapter");
+      const entry = ABF_CONFIG.chapters[key];
+      if (!entry) return;
+
+      const img = card.querySelector(".abf-chapter-img");
+      const link = card.querySelector(".abf-yt-chapter-btn");
+      if (img) img.src = entry.thumb;
+      const url = live(entry.youtubeUrl);
+      if (link && url) link.href = url;
+    });
+
+    // Lane A: character/display links
+    document.querySelectorAll("[data-display-key]").forEach((el) => {
+      const key = el.getAttribute("data-display-key");
+      const entry = ABF_CONFIG.displays[key];
+      const url = entry ? live(entry.youtubeUrl) : null;
+      if (url && "href" in el) el.href = url;
+    });
+
+    // Lane C: dynamic sponsor pill in victory card
+    const sponsorEl = document.querySelector(".abf-sponsor-pill");
+    if (sponsorEl) {
+      sponsorEl.innerHTML = `${ABF_CONFIG.sponsor.label} <strong>${campaignSponsor}</strong>`;
+    }
   })();
 </script>

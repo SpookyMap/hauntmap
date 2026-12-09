@@ -5,7 +5,7 @@
      "Aurora Scout"), Blitzen — Vanguard & Light-Trail Scout,
      Gingerbread Scout (no "Gilded"). Rest as sent.)
      ========================================================= -->
-<section class="abf-lane-a" aria-labelledby="abf-lane-a-title">
+<section class="abf-lane-a" id="lane-a" aria-labelledby="abf-lane-a-title">
   <div class="abf-lane-a-wrap">
 
     <!-- Section Header -->
@@ -103,6 +103,7 @@
             rel="noopener noreferrer"
             class="abf-yt-unlock-btn"
             id="abfYtTrailerLink"
+            data-display-key=""
           >
             <span class="abf-yt-icon" aria-hidden="true">▶</span>
             <span>Watch Sequel Trailer on YouTube →</span>
@@ -544,6 +545,8 @@
 
 <script>
   (function () {
+    const ABF_CFG = window.ABF_CONFIG || {};
+    const abfYt = (u) => (u && u.indexOf("REPLACE") === -1) ? u : "https://www.youtube.com/@AuroraBitFrost";
     const DISPLAYS = [
       {
         name: "Maple Ave Winter Light Spectacular",
@@ -552,7 +555,7 @@
         unlockedTitle: "Pip Added to Santa’s Sack",
         lore: "You restored the Maple Ave beacon. Watch Pip’s Chapter II sequel dispatch on YouTube now.",
         chapterBadge: "UNLOCKED CHAPTER 2 TRAILER",
-        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+        ytUrl: abfYt(ABF_CFG.chapters?.ch2?.youtubeUrl)
       },
       {
         name: "Ridge Rd Synchronized Aurora House",
@@ -561,7 +564,8 @@
         unlockedTitle: "Blitzen Added to Santa’s Sack",
         lore: "Ridge Rd’s surge is stabilized. Watch Blitzen’s sequel trailer on YouTube.",
         chapterBadge: "UNLOCKED CHAPTER 3 TRAILER",
-        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+        configKey: "blitzen",
+        ytUrl: abfYt(ABF_CFG.displays?.blitzen?.youtubeUrl)
       },
       {
         name: "Cedar Ct Gingerbread Workshop",
@@ -570,7 +574,7 @@
         unlockedTitle: "Gingerbread Scout Added to Santa’s Sack",
         lore: "Cedar Ct beacon online. Watch the Gingerbread Scout’s sequel trailer on YouTube.",
         chapterBadge: "UNLOCKED BONUS DISPATCH",
-        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+        ytUrl: abfYt(ABF_CFG.arcadeUnlockUrls?.sprint)
       }
     ];
 
@@ -614,6 +618,7 @@
       capturedCharEl.textContent = d.unlockedTitle;
       capturedLoreEl.textContent = d.lore;
       ytLinkEl.href = d.ytUrl;
+      ytLinkEl.setAttribute("data-display-key", d.configKey || "");
       stateEncounter.hidden = true;
       stateUnlocked.hidden = false;
     });

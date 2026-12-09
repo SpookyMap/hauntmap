@@ -1,0 +1,50 @@
+{# ABF_CONFIG (Dan, Dec 9, 2026): single source for sponsor name,
+   chapter/display/arcade YouTube URLs across the three lanes.
+   Canon fixes on Dan's standing order: Ch. II "The Wrong List",
+   Ch. III "A Door Left Open". Ch. 1 carries the real rev13
+   trailer ID; the rest stay REPLACE_* placeholders — every lane
+   falls back to the channel page while a value is a placeholder,
+   so swapping in a real video later is a one-line edit here.
+   Thumbs point at the site's real chapter art (the pasted
+   /images/*.jpg paths don't exist on this host). #}
+<script>
+  const ABF_CONFIG = {
+    sponsor: {
+      label: "Presented by",
+      name: "Local Lights Tour"
+    },
+    chapters: {
+      ch1: {
+        title: "Horizon Lost",
+        thumb: "/static/img/aurora-trailer-thumb.jpg",
+        youtubeUrl: "https://www.youtube.com/watch?v=Il_9ahAe5T0"
+      },
+      ch2: {
+        title: "The Wrong List",
+        thumb: "/static/img/neon/krampus-v2.jpg",
+        youtubeUrl: "https://www.youtube.com/watch?v=REPLACE_CH2_ID"
+      },
+      ch3: {
+        title: "A Door Left Open",
+        thumb: "/static/img/neon/scrooge-v2.jpg",
+        youtubeUrl: "https://www.youtube.com/watch?v=REPLACE_CH3_ID"
+      }
+    },
+    displays: {
+      ebenezer: {
+        name: "Ebenezer Grid Node",
+        youtubeUrl: "https://www.youtube.com/watch?v=REPLACE_EBENEZER_ID"
+      },
+      blitzen: {
+        name: "Blitzen Relay",
+        youtubeUrl: "https://www.youtube.com/watch?v=REPLACE_BLITZEN_ID"
+      }
+    },
+    arcadeUnlockUrls: {
+      surge: "https://www.youtube.com/watch?v=REPLACE_CH2_ID",
+      grid: "https://www.youtube.com/watch?v=REPLACE_CH3_ID",
+      sprint: "https://www.youtube.com/watch?v=REPLACE_DISPATCH_ID"
+    }
+  };
+  window.ABF_CONFIG = ABF_CONFIG;
+</script>
