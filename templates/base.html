@@ -100,7 +100,7 @@ two.parentNode.insertBefore(twenty, two);
       <a href="/games"{% if _p.startswith('/games') %} class="mqx-nav-on"{% endif %}>Games</a>
     </nav>
     <div class="mqx-actions">
-      {% if request.state.member %}<a class="mqx-login" href="/@{{ request.state.member.handle }}">@{{ request.state.member.handle }}</a>{% else %}<a class="mqx-login" href="/login">Log in</a><a class="mqx-join" href="/signup">Join free</a>{% endif %}
+      {% if request.state.member %}<a class="mqx-login" href="/@{{ request.state.member.handle }}">@{{ request.state.member.handle }}</a>{% else %}<a class="mqx-login" href="/login">Log in</a><a class="mqx-join" href="/signup">Join</a>{% endif %}
     </div>
   </div>
 </header>

@@ -98,7 +98,7 @@
             {% endfor %}<p class="chat-poll-meta">{{ m.poll.total }} vote{{ 's' if m.poll.total != 1 else '' }}{% if m.poll.closed %} · Closed{% endif %}</p>
             {% if can_moderate and not m.poll.closed %}<button type="button" class="chat-poll-close" data-poll-close="{{ m.poll.id }}">Close poll</button>{% endif %}
           </div>
-          {% elif m.kind == 'poll' %}<p class="chat-text">📊 Poll: {{ m.body }}</p><p class="chat-poll-teaser">Join free to vote!</p>
+          {% elif m.kind == 'poll' %}<p class="chat-text">📊 Poll: {{ m.body }}</p><p class="chat-poll-teaser">Join to vote!</p>
           {% endif %}{# plain text rides the .chat-line above (z203) #}
           {% if m.link %}<p class="chat-linkrow"><a class="chat-link" href="{{ m.link }}">👉 View it on the map</a></p>{% endif %}
           <div class="chat-reacts" data-reacts="{{ m.id }}">
@@ -116,9 +116,9 @@
     {% if teaser %}
     <div class="chat-gate">
       <p class="chat-gate-title">🔒 This room is for <span class="hs-brand">HauntSocial</span> members</p>
-      <p class="chat-gate-sub">Join free to read the rest and jump into the conversation.</p>
+      <p class="chat-gate-sub">Join to read the rest and jump into the conversation.</p>
       <div class="chat-gate-btns">
-        <a class="social-promo-btn" href="/signup">Join free</a>
+        <a class="social-promo-btn" href="/signup">Join</a>
         <a class="chat-gate-login" href="/login?next=/chat">Log in</a>
       </div>
     </div>

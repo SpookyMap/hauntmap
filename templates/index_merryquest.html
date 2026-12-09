@@ -80,7 +80,7 @@
       </form>
       <div class="mqx-hero-ctas">
         <a class="mqx-cta" href="/nearby?choose=town">Explore the Lights Map</a>
-        <a class="mqx-ghost-btn" href="/tour">Build a Free Tour</a>
+        <a class="mqx-ghost-btn" href="/tour">Build a Tour</a>
       </div>
       {# Game feature v2 (Dan, Dec 7, 2026): design-review pass —
          gameplay art, aurora gradient frame + CTA, story-hook copy,
@@ -110,7 +110,7 @@
       <p class="abf-hud-desc">Santa went down with the grid. Team up with Pip to bring the Glow back.</p>
       <div class="abf-hud-steps"><span>1. Find a Display 📍</span><i>·</i><span>2. Throw the Ornament ☄️</span><i>·</i><span>3. Catch All 32 🏆</span></div>
       <a href="/play" class="abf-hud-cta"><span>PLAY NOW: BRING BACK THE GLOW</span><span aria-hidden="true">→</span></a>
-      <p class="abf-hud-sub">Free · Plays instantly in your browser · No download</p>
+      <p class="abf-hud-sub">Plays instantly in your browser · No download</p>
       <a class="abf-hud-trailer" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch "Chapter I: Horizon Lost" Official Trailer 🎬</a>
     </div>
   </div>
@@ -204,7 +204,7 @@
   .mqx-appnotify-label { font-size: 14px; color: #e2e8f0; margin-bottom: 10px; }
   .abf-notify-btn { background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #c084fc) !important; color: #fff !important; font-weight: 800 !important; border: none !important; }
 </style>
-      <p class="mqx-trust">📍 990+ verified displays · ✨ Updated nightly · ❄️ Free to browse</p>
+      <p class="mqx-trust">📍 990+ verified displays · ✨ Updated nightly · ❄️ Open to browse</p>
     </div>
 
 </section>
@@ -315,33 +315,130 @@
     <article class="step-card theme-cyan">
       <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
       <div class="step-badge">Step 1</div>
-      <div class="card-media"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"></div>
+      <div class="card-media"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"><span class="teaser-tag">Real displays</span></div>
       <h3 class="card-title">Check In</h3>
-      <p class="card-sub">Find a Display near you</p>
-      <p class="card-text">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
-      <a class="card-btn" href="/chapter-1">How to Check In <span aria-hidden="true">→</span></a>
+      <p class="card-sub">Follow the lights</p>
+      <p class="card-text">Every quest begins with a journey. Travel to a real glowing display and check in — within 150 feet. The map will mark your arrival. And the Luminaries will know you're here.</p>
+      <a class="card-btn" href="/map" data-popup="checkin">How to Check In <span aria-hidden="true">→</span></a>
     </article>
     <article class="step-card theme-gold">
       <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
       <div class="step-badge">Step 2</div>
-      <div class="card-media"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"></div>
+      <div class="card-media"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"><span class="teaser-tag">No download</span></div>
       <h3 class="card-title">Capture</h3>
       <p class="card-sub">Face the Luminaries</p>
-      <p class="card-text">A legend hides at every display. Check in to face the encounter and claim your capture.</p>
-      <a class="card-btn" href="/chapter-2">How to Capture <span aria-hidden="true">→</span></a>
+      <p class="card-text">A Luminary hides at every display. When it appears, watch the aurora drift, stop the light inside the green, and throw your ornament true. Strike the gold for a perfect throw.</p>
+      <a class="card-btn" href="/play" data-popup="capture">How to Capture <span aria-hidden="true">→</span></a>
     </article>
     <article class="step-card theme-violet">
       <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
       <div class="step-badge">Step 3</div>
-      <div class="card-media"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"></div>
+      <div class="card-media"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"><span class="teaser-tag">32 to find</span></div>
       <h3 class="card-title">Collect</h3>
-      <p class="card-sub">Assemble the 32 Legends</p>
-      <p class="card-text">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
-      <a class="card-btn" href="/sack">How to Collect <span aria-hidden="true">→</span></a>
+      <p class="card-sub">Unlock the Hidden Story</p>
+      <p class="card-text">Every catch becomes a collector card in Santa's Sack. Complete a set to open the Story Vault and read the second half of the tale. Gather all 32 before the season's last night falls.</p>
+      <a class="card-btn" href="/sack" data-popup="collect">How to Collect <span aria-hidden="true">→</span></a>
     </article>
     </div>
   </section>
   </div>
+
+  <div class="abf-pop" id="pop-checkin" hidden role="dialog" aria-modal="true" aria-labelledby="pop-checkin-t">
+    <div class="abf-pop-card theme-cyan">
+      <button class="abf-pop-x" type="button" data-close aria-label="Close">×</button>
+      <p class="abf-pop-pip">Pip says: “Every hunt starts at the lights.”</p>
+      <h3 class="abf-pop-title" id="pop-checkin-t">How to Check In</h3>
+      <div class="abf-pop-full">
+      <p>Open the map and find a glowing pin. Those are displays that are lit tonight.</p>
+      <p>Travel to the display, or tap the pin to walk over from home.</p>
+      <p>Get within 150 feet of the display, then tap Check In.</p>
+      <p>Gift-box pins are Quest Stops. Visit one to refill your ornaments.</p>
+      </div>
+      <div class="abf-pop-short">
+<p>Find a glowing pin on the map. Those displays are lit tonight.</p>
+        <p>Travel there, or tap the pin to walk over from home.</p>
+        <p>Get within 150 feet, then tap Check In.</p>
+      </div>
+      <a class="abf-pop-btn" href="/map">Open the Map →</a>
+    </div>
+  </div>
+  <div class="abf-pop" id="pop-capture" hidden role="dialog" aria-modal="true" aria-labelledby="pop-capture-t">
+    <div class="abf-pop-card theme-gold">
+      <button class="abf-pop-x" type="button" data-close aria-label="Close">×</button>
+      <p class="abf-pop-pip">Pip says: “Read the aurora. Trust your timing.”</p>
+      <h3 class="abf-pop-title" id="pop-capture-t">How to Capture</h3>
+      <div class="abf-pop-full">
+      <p>A Luminary appears at the display. Wipe away the grid static to reveal it.</p>
+      <p>A light sweeps across the bar, and the green zone drifts with the aurora.</p>
+      <p>Tap to stop the light inside the green. Hit the gold for a perfect throw.</p>
+      <p>Throw your ornament. Each throw uses one, and you start with 20.</p>
+      <p>Rarer Luminaries break free and may flee, so aim well.</p>
+      </div>
+      <div class="abf-pop-short">
+<p>Wipe away the grid static to reveal the Luminary.</p>
+        <p>Stop the sweeping light in the green. Gold is a perfect throw.</p>
+        <p>Each throw uses one ornament. Refill at gift-box Quest Stops.</p>
+      </div>
+      <a class="abf-pop-btn" href="/play">Start Hunting →</a>
+    </div>
+  </div>
+  <div class="abf-pop" id="pop-collect" hidden role="dialog" aria-modal="true" aria-labelledby="pop-collect-t">
+    <div class="abf-pop-card theme-violet">
+      <button class="abf-pop-x" type="button" data-close aria-label="Close">×</button>
+      <p class="abf-pop-pip">Pip says: “Every catch has a story.”</p>
+      <h3 class="abf-pop-title" id="pop-collect-t">How to Collect</h3>
+      <div class="abf-pop-full">
+      <p>Each catch becomes a collector card in Santa's Sack, with the first half of that character's story.</p>
+      <p>Complete a set of Luminaries to open the Story Vault and read their second half.</p>
+      <p>Every finished set also unlocks its Legend episode card.</p>
+      <p>Each catch gathers Glow. Spend it at Pip's Glow Shop on hunter's tools.</p>
+      <p>Finish all five sets to unlock the full ending.</p>
+      <p class="abf-pop-note">Your Sack saves in this browser. Sign in to keep it on every device.</p>
+      </div>
+      <div class="abf-pop-short">
+<p>Every catch is a collector card with the first half of its story.</p>
+        <p>Complete a set to open the Story Vault and read the second half.</p>
+        <p>Sign in to keep your Sack on every device.</p>
+      </div>
+      <a class="abf-pop-btn" href="/sack">Open My Sack →</a>
+    </div>
+  </div>
+  <style>
+  .abf-pop { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(4, 8, 14, .72); backdrop-filter: blur(3px); }
+  .abf-pop[hidden] { display: none; }
+  .abf-pop-card { position: relative; width: min(480px, 100%); max-height: 86vh; overflow-y: auto; border-radius: 18px; padding: 26px 26px 22px; background: linear-gradient(180deg, #101c2c, #0a1320); border: 1.5px solid var(--accent, #43d9e6); color: #dbe7f3; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .abf-pop-card.theme-cyan { --accent: #43d9e6; } .abf-pop-card.theme-gold { --accent: #e6b85c; } .abf-pop-card.theme-violet { --accent: #9b6ef3; }
+  .abf-pop-x { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #9fb4c8; font-size: 26px; line-height: 1; cursor: pointer; }
+  .abf-pop-pip { margin: 0 0 6px; font-size: 13.5px; font-style: italic; color: var(--accent); }
+  .abf-pop-title { margin: 0 0 12px; font-family: Cinzel, serif; font-size: 24px; letter-spacing: .04em; color: #f3e5c3; text-transform: uppercase; }
+  .abf-pop-card p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+  .abf-pop-note { font-size: 13px !important; color: #9fb4c8; }
+  .abf-pop-btn { display: inline-block; margin-top: 8px; padding: 11px 22px; border-radius: 999px; border: 1.5px solid var(--accent); color: #fff; text-decoration: none; font-weight: 600; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .abf-pop-short { display: none; }
+  @media (max-width: 640px) {
+    .abf-pop { align-items: flex-end; padding: 0; }
+    .abf-pop-card { width: 100%; max-height: 82vh; border-radius: 20px 20px 0 0; border-left: none; border-right: none; border-bottom: none; padding: 22px 22px calc(18px + env(safe-area-inset-bottom)); }
+    .abf-pop-full { display: none; }
+    .abf-pop-short { display: block; }
+    .abf-pop-pip { display: none; }
+  }
+  </style>
+  <script>
+  (function () {
+    function open(id) { var p = document.getElementById('pop-' + id); if (p) { p.hidden = false; } }
+    function close(p) { p.hidden = true; }
+    document.querySelectorAll('[data-popup]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); open(a.getAttribute('data-popup')); });
+    });
+    document.querySelectorAll('.abf-pop').forEach(function (p) {
+      p.addEventListener('click', function (e) { if (e.target === p) close(p); });
+      p.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { close(p); }); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') document.querySelectorAll('.abf-pop:not([hidden])').forEach(close);
+    });
+  })();
+  </script>
 
   <section class="abf-howto" aria-label="How to play Aurora Bitfrost">
     <p class="abf-howto-eyebrow">The Rules of the Hunt</p>
@@ -364,7 +461,7 @@
           <li><strong>Time the bar.</strong> A marker sweeps back and forth, drifting with the aurora. Tap to throw.</li>
           <li><strong>Green = better odds.</strong> Stopping in the green adds up to +16% to your catch chance.</li>
           <li><strong>Gold center = best odds.</strong> The narrow gold center adds +28%.</li>
-          <li><strong>Every throw costs one ornament.</strong> You start with 20. Gift-box Quest Stops on the map refill you, free.</li>
+          <li><strong>Every throw costs one ornament.</strong> You start with 20. Gift-box Quest Stops on the map refill you.</li>
         </ol>
       </article>
     </div>
@@ -373,7 +470,7 @@
       <h3>Bring the Glow Back</h3>
       <p>Every catch goes into <strong>Santa's Sack</strong>. Finish a set to open its Story Vault door — and catch all <strong>32 Luminaries</strong> before the season's last night falls. Rarer Luminaries fight back: smaller gold zones, and some hide under glitch static you must wipe away first. Pip's shop sells a Magnetic Ornament that widens the zone when a tough one shows up.</p>
     </article>
-    <p class="abf-howto-facts">Free to play · Plays in your browser · No download · No sign-up needed to start</p>
+    <p class="abf-howto-facts">Plays in your browser · No download · No sign-up needed to start</p>
   </section>
 
   {# Above the fold (Dan, Dec 3, 2026): the three-step quest
@@ -918,10 +1015,13 @@
   .abf-steps-v2 .step-badge { position: relative; z-index: 2; margin-top: -1.35rem; margin-bottom: 1rem; padding: .35rem 1.65rem; background: #0d1622; border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); border-top: none; border-radius: 0 0 12px 12px; color: var(--accent); font-family: 'Inter', sans-serif; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
   .abf-steps-v2 .card-media { position: relative; width: 100%; aspect-ratio: 9 / 5; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); overflow: hidden; }
   .abf-steps-v2 .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .abf-steps-v2 .step-card.theme-gold .card-media { background: #070b16; }
+  .abf-steps-v2 .step-card.theme-gold .card-media img { object-fit: contain; }
   .abf-steps-v2 .teaser-tag { position: relative; z-index: 2; margin-top: -13px; padding: 3px 16px; border-radius: 999px; background: #0d1622; border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent); color: #e6edf5; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
   .abf-steps-v2 .card-title { font-family: 'Cinzel', Georgia, serif; font-size: 27px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #eec27a; text-shadow: 0 0 16px rgba(238,194,122,.30); margin: 14px 0 2px; line-height: 1.15; }
   .abf-steps-v2 .card-sub { color: var(--accent); font-size: 15px; font-weight: 600; margin: 0 0 10px; }
   .abf-steps-v2 .card-text { color: #b9c6d4; font-size: 14.5px; line-height: 1.55; margin: 0; flex: 1; }
+  .abf-steps-v2 .card-note { margin: 10px auto 0; font-size: 12.5px; line-height: 1.45; color: #f5c451; text-align: center; max-width: 30ch; }
   .abf-steps-v2 .card-btn { margin-top: 18px; display: inline-block; padding: 10px 24px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--accent) 75%, transparent); background: rgba(13,22,34,.6); color: #eef4fb; font-size: 14.5px; font-weight: 600; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
   .abf-steps-v2 .card-btn:hover { filter: brightness(1.3); transform: translateY(-1px); }
   @media (max-width: 960px) { .abf-steps-v2 .steps-grid { grid-template-columns: 1fr; max-width: 420px; } .abf-steps-band { padding: 4px 14px 30px; } }
@@ -956,7 +1056,7 @@
     <details class="mqx-faq-item"><summary>What if I miss a display tonight?</summary><p>Nothing's gone. Legends rotate from display to display all season — there's always another night, and another house.</p></details>
     <details class="mqx-faq-item"><summary>Are Golden Nights the only way to get rares?</summary><p>No — rares hide out on regular nights too. Golden Nights raise the odds, and they're when a Legendary waits at the best display in town.</p></details>
     <details class="mqx-faq-item"><summary>Does my progress survive the season?</summary><p>Yes. Your Sack, captures and badges live on your account year-round. Next season adds to your collection — it never erases it.</p></details>
-    <details class="mqx-faq-item"><summary>Can kids play without an account?</summary><p>Anyone can browse the map for free. Capturing takes a free account so your Sack can save — and Young Hunter mode, coming mid-December, is the kid lane: no chat, no purchases, just the hunt.</p></details>
+    <details class="mqx-faq-item"><summary>Can kids play without an account?</summary><p>Anyone can browse the map. Capturing takes an account so your Sack can save — and Young Hunter mode, coming mid-December, is the kid lane: no chat, no purchases, just the hunt.</p></details>
     <details class="mqx-faq-item"><summary>What about my privacy?</summary><p>Your location is used only at the moment you check in — never tracked while you drive, never sold. The full note is on our <a href="/privacy">Privacy page</a>.</p></details>
     <details class="mqx-faq-item"><summary>Do I have to drive tonight?</summary><p>No. Plan from the couch, build your tour, go when you feel like it. The displays are up all season.</p></details>
   </section>
@@ -973,10 +1073,10 @@
       <p class="mqx-p">{{ cotd.flavor }}</p>
       {% if cotd.mode == "teaser" %}
       <p class="mqx-p">New legends are revealed in batches every day through Dec 17 — all 32 Guardians of the Glow in the light by Dec 17. And the whole cast is hiding out there in the lights.</p>
-      <a class="mqx-cta" href="/signup">Join free for launch day</a>
+      <a class="mqx-cta" href="/signup">Join for launch day</a>
       {% elif cotd.mode == "drip" %}
       <p class="mqx-p">A new batch of legends steps into the light today. New legends are revealed in batches every day through Dec 17 — all 32 Guardians of the Glow in the light by Dec 17.</p>
-      <a class="mqx-cta" href="/signup">Join free for launch day</a>
+      <a class="mqx-cta" href="/signup">Join for launch day</a>
       {% else %}
       <p class="mqx-p">Hiding somewhere out there tonight. Check in at a display to find out who's waiting.</p>
       <a class="mqx-cta" href="/map">Find displays near you</a>
@@ -992,12 +1092,12 @@
   <section class="mqx-finale mqx-haunted">
     <div class="mqx-finale-card">
       <h2 class="mqx-finale-h">Be there when chapter one drops.</h2>
-      <p class="mqx-finale-p">Free to join. The app is coming December 18 on iOS and Android. We'll send the first film and your town's opening route — nothing else.</p>
+      <p class="mqx-finale-p">The app is coming December 18 on iOS and Android. We'll send the first film and your town's opening route — nothing else.</p>
       <form method="post" action="/subscribe" class="mqx-finale-form">
         <input type="email" name="email" placeholder="you@email.com" required aria-label="Email address">
         <input type="hidden" name="location" value="Aurora Bitfrost Chapter One">
         <input type="hidden" name="interest" value="Christmas">
-        <button type="submit">Join free</button>
+        <button type="submit">Join</button>
       </form>
       <p class="mqx-finale-note">Location is used to confirm a check-in at a display, not to track the drive between stops.</p>
     </div>
