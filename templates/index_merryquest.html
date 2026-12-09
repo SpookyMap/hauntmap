@@ -1078,7 +1078,13 @@
 </style>
 
 <style>
-  body.brand-merryquest { background-color: #0d1f33; background-image: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(56,229,255,.20), transparent 65%), radial-gradient(ellipse 50% 35% at 88% 0%, rgba(139,92,246,.16), transparent 70%), radial-gradient(ellipse 50% 35% at 10% 0%, rgba(45,165,185,.14), transparent 70%), linear-gradient(180deg, #0d1f33 0%, #0a1626 55%, #081120 100%); background-attachment: fixed; }
+  /* Aurora sky (Dan, Dec 9, 2026): deep pine-green base with the
+     aurora lights in the background — soft mint and violet ribbons
+     across the top of the sky, drifting slowly. Pure gradients, no
+     image weight. */
+  body.brand-merryquest { background-color: #04120f; background-image: radial-gradient(ellipse 70% 34% at 50% 0%, rgba(61,245,200,.30), transparent 65%), radial-gradient(ellipse 46% 30% at 86% 0%, rgba(167,139,250,.22), transparent 70%), radial-gradient(ellipse 44% 28% at 12% 0%, rgba(45,212,191,.20), transparent 70%), linear-gradient(105deg, transparent 28%, rgba(61,245,200,.10) 45%, rgba(167,139,250,.09) 58%, transparent 74%), linear-gradient(180deg, #07231f 0%, #051915 55%, #030f0c 100%); background-attachment: fixed; animation: abfAuroraDrift 28s ease-in-out infinite alternate; }
+  @keyframes abfAuroraDrift { from { background-position: 50% 0%, 86% 0%, 12% 0%, 0 0, 0 0; } to { background-position: 54% 0%, 82% 0%, 16% 0%, 0 0, 0 0; } }
+  @media (prefers-reduced-motion: reduce) { body.brand-merryquest { animation: none; } }
   .abf-steps-band { position: relative; left: 50%; transform: translateX(-50%); width: min(1320px, calc(100vw - 2rem)); box-sizing: border-box; margin-top: 26px; padding: 4px 22px 38px; border-radius: 22px; background-color: #0a111a; background-image: radial-gradient(ellipse 60% 35% at 20% 0%, rgba(45,165,185,.14), transparent 70%), radial-gradient(ellipse 55% 35% at 80% 0%, rgba(125,85,210,.14), transparent 70%), linear-gradient(180deg, #0b141f 0%, #091018 100%); }
   .abf-steps-band .mqx-stats { margin-top: 24px; }
   .abf-steps-v2 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; max-width: 1180px; margin: 30px auto 0; zoom: .84; }
