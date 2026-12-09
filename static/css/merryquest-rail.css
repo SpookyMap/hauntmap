@@ -4140,7 +4140,8 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
 @media (min-width:761px){
   .mqx-top10{background:linear-gradient(180deg,#231b35,#191427 55%,#13101e);
     border-color:rgba(245,184,46,.35);border-radius:26px;padding:20px;
-    box-shadow:0 12px 35px rgba(0,0,0,.65)}
+    box-shadow:0 12px 35px rgba(0,0,0,.65);
+    width:min(810px,calc(100vw - 2rem))}
   .mqx-top10-head{text-align:left}
   .mqx-top10-headrow{display:flex;align-items:flex-start;gap:12px}
   .mqx-top10-trophy{width:44px;height:36px;padding:0;font-size:18px;
@@ -4184,16 +4185,18 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
     color:#1c0b02;box-shadow:0 2px 8px rgba(217,119,54,.25)}
   .mqx-medal-x{background:rgba(255,255,255,.08);color:#cbd5e1;
     border:1px solid rgba(255,255,255,.12)}
-  .mqx-t10-text{display:flex;flex-direction:column;flex:1 1 auto;
-    min-width:0;gap:1px}
+  .mqx-t10-text{display:grid;flex:1 1 auto;min-width:0;
+    grid-template-columns:minmax(0,1fr) auto;column-gap:18px;
+    align-content:center;row-gap:1px}
   .mqx-t10-title{font-size:15px;white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis}
+    text-overflow:ellipsis;grid-column:1}
+  .mqx-top10-list .featured-badge{grid-column:1;justify-self:start}
   .mqx-t10-sub{display:block;color:rgba(253,230,138,.8);
     font-size:12px;font-weight:500;white-space:nowrap;
-    overflow:hidden;text-overflow:ellipsis}
-  .mqx-t10-meta{font-size:12px;color:rgba(203,213,225,.85);
+    overflow:hidden;text-overflow:ellipsis;grid-column:1}
+  .mqx-t10-meta{font-size:12.5px;color:rgba(203,213,225,.9);
     display:flex;align-items:center;gap:.25em;min-width:0;
-    flex:0 1 auto;padding-left:0}
+    grid-column:2;grid-row:1 / span 3;align-self:center;padding-left:0}
   .mqx-t10-town{overflow:hidden;text-overflow:ellipsis;
     white-space:nowrap;min-width:0}
   .mqx-t10-views{flex:0 0 auto;white-space:nowrap}
