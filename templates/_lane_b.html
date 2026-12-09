@@ -311,11 +311,27 @@
     font-size: 9px;
   }
 
+  /* Phones: the chapters ride a horizontal snap-scroll row
+     (Dan, Dec 9, 2026) — one card up, the next peeking, instead
+     of three tall stacked slabs. Desktop keeps the 3-across grid. */
   @media (max-width: 920px) {
     .abf-chapters-grid {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 440px;
-      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 14px;
+      padding-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .abf-chapters-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .abf-chapter-card {
+      flex: 0 0 80%;
+      scroll-snap-align: start;
     }
   }
 </style>

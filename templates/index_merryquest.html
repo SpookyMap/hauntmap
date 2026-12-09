@@ -537,10 +537,20 @@
      order — Lane A (field quest), Lane B (chapter teasers),
      Lane C (arcade). Staged for his preview before shipping. #}
   {% include "_abf_config.html" %}
+  {# Wide pass (Dan, Dec 9, 2026): the whole three-lane block
+     matches the Meet Pip block's width (880px) instead of the
+     narrow 688px content wrap. Negative-margin centering (no
+     transform) so the switcher bar's sticky positioning keeps
+     working. #}
+  <style>
+    .abf-lanes-wide { width: min(880px, calc(100vw - 2rem)); margin-left: calc(50% - min(440px, (100vw - 2rem) / 2)); }
+  </style>
+  <div class="abf-lanes-wide">
   {% include "_lane_switcher.html" %}
   {% include "_lane_a.html" %}
   {% include "_lane_b.html" %}
   {% include "_lane_c.html" %}
+  </div>
 
   {# Above the fold (Dan, Dec 3, 2026): the three-step quest
      section (with Tonight's quest card) moved up to sit
