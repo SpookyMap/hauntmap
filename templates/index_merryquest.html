@@ -982,10 +982,10 @@
 
     <h3 class="mqx-try-h">1 · Open a chapter</h3>
     <div class="mqx-chapters">
-      <button type="button" class="mqx-chapter is-on" data-ch="santa" data-name="Santa" data-look="a rooftop sleigh scene"><img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy"><span class="mqx-chapter-t">Chapter 1<br>Santa</span><span class="mqx-chapter-sub">“Horizon Lost”</span></button>
-      <button type="button" class="mqx-chapter" data-ch="krampus" data-name="Krampus" data-look="the darkest display in town — chains, horns, red light"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy"><span class="mqx-chapter-t">Chapter 2<br>Krampus</span><span class="mqx-chapter-sub">“The Wrong List”</span></button>
-      <button type="button" class="mqx-chapter" data-ch="scrooge" data-name="Scrooge" data-look="a display with a single door standing open"><img src="/static/img/neon/scrooge-v2.jpg" alt="Scrooge" loading="lazy"><span class="mqx-chapter-t">Chapter 3<br>Scrooge</span><span class="mqx-chapter-sub">“A Door Left Open”</span></button>
-      <button type="button" class="mqx-chapter" data-ch="dedmoroz" data-name="Ded Moroz" data-look="a display drowned in blue and ice"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy"><span class="mqx-chapter-t">Chapter 4<br>Ded Moroz</span><span class="mqx-chapter-sub">“One Flake”</span></button>
+      <a class="mqx-chapter is-on" href="/chapter-1" aria-label="Read Chapter 1: Santa — Horizon Lost"><img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy"><span class="mqx-chapter-t">Chapter 1<br>Santa</span><span class="mqx-chapter-sub">“Horizon Lost”</span></a>
+      <a class="mqx-chapter" href="/chapter-2" aria-label="Read Chapter 2: Krampus — The Wrong List"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy"><span class="mqx-chapter-t">Chapter 2<br>Krampus</span><span class="mqx-chapter-sub">“The Wrong List”</span></a>
+      <a class="mqx-chapter" href="/characters/ebenezer-scrooge" aria-label="Read Chapter 3: Scrooge — A Door Left Open"><img src="/static/img/neon/scrooge-v2.jpg" alt="Scrooge" loading="lazy"><span class="mqx-chapter-t">Chapter 3<br>Scrooge</span><span class="mqx-chapter-sub">“A Door Left Open”</span></a>
+      <a class="mqx-chapter" href="/characters/ded-moroz" aria-label="Read Chapter 4: Ded Moroz — One Flake"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy"><span class="mqx-chapter-t">Chapter 4<br>Ded Moroz</span><span class="mqx-chapter-sub">“One Flake”</span></a>
       <div class="mqx-chapter mqx-chapter-locked" aria-label="Chapter 5 is locked until December 5"><span class="mqx-chapter-lock">🔒</span><span class="mqx-chapter-t">Chapter 5</span><span class="mqx-chapter-sub">Unlocks Dec 5</span></div>
     </div>
     <p class="mqx-try-line" id="tryLook">The chapter points you at <b>a rooftop sleigh scene</b> — that's the kind of display to look for.</p>
@@ -1010,14 +1010,6 @@
   <script>
   (function () {
     var look = document.getElementById('tryLook'), fin = document.getElementById('tryFinal');
-    document.querySelectorAll('.mqx-chapter[data-ch]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.querySelectorAll('.mqx-chapter').forEach(function (x) { x.classList.remove('is-on'); });
-        b.classList.add('is-on');
-        look.innerHTML = 'The chapter points you at <b>' + b.getAttribute('data-look') + '</b> — that\u2019s the kind of display to look for.';
-        fin.innerHTML = b.getAttribute('data-look') + ' — that\u2019s where <b>' + b.getAttribute('data-name') + '</b> is hiding tonight. Check in within 150 ft to claim the episode\u2019s reward.';
-      });
-    });
     document.querySelectorAll('.mqx-try-town').forEach(function (b) {
       b.addEventListener('click', function () {
         document.querySelectorAll('.mqx-try-town').forEach(function (x) { x.classList.remove('is-on'); });
@@ -1032,6 +1024,7 @@
 
 
 <style>
+  .mqx-chapters a.mqx-chapter { text-decoration: none; }
   .abf-howto { position: relative; left: 50%; transform: translateX(-50%); width: min(1180px, calc(100vw - 2rem)); margin-top: 40px; text-align: center; box-sizing: border-box; zoom: .9; }
   .abf-howto-eyebrow { color: #43d9e6; font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 6px; }
   .abf-howto h2.abf-howto-title { font-family: 'Cinzel', Georgia, serif; font-size: 34px; font-weight: 800; letter-spacing: .05em; color: #eec27a; text-shadow: 0 0 18px rgba(238,194,122,.28); margin: 0 0 8px; }
