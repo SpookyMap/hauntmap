@@ -178,6 +178,15 @@
 <p style="color:#888;margin-bottom:24px;">No pin interactions yet in the last 7 days.</p>
 {% endif %}
 
+{% if game_time %}
+<h3>🎮 Capture game — time played <span style="font-size:0.75em;color:#888;">(Aurora Bitfrost Capture at /play — active time only, tab in front)</span></h3>
+<table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+  <tr><th style="text-align:left;padding:8px;">Today</th><th style="text-align:left;padding:8px;">Last 7 days</th><th style="text-align:left;padding:8px;">All time</th><th style="text-align:left;padding:8px;">Players (7d)</th><th style="text-align:left;padding:8px;">Sessions (7d)</th><th style="text-align:left;padding:8px;">Avg session (7d)</th></tr>
+  <tr><td style="padding:8px;">{{ game_time.today }}</td><td style="padding:8px;">{{ game_time.week }}</td><td style="padding:8px;">{{ game_time.all }}</td><td style="padding:8px;">{{ game_time.players_7d }}</td><td style="padding:8px;">{{ game_time.sessions_7d }}</td><td style="padding:8px;">{{ game_time.avg_session }}</td></tr>
+</table>
+<p style="color:#888;font-size:0.85em;margin-bottom:24px;">Play time is measured by the same engaged-time beacon as the rest of the site, carried into the game: it counts only while the game is the front tab, and stops at 4 hours per page load. Days are UTC, like the rest of this page.</p>
+{% endif %}
+
 <h3>⏱️ Time on each page <span style="font-size:0.75em;color:#888;">(last 7 days — active time, tab in front; top 40 pages, plus HauntMart &amp; Plus{% if stats_brand == 'merryquest' %} &amp; the story chapters{% endif %} always)</span></h3>
 {% if page_time %}
 <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">

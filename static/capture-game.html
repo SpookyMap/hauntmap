@@ -716,6 +716,11 @@ function renderPinPanel(key, msg){
 var enc = { pinId:null, char:null, markerPos:0, dir:1, raf:null, locked:false, overload:false, ovlInt:null, ovlDeadline:0, glitchToken:0 };
 function startEncounter(pinId, c){
   enc.pinId = pinId; enc.char = c; enc.locked = false;
+  var TSF = { common: 0.85, rare: 1.0, epic: 1.15, legendary: 1.35, mythic: 1.5 };
+  var tf0 = TSF[c.tier] || 1.0; if (c.id === "secret") tf0 = 1.5;
+  var h0 = 0, k0 = String(pinId || "");
+  for (var i0 = 0; i0 < k0.length; i0++) h0 = (h0 * 31 + k0.charCodeAt(i0)) >>> 0;
+  enc.speedF = tf0 * (0.9 + (h0 % 23) / 100);
   enc.overload = !!(state.spawns[pinId] && state.spawns[pinId].overload);
   var p = document.getElementById("encPanel");
   p.classList.remove("hidden");
@@ -732,7 +737,8 @@ function startEncounter(pinId, c){
   document.getElementById("encFlavor").textContent = c.flavor;
   document.getElementById("encSet").textContent = c.id==="secret" ? "It belongs to no set. It answers to no ledger." :
     (state.caught[c.id] ? "Already in your Sack — a repeat catch still gathers Glow." : "Set: " + SETS[c.set].name + " (" + setMembers(c.set).filter(function(m){return state.caught[m.id];}).length + "/" + setMembers(c.set).length + " caught)");
-  document.getElementById("catchLog").textContent = "Ornaments: " + state.ornaments + ". Time the light, then throw!";
+  var speedNote = enc.speedF >= 1.18 ? " The light at this display runs FAST." : (enc.speedF <= 0.92 ? " The light here runs gentle." : "");
+  document.getElementById("catchLog").textContent = "Ornaments: " + state.ornaments + ". Time the light, then throw!" + speedNote;
   document.getElementById("throwBtn").disabled = false;
   pipSay(c.id==="secret" ? "That's it. That's the signal. No name, no record — hunter, throw TRUE." :
          c.tier==="legendary" ? "A LEGENDARY, hunter! " + c.name + " doesn't hide from just anyone. Make every ornament count." :
@@ -749,11 +755,17 @@ function startTiming(){
   var mag = state.upgrades && state.upgrades.magnet > 0;
   var sweetW = mag ? 38 : 24, perfW = mag ? 11 : 6;
   sweetEl.style.width = sweetW + "%"; perfEl.style.width = perfW + "%";
+  // Variable sweep speed (Dan, Dec 9, 2026): the light runs at a base
+  // pace scaled by the Luminary's tier (rarer = faster) and by the
+  // display itself (a stable per-pin factor, so players learn which
+  // houses run hot). Overload keeps its extra kick on top.
+  // speedF computed in startEncounter (enc.speedF).
+  var spd = 0.085 * enc.speedF * (enc.overload ? 1.65 : 1);
   var last = null;
   function step(ts){
     if (last===null) last = ts;
     var dt = Math.min(50, ts-last); last = ts;
-    enc.markerPos += enc.dir * dt * 0.085 * (enc.overload ? 1.65 : 1);
+    enc.markerPos += enc.dir * dt * spd;
     enc.centerNow = 50 + Math.sin(ts/2300) * 15;
     sweetEl.style.left = (enc.centerNow - sweetW/2) + "%";
     perfEl.style.left = (enc.centerNow - perfW/2) + "%";
@@ -1215,6 +1227,35 @@ cloudBoot();
 if (isGoldenNight() && _hadSave && !(state.bonus||{}).whelp){
   setTimeout(function(){ pipSay("Tonight is a GOLDEN NIGHT, hunter \u2014 the aurora runs gold until midnight. Catch anyone tonight, and something sparkly may choose your Sack\u2026", "excited"); }, 2600);
 }
+</script>
+
+<script>
+/* Play-time metric (Dan, Dec 9, 2026): the site's engaged-time beacon,
+   carried into the game so /play time lands in the same engagement
+   pipeline as every other page. Only VISIBLE time counts; heartbeat
+   every 15s plus a flush on hide/close. Cap is 4 hours per load
+   (games run longer than articles); the server clamps each beacon. */
+(function () {
+  var PATH = location.pathname;
+  var HEARTBEAT = 15, CAP = 14400;
+  var PVID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24);
+  var pending = 0, sentTotal = 0, visibleSince = null, timer = null;
+  function bank(){ if (visibleSince !== null){ pending += (Date.now() - visibleSince) / 1000; visibleSince = null; } }
+  function total(){ return pending + (visibleSince !== null ? (Date.now() - visibleSince) / 1000 : 0); }
+  function send(secs){ try {
+    var payload = JSON.stringify({ event: 'engaged', seconds: secs, path: PATH, pvid: PVID });
+    if (navigator.sendBeacon){ var blob = new Blob([payload], { type: 'text/plain' }); if (navigator.sendBeacon('/api/track', blob)) return; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {} }
+  function consume(whole){ var t = total() - whole; bank(); pending = t; sentTotal += whole; if (document.visibilityState === 'visible') visibleSince = Date.now(); if (sentTotal >= CAP) stopClock(); }
+  function heartbeat(){ var whole = Math.floor(total()); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= HEARTBEAT){ consume(whole); send(whole); } }
+  function flush(){ bank(); var whole = Math.floor(pending); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= 1){ pending -= whole; sentTotal += whole; send(whole); } }
+  function startClock(){ if (sentTotal >= CAP) return; if (visibleSince === null) visibleSince = Date.now(); if (timer === null) timer = setInterval(heartbeat, 5000); }
+  function stopClock(){ bank(); if (timer !== null){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') startClock(); else { stopClock(); flush(); } });
+  window.addEventListener('pagehide', flush);
+  if (document.visibilityState === 'visible') startClock();
+})();
 </script>
 </body>
 </html>

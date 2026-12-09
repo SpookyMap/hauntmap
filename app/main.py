@@ -14720,6 +14720,7 @@ _PAGE_TIME_LABELS = {
     "/about": "About Us", "/advertise": "Advertise",
     "/media-kit": "Media Kit",
     "/shop": "HauntMart", "/plus": "HauntMap Plus",
+    "/play": "Capture Game",
     "/signup": "Sign Up", "/login": "Log In",
     "/forgot-password": "Forgot Password", "/profile/edit": "Edit Profile",
     "/feedback": "Feedback", "/privacy": "Privacy Policy",
@@ -14858,6 +14859,46 @@ def _admin_ttl_cached(key: str, build):
     an evicted cache and paid the full synchronous build."""
     _HOT_PINNED.add(key)
     return _ttl_cached(key, build, ttl=_ADMIN_STATS_TTL)
+
+
+def _game_time_build() -> dict:
+    """Capture-game play time (Dan, Dec 9, 2026): the game's engaged-time
+    beacons land in engagement_events with path='/play'. Totals are
+    straight SUMs of the beacon seconds; players = distinct anonymous
+    session ids, sessions = distinct page loads (pvid)."""
+    out = {"today_s": 0, "week_s": 0, "all_s": 0, "players_7d": 0,
+           "sessions_7d": 0, "avg_session_s": 0}
+    try:
+        with get_conn(DB_PATH) as conn:
+            def _sum(where, params=()):
+                r = conn.execute(
+                    "SELECT COALESCE(SUM(seconds), 0) AS s FROM engagement_events "
+                    "WHERE event = 'engaged' AND path = '/play' " + where,
+                    params).fetchone()
+                return r["s"] or 0
+            out["today_s"] = _sum("AND date(created_at) = date('now')")
+            out["week_s"] = _sum("AND created_at >= datetime('now', '-7 days')")
+            out["all_s"] = _sum("")
+            r = conn.execute(
+                "SELECT COUNT(DISTINCT sid) AS p, COUNT(DISTINCT pvid) AS v "
+                "FROM engagement_events WHERE event = 'engaged' "
+                "AND path = '/play' AND created_at >= datetime('now', '-7 days')"
+            ).fetchone()
+            out["players_7d"] = r["p"] or 0
+            out["sessions_7d"] = r["v"] or 0
+            if out["sessions_7d"]:
+                out["avg_session_s"] = out["week_s"] / out["sessions_7d"]
+    except Exception:
+        pass
+    out["today"] = _fmt_dur_admin(out["today_s"])
+    out["week"] = _fmt_dur_admin(out["week_s"])
+    out["all"] = _fmt_dur_admin(out["all_s"])
+    out["avg_session"] = _fmt_dur_admin(out["avg_session_s"])
+    return out
+
+
+def _game_time_stats() -> dict:
+    return _admin_ttl_cached("admin:game_time", _game_time_build)
 
 
 def _page_time_stats(brand: str = "haunt") -> list:
@@ -15794,6 +15835,7 @@ def admin_stats(request: Request):
          "us_states": _us_states_stats(stats_brand),
          "ip_geo_since": _IP_GEO_COLLECTING_SINCE,
          "page_time": _page_time_stats(stats_brand),
+         "game_time": _game_time_stats(),
          "story_time": (_story_time_stats(stats_brand)
                         if stats_brand == "merryquest" else []),
          "stats_brand": stats_brand,
