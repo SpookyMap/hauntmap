@@ -4068,6 +4068,22 @@ def _live_rooms() -> list[dict]:
     _trending / _family_fun_home; callers get copies. Each room's
     creator handle rides along parsed from its URL, the way the
     pin page derives primary_creator."""
+    # Christmas split (Dan, Dec 9, 2026): the rooms pool is shared
+    # with HauntMap's Live board, and most rooms in it are
+    # Halloween acts from October — they were surfacing on
+    # Aurora's /live page next to the Christmas rooms ("Our lives
+    # page mixes Halloween and Christmas"). Aurora's page carries
+    # Christmas and general rooms only: a room whose title or
+    # description carries a Halloween marker stays on HauntMap's
+    # board and never renders here. HauntMap's own board reads a
+    # different query and is untouched.
+    _HALLOWEEN_LIVE_MARKERS = (
+        "halloween", "haunt", "horror", "paranormal", "witch",
+        "trick-or-treat", "trick or treat", "trunk-or-treat",
+        "cauldron", "scream", "zombie", "vampire", "slasher",
+        "occult", "demon",
+    )
+
     def build():
         with get_conn(DB_PATH) as conn:
             rows = conn.execute(
@@ -4077,6 +4093,10 @@ def _live_rooms() -> list[dict]:
             rooms = []
             for row in rows:
                 d = row_to_dict(row)
+                hay = ((d.get("title") or "") + " "
+                       + (d.get("description") or "")).lower()
+                if any(m in hay for m in _HALLOWEEN_LIVE_MARKERS):
+                    continue
                 handle = ""
                 url = d.get("tiktok_url") or ""
                 if "/@" in url:
