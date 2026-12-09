@@ -26,7 +26,7 @@
 
       <!-- CHAPTER I -->
       <article class="abf-chapter-card" data-chapter="ch1">
-        <div class="abf-chapter-media">
+        <div class="abf-chapter-media" style="--chap-bg: url('/static/img/aurora-trailer-thumb.jpg')">
           <img
             src="/static/img/aurora-trailer-thumb.jpg"
             alt="Chapter I: Horizon Lost — snowy neighborhood under aurora compass"
@@ -56,7 +56,7 @@
 
       <!-- CHAPTER II -->
       <article class="abf-chapter-card" data-chapter="ch2">
-        <div class="abf-chapter-media">
+        <div class="abf-chapter-media" style="--chap-bg: url('/static/img/neon/krampus-v2.jpg')">
           <img
             src="/static/img/neon/krampus-v2.jpg"
             alt="Chapter II: The Wrong List — Krampus emerging over a holiday display"
@@ -85,7 +85,7 @@
 
       <!-- CHAPTER III -->
       <article class="abf-chapter-card" data-chapter="ch3">
-        <div class="abf-chapter-media">
+        <div class="abf-chapter-media" style="--chap-bg: url('/static/img/neon/scrooge-v2.jpg')">
           <img
             src="/static/img/neon/scrooge-v2.jpg"
             alt="Chapter III: A Door Left Open — Scrooge"
@@ -210,17 +210,34 @@
       0 0 28px rgba(244, 63, 94, 0.2);
   }
 
+  /* Whole picture, never cut off (Dan, Dec 9, 2026): the frame
+     goes 4:3, the art is contained entire, and a blurred copy of
+     the same art fills the slack so portrait and landscape art
+     both sit in a designed frame instead of being cropped. */
   .abf-chapter-media {
     position: relative;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
     background: #041615;
     overflow: hidden;
   }
 
+  .abf-chapter-media::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--chap-bg, none);
+    background-size: cover;
+    background-position: center;
+    filter: blur(18px) brightness(0.55);
+    transform: scale(1.25);
+  }
+
   .abf-chapter-img {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
     transition: transform 0.35s ease;
   }
@@ -231,6 +248,7 @@
 
   .abf-chapter-badge {
     position: absolute;
+    z-index: 2;
     top: 12px;
     left: 12px;
     padding: 4px 11px;
@@ -245,6 +263,7 @@
 
   .abf-chapter-runtime {
     position: absolute;
+    z-index: 2;
     bottom: 10px;
     right: 12px;
     padding: 3px 8px;

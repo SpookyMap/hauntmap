@@ -883,7 +883,11 @@
 
       const img = card.querySelector(".abf-chapter-img");
       const link = card.querySelector(".abf-yt-chapter-btn");
-      if (img) img.src = entry.thumb;
+      if (img) {
+        img.src = entry.thumb;
+        const media = card.querySelector(".abf-chapter-media");
+        if (media) media.style.setProperty("--chap-bg", `url("${entry.thumb}")`);
+      }
       const url = live(entry.youtubeUrl);
       if (link && url) link.href = url;
     });
