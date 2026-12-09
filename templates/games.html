@@ -194,6 +194,47 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
    Click-to-load facades only: cover art + Play; portal_games.js swaps
    in the iframe on tap, one game at a time. Dan's order: this shelf
    leads /games, Ghost Maze below it. #}
+{% if brand | default('haunt') == 'merryquest' %}
+{# AURORA ARCADE (Dan, Dec 9, 2026 — Lane C): our own instant-play
+   games lead the page on the Aurora brand; the partner shelf below
+   stays as the back catalog. Cards follow the Lane C mockup:
+   pine-teal, tag pill, one PLAY NOW button each. #}
+<section class="games-sec" id="aurora-arcade">
+<h2 class="games-sec-head">✦ Aurora Arcade &bull; Instant Browser Play</h2>
+<p class="portal-note" style="text-align:center;">No downloads &bull; Plays instantly in your browser &bull; Every finish unlocks a trailer</p>
+<div class="games-grid">
+  <a class="game-card game-card-featured" href="/play">
+    <span class="game-emoji">🎄</span>
+    <h3>Aurora Bitfrost Capture</h3>
+    <p>The flagship hunt: check in at real displays, stop the light in the green, and capture all 32 Luminaries.</p>
+    <span class="portal-tag">FIELD QUEST</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
+  <a class="game-card" href="/games/ornament-surge">
+    <span class="game-emoji">🔮</span>
+    <h3>Ornament Surge</h3>
+    <p>Luminaries drift on the aurora pulse. Time your throws, stabilize them all, and chase the peak-wave bonus.</p>
+    <span class="portal-tag">REFLEX &amp; TIMING</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
+  <a class="game-card" href="/games/grid-line">
+    <span class="game-emoji">🔌</span>
+    <h3>Grid-Line Route</h3>
+    <p>The grid went dark. String the lights from the power source to every display before the sector budget runs out.</p>
+    <span class="portal-tag">PUZZLE</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
+  <a class="game-card" href="/games/sleigh-sprint">
+    <span class="game-emoji">🛷</span>
+    <h3>Sleigh Beacon Sprint</h3>
+    <p>Weave the lanes, dodge the Static, and gather light shards to keep Santa's beacon burning.</p>
+    <span class="portal-tag">ENDLESS RUNNER</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
+</div>
+</section>
+{% endif %}
+
 <section class="games-sec" id="halloween-arcade">
 <h2 class="games-sec-head">{% if brand | default('haunt') == 'merryquest' %}&#x1F3AE; The Arcade{% else %}&#x1F383; The Halloween Arcade{% endif %}</h2>
 

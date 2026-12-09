@@ -21966,6 +21966,28 @@ async def play_capture(request: Request):
         headers={"Cache-Control": "no-cache"})
 
 
+# Aurora Arcade mini-games (Dan, Dec 9, 2026 — Lane C of the
+# three-lane system): self-contained game files in templates/, served
+# on the merryquest brand only, each carrying the engaged-time beacon
+# so the admin per-game table picks them up by path automatically.
+_ARCADE_GAMES = {
+    "ornament-surge": "game_ornament_surge.html",
+    "grid-line": "game_grid_line.html",
+    "sleigh-sprint": "game_sleigh_sprint.html",
+}
+
+
+@app.get("/games/{arcade_slug}")
+async def arcade_game(request: Request, arcade_slug: str):
+    fname = _ARCADE_GAMES.get(arcade_slug)
+    if fname is None or _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    return FileResponse(
+        BASE_DIR / "templates" / fname,
+        media_type="text/html",
+        headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/chapter-1")
 async def merryquest_chapter1(request: Request):
     # Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Dan's own HTML as

@@ -1,0 +1,625 @@
+<!-- =========================================================
+     AURORABITFROST: LANE A — DISPLAY CHECK-IN & TRAILER UNLOCK
+     (Dan's drop-in, Dec 9, 2026. Canon names fixed on Dan's
+     order before shipping: Pip plain (no "Grid Runner" /
+     "Aurora Scout"), Blitzen — Vanguard & Light-Trail Scout,
+     Gingerbread Scout (no "Gilded"). Rest as sent.)
+     ========================================================= -->
+<section class="abf-lane-a" aria-labelledby="abf-lane-a-title">
+  <div class="abf-lane-a-wrap">
+
+    <!-- Section Header -->
+    <header class="abf-lane-a-header">
+      <span class="abf-lane-pill abf-pill-mint">LANE A • FIELD QUEST</span>
+      <h2 id="abf-lane-a-title" class="abf-lane-heading">Explore Displays &amp; Capture Luminaries</h2>
+      <p class="abf-lane-sub">
+        Check in within 150 ft of a glowing display to capture its hidden Luminary and unlock their YouTube sequel trailer.
+      </p>
+    </header>
+
+    <!-- Split Card -->
+    <div class="abf-split-quest">
+
+      <!-- LEFT PANEL: DISPLAY RADAR / CHECK-IN -->
+      <div class="abf-radar-panel">
+        <div class="abf-radar-topbar">
+          <span class="abf-radar-title">Nearby Lights &amp; Signals</span>
+          <span class="abf-status-live">
+            <span class="abf-dot-mint" aria-hidden="true"></span>
+            150 FT CHECK-IN ACTIVE
+          </span>
+        </div>
+
+        <!-- Stylized Radar Map Canvas -->
+        <div class="abf-radar-map" role="region" aria-label="Nearby Holiday Displays Radar">
+          <div class="abf-radar-grid" aria-hidden="true"></div>
+          <div class="abf-radar-ring" aria-hidden="true"></div>
+
+          <!-- Display Pins -->
+          <button type="button" class="abf-pin abf-pin-mint is-selected" style="top: 34%; left: 32%;" data-display="0">
+            <span class="abf-pin-pulse"></span>
+            <span class="abf-pin-label">110 ft • Maple Ave</span>
+          </button>
+
+          <button type="button" class="abf-pin abf-pin-crimson" style="top: 26%; left: 68%;" data-display="1">
+            <span class="abf-pin-pulse"></span>
+            <span class="abf-pin-label">0.3 mi • Ridge Rd</span>
+          </button>
+
+          <button type="button" class="abf-pin abf-pin-mint" style="top: 66%; left: 56%;" data-display="2">
+            <span class="abf-pin-pulse"></span>
+            <span class="abf-pin-label">140 ft • Cedar Ct</span>
+          </button>
+        </div>
+
+        <!-- Selected Display Action Bar -->
+        <div class="abf-display-bar">
+          <div class="abf-display-info">
+            <strong id="abfDisplayName">Maple Ave Winter Light Spectacular</strong>
+            <span id="abfDisplayMeta">110 ft away • Signal: Pip</span>
+          </div>
+          <button type="button" class="abf-checkin-btn" id="abfCheckInBtn">
+            Check In →
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: CAPTURE & YOUTUBE TRAILER UNLOCK -->
+      <div class="abf-reward-panel" id="abfRewardPanel">
+
+        <!-- STATE 1: READY TO CAPTURE -->
+        <div class="abf-reward-state" id="abfStateEncounter">
+          <span class="abf-unlock-badge abf-badge-locked">SIGNAL LOCKED • READY TO CAPTURE</span>
+          <h3 class="abf-reward-title" id="abfEncounterTitle">LUMINARY DETECTED</h3>
+
+          <div class="abf-luminary-stage">
+            <div class="abf-aurora-orb" aria-hidden="true">✦</div>
+            <p class="abf-luminary-name" id="abfEncounterCharacter">Pip</p>
+            <p class="abf-luminary-hint">Throw a charged ornament to stabilize the signal and unlock Chapter II.</p>
+          </div>
+
+          <button type="button" class="abf-capture-btn" id="abfCaptureBtn">
+            Throw Ornament &amp; Capture ✦
+          </button>
+          <span class="abf-reward-footnote">No app download • Instant browser capture</span>
+        </div>
+
+        <!-- STATE 2: CAPTURED -> YOUTUBE TRAILER UNLOCKED -->
+        <div class="abf-reward-state" id="abfStateUnlocked" hidden>
+          <span class="abf-unlock-badge abf-badge-unlocked" id="abfUnlockedChapter">UNLOCKED CHAPTER 2 TRAILER</span>
+          <h3 class="abf-reward-title">LUMINARY CAPTURED!</h3>
+
+          <div class="abf-luminary-stage abf-stage-captured">
+            <div class="abf-aurora-orb abf-orb-captured" aria-hidden="true">★</div>
+            <p class="abf-luminary-name" id="abfCapturedCharacter">Pip Added to Santa’s Sack</p>
+            <p class="abf-luminary-hint" id="abfCapturedLore">
+              You restored the Maple Ave beacon. Watch Pip’s sequel dispatch on YouTube now.
+            </p>
+          </div>
+
+          <a
+            href="https://www.youtube.com/@AuroraBitFrost"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="abf-yt-unlock-btn"
+            id="abfYtTrailerLink"
+          >
+            <span class="abf-yt-icon" aria-hidden="true">▶</span>
+            <span>Watch Sequel Trailer on YouTube →</span>
+          </a>
+
+          <div class="abf-post-capture-links">
+            <span class="abf-reward-footnote">Earned from capturing the display legend</span>
+            <button type="button" class="abf-reset-link" id="abfNextDisplayBtn">Next Display ↻</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .abf-lane-a {
+    --pine-deep: #061f1e;
+    --pine-card: #092927;
+    --pine-elevated: #0d3633;
+    --aurora-mint: #3df5c8;
+    --crimson-rose: #f43f5e;
+    width: 100%;
+    padding: 52px 20px;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(61, 245, 200, 0.10), transparent 50%),
+      radial-gradient(circle at 82% 80%, rgba(244, 63, 94, 0.10), transparent 50%),
+      var(--pine-deep);
+    color: #f8fafc;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  .abf-lane-a-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .abf-lane-a-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .abf-lane-pill {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .abf-pill-mint {
+    background: rgba(61, 245, 200, 0.12);
+    border: 1px solid rgba(61, 245, 200, 0.4);
+    color: var(--aurora-mint);
+  }
+
+  .abf-lane-heading {
+    margin: 0 0 8px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(26px, 3.6vw, 36px);
+    color: #ffffff;
+  }
+
+  .abf-lane-sub {
+    margin: 0 auto;
+    max-width: 600px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #a7f3d0;
+    opacity: 0.85;
+  }
+
+  /* Split Grid */
+  .abf-split-quest {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  /* Left Radar Panel */
+  .abf-radar-panel {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    padding: 18px;
+    background: linear-gradient(165deg, var(--pine-elevated) 0%, var(--pine-card) 100%);
+    border: 1.5px solid rgba(61, 245, 200, 0.35);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    box-sizing: border-box;
+  }
+
+  .abf-radar-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .abf-radar-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .abf-status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(61, 245, 200, 0.12);
+    border: 1px solid rgba(61, 245, 200, 0.35);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--aurora-mint);
+  }
+
+  .abf-dot-mint {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--aurora-mint);
+    box-shadow: 0 0 8px var(--aurora-mint);
+  }
+
+  /* Radar Map Box */
+  .abf-radar-map {
+    position: relative;
+    flex: 1;
+    min-height: 250px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0e3d3a 0%, #051918 100%);
+    border: 1px solid rgba(61, 245, 200, 0.22);
+    margin-bottom: 14px;
+  }
+
+  .abf-radar-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(61, 245, 200, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61, 245, 200, 0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .abf-radar-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 170px;
+    height: 170px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1.5px dashed rgba(61, 245, 200, 0.45);
+    background: rgba(61, 245, 200, 0.05);
+  }
+
+  .abf-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(5, 22, 21, 0.92);
+    border: 1.5px solid var(--pin-color, var(--aurora-mint));
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .abf-pin-mint {
+    --pin-color: #3df5c8;
+  }
+
+  .abf-pin-crimson {
+    --pin-color: #f43f5e;
+  }
+
+  .abf-pin:hover,
+  .abf-pin.is-selected {
+    transform: translate(-50%, -50%) scale(1.07);
+    box-shadow: 0 0 18px var(--pin-color);
+  }
+
+  .abf-pin-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pin-color);
+  }
+
+  /* Display Action Footer */
+  .abf-display-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(4, 18, 17, 0.85);
+    border: 1px solid rgba(61, 245, 200, 0.2);
+  }
+
+  .abf-display-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .abf-display-info strong {
+    font-size: 13.5px;
+    color: #ffffff;
+  }
+
+  .abf-display-info span {
+    font-size: 12px;
+    color: #99f6e4;
+  }
+
+  .abf-checkin-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: none;
+    background: var(--aurora-mint);
+    color: #041b1a;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Right Capture & Trailer Reward Panel */
+  .abf-reward-panel {
+    position: relative;
+    border-radius: 20px;
+    padding: 26px 22px;
+    background:
+      radial-gradient(circle at 80% 18%, rgba(244, 63, 94, 0.24), transparent 52%),
+      radial-gradient(circle at 20% 82%, rgba(61, 245, 200, 0.20), transparent 55%),
+      linear-gradient(165deg, #0c3330 0%, #061c1b 100%);
+    border: 1.5px solid rgba(244, 63, 94, 0.55);
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, 0.65),
+      0 0 28px rgba(244, 63, 94, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .abf-reward-state {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .abf-reward-state[hidden] {
+    display: none;
+  }
+
+  .abf-unlock-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .abf-badge-locked {
+    background: rgba(61, 245, 200, 0.12);
+    border: 1px solid rgba(61, 245, 200, 0.45);
+    color: var(--aurora-mint);
+  }
+
+  .abf-badge-unlocked {
+    background: rgba(244, 63, 94, 0.18);
+    border: 1px solid rgba(244, 63, 94, 0.65);
+    color: #fda4af;
+  }
+
+  .abf-reward-title {
+    margin: 0 0 16px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 25px;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+  }
+
+  .abf-luminary-stage {
+    width: 100%;
+    padding: 18px 16px;
+    border-radius: 14px;
+    background: rgba(4, 18, 17, 0.68);
+    border: 1px solid rgba(61, 245, 200, 0.22);
+    margin-bottom: 20px;
+    box-sizing: border-box;
+  }
+
+  .abf-stage-captured {
+    border-color: rgba(244, 63, 94, 0.45);
+  }
+
+  .abf-aurora-orb {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    background: radial-gradient(circle, rgba(61, 245, 200, 0.35), rgba(6, 31, 30, 0.9));
+    border: 1.5px solid var(--aurora-mint);
+    color: var(--aurora-mint);
+    box-shadow: 0 0 24px rgba(61, 245, 200, 0.4);
+  }
+
+  .abf-orb-captured {
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.4), rgba(6, 31, 30, 0.9));
+    border-color: var(--crimson-rose);
+    color: #ffe4e6;
+    box-shadow: 0 0 26px rgba(244, 63, 94, 0.55);
+  }
+
+  .abf-luminary-name {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .abf-luminary-hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #cbd5e1;
+  }
+
+  .abf-capture-btn {
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #3df5c8 0%, #2dd4bf 100%);
+    color: #041b1a;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(61, 245, 200, 0.35);
+    margin-bottom: 10px;
+  }
+
+  /* High-Contrast YouTube Sequel Unlock Button */
+  .abf-yt-unlock-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f43f5e 0%, #e11d48 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 0 26px rgba(244, 63, 94, 0.48);
+    margin-bottom: 10px;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .abf-yt-unlock-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 34px rgba(244, 63, 94, 0.7);
+  }
+
+  .abf-yt-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 18px;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #e11d48;
+    font-size: 10px;
+  }
+
+  .abf-post-capture-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .abf-reward-footnote {
+    font-size: 12px;
+    color: #99f6e4;
+    opacity: 0.85;
+  }
+
+  .abf-reset-link {
+    background: none;
+    border: none;
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .abf-split-quest {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const DISPLAYS = [
+      {
+        name: "Maple Ave Winter Light Spectacular",
+        meta: "110 ft away • Signal: Pip",
+        character: "Pip",
+        unlockedTitle: "Pip Added to Santa’s Sack",
+        lore: "You restored the Maple Ave beacon. Watch Pip’s Chapter II sequel dispatch on YouTube now.",
+        chapterBadge: "UNLOCKED CHAPTER 2 TRAILER",
+        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+      },
+      {
+        name: "Ridge Rd Synchronized Aurora House",
+        meta: "0.3 mi away • Signal: Blitzen",
+        character: "Blitzen — Vanguard & Light-Trail Scout",
+        unlockedTitle: "Blitzen Added to Santa’s Sack",
+        lore: "Ridge Rd’s surge is stabilized. Watch Blitzen’s sequel trailer on YouTube.",
+        chapterBadge: "UNLOCKED CHAPTER 3 TRAILER",
+        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+      },
+      {
+        name: "Cedar Ct Gingerbread Workshop",
+        meta: "140 ft away • Signal: Gilded Gingerbread Scout",
+        character: "Gingerbread Scout",
+        unlockedTitle: "Gingerbread Scout Added to Santa’s Sack",
+        lore: "Cedar Ct beacon online. Watch the Gingerbread Scout’s sequel trailer on YouTube.",
+        chapterBadge: "UNLOCKED BONUS DISPATCH",
+        ytUrl: "https://www.youtube.com/@AuroraBitFrost"
+      }
+    ];
+
+    let activeIndex = 0;
+
+    const pins = document.querySelectorAll(".abf-pin");
+    const nameEl = document.getElementById("abfDisplayName");
+    const metaEl = document.getElementById("abfDisplayMeta");
+    const stateEncounter = document.getElementById("abfStateEncounter");
+    const stateUnlocked = document.getElementById("abfStateUnlocked");
+    const encounterCharEl = document.getElementById("abfEncounterCharacter");
+    const unlockedBadgeEl = document.getElementById("abfUnlockedChapter");
+    const capturedCharEl = document.getElementById("abfCapturedCharacter");
+    const capturedLoreEl = document.getElementById("abfCapturedLore");
+    const ytLinkEl = document.getElementById("abfYtTrailerLink");
+
+    function selectDisplay(idx) {
+      activeIndex = idx;
+      const d = DISPLAYS[idx];
+      pins.forEach((p, i) => p.classList.toggle("is-selected", i === idx));
+      nameEl.textContent = d.name;
+      metaEl.textContent = d.meta;
+      encounterCharEl.textContent = d.character;
+      stateUnlocked.hidden = true;
+      stateEncounter.hidden = false;
+    }
+
+    pins.forEach((pin) => {
+      pin.addEventListener("click", () => selectDisplay(Number(pin.dataset.display)));
+    });
+
+    document.getElementById("abfCheckInBtn").addEventListener("click", () => {
+      stateUnlocked.hidden = true;
+      stateEncounter.hidden = false;
+      document.getElementById("abfRewardPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("abfCaptureBtn").addEventListener("click", () => {
+      const d = DISPLAYS[activeIndex];
+      unlockedBadgeEl.textContent = d.chapterBadge;
+      capturedCharEl.textContent = d.unlockedTitle;
+      capturedLoreEl.textContent = d.lore;
+      ytLinkEl.href = d.ytUrl;
+      stateEncounter.hidden = true;
+      stateUnlocked.hidden = false;
+    });
+
+    document.getElementById("abfNextDisplayBtn").addEventListener("click", () => {
+      selectDisplay((activeIndex + 1) % DISPLAYS.length);
+    });
+  })();
+</script>

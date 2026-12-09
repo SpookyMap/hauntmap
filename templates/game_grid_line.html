@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grid-Line Route — Aurora Arcade</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #EAF6F1;
+    background:
+      radial-gradient(2px 2px at 12% 22%, rgba(234,246,241,.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 68% 12%, rgba(234,246,241,.4) 50%, transparent 51%),
+      radial-gradient(2px 2px at 84% 38%, rgba(234,246,241,.35) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 34% 64%, rgba(234,246,241,.3) 50%, transparent 51%),
+      radial-gradient(2px 2px at 52% 86%, rgba(234,246,241,.35) 50%, transparent 51%),
+      radial-gradient(ellipse at 50% -10%, #0B3B38 0%, #061F1E 55%, #081120 100%);
+    background-color: #081120;
+    padding: 18px 14px 30px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .wordmark { color: #3DF5C8; font-weight: 800; letter-spacing: .22em; font-size: 12px; text-transform: uppercase; }
+  .allgames { color: #9DB8B0; text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+  .allgames:hover { color: #3DF5C8; }
+  .panel {
+    position: relative;
+    background: rgba(9,42,40,.92);
+    border: 1.5px solid rgba(61,245,200,.35);
+    border-radius: 18px;
+    box-shadow: 0 0 34px rgba(61,245,200,.14), 0 18px 40px rgba(0,0,0,.45);
+    padding: 20px 18px 18px;
+    overflow: hidden;
+  }
+  h1.title { font-size: 26px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1.1; }
+  h1.title .accent { color: #3DF5C8; }
+  .howto { color: #9DB8B0; font-size: 14px; margin-top: 7px; line-height: 1.45; }
+  .tag {
+    display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(61,245,200,.5); color: #6EE7B7; font-size: 11px; font-weight: 800;
+    letter-spacing: .18em; text-transform: uppercase;
+  }
+  .hud {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; padding: 10px 12px;
+    background: rgba(6,31,30,.75); border: 1px solid rgba(61,245,200,.18); border-radius: 12px;
+    font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .hud .lab { color: #9DB8B0; font-weight: 600; margin-right: 5px; }
+  .hud .score { color: #eec27a; }
+  .hud .time.low { color: #F43F5E; }
+  .status { min-height: 22px; margin-top: 12px; font-size: 14px; color: #6EE7B7; font-weight: 600; }
+  .status.warn { color: #F43F5E; }
+  .grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px;
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .tile {
+    aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid rgba(61,245,200,.14);
+    background: linear-gradient(160deg, #0d3532, #082724);
+    color: #EAF6F1; font-size: clamp(17px, 5.4vw, 26px); line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0; font-family: inherit; position: relative;
+    transition: background .15s, box-shadow .15s, border-color .15s;
+  }
+  .tile:disabled { cursor: default; }
+  .tile.src { background: radial-gradient(circle at 50% 42%, #6b5518, #3a2f08); border-color: #eec27a; color: #eec27a; box-shadow: 0 0 14px rgba(238,194,122,.45); }
+  .tile.disp { color: #5f7f78; }
+  .tile.disp.lit { color: #06231f; background: radial-gradient(circle at 50% 42%, #a7f7dd, #3DF5C8); border-color: #3DF5C8; box-shadow: 0 0 16px rgba(61,245,200,.75); }
+  .tile.blocked { background: linear-gradient(160deg, #2b0f18, #1a0a10); border-color: rgba(244,63,94,.35); color: rgba(244,63,94,.65); cursor: not-allowed; font-size: clamp(13px, 4vw, 19px); }
+  .tile.wire { background: linear-gradient(160deg, #12594c, #0a3a34); border-color: rgba(61,245,200,.65); color: #3DF5C8; box-shadow: inset 0 0 12px rgba(61,245,200,.35); }
+  .tile.wire.src { background: radial-gradient(circle at 50% 42%, #6b5518, #3a2f08); color: #eec27a; }
+  .tile.end { border-color: #3DF5C8; box-shadow: 0 0 0 2px rgba(61,245,200,.8), 0 0 18px rgba(61,245,200,.6); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 2px rgba(61,245,200,.85), 0 0 14px rgba(61,245,200,.5); } 50% { box-shadow: 0 0 0 3px rgba(61,245,200,.5), 0 0 24px rgba(61,245,200,.85); } }
+  .controls { display: flex; gap: 10px; margin-top: 14px; }
+  .btn {
+    flex: 1; appearance: none; border: 1.5px solid rgba(61,245,200,.5); background: rgba(61,245,200,.08);
+    color: #EAF6F1; border-radius: 999px; padding: 11px 10px; font-size: 13px; font-weight: 800;
+    letter-spacing: .12em; text-transform: uppercase; cursor: pointer; font-family: inherit;
+  }
+  .btn:hover { background: rgba(61,245,200,.18); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.danger { border-color: rgba(244,63,94,.6); background: rgba(244,63,94,.1); }
+  .presented { text-align: center; color: #9DB8B0; font-size: 12.5px; margin-top: 14px; letter-spacing: .05em; }
+  /* overlays */
+  .overlay {
+    position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+    background: rgba(4,20,19,.82); padding: 18px; text-align: center;
+  }
+  .overlay.hidden { display: none; }
+  .card { max-width: 420px; width: 100%; }
+  .card h2.big { font-size: 30px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1.15; }
+  .card p.sub { color: #9DB8B0; font-size: 14.5px; line-height: 1.5; margin-top: 10px; }
+  .playbtn {
+    margin-top: 18px; appearance: none; border: none; cursor: pointer; font-family: inherit;
+    background: #3DF5C8; color: #06231f; font-size: 15px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; padding: 14px 38px; border-radius: 999px; box-shadow: 0 0 22px rgba(61,245,200,.45);
+  }
+  .playbtn:hover { background: #6EE7B7; }
+  .gold { color: #eec27a; }
+  .unlock { color: #F43F5E; font-size: 21px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px; }
+  .thumb {
+    display: block; margin: 16px auto 0; max-width: 340px; aspect-ratio: 16 / 9; border-radius: 12px;
+    border: 1.5px solid rgba(244,63,94,.5); text-decoration: none; position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 78% 8%, rgba(244,63,94,.5), transparent 55%),
+      radial-gradient(ellipse at 18% 0%, rgba(61,245,200,.55), transparent 55%),
+      linear-gradient(180deg, #0B3B38 0%, #0a2e35 55%, #131022 100%);
+    box-shadow: 0 0 22px rgba(244,63,94,.25);
+  }
+  .thumb .play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 56px; height: 56px; border-radius: 50%; background: rgba(6,31,30,.75);
+    border: 2px solid #3DF5C8; color: #3DF5C8; font-size: 21px;
+    display: flex; align-items: center; justify-content: center; padding-left: 4px;
+  }
+  .thumb .cap { position: absolute; left: 0; right: 0; bottom: 8px; color: #EAF6F1; font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 1px 6px #000; }
+  .watchbtn {
+    display: block; margin: 16px auto 0; max-width: 340px; text-decoration: none; text-align: center;
+    background: linear-gradient(90deg, #3DF5C8, #F43F5E); color: #fff; font-weight: 800;
+    letter-spacing: .1em; text-transform: uppercase; font-size: 14.5px; padding: 14px 18px; border-radius: 999px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.35); box-shadow: 0 8px 22px rgba(0,0,0,.4);
+  }
+  .finalscore { margin-top: 16px; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .finalscore .score { color: #eec27a; }
+  .endrow { display: flex; gap: 14px; align-items: center; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .ghostbtn {
+    appearance: none; cursor: pointer; font-family: inherit; background: transparent;
+    border: 1.5px solid rgba(234,246,241,.45); color: #EAF6F1; border-radius: 999px;
+    padding: 10px 24px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .ghostbtn:hover { border-color: #3DF5C8; color: #3DF5C8; }
+  .huntlink { color: #6EE7B7; font-weight: 800; font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  .huntlink:hover { color: #3DF5C8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="wordmark">Aurora Arcade</span>
+    <a class="allgames" href="/games">&larr; All games</a>
+  </header>
+
+  <div class="panel" id="panel">
+    <h1 class="title">Grid-Line <span class="accent">Route</span></h1>
+    <p class="howto">String the lights from the power source to every display before the string runs out.</p>
+    <span class="tag">Puzzle</span>
+
+    <div class="hud">
+      <span><span class="lab">Score</span><span class="score" id="hudScore">0</span></span>
+      <span><span class="lab">Time</span><span class="time" id="hudTime">1:30</span></span>
+      <span><span class="lab">Sector</span><span id="hudSector">1/3</span></span>
+      <span><span class="lab">String left</span><span id="hudString">16</span></span>
+      <span><span class="lab">Best</span><span id="hudBest">0</span></span>
+    </div>
+
+    <p class="status" id="status">Restore all 3 blackout sectors before time runs out.</p>
+
+    <div class="grid" id="grid" role="grid" aria-label="Grid-Line Route board"></div>
+
+    <div class="controls">
+      <button class="btn" id="undoBtn" type="button">&#8617; Undo</button>
+      <button class="btn" id="resetBtn" type="button">Reset string</button>
+      <button class="btn danger" id="retryBtn" type="button" style="display:none;">Retry sector</button>
+    </div>
+
+    <!-- Start overlay -->
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <h2 class="big">Grid-Line <span class="accent" style="color:#3DF5C8;">Route</span></h2>
+        <p class="sub">The grid went dark. Lay a light string from the gold power source, tile by tile, and light every display before your string &mdash; and the clock &mdash; run out. Clear all 3 sectors.</p>
+        <button class="playbtn" id="startBtn" type="button">Play</button>
+      </div>
+    </div>
+
+    <!-- End-of-round overlay -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="card">
+        <h2 class="big gold" id="endTitle">Stage Cleared!</h2>
+        <p class="unlock">TRAILER UNLOCKED</p>
+        <a class="thumb" href="/chapter-2" aria-label="Watch the Chapter 2 sequel">
+          <span class="play">&#9654;</span>
+          <span class="cap">Chapter 2 &mdash; The Wrong List</span>
+        </a>
+        <a class="watchbtn" href="/chapter-2">Watch Sequel on YouTube &rarr;</a>
+        <p class="finalscore">Score <span class="score" id="finalScore">0</span> &nbsp;&middot;&nbsp; Best <span id="finalBest">0</span></p>
+        <div class="endrow">
+          <button class="ghostbtn" id="againBtn" type="button">Play again</button>
+          <a class="huntlink" href="/map">Hunt for real &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="presented">Presented by <span data-sponsor-slot>Local Lights Tour</span></p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var COLS = 6, ROWS = 6, TOTAL_TIME = 90;
+  var BEST_KEY = "abf-grid-line-best";
+
+  /* Hand-placed sectors. src = power source, disp = displays,
+     blocked = static rubble. Solvable paths: S1 12/16, S2 16/19, S3 21/22. */
+  var SECTORS = [
+    { budget: 16, src: [0, 5],
+      disp: [[2, 4], [5, 4], [5, 1], [2, 1]],
+      blocked: [[3, 3], [1, 2]] },
+    { budget: 19, src: [0, 5],
+      disp: [[0, 2], [1, 1], [2, 0], [5, 1], [3, 3]],
+      blocked: [[2, 2], [4, 4], [1, 4]] },
+    { budget: 22, src: [0, 5],
+      disp: [[1, 3], [0, 0], [5, 0], [3, 2], [5, 5]],
+      blocked: [[2, 1], [4, 3], [2, 4], [4, 1]] }
+  ];
+  var gridEl = document.getElementById("grid");
+  var hudScore = document.getElementById("hudScore"),
+      hudTime = document.getElementById("hudTime"),
+      hudSector = document.getElementById("hudSector"),
+      hudString = document.getElementById("hudString"),
+      hudBest = document.getElementById("hudBest"),
+      statusEl = document.getElementById("status");
+  var undoBtn = document.getElementById("undoBtn"),
+      resetBtn = document.getElementById("resetBtn"),
+      retryBtn = document.getElementById("retryBtn");
+  var startOverlay = document.getElementById("startOverlay"),
+      endOverlay = document.getElementById("endOverlay");
+
+  var best = 0;
+  try { best = parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0; } catch (e) {}
+  hudBest.textContent = best;
+
+  var tiles = [],           // tile button elements, index = row*COLS+col
+      sectorIdx = 0,
+      layout = null,        // {src, dispSet, blockedSet, budget}
+      path = [],            // array of [col,row], starts at src
+      inPath = {},          // "c,r" -> true
+      score = 0,
+      timeLeft = TOTAL_TIME,
+      timer = null,
+      playing = false,
+      sectorLive = false,   // string can be laid right now
+      transitioning = false;
+
+  function key(c, r) { return c + "," + r; }
+  function idx(c, r) { return r * COLS + c; }
+
+  /* Build the 6x6 board once. */
+  for (var r = 0; r < ROWS; r++) {
+    for (var c = 0; c < COLS; c++) {
+      (function (cc, rr) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tile";
+        b.setAttribute("role", "gridcell");
+        b.addEventListener("click", function () { onTile(cc, rr); });
+        gridEl.appendChild(b);
+        tiles.push(b);
+      })(c, r);
+    }
+  }
+
+  function loadSector(i) {
+    var s = SECTORS[i];
+    var dispSet = {}, blockedSet = {};
+    s.disp.forEach(function (d) { dispSet[key(d[0], d[1])] = true; });
+    s.blocked.forEach(function (d) { blockedSet[key(d[0], d[1])] = true; });
+    layout = { src: s.src, budget: s.budget, dispSet: dispSet, blockedSet: blockedSet, total: s.disp.length };
+    path = [[s.src[0], s.src[1]]];
+    inPath = {}; inPath[key(s.src[0], s.src[1])] = true;
+    sectorLive = true; transitioning = false;
+    retryBtn.style.display = "none";
+    setStatus("Sector " + (i + 1) + " — light all " + layout.total + " displays. String budget: " + layout.budget + ".", false);
+    render();
+  }
+
+  function litCount() {
+    var n = 0;
+    for (var k in layout.dispSet) if (inPath[k]) n++;
+    return n;
+  }
+  function stringLeft() { return layout.budget - (path.length - 1); }
+
+  function render() {
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var t = tiles[idx(c, r)], k = key(c, r), cls = "tile", glyph = "";
+        if (layout.blockedSet[k]) { cls += " blocked"; glyph = "✕"; }
+        else if (c === layout.src[0] && r === layout.src[1]) { glyph = "⚡"; cls += " src"; }
+        else if (layout.dispSet[k]) { glyph = "⌂"; cls += " disp"; if (inPath[k]) cls += " lit"; }
+        if (inPath[k]) {
+          cls += " wire";
+          if (!(c === layout.src[0] && r === layout.src[1]) && !layout.dispSet[k]) glyph = "●";
+        }
+        var end = path[path.length - 1];
+        if (end && end[0] === c && end[1] === r && sectorLive) cls += " end";
+        t.className = cls;
+        t.textContent = glyph;
+      }
+    }
+    hudScore.textContent = score;
+    hudSector.textContent = (sectorIdx + 1) + "/3";
+    hudString.textContent = stringLeft();
+    undoBtn.disabled = !(playing && sectorLive && path.length > 1);
+    resetBtn.disabled = !(playing && sectorLive && path.length > 1);
+  }
+
+  function fmtTime(s) {
+    s = Math.max(0, Math.ceil(s));
+    return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function renderTime() {
+    hudTime.textContent = fmtTime(timeLeft);
+    hudTime.className = "time" + (timeLeft <= 15 ? " low" : "");
+  }
+  function setStatus(msg, warn) {
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (warn ? " warn" : "");
+  }
+
+  function onTile(c, r) {
+    if (!playing || !sectorLive || transitioning) return;
+    var end = path[path.length - 1];
+    /* Click the previous tile to backtrack one segment. */
+    if (path.length > 1) {
+      var prev = path[path.length - 2];
+      if (prev[0] === c && prev[1] === r) { backtrack(); return; }
+    }
+    if (inPath[key(c, r)]) return;                       // already strung
+    if (layout.blockedSet[key(c, r)]) return;            // rubble
+    if (Math.abs(c - end[0]) + Math.abs(r - end[1]) !== 1) return; // must be adjacent
+    if (stringLeft() <= 0) return;
+    path.push([c, r]);
+    inPath[key(c, r)] = true;
+    afterMove();
+  }
+
+  function backtrack() {
+    if (path.length <= 1) return;
+    var p = path.pop();
+    delete inPath[key(p[0], p[1])];
+    render();
+  }
+
+  function afterMove() {
+    var lit = litCount();
+    if (lit >= layout.total) { clearSector(); render(); return; }
+    if (stringLeft() <= 0) { failSector(); render(); return; }
+    setStatus(lit + " of " + layout.total + " displays lit — " + (layout.total - lit) + " to go.", false);
+    render();
+  }
+
+  function clearSector() {
+    var bonus = stringLeft() * 10;
+    score += 500 + bonus;
+    sectorLive = false; transitioning = true;
+    setStatus("Sector " + (sectorIdx + 1) + " restored! +500, string bonus +" + bonus + ".", false);
+    render();
+    setTimeout(function () {
+      if (!playing) return;
+      if (sectorIdx >= SECTORS.length - 1) { finishGame(true); return; }
+      sectorIdx++;
+      loadSector(sectorIdx);
+    }, 1100);
+  }
+
+  function failSector() {
+    sectorLive = false;
+    setStatus("The string ran out — this sector stays dark. Retry it; cleared sectors keep their score.", true);
+    retryBtn.style.display = "";
+    render();
+  }
+
+  function finishGame(clearedAll) {
+    playing = false; sectorLive = false;
+    stopTimer();
+    if (clearedAll) {
+      var timeBonus = Math.ceil(timeLeft) * 5;
+      score += 1000 + timeBonus;
+      document.getElementById("endTitle").textContent = "Stage Cleared!";
+      setStatus("Every sector is lit. The Glow is back!", false);
+      finishScore(timeBonus);
+    } else {
+      document.getElementById("endTitle").textContent = "Time Up!";
+      finishScore(0);
+    }
+    render();
+    document.getElementById("finalScore").textContent = score;
+    document.getElementById("finalBest").textContent = best;
+    endOverlay.classList.remove("hidden");
+  }
+  function finishScore(timeBonus) {
+    if (timeBonus) { /* folded into score already */ }
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+    }
+    hudBest.textContent = best;
+  }
+
+  function startTimer() {
+    stopTimer();
+    var last = Date.now();
+    timer = setInterval(function () {
+      var now = Date.now();
+      timeLeft -= (now - last) / 1000;
+      last = now;
+      if (timeLeft <= 0) { timeLeft = 0; renderTime(); finishGame(false); return; }
+      renderTime();
+    }, 100);
+  }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function startGame() {
+    score = 0; sectorIdx = 0; timeLeft = TOTAL_TIME;
+    playing = true;
+    endOverlay.classList.add("hidden");
+    startOverlay.classList.add("hidden");
+    loadSector(0);
+    renderTime();
+    startTimer();
+  }
+
+  undoBtn.addEventListener("click", function () {
+    if (playing && sectorLive) backtrack();
+  });
+  resetBtn.addEventListener("click", function () {
+    if (!playing || !sectorLive) return;
+    path = [[layout.src[0], layout.src[1]]];
+    inPath = {}; inPath[key(layout.src[0], layout.src[1])] = true;
+    setStatus("String reset. Budget back to " + layout.budget + ".", false);
+    render();
+  });
+  retryBtn.addEventListener("click", function () {
+    if (!playing) return;
+    loadSector(sectorIdx);
+  });
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("againBtn").addEventListener("click", startGame);
+
+  document.addEventListener("keydown", function (e) {
+    if (!playing || !sectorLive || transitioning) return;
+    var end = path[path.length - 1], c = end[0], r = end[1];
+    if (e.key === "ArrowUp") r--;
+    else if (e.key === "ArrowDown") r++;
+    else if (e.key === "ArrowLeft") c--;
+    else if (e.key === "ArrowRight") c++;
+    else if (e.key === "Backspace" || e.key.toLowerCase() === "u") { backtrack(); e.preventDefault(); return; }
+    else return;
+    e.preventDefault();
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+    onTile(c, r);
+  });
+
+  /* Pre-load sector 1 behind the start overlay so the board is visible. */
+  loadSector(0);
+  renderTime();
+})();
+</script>
+
+<script>
+/* Play-time metric (Dan, Dec 9, 2026): the site's engaged-time beacon,
+   carried into the game so /play time lands in the same engagement
+   pipeline as every other page. Only VISIBLE time counts; heartbeat
+   every 15s plus a flush on hide/close. Cap is 4 hours per load
+   (games run longer than articles); the server clamps each beacon. */
+(function () {
+  var PATH = location.pathname;
+  var HEARTBEAT = 15, CAP = 14400;
+  var PVID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24);
+  var pending = 0, sentTotal = 0, visibleSince = null, timer = null;
+  function bank(){ if (visibleSince !== null){ pending += (Date.now() - visibleSince) / 1000; visibleSince = null; } }
+  function total(){ return pending + (visibleSince !== null ? (Date.now() - visibleSince) / 1000 : 0); }
+  function send(secs){ try {
+    var payload = JSON.stringify({ event: 'engaged', seconds: secs, path: PATH, pvid: PVID });
+    if (navigator.sendBeacon){ var blob = new Blob([payload], { type: 'text/plain' }); if (navigator.sendBeacon('/api/track', blob)) return; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {} }
+  function consume(whole){ var t = total() - whole; bank(); pending = t; sentTotal += whole; if (document.visibilityState === 'visible') visibleSince = Date.now(); if (sentTotal >= CAP) stopClock(); }
+  function heartbeat(){ var whole = Math.floor(total()); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= HEARTBEAT){ consume(whole); send(whole); } }
+  function flush(){ bank(); var whole = Math.floor(pending); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= 1){ pending -= whole; sentTotal += whole; send(whole); } }
+  function startClock(){ if (sentTotal >= CAP) return; if (visibleSince === null) visibleSince = Date.now(); if (timer === null) timer = setInterval(heartbeat, 5000); }
+  function stopClock(){ bank(); if (timer !== null){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') startClock(); else { stopClock(); flush(); } });
+  window.addEventListener('pagehide', flush);
+  if (document.visibilityState === 'visible') startClock();
+})();
+</script>
+</body>
+</html>
