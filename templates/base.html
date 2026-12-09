@@ -85,9 +85,12 @@ two.parentNode.insertBefore(twenty, two);
   <div class="mqx-header-in">
     <a class="mqx-brand" href="/"><img class="mqx-brand-wordmark" src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="Aurora Bitfrost" width="882" height="418"><span class="mqx-brand-text" aria-hidden="true"><span>AURORA</span><span>BITFROST</span></span></a>
     <style>
-      /* Option B nav (Dan, Dec 9, 2026): 8-link bar, frosted
-         pine-teal dropdowns under Map and ABTV, adapted to the
-         live header — real routes, real wordmark, real login. */
+      /* Phase 1 nav (Dan, Dec 9, 2026 — adopted reorganization
+         blueprint): five frosted pine-teal dropdowns (Explore /
+         Tours / The Quest / ABTV / Community) + Plus + the real
+         login. Replaces the same-evening Option B bar. Real
+         routes only; How to Play and Cast link to homepage
+         anchors until their pages land in Phases 2 and 4. */
       .mqx-drop { position: relative; display: inline-flex; }
       .mqx-drop-trigger { background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px 9px; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
       .mqx-drop-trigger.mqx-nav-on { color: #fcd34d; background: rgba(245, 184, 46, .10); border-color: rgba(245, 184, 46, .28); }
@@ -100,30 +103,63 @@ two.parentNode.insertBefore(twenty, two);
       .mqx-menu a span { font-size: 11.5px; color: #99f6e4; opacity: .85; }
       .mqx-menu a:hover { background: rgba(61, 245, 200, 0.14); }
       .mqx-menu a:hover strong { color: #3df5c8; }
+      .mqx-plus-link { border: 1px solid rgba(245, 184, 46, .45); border-radius: 999px; padding: 4px 12px !important; color: #fcd34d !important; font-weight: 700; background: rgba(245, 184, 46, .08); }
+      .mqx-plus-link:hover { background: rgba(245, 184, 46, .18); }
     </style>
     <nav class="mqx-nav">
       {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
       <span class="mqx-drop" data-dropdown>
-        <button type="button" class="mqx-drop-trigger{% if _p.startswith('/map') or _p in ['/', '/nearby'] or _p.startswith('/d/') or _p.startswith('/leaderboard') or (_p == '/virtual-tour' and _m != 'tv') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Map <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="mqx-drop-trigger{% if _p.startswith('/map') or _p == '/nearby' or _p.startswith('/d/') or _p.startswith('/leaderboard') or _p.startswith('/towns') or _p.startswith('/events') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Explore <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
-          <a href="/map" role="menuitem"><strong>Interactive Map</strong><span>Find glowing displays near you</span></a>
-          <a href="/nearby" role="menuitem"><strong>All Displays</strong><span>Browse 990+ verified lights</span></a>
-          <a href="/virtual-tour" role="menuitem"><strong>Virtual Tour</strong><span>Explore highlights from home</span></a>
+          <a href="/map" role="menuitem"><strong>Interactive Lights Map</strong><span>Browse all 990+ displays nationwide</span></a>
+          <a href="/nearby" role="menuitem"><strong>Near Me Search</strong><span>Find glowing displays in your state</span></a>
+          <a href="/leaderboard/top-100" role="menuitem"><strong>Top 100 Displays</strong><span>Highest-rated across the country</span></a>
+          <a href="/leaderboard/states" role="menuitem"><strong>State Rankings</strong><span>See how your state stacks up</span></a>
+          <a href="/nearby" role="menuitem"><strong>New Displays</strong><span>Freshly added houses &amp; light shows</span></a>
+          <a href="/events" role="menuitem"><strong>Holiday Events</strong><span>Tree lightings, parades &amp; festivals</span></a>
+          <a href="/towns" role="menuitem"><strong>Browse by State &amp; Town</strong><span>The full 450+ city directory</span></a>
         </span>
       </span>
-      <a href="/tour"{% if _p.startswith('/tour') %} class="mqx-nav-on"{% endif %}>Tours</a>
-      <a href="/play"{% if _p == '/play' or _p.startswith('/games') %} class="mqx-nav-on"{% endif %}>Play</a>
-      {% if quest_enabled %}<a href="/sack"{% if _p == '/sack' %} class="mqx-nav-on"{% endif %}>Santa's Sack</a>{% endif %}
       <span class="mqx-drop" data-dropdown>
-        <button type="button" class="mqx-drop-trigger{% if (_p == '/virtual-tour' and _m == 'tv') or _p == '/live' %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">ABTV <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="mqx-drop-trigger{% if _p.startswith('/tour') or _p == '/auto-tour' %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Tours <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
-          <a href="/virtual-tour?mode=tv" role="menuitem"><strong>Trailers &amp; Chapters</strong><span>Watch the story unfold</span></a>
-          <a href="/live" role="menuitem"><strong>Live &amp; Glow Wire</strong><span>Real-time holiday dispatches</span></a>
+          <a href="/tour" role="menuitem"><strong>Build a Custom Tour</strong><span>Pick your stops and map your night</span></a>
+          <a href="/auto-tour" role="menuitem"><strong>Auto-Build My Tour</strong><span>An instant ready-to-drive route near you</span></a>
+          <a href="/plus" role="menuitem"><strong>Route Optimization (Plus)</strong><span>See how Plus cuts backtracking &amp; drive time</span></a>
         </span>
       </span>
-      <a href="/events"{% if _p.startswith('/events') %} class="mqx-nav-on"{% endif %}>Events</a>
-      <a href="/christmas-markets"{% if _p.startswith('/christmas-markets') or _p == '/markets' %} class="mqx-nav-on"{% endif %}>Markets</a>
-      <a href="/adults-only"{% if _p.startswith('/adults-only') %} class="mqx-nav-on"{% endif %}>18+</a>
+      <span class="mqx-drop" data-dropdown>
+        <button type="button" class="mqx-drop-trigger{% if _p == '/play' or _p.startswith('/games') or _p == '/sack' or _p.startswith('/characters') or _p.startswith('/chapter') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">The Quest <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <span class="mqx-menu" role="menu">
+          <a href="/#how-to-play" role="menuitem"><strong>How to Play &amp; Rules</strong><span>Check in, capture, and collect</span></a>
+          {% if quest_enabled %}<a href="/sack" role="menuitem"><strong>Santa's Sack</strong><span>Your captured cards, stories &amp; seals</span></a>{% endif %}
+          <a href="/#mqx-universe" role="menuitem"><strong>The Cast of 32</strong><span>Meet the Guardians of the Glow</span></a>
+          <a href="/characters/pip-the-star-pin" role="menuitem"><strong>Meet Pip the Star Pin</strong><span>Your official guide to the hunt</span></a>
+          <a href="/games" role="menuitem"><strong>Mini-Games</strong><span>Holiday challenges between stops</span></a>
+          <a href="/play" role="menuitem"><strong>Play the Capture Game</strong><span>Find a Luminary and throw true</span></a>
+        </span>
+      </span>
+      <span class="mqx-drop" data-dropdown>
+        <button type="button" class="mqx-drop-trigger{% if _p == '/virtual-tour' or _p == '/live' %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">ABTV <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <span class="mqx-menu" role="menu">
+          <a href="/virtual-tour?mode=tv" role="menuitem"><strong>Story Chapters</strong><span>Chapter 1: Horizon Lost, Chapter 2 &amp; more</span></a>
+          <a href="/virtual-tour" role="menuitem"><strong>Virtual Video Tours</strong><span>Preview displays before you drive</span></a>
+          <a href="/live" role="menuitem"><strong>Live Streams</strong><span>Holiday lights live across the country</span></a>
+          <a href="/live" role="menuitem"><strong>The Glow Wire</strong><span>Real-time holiday dispatches</span></a>
+        </span>
+      </span>
+      <span class="mqx-drop" data-dropdown>
+        <button type="button" class="mqx-drop-trigger{% if _p == '/chat' or _p.startswith('/christmas-markets') or _p == '/markets' or _p.startswith('/diy') or _p == '/about' or _p.startswith('/adults-only') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Community <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <span class="mqx-menu" role="menu">
+          <a href="/chat" role="menuitem"><strong>Haunt / Holiday Chat</strong><span>The real-time community room</span></a>
+          <a href="/christmas-markets" role="menuitem"><strong>Holiday Markets</strong><span>Seasonal markets &amp; pop-ups</span></a>
+          <a href="/diy" role="menuitem"><strong>DIY Lights</strong><span>Guides for builders &amp; creators</span></a>
+          <a href="/diy-costumes" role="menuitem"><strong>DIY Costumes</strong><span>Builds for the season's characters</span></a>
+          <a href="/adults-only" role="menuitem"><strong>Adults Only (18+)</strong><span>Grown-up holiday nights out</span></a>
+          <a href="/about" role="menuitem"><strong>About Us</strong><span>Our story &amp; mission</span></a>
+        </span>
+      </span>
+      <a class="mqx-plus-link{% if _p.startswith('/plus') %} mqx-nav-on{% endif %}" href="/plus">Plus ✨</a>
     </nav>
     <script>
       (function () {
