@@ -111,7 +111,6 @@
       <div class="abf-hud-steps"><span>1. Find a Display 📍</span><i>·</i><span>2. Throw the Ornament ☄️</span><i>·</i><span>3. Catch All 32 🏆</span></div>
       <a href="/play" class="abf-hud-cta"><span>PLAY NOW: BRING BACK THE GLOW</span><span aria-hidden="true">→</span></a>
       <p class="abf-hud-sub">Plays instantly in your browser · No download</p>
-      <a class="abf-hud-trailer" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch "Chapter I: Horizon Lost" Official Trailer 🎬</a>
     </div>
   </div>
 </section>
@@ -141,8 +140,6 @@
   @media (min-width: 701px) { .abf-hud-cta { display: flex; width: fit-content; margin-left: auto; margin-right: auto; padding: 12px 26px; font-size: 14px; } }
   .abf-hud-cta:hover { transform: translateY(-1px); filter: brightness(1.07); }
   .abf-hud-sub { margin: 10px 0 12px; font-size: 12px; color: #94a3b8; }
-  .abf-hud-trailer { color: #f5c451; font-size: 13px; font-weight: 600; text-decoration: none; }
-  .abf-hud-trailer:hover { text-decoration: underline; }
   @media (max-width: 760px) { .abf-hud-card { grid-template-columns: 1fr; padding: 14px; gap: 16px; } .abf-hud-media { min-height: 210px; } .abf-hud-title { font-size: 23px; } .abf-hud-more { display: none; } }
 </style>
 
@@ -168,17 +165,17 @@
       </div>
       <div class="abf-feature-wrap">
       <article class="abf-aurora-feature-card">
-        <div class="abf-feature-tab"><span class="abf-feature-dot"></span>HAPPENING NOW</div>
+        <div class="abf-feature-tab"><span class="abf-feature-dot"></span><span id="abfFeatureTabText">COMING FRIDAY</span></div>
         <img class="abf-feature-art" src="/static/img/feature-scene.jpg?v=20261209z1" alt="Santa in his sleigh cockpit, reindeer team ahead under the aurora" loading="lazy">
         <div class="abf-feature-body">
           <span class="abf-feature-kicker">GOLDEN NIGHT &bull; DEC 11</span>
           <h3 class="abf-feature-heading">Double Aurora Drops Across All 990+ Displays</h3>
-          <p class="abf-feature-sub">Check in at any glowing display tonight to boost your odds of catching rare Aurora Edition legends.</p>
+          <p class="abf-feature-sub">Check in at any glowing display on Golden Night to boost your odds of catching rare Aurora Edition legends.</p>
         </div>
         <div class="abf-feature-footer">
           <div class="abf-feature-meta">
             <strong>Aurora Bitfrost Live</strong>
-            <span>Browser Play &bull; 150 ft Radius</span>
+            <span>Browser Play &bull; Play From Anywhere</span>
           </div>
           <a href="/map" class="abf-feature-pill-btn">Explore Map &rarr;</a>
         </div>
@@ -190,9 +187,23 @@
           <span class="abf-pin pin-a">✦</span><span class="abf-pin pin-b">✦</span><span class="abf-pin pin-c">✦</span><span class="abf-you"></span>
         </div>
         <p class="abf-live-names">Pip &bull; Blitzen &bull; Gingerbread Scout</p>
-        <a href="/play" class="abf-live-btn">Launch Game</a>
+        <a href="/play" class="abf-live-btn">Catch Them Now &rarr;</a>
       </aside>
       </div>
+      <script>
+        // Golden Night tab (Dan, Dec 9, 2026): the tab may only
+        // say HAPPENING NOW on the night itself. December Fridays
+        // are Golden Nights; every other day it reads COMING
+        // FRIDAY. Client-side so it flips on its own Dec 11.
+        (function () {
+          var el = document.getElementById('abfFeatureTabText');
+          if (!el) return;
+          var now = new Date();
+          if (now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDay() === 5) {
+            el.textContent = 'HAPPENING NOW';
+          }
+        })();
+      </script>
       <style>
         .abf-feature-wrap { display: flex; gap: 18px; align-items: stretch; max-width: 1060px; margin: 26px auto 8px; }
         .abf-aurora-feature-card { --abf-pine-deep: #061f1e; --abf-pine-mid: #0b3533; --abf-aurora-mint: #3df5c8; --abf-crimson-glow: #f43f5e; position: relative; flex: 1 1 auto; min-width: 0; text-align: left; border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 72% 28%, rgba(244, 63, 94, 0.22), transparent 46%), linear-gradient(165deg, var(--abf-pine-mid) 0%, var(--abf-pine-deep) 100%); border: 1px solid rgba(61, 245, 200, 0.35); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 34px rgba(244, 63, 94, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12); color: #ffffff; }
@@ -222,8 +233,8 @@
         .abf-pin.pin-c { left: 52%; bottom: 16%; background: #e6b85c; box-shadow: 0 0 12px rgba(230,184,92,.7); }
         .abf-you { position: absolute; left: 42%; top: 44%; width: 11px; height: 11px; border-radius: 50%; background: #fff; border: 3px solid #38bdf8; box-shadow: 0 0 10px rgba(56,189,248,.8); }
         .abf-live-names { margin: 12px 0 14px; font-size: 12.5px; color: rgba(236, 253, 245, 0.75); }
-        .abf-live-btn { display: block; text-align: center; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 13.5px; font-weight: 700; text-decoration: none; }
-        .abf-live-btn:hover { background: rgba(255, 255, 255, 0.24); }
+        .abf-live-btn { display: block; text-align: center; padding: 11px 18px; border-radius: 999px; background: linear-gradient(90deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%); color: #fff; font-size: 13.5px; font-weight: 800; letter-spacing: .02em; text-decoration: none; box-shadow: 0 6px 22px rgba(99, 102, 241, .45); transition: transform 0.2s ease, filter 0.2s ease; }
+        .abf-live-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
         @media (max-width: 860px) { .abf-feature-wrap { flex-direction: column; } .abf-live-card { flex: none; } .abf-feature-art { height: 168px; } .abf-feature-heading { font-size: 23px; } }
       </style>
       {# App-launch capture (Dan, Dec 3, 2026 — hero elevation
