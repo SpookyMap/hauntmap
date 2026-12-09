@@ -542,6 +542,82 @@
     <a class="mqx-qs-cta" href="/quest">Start the Quest</a>
   </section>
 
+  <div class="abf-steps-band">
+  <div class="mqx-stats">
+    <div><b>990+</b><span>Christmas displays</span></div>
+    <div><b>450+</b><span>Towns</span></div>
+    <div><b>32</b><span>Characters to capture</span></div>
+    <div><b>150 ft</b><span>Check-in radius</span></div>
+  </div>
+
+  <section class="abf-steps-v2" aria-label="How the quest works">
+    <div class="steps-grid">
+    <article class="step-card theme-cyan">
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <div class="step-badge">Step 1</div>
+      <div class="card-media"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"></div>
+      <span class="teaser-tag">Teaser</span>
+      <h3 class="card-title">Check In</h3>
+      <p class="card-sub">Find a Display near you</p>
+      <p class="card-text">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
+      <a class="card-btn" href="/chapter-1">How to Check In <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="step-card theme-gold">
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <div class="step-badge">Step 2</div>
+      <div class="card-media"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"></div>
+      <span class="teaser-tag">Teaser</span>
+      <h3 class="card-title">Capture</h3>
+      <p class="card-sub">Face the Luminaries</p>
+      <p class="card-text">A legend hides at every display. Check in to face the encounter and claim your capture.</p>
+      <a class="card-btn" href="/chapter-2">How to Capture <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="step-card theme-violet">
+      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+      <div class="step-badge">Step 3</div>
+      <div class="card-media"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"></div>
+      <span class="teaser-tag">Teaser</span>
+      <h3 class="card-title">Collect</h3>
+      <p class="card-sub">Assemble the 32 Legends</p>
+      <p class="card-text">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
+      <a class="card-btn" href="/sack">How to Collect <span aria-hidden="true">→</span></a>
+    </article>
+    </div>
+  </section>
+  </div>
+
+  <section class="abf-howto" aria-label="How to play Aurora Bitfrost">
+    <p class="abf-howto-eyebrow">The Rules of the Hunt</p>
+    <h2 class="abf-howto-title">How to Play</h2>
+    <p class="abf-howto-lede">Two parts, one quest. Find a Luminary hiding at a real Christmas display — then catch it with a well-timed throw.</p>
+    <div class="abf-howto-grid">
+      <article class="abf-howto-card theme-cyan">
+        <div class="abf-howto-badge">Part 1</div>
+        <h3>Find the Luminary</h3>
+        <ol>
+          <li><strong>Pick a display.</strong> Open the map and choose a glowing Christmas display near you.</li>
+          <li><strong>Go there &amp; check in.</strong> Stand within 150 feet of the display and check in on your phone.</li>
+          <li><strong>The Luminary appears.</strong> Every display hides one. Checking in reveals it — now catch it.</li>
+        </ol>
+      </article>
+      <article class="abf-howto-card theme-gold">
+        <div class="abf-howto-badge">Part 2</div>
+        <h3>Throw the Ornament</h3>
+        <ol>
+          <li><strong>Time the bar.</strong> A marker sweeps back and forth, drifting with the aurora. Tap to throw.</li>
+          <li><strong>Green is good. Gold is perfect.</strong> Green adds up to +16% to your catch chance — the narrow gold center adds +28%.</li>
+          <li><strong>Every throw costs one ornament.</strong> You start with 20. Gift-box Quest Stops on the map refill you, free.</li>
+        </ol>
+      </article>
+    </div>
+    <article class="abf-howto-card theme-violet abf-howto-goal">
+      <div class="abf-howto-badge">The Goal</div>
+      <h3>Collect All 32</h3>
+      <p>Every catch goes into <strong>Santa's Sack</strong>. Finish a set to open its Story Vault door — and catch all <strong>32 Luminaries</strong> before the season's last night falls. Rarer Luminaries fight back: smaller gold zones, and some hide under glitch static you must wipe away first. Pip's shop sells a Magnetic Ornament that widens the zone when a tough one shows up.</p>
+    </article>
+    <p class="abf-howto-facts">Free to play · Plays in your browser · No download · No sign-up needed to start</p>
+  </section>
+
   {# Above the fold (Dan, Dec 3, 2026): the three-step quest
      section (with Tonight's quest card) moved up to sit
      directly under the hero — with the trailer CTA and
@@ -776,81 +852,7 @@
 
   <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Check in <b>&#x2605;</b> Capture <b>&#x2605;</b> Collect <b>&#x2605;</b> Golden nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
 
-  <div class="abf-steps-band">
-  <div class="mqx-stats">
-    <div><b>990+</b><span>Christmas displays</span></div>
-    <div><b>450+</b><span>Towns</span></div>
-    <div><b>32</b><span>Characters to capture</span></div>
-    <div><b>150 ft</b><span>Check-in radius</span></div>
-  </div>
 
-  <section class="abf-steps-v2" aria-label="How the quest works">
-    <div class="steps-grid">
-    <article class="step-card theme-cyan">
-      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-      <div class="step-badge">Step 1</div>
-      <div class="card-media"><img src="/static/img/step-art-1.jpg" alt="A scout with a glowing map outside a lit Christmas display" loading="lazy"></div>
-      <span class="teaser-tag">Teaser</span>
-      <h3 class="card-title">Check In</h3>
-      <p class="card-sub">Find a Display near you</p>
-      <p class="card-text">Every quest begins with a journey. Travel to a real glowing display, and the map shall mark your arrival.</p>
-      <a class="card-btn" href="/chapter-1">How to Check In <span aria-hidden="true">→</span></a>
-    </article>
-    <article class="step-card theme-gold">
-      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-      <div class="step-badge">Step 2</div>
-      <div class="card-media"><img src="/static/img/step-art-2.jpg" alt="A Luminary caught in the capture rings" loading="lazy"></div>
-      <span class="teaser-tag">Teaser</span>
-      <h3 class="card-title">Capture</h3>
-      <p class="card-sub">Face the Luminaries</p>
-      <p class="card-text">A legend hides at every display. Check in to face the encounter and claim your capture.</p>
-      <a class="card-btn" href="/chapter-2">How to Capture <span aria-hidden="true">→</span></a>
-    </article>
-    <article class="step-card theme-violet">
-      <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
-      <div class="step-badge">Step 3</div>
-      <div class="card-media"><img src="/static/img/step-art-3.jpg" alt="Santa and the legends gathered around the Sack" loading="lazy"></div>
-      <span class="teaser-tag">Teaser</span>
-      <h3 class="card-title">Collect</h3>
-      <p class="card-sub">Assemble the 32 Legends</p>
-      <p class="card-text">Gather the whole company — all 32 legends — into Santa's Sack before the season's last night falls.</p>
-      <a class="card-btn" href="/sack">How to Collect <span aria-hidden="true">→</span></a>
-    </article>
-    </div>
-  </section>
-  </div>
-
-  <section class="abf-howto" aria-label="How to play Aurora Bitfrost">
-    <p class="abf-howto-eyebrow">The Rules of the Hunt</p>
-    <h2 class="abf-howto-title">How to Play</h2>
-    <p class="abf-howto-lede">Two parts, one quest. Find a Luminary hiding at a real Christmas display — then catch it with a well-timed throw.</p>
-    <div class="abf-howto-grid">
-      <article class="abf-howto-card theme-cyan">
-        <div class="abf-howto-badge">Part 1</div>
-        <h3>Find the Luminary</h3>
-        <ol>
-          <li><strong>Pick a display.</strong> Open the map and choose a glowing Christmas display near you.</li>
-          <li><strong>Go there &amp; check in.</strong> Stand within 150 feet of the display and check in on your phone.</li>
-          <li><strong>The Luminary appears.</strong> Every display hides one. Checking in reveals it — now catch it.</li>
-        </ol>
-      </article>
-      <article class="abf-howto-card theme-gold">
-        <div class="abf-howto-badge">Part 2</div>
-        <h3>Throw the Ornament</h3>
-        <ol>
-          <li><strong>Time the bar.</strong> A marker sweeps back and forth, drifting with the aurora. Tap to throw.</li>
-          <li><strong>Green is good. Gold is perfect.</strong> Green adds up to +16% to your catch chance — the narrow gold center adds +28%.</li>
-          <li><strong>Every throw costs one ornament.</strong> You start with 20. Gift-box Quest Stops on the map refill you, free.</li>
-        </ol>
-      </article>
-    </div>
-    <article class="abf-howto-card theme-violet abf-howto-goal">
-      <div class="abf-howto-badge">The Goal</div>
-      <h3>Collect All 32</h3>
-      <p>Every catch goes into <strong>Santa's Sack</strong>. Finish a set to open its Story Vault door — and catch all <strong>32 Luminaries</strong> before the season's last night falls. Rarer Luminaries fight back: smaller gold zones, and some hide under glitch static you must wipe away first. Pip's shop sells a Magnetic Ornament that widens the zone when a tough one shows up.</p>
-    </article>
-    <p class="abf-howto-facts">Free to play · Plays in your browser · No download · No sign-up needed to start</p>
-  </section>
 
 <style>
   .abf-howto { position: relative; left: 50%; transform: translateX(-50%); width: min(1180px, calc(100vw - 2rem)); margin-top: 40px; text-align: center; box-sizing: border-box; }
