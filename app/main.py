@@ -11702,7 +11702,7 @@ BUSINESS_PACKAGES = [
      "blurb": "Homepage plus the weekly email — for a full year.",
      "features": ["Everything in Featured",
                   "A full year of sponsorship — site, social media, and newsletter for 12 months from purchase, through the same holiday next year",
-                  "Sponsor spot in the weekly Haunt Weekly / Jolly Weekly email",
+                  "Sponsor spot in the weekly Haunt Weekly / The Glow Wire email",
                   "Logo placement on town pages",
                   "Monthly click report"]},
     {"id": "title", "name": "Title Sponsor", "price": 1000,
@@ -11732,7 +11732,7 @@ SPONSOR_PACKAGES = [
      "blurb": "The top spot, everywhere on the map.",
      "features": ["Everything in Town Featured",
                   "Featured sponsor banner on the homepage, sitewide",
-                  "Sponsor spot in the Haunt Weekly / Jolly Weekly email",
+                  "Sponsor spot in the Haunt Weekly / The Glow Wire email",
                   "Monthly click report"]},
 ]
 
