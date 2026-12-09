@@ -17561,8 +17561,8 @@ SITE_ANNOUNCEMENTS = [
     {"date": "2026-12-03", "emoji": "✨", "brand": "merryquest",
      "title": "New legends step out of the dark",
      "body": "The reveal is on: new legends are revealed in "
-             "batches every day through Dec 6 — all 32 Guardians "
-             "of the Glow in the light by Dec 6. Meet them in the "
+             "batches every day through Dec 17 — all 32 Guardians "
+             "of the Glow in the light by Dec 17. Meet them in the "
              "Universe, then go find them in the lights. 🎄",
      "href": "/#mqx-universe"},
     {"date": "2026-12-03", "emoji": "🌟", "brand": "merryquest",
