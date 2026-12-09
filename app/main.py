@@ -14861,40 +14861,57 @@ def _admin_ttl_cached(key: str, build):
     return _ttl_cached(key, build, ttl=_ADMIN_STATS_TTL)
 
 
+_GAME_PATHS = {"/play": "Aurora Bitfrost Capture"}
+
+
 def _game_time_build() -> dict:
-    """Capture-game play time (Dan, Dec 9, 2026): the game's engaged-time
-    beacons land in engagement_events with path='/play'. Totals are
-    straight SUMs of the beacon seconds; players = distinct anonymous
-    session ids, sessions = distinct page loads (pvid)."""
-    out = {"today_s": 0, "week_s": 0, "all_s": 0, "players_7d": 0,
-           "sessions_7d": 0, "avg_session_s": 0}
+    """Per-game play time (Dan, Dec 9, 2026): each game reports engaged
+    time under its own path (the Capture game at /play; future games get
+    their own paths and are picked up automatically). Totals are SUMs of
+    beacon seconds; players = distinct anonymous session ids, sessions
+    = distinct page loads (pvid)."""
+    games = []
     try:
         with get_conn(DB_PATH) as conn:
-            def _sum(where, params=()):
+            paths = dict(_GAME_PATHS)
+            for r in conn.execute(
+                    "SELECT DISTINCT path FROM engagement_events "
+                    "WHERE event = 'engaged' AND (path LIKE '/play/%' "
+                    "OR path LIKE '/games/%')").fetchall():
+                p = r["path"]
+                if p not in paths:
+                    slug = p.rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
+                    paths[p] = slug.title() + " (game)"
+            for path, name in paths.items():
+                def _sum(where, params):
+                    r = conn.execute(
+                        "SELECT COALESCE(SUM(seconds), 0) AS s FROM "
+                        "engagement_events WHERE event = 'engaged' "
+                        "AND path = ? " + where, params).fetchone()
+                    return r["s"] or 0
+                today = _sum("AND date(created_at) = date('now')", (path,))
+                week = _sum(
+                    "AND created_at >= datetime('now', '-7 days')", (path,))
+                all_t = _sum("", (path,))
                 r = conn.execute(
-                    "SELECT COALESCE(SUM(seconds), 0) AS s FROM engagement_events "
-                    "WHERE event = 'engaged' AND path = '/play' " + where,
-                    params).fetchone()
-                return r["s"] or 0
-            out["today_s"] = _sum("AND date(created_at) = date('now')")
-            out["week_s"] = _sum("AND created_at >= datetime('now', '-7 days')")
-            out["all_s"] = _sum("")
-            r = conn.execute(
-                "SELECT COUNT(DISTINCT sid) AS p, COUNT(DISTINCT pvid) AS v "
-                "FROM engagement_events WHERE event = 'engaged' "
-                "AND path = '/play' AND created_at >= datetime('now', '-7 days')"
-            ).fetchone()
-            out["players_7d"] = r["p"] or 0
-            out["sessions_7d"] = r["v"] or 0
-            if out["sessions_7d"]:
-                out["avg_session_s"] = out["week_s"] / out["sessions_7d"]
+                    "SELECT COUNT(DISTINCT sid) AS p, "
+                    "COUNT(DISTINCT pvid) AS v FROM engagement_events "
+                    "WHERE event = 'engaged' AND path = ? AND created_at "
+                    ">= datetime('now', '-7 days')", (path,)).fetchone()
+                players, sessions = r["p"] or 0, r["v"] or 0
+                games.append({
+                    "name": name, "path": path,
+                    "today": _fmt_dur_admin(today),
+                    "week": _fmt_dur_admin(week),
+                    "all": _fmt_dur_admin(all_t),
+                    "players_7d": players, "sessions_7d": sessions,
+                    "avg_session": _fmt_dur_admin(
+                        week / sessions if sessions else 0),
+                    "_all_s": all_t})
     except Exception:
         pass
-    out["today"] = _fmt_dur_admin(out["today_s"])
-    out["week"] = _fmt_dur_admin(out["week_s"])
-    out["all"] = _fmt_dur_admin(out["all_s"])
-    out["avg_session"] = _fmt_dur_admin(out["avg_session_s"])
-    return out
+    games.sort(key=lambda g: -g["_all_s"])
+    return {"games": games}
 
 
 def _game_time_stats() -> dict:
