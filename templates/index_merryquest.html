@@ -378,124 +378,6 @@
     <a class="top100-btn" href="/leaderboard/top-100"><span class="vt-ic">&#x1F3C6;</span><span class="vt-label"><span class="vt-l1">Top 100</span> <span class="vt-l2">Nationwide</span></span></a>
   </div>
 
-  {# December Family Fun (Dan, Dec 3, 2026): a family rail seated
-     directly above Trending in the same seat — same section shell,
-     same mosaic head, same shared display_card grid at the same
-     card size. The pool is December's family content only (family
-     events from the Christmas board set + family-rated Christmas
-     displays), most-viewed first; see _family_fun_home in main.py.
-     The head card is Dan's hand-picked feature (the is_handpicked
-     boost in _family_fun_home): family_feature_card renders it in
-     the identical .dcard box with a tap-to-play video facade —
-     see _display_card.html. #}
-  {% if family_fun %}
-  <section class="mqx-section mqx-haunted mqx-bleed">
-    <div class="mqx-mosaic-head">
-      <p class="mqx-eyebrow">Family</p>
-      <h2 class="mqx-h2">December Family Fun</h2>
-    </div>
-    <div class="dgrid dgrid-padded mqx-trending-row">
-      {% for p in family_fun %}{% if loop.first %}{{ family_feature_card(p, views_all=true) }}{% else %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
-  {# Trending Displays moved ABOVE Build My Tour (Dan, 2026-11-29):
-     the section below is the same Trending block, relocated whole;
-     the Build My Tour block itself is untouched. #}
-  <section class="mqx-section mqx-haunted mqx-bleed">
-    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:6%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"></div>
-    <div class="mqx-mosaic-head">
-      <p class="mqx-eyebrow">Trending</p>
-      <h2 class="mqx-h2">Displays people love right now</h2>
-    </div>
-    {# Display facelift (Dan, Nov 26, 2026): Trending renders the shared
-       display_card grid — same component as HauntMap, MQ skin. Cards gain
-       the + Tour pill the old homepage tiles lacked. #}
-    <div class="dgrid dgrid-padded mqx-trending-row">
-      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
-    </div>
-  </section>
-
-  {# New on the Map rail + restored Build My Tour section
-     (Dan restore, Nov 26): Dan ruled the auto-tour panel that
-     4bb368d shipped ("Build my tour for me has to look like it did
-     before") — the panel's wide Top 10 / Top 100 bars are out and
-     the ORIGINAL standalone .mqx-tour section is back, verbatim
-     from f6a7a22 (the commit before the panel): spirit-field cast
-     portraits, centered heading + subline, single gold "Build my
-     tour" CTA to /tour. The section keeps its own styling; the
-     only adaptation is geometry — its CSS bleed width/margin
-     escaped the old .mqx-wrap column, so inside the band a scoped
-     override (end of merryquest-rail.css) lets it fill the band
-     instead. Rail relocation (Dan, Nov 26, later): the New on the
-     Map rail no longer sits in this band — it moved down beside
-     the Meet Pip block (.mqx-piprow below). The tour section is
-     centered in the band at the drive video's width below it
-     (Dan: same width as the display drive video — see the
-     .mqx-railband .mqx-tour override in merryquest-rail.css). #}
-  <div class="mqx-railband">
-  <section class="mqx-tour mqx-haunted">
-    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:0; object-position:50% 18%" src="/static/img/neon/santa.jpg" alt="" loading="lazy" decoding="async"><img class="mqx-spirit s-left" style="--tilt:2deg; top:4%; left:14%; object-position:50% 15%" src="/static/img/neon/krampus-v2.jpg" alt="" loading="lazy" decoding="async"><img class="mqx-spirit s-right" style="--tilt:-2deg; top:4%; right:14%; object-position:50% 15%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"><img class="mqx-spirit s-right" style="--tilt:3deg; top:0; object-position:50% 15%" src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async"></div>
-    <h2 class="mqx-h2">Build my tour for me</h2>
-    <p class="mqx-p">Skip the picking — we line up the most-viewed displays near you into a ready-to-drive route.</p>
-    <a class="mqx-cta" href="/tour">Build my tour</a>
-  </section>
-  </div>
-
-  <section class="mqx-drive mqx-bleed">
-    <video class="mqx-drive-video" autoplay muted loop playsinline preload="auto"><source src="/static/video/mq-drive-v19.mp4" type="video/mp4"></video>
-    <p class="mqx-drive-cap">Drive to your favorite displays <span>capture them all</span> before they disappear</p>
-  </section>
-  {# Just Added ticker (Dan, Nov 26): the HauntMap homepage crawl
-     (.news-ticker in style.css, shared) wearing the MQ brand vars —
-     blue chip (#0E7EC2 override in merryquest-rail.css) on the purple bar. Fed by mq_ticker_items: the newest
-     Christmas displays, location-bucketed like the HauntMap crawl,
-     each rendered 🎄 Title · City, ST and linking to its pin page.
-     Seated directly under the drive video (moved down from above
-     the hero at Dan's call, Nov 26). The inline
-     script is the HauntMap sizing script verbatim (constant
-     60px/sec crawl), scoped to .mq-ticker. #}
-  {% if mq_ticker_items %}
-  <div class="news-ticker mq-ticker" aria-label="Just added to Aurora Bitfrost">
-    <span class="nt-chip">&#x1F195; Just Added</span>
-    <div class="nt-viewport">
-      <div class="nt-track">
-        {% for _copy in range(2) %}
-        <div class="nt-group"{% if _copy %} aria-hidden="true"{% endif %}>{% for t in mq_ticker_items %}<a class="nt-item" href="/d/{{ t.id }}"{% if _copy %} tabindex="-1"{% endif %}><span class="nt-emoji">{{ t.emoji }}</span> {{ t.title }}{% if t.town %} <span class="nt-town">&middot; {{ t.town }}</span>{% endif %}</a><span class="nt-sep">&#x2726;</span>{% endfor %}</div>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-  <script>
-  (function () {
-    var ticker = document.querySelector(".mq-ticker");
-    if (!ticker) return;
-    var track = ticker.querySelector(".nt-track");
-    var SPEED = 60; // px per second — constant crawl, stock-board style
-    function sizeTicker() {
-      var half = track.scrollWidth / 2;
-      if (half > 0) track.style.animationDuration = (half / SPEED) + "s";
-    }
-    sizeTicker();
-    window.addEventListener("resize", sizeTicker);
-    // Tap on the bar (not a link) toggles the pause on touch devices;
-    // hover / keyboard focus pause it via CSS.
-    ticker.addEventListener("click", function (e) {
-      if (e.target.closest("a")) return;
-      ticker.classList.toggle("nt-paused");
-    });
-  })();
-  </script>
-  {% endif %}
-
-  {# Display of the Day (Dan, Nov 26, 2026): seated directly under
-     the Just Added ticker, above Meet Pip — the day's one featured
-     display, mirroring the Character of the Day card further down.
-     Wide pass (Dan, Nov 26, later): the panel wears the Meet Pip
-     block's full width/seat — see .mqx-dotd in merryquest-rail.css. #}
-  {% with dotd_brand = 'merryquest' %}{% include "_display_of_day.html" %}{% endwith %}
-
   <section class="abf-wire-section" aria-labelledby="abf-wire-heading">
 <div class="mqx-gw-lights" aria-hidden="true">
     <svg class="lg-d" viewBox="0 0 1800 662.0" preserveAspectRatio="none" focusable="false" aria-hidden="true">
@@ -708,6 +590,126 @@
     </div>
   </div>
 </section>
+
+  {# December Family Fun (Dan, Dec 3, 2026): a family rail seated
+     directly above Trending in the same seat — same section shell,
+     same mosaic head, same shared display_card grid at the same
+     card size. The pool is December's family content only (family
+     events from the Christmas board set + family-rated Christmas
+     displays), most-viewed first; see _family_fun_home in main.py.
+     The head card is Dan's hand-picked feature (the is_handpicked
+     boost in _family_fun_home): family_feature_card renders it in
+     the identical .dcard box with a tap-to-play video facade —
+     see _display_card.html. #}
+  {% if family_fun %}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Family</p>
+      <h2 class="mqx-h2">December Family Fun</h2>
+    </div>
+    <div class="dgrid dgrid-padded mqx-trending-row">
+      {% for p in family_fun %}{% if loop.first %}{{ family_feature_card(p, views_all=true) }}{% else %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {# Trending Displays moved ABOVE Build My Tour (Dan, 2026-11-29):
+     the section below is the same Trending block, relocated whole;
+     the Build My Tour block itself is untouched. #}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:6%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Trending</p>
+      <h2 class="mqx-h2">Displays people love right now</h2>
+    </div>
+    {# Display facelift (Dan, Nov 26, 2026): Trending renders the shared
+       display_card grid — same component as HauntMap, MQ skin. Cards gain
+       the + Tour pill the old homepage tiles lacked. #}
+    <div class="dgrid dgrid-padded mqx-trending-row">
+      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
+    </div>
+  </section>
+
+  {# New on the Map rail + restored Build My Tour section
+     (Dan restore, Nov 26): Dan ruled the auto-tour panel that
+     4bb368d shipped ("Build my tour for me has to look like it did
+     before") — the panel's wide Top 10 / Top 100 bars are out and
+     the ORIGINAL standalone .mqx-tour section is back, verbatim
+     from f6a7a22 (the commit before the panel): spirit-field cast
+     portraits, centered heading + subline, single gold "Build my
+     tour" CTA to /tour. The section keeps its own styling; the
+     only adaptation is geometry — its CSS bleed width/margin
+     escaped the old .mqx-wrap column, so inside the band a scoped
+     override (end of merryquest-rail.css) lets it fill the band
+     instead. Rail relocation (Dan, Nov 26, later): the New on the
+     Map rail no longer sits in this band — it moved down beside
+     the Meet Pip block (.mqx-piprow below). The tour section is
+     centered in the band at the drive video's width below it
+     (Dan: same width as the display drive video — see the
+     .mqx-railband .mqx-tour override in merryquest-rail.css). #}
+  <div class="mqx-railband">
+  <section class="mqx-tour mqx-haunted">
+    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:0; object-position:50% 18%" src="/static/img/neon/santa.jpg" alt="" loading="lazy" decoding="async"><img class="mqx-spirit s-left" style="--tilt:2deg; top:4%; left:14%; object-position:50% 15%" src="/static/img/neon/krampus-v2.jpg" alt="" loading="lazy" decoding="async"><img class="mqx-spirit s-right" style="--tilt:-2deg; top:4%; right:14%; object-position:50% 15%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"><img class="mqx-spirit s-right" style="--tilt:3deg; top:0; object-position:50% 15%" src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async"></div>
+    <h2 class="mqx-h2">Build my tour for me</h2>
+    <p class="mqx-p">Skip the picking — we line up the most-viewed displays near you into a ready-to-drive route.</p>
+    <a class="mqx-cta" href="/tour">Build my tour</a>
+  </section>
+  </div>
+
+  <section class="mqx-drive mqx-bleed">
+    <video class="mqx-drive-video" autoplay muted loop playsinline preload="auto"><source src="/static/video/mq-drive-v19.mp4" type="video/mp4"></video>
+    <p class="mqx-drive-cap">Drive to your favorite displays <span>capture them all</span> before they disappear</p>
+  </section>
+  {# Just Added ticker (Dan, Nov 26): the HauntMap homepage crawl
+     (.news-ticker in style.css, shared) wearing the MQ brand vars —
+     blue chip (#0E7EC2 override in merryquest-rail.css) on the purple bar. Fed by mq_ticker_items: the newest
+     Christmas displays, location-bucketed like the HauntMap crawl,
+     each rendered 🎄 Title · City, ST and linking to its pin page.
+     Seated directly under the drive video (moved down from above
+     the hero at Dan's call, Nov 26). The inline
+     script is the HauntMap sizing script verbatim (constant
+     60px/sec crawl), scoped to .mq-ticker. #}
+  {% if mq_ticker_items %}
+  <div class="news-ticker mq-ticker" aria-label="Just added to Aurora Bitfrost">
+    <span class="nt-chip">&#x1F195; Just Added</span>
+    <div class="nt-viewport">
+      <div class="nt-track">
+        {% for _copy in range(2) %}
+        <div class="nt-group"{% if _copy %} aria-hidden="true"{% endif %}>{% for t in mq_ticker_items %}<a class="nt-item" href="/d/{{ t.id }}"{% if _copy %} tabindex="-1"{% endif %}><span class="nt-emoji">{{ t.emoji }}</span> {{ t.title }}{% if t.town %} <span class="nt-town">&middot; {{ t.town }}</span>{% endif %}</a><span class="nt-sep">&#x2726;</span>{% endfor %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var ticker = document.querySelector(".mq-ticker");
+    if (!ticker) return;
+    var track = ticker.querySelector(".nt-track");
+    var SPEED = 60; // px per second — constant crawl, stock-board style
+    function sizeTicker() {
+      var half = track.scrollWidth / 2;
+      if (half > 0) track.style.animationDuration = (half / SPEED) + "s";
+    }
+    sizeTicker();
+    window.addEventListener("resize", sizeTicker);
+    // Tap on the bar (not a link) toggles the pause on touch devices;
+    // hover / keyboard focus pause it via CSS.
+    ticker.addEventListener("click", function (e) {
+      if (e.target.closest("a")) return;
+      ticker.classList.toggle("nt-paused");
+    });
+  })();
+  </script>
+  {% endif %}
+
+  {# Display of the Day (Dan, Nov 26, 2026): seated directly under
+     the Just Added ticker, above Meet Pip — the day's one featured
+     display, mirroring the Character of the Day card further down.
+     Wide pass (Dan, Nov 26, later): the panel wears the Meet Pip
+     block's full width/seat — see .mqx-dotd in merryquest-rail.css. #}
+  {% with dotd_brand = 'merryquest' %}{% include "_display_of_day.html" %}{% endwith %}
+
+
 
 
 
