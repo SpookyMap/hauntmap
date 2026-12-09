@@ -1,0 +1,253 @@
+{# LANE SWITCHER BAR (Dan, Dec 9, 2026 — Option 1): the pill bar
+   from Dan's unified 3-lane file, grafted onto the live stacked
+   lanes as a jump bar. Tapping a pill smooth-scrolls to
+   #lane-a / #lane-b / #lane-c; nothing is hidden. A scroll-spy
+   keeps the active pill in sync while scrolling. The file's
+   brand lockup is not repeated (the site header carries it);
+   its ALL LANES toggle reads as the state of this page — all
+   lanes on — and jumps back to the top of the stack. Sticky
+   offset + scroll margins are measured from the real site
+   header at runtime so the bar parks directly beneath it. #}
+<div class="abf-switcher-bar" id="abfSwitcherBar">
+  <nav class="abf-switcher-nav" aria-label="Three-lane switcher">
+    <div class="abf-switcher-track" role="tablist">
+      <button type="button" role="tab" id="abfTabLaneA" class="abf-lane-pill-btn abf-btn-lane-a is-active" data-lane="lane-a" aria-selected="true">
+        <span class="abf-lane-letter">A</span>
+        <span>Story &amp; Displays</span>
+      </button>
+      <button type="button" role="tab" id="abfTabLaneB" class="abf-lane-pill-btn abf-btn-lane-b" data-lane="lane-b" aria-selected="false">
+        <span class="abf-lane-letter">B</span>
+        <span>Chapter Teasers</span>
+      </button>
+      <button type="button" role="tab" id="abfTabLaneC" class="abf-lane-pill-btn abf-btn-lane-c" data-lane="lane-c" aria-selected="false">
+        <span class="abf-lane-letter">C</span>
+        <span>Aurora Arcade</span>
+      </button>
+    </div>
+  </nav>
+  <button type="button" id="abfOverviewBtn" class="abf-overview-toggle" title="All three lanes are on — jump to the top of the lanes">
+    ALL LANES: ON
+  </button>
+</div>
+
+<style>
+  .abf-switcher-bar {
+    --aurora-mint: #3df5c8;
+    --crimson-rose: #f43f5e;
+    --starlight-gold: #facc15;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    box-sizing: border-box;
+    background: rgba(4, 18, 17, 0.94);
+    border-bottom: 1px solid rgba(61, 245, 200, 0.18);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .abf-switcher-nav {
+    flex: 1;
+    max-width: 580px;
+    min-width: 0;
+  }
+
+  .abf-switcher-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px;
+    border-radius: 16px;
+    background: rgba(6, 31, 30, 0.96);
+    border: 1px solid rgba(61, 245, 200, 0.25);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.45);
+  }
+
+  .abf-lane-pill-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    touch-action: manipulation;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  .abf-lane-pill-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .abf-lane-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .abf-btn-lane-a .abf-lane-letter {
+    background: rgba(61, 245, 200, 0.18);
+    color: var(--aurora-mint);
+  }
+
+  .abf-btn-lane-b .abf-lane-letter {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fda4af;
+  }
+
+  .abf-btn-lane-c .abf-lane-letter {
+    background: rgba(250, 204, 21, 0.2);
+    color: var(--starlight-gold);
+  }
+
+  .abf-lane-pill-btn.is-active {
+    background: linear-gradient(170deg, #10423f 0%, #092927 100%);
+    color: #ffffff;
+    border-color: rgba(61, 245, 200, 0.58);
+    box-shadow: 0 0 18px rgba(61, 245, 200, 0.25);
+  }
+
+  .abf-btn-lane-b.is-active {
+    border-color: rgba(244, 63, 94, 0.65);
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.28);
+  }
+
+  .abf-btn-lane-c.is-active {
+    border-color: rgba(250, 204, 21, 0.65);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+  }
+
+  .abf-overview-toggle {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(61, 245, 200, 0.12);
+    border: 1px solid rgba(61, 245, 200, 0.4);
+    color: var(--aurora-mint);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  .abf-overview-toggle:hover {
+    background: rgba(61, 245, 200, 0.2);
+  }
+
+  @media (max-width: 640px) {
+    .abf-switcher-bar {
+      padding: 8px 10px;
+    }
+
+    .abf-switcher-track {
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .abf-lane-pill-btn {
+      font-size: 10.5px;
+      padding: 8px 2px;
+      gap: 4px;
+    }
+
+    /* The letter chips come off on phones — the three labels
+       need the full column width to sit without colliding. */
+    .abf-lane-letter {
+      display: none;
+    }
+
+    .abf-overview-toggle {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var bar = document.getElementById("abfSwitcherBar");
+    var btns = Array.prototype.slice.call(document.querySelectorAll(".abf-lane-pill-btn"));
+    // The lane sections sit BELOW this partial in the document, so
+    // they are looked up lazily at call time, never captured early.
+    function laneSections() {
+      return ["lane-a", "lane-b", "lane-c"].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    }
+
+    function setActive(laneId) {
+      btns.forEach(function (b) {
+        var on = b.getAttribute("data-lane") === laneId;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+
+    function jump(laneId) {
+      var el = document.getElementById(laneId);
+      if (!el) return;
+      setActive(laneId);
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () { jump(b.getAttribute("data-lane")); });
+    });
+
+    document.getElementById("abfOverviewBtn").addEventListener("click", function () { jump("lane-a"); });
+
+    // Park the bar directly under the site header (when the header
+    // is sticky/fixed) and give each lane enough scroll margin that
+    // a jump lands below header + bar.
+    function measure() {
+      var header = document.querySelector(".mqx-header") || document.querySelector("header");
+      var headerH = 0;
+      if (header) {
+        var pos = window.getComputedStyle(header).position;
+        if (pos === "sticky" || pos === "fixed") headerH = header.offsetHeight;
+      }
+      bar.style.top = headerH + "px";
+      var margin = headerH + bar.offsetHeight + 14;
+      laneSections().forEach(function (s) { s.style.scrollMarginTop = margin + "px"; });
+    }
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+
+    // Scroll-spy: the pill follows the lane nearest the top.
+    function initSpy() {
+      if (!("IntersectionObserver" in window)) return;
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      }, { rootMargin: "-30% 0px -55% 0px", threshold: 0 });
+      laneSections().forEach(function (s) { spy.observe(s); });
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { measure(); initSpy(); });
+    } else {
+      initSpy();
+    }
+  })();
+</script>
