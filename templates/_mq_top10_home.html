@@ -97,7 +97,6 @@
     {% endfor %}
   </div>
   {% endif %}
-  <a class="mqx-top10-more" data-mq-top10-more href="/leaderboard/states?cat={{ cat }}#state-{{ home_top10.code|lower }}"><span class="mqx-more-full">Let&rsquo;s see them all &rarr;</span><span class="mqx-more-cta">See all <span data-mq-top10-more-count>{{ home_top10.count }}</span> displays in <span data-mq-top10-more-code>{{ home_top10.code }}</span> &rarr;</span></a>
   <script>
   (function () {
     if (window.__mqTop10Menu) return;
@@ -172,12 +171,6 @@
           }
           var tot = sec.querySelector("[data-mq-top10-total]");
           if (tot) tot.textContent = d.count + " active displays";
-          var mc = sec.querySelector("[data-mq-top10-more-count]");
-          if (mc) mc.textContent = d.count;
-          var mcode = sec.querySelector("[data-mq-top10-more-code]");
-          if (mcode) mcode.textContent = d.code === "ALL" ? "all states" : d.code;
-          var more = sec.querySelector("[data-mq-top10-more]");
-          more.setAttribute("href", d.board_url);
           sec.querySelectorAll("[data-mq-top10-reset]").forEach(function (reset) {
             reset.hidden = (d.code === home);
           });
