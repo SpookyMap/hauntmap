@@ -84,21 +84,74 @@ two.parentNode.insertBefore(twenty, two);
 <header class="mqx-header">
   <div class="mqx-header-in">
     <a class="mqx-brand" href="/"><img class="mqx-brand-wordmark" src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="Aurora Bitfrost" width="882" height="418"><span class="mqx-brand-text" aria-hidden="true"><span>AURORA</span><span>BITFROST</span></span></a>
+    <style>
+      /* Option B nav (Dan, Dec 9, 2026): 8-link bar, frosted
+         pine-teal dropdowns under Map and ABTV, adapted to the
+         live header — real routes, real wordmark, real login. */
+      .mqx-drop { position: relative; display: inline-flex; }
+      .mqx-drop-trigger { background: none; border: 1px solid transparent; border-radius: 8px; padding: 4px 9px; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+      .mqx-drop-trigger.mqx-nav-on { color: #fcd34d; background: rgba(245, 184, 46, .10); border-color: rgba(245, 184, 46, .28); }
+      .mqx-caret { font-size: 9px; opacity: .8; transition: transform .2s ease; }
+      .mqx-drop.is-open .mqx-caret { transform: rotate(180deg); }
+      .mqx-menu { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%) translateY(-5px); min-width: 218px; padding: 8px; border-radius: 16px; background: rgba(9, 41, 39, 0.97); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(61, 245, 200, 0.35); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 24px rgba(244, 63, 94, 0.12); display: flex; flex-direction: column; gap: 4px; opacity: 0; visibility: hidden; transition: opacity .18s ease, transform .18s ease, visibility .18s ease; z-index: 80; }
+      .mqx-drop:hover .mqx-menu, .mqx-drop.is-open .mqx-menu, .mqx-drop:focus-within .mqx-menu { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+      .mqx-menu a { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-radius: 10px; text-decoration: none; white-space: nowrap; }
+      .mqx-menu a strong { font-size: 13px; font-weight: 700; color: #ffffff; }
+      .mqx-menu a span { font-size: 11.5px; color: #99f6e4; opacity: .85; }
+      .mqx-menu a:hover { background: rgba(61, 245, 200, 0.14); }
+      .mqx-menu a:hover strong { color: #3df5c8; }
+    </style>
     <nav class="mqx-nav">
       {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
-      <a href="/map"{% if _p.startswith('/map') %} class="mqx-nav-on"{% endif %}>Map</a>
-      <a href="/nearby"{% if _p in ['/', '/nearby'] or _p.startswith('/d/') or _p.startswith('/leaderboard') %} class="mqx-nav-on"{% endif %}>Displays</a>
+      <span class="mqx-drop" data-dropdown>
+        <button type="button" class="mqx-drop-trigger{% if _p.startswith('/map') or _p in ['/', '/nearby'] or _p.startswith('/d/') or _p.startswith('/leaderboard') or (_p == '/virtual-tour' and _m != 'tv') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Map <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <span class="mqx-menu" role="menu">
+          <a href="/map" role="menuitem"><strong>Interactive Map</strong><span>Find glowing displays near you</span></a>
+          <a href="/nearby" role="menuitem"><strong>All Displays</strong><span>Browse 990+ verified lights</span></a>
+          <a href="/virtual-tour" role="menuitem"><strong>Virtual Tour</strong><span>Explore highlights from home</span></a>
+        </span>
+      </span>
       <a href="/tour"{% if _p.startswith('/tour') %} class="mqx-nav-on"{% endif %}>Tours</a>
-      <a href="/virtual-tour"{% if _p == '/virtual-tour' and _m != 'tv' %} class="mqx-nav-on"{% endif %}>Virtual Tour</a>
-      <a href="/virtual-tour?mode=tv"{% if _p == '/virtual-tour' and _m == 'tv' %} class="mqx-nav-on"{% endif %}>ABTV</a>
-      <a href="/play"{% if _p == '/play' %} class="mqx-nav-on"{% endif %}>Play</a>
+      <a href="/play"{% if _p == '/play' or _p.startswith('/games') %} class="mqx-nav-on"{% endif %}>Play</a>
       {% if quest_enabled %}<a href="/sack"{% if _p == '/sack' %} class="mqx-nav-on"{% endif %}>Santa's Sack</a>{% endif %}
+      <span class="mqx-drop" data-dropdown>
+        <button type="button" class="mqx-drop-trigger{% if (_p == '/virtual-tour' and _m == 'tv') or _p == '/live' %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">ABTV <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <span class="mqx-menu" role="menu">
+          <a href="/virtual-tour?mode=tv" role="menuitem"><strong>Trailers &amp; Chapters</strong><span>Watch the story unfold</span></a>
+          <a href="/live" role="menuitem"><strong>Live &amp; Glow Wire</strong><span>Real-time holiday dispatches</span></a>
+        </span>
+      </span>
       <a href="/events"{% if _p.startswith('/events') %} class="mqx-nav-on"{% endif %}>Events</a>
-      <a href="/live"{% if _p == '/live' %} class="mqx-nav-on"{% endif %}>Live</a>
-      <a href="/christmas-markets"{% if _p.startswith('/christmas-markets') %} class="mqx-nav-on"{% endif %}>Markets</a>
-      <a href="/adults-only"{% if _p.startswith('/adults-only') %} class="mqx-nav-on"{% endif %}>Adults Only</a>
-      <a href="/games"{% if _p.startswith('/games') %} class="mqx-nav-on"{% endif %}>Games</a>
+      <a href="/christmas-markets"{% if _p.startswith('/christmas-markets') or _p == '/markets' %} class="mqx-nav-on"{% endif %}>Markets</a>
+      <a href="/adults-only"{% if _p.startswith('/adults-only') %} class="mqx-nav-on"{% endif %}>18+</a>
     </nav>
+    <script>
+      (function () {
+        var dropdowns = document.querySelectorAll("[data-dropdown]");
+        function closeAll(except) {
+          dropdowns.forEach(function (dd) {
+            if (dd !== except) {
+              dd.classList.remove("is-open");
+              var btn = dd.querySelector(".mqx-drop-trigger");
+              if (btn) btn.setAttribute("aria-expanded", "false");
+            }
+          });
+        }
+        dropdowns.forEach(function (dd) {
+          var trigger = dd.querySelector(".mqx-drop-trigger");
+          if (!trigger) return;
+          trigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var willOpen = !dd.classList.contains("is-open");
+            closeAll(dd);
+            dd.classList.toggle("is-open", willOpen);
+            trigger.setAttribute("aria-expanded", String(willOpen));
+          });
+        });
+        document.addEventListener("click", function () { closeAll(null); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(null); });
+      })();
+    </script>
     <div class="mqx-actions">
       {% if request.state.member %}<a class="mqx-login" href="/@{{ request.state.member.handle }}">@{{ request.state.member.handle }}</a>{% else %}<a class="mqx-login" href="/login">Log in</a><a class="mqx-join" href="/signup">Join</a>{% endif %}
     </div>
