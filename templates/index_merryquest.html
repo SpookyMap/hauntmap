@@ -225,6 +225,57 @@
      raw text. Headlines and
      decks state only what the linked video itself shows/says,
      with the creator credited on each dispatch. #}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-right" style="--tilt:2deg; top:6%" src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Fresh on the map</p>
+      <h2 class="mqx-h2">Newest displays</h2>
+    </div>
+    <div class="dgrid dgrid-padded">
+      {% for e in entries %}{% if loop.index <= 8 %}{{ display_card(e, views_all=true) }}{% endif %}{% endfor %}
+    </div>
+    <div class="mqx-mosaic-more"><p class="mqx-more"><a class="mqx-ghost-btn" href="/map">Browse the full map →</a></p></div>
+  </section>
+
+  {# Trending Displays moved ABOVE Build My Tour (Dan, 2026-11-29):
+     the section below is the same Trending block, relocated whole;
+     the Build My Tour block itself is untouched. #}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:6%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"></div>
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Trending</p>
+      <h2 class="mqx-h2">Displays people love right now</h2>
+    </div>
+    {# Display facelift (Dan, Nov 26, 2026): Trending renders the shared
+       display_card grid — same component as HauntMap, MQ skin. Cards gain
+       the + Tour pill the old homepage tiles lacked. #}
+    <div class="dgrid dgrid-padded mqx-trending-row">
+      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
+    </div>
+  </section>
+
+  {# December Family Fun (Dan, Dec 3, 2026): a family rail seated
+     directly above Trending in the same seat — same section shell,
+     same mosaic head, same shared display_card grid at the same
+     card size. The pool is December's family content only (family
+     events from the Christmas board set + family-rated Christmas
+     displays), most-viewed first; see _family_fun_home in main.py.
+     The head card is Dan's hand-picked feature (the is_handpicked
+     boost in _family_fun_home): family_feature_card renders it in
+     the identical .dcard box with a tap-to-play video facade —
+     see _display_card.html. #}
+  {% if family_fun %}
+  <section class="mqx-section mqx-haunted mqx-bleed">
+    <div class="mqx-mosaic-head">
+      <p class="mqx-eyebrow">Family</p>
+      <h2 class="mqx-h2">December Family Fun</h2>
+    </div>
+    <div class="dgrid dgrid-padded mqx-trending-row">
+      {% for p in family_fun %}{% if loop.first %}{{ family_feature_card(p, views_all=true) }}{% else %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   {# Meet Pip + New on the Map rail row (Dan, Nov 26, later;
      layout revised Dec 2, 2026): the rail sits UNDER the Meet
      Pip intro block — on laptop a wide horizontal band at the
@@ -314,14 +365,15 @@
         <h3>Throw the Ornament</h3>
         <ol>
           <li><strong>Time the bar.</strong> A marker sweeps back and forth, drifting with the aurora. Tap to throw.</li>
-          <li><strong>Green is good. Gold is perfect.</strong> Green adds up to +16% to your catch chance — the narrow gold center adds +28%.</li>
+          <li><strong>Green = better odds.</strong> Stopping in the green adds up to +16% to your catch chance.</li>
+          <li><strong>Gold center = best odds.</strong> The narrow gold center adds +28%.</li>
           <li><strong>Every throw costs one ornament.</strong> You start with 20. Gift-box Quest Stops on the map refill you, free.</li>
         </ol>
       </article>
     </div>
     <article class="abf-howto-card theme-violet abf-howto-goal">
       <div class="abf-howto-badge">The Goal</div>
-      <h3>Collect All 32</h3>
+      <h3>Bring the Glow Back</h3>
       <p>Every catch goes into <strong>Santa's Sack</strong>. Finish a set to open its Story Vault door — and catch all <strong>32 Luminaries</strong> before the season's last night falls. Rarer Luminaries fight back: smaller gold zones, and some hide under glitch static you must wipe away first. Pip's shop sells a Magnetic Ornament that widens the zone when a tough one shows up.</p>
     </article>
     <p class="abf-howto-facts">Free to play · Plays in your browser · No download · No sign-up needed to start</p>
@@ -591,44 +643,9 @@
   </div>
 </section>
 
-  {# December Family Fun (Dan, Dec 3, 2026): a family rail seated
-     directly above Trending in the same seat — same section shell,
-     same mosaic head, same shared display_card grid at the same
-     card size. The pool is December's family content only (family
-     events from the Christmas board set + family-rated Christmas
-     displays), most-viewed first; see _family_fun_home in main.py.
-     The head card is Dan's hand-picked feature (the is_handpicked
-     boost in _family_fun_home): family_feature_card renders it in
-     the identical .dcard box with a tap-to-play video facade —
-     see _display_card.html. #}
-  {% if family_fun %}
-  <section class="mqx-section mqx-haunted mqx-bleed">
-    <div class="mqx-mosaic-head">
-      <p class="mqx-eyebrow">Family</p>
-      <h2 class="mqx-h2">December Family Fun</h2>
-    </div>
-    <div class="dgrid dgrid-padded mqx-trending-row">
-      {% for p in family_fun %}{% if loop.first %}{{ family_feature_card(p, views_all=true) }}{% else %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
-    </div>
-  </section>
-  {% endif %}
 
-  {# Trending Displays moved ABOVE Build My Tour (Dan, 2026-11-29):
-     the section below is the same Trending block, relocated whole;
-     the Build My Tour block itself is untouched. #}
-  <section class="mqx-section mqx-haunted mqx-bleed">
-    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-left" style="--tilt:-3deg; top:6%" src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async"></div>
-    <div class="mqx-mosaic-head">
-      <p class="mqx-eyebrow">Trending</p>
-      <h2 class="mqx-h2">Displays people love right now</h2>
-    </div>
-    {# Display facelift (Dan, Nov 26, 2026): Trending renders the shared
-       display_card grid — same component as HauntMap, MQ skin. Cards gain
-       the + Tour pill the old homepage tiles lacked. #}
-    <div class="dgrid dgrid-padded mqx-trending-row">
-      {% for p in trending %}{% if loop.index <= 8 %}{{ display_card(p, views_all=true) }}{% endif %}{% endfor %}
-    </div>
-  </section>
+
+
 
   {# New on the Map rail + restored Build My Tour section
      (Dan restore, Nov 26): Dan ruled the auto-tour panel that
@@ -886,7 +903,7 @@
 <style>
   .abf-steps-band { position: relative; left: 50%; transform: translateX(-50%); width: min(1320px, calc(100vw - 2rem)); box-sizing: border-box; margin-top: 26px; padding: 4px 22px 38px; border-radius: 22px; background-color: #0a111a; background-image: radial-gradient(ellipse 60% 35% at 20% 0%, rgba(45,165,185,.14), transparent 70%), radial-gradient(ellipse 55% 35% at 80% 0%, rgba(125,85,210,.14), transparent 70%), linear-gradient(180deg, #0b141f 0%, #091018 100%); }
   .abf-steps-band .mqx-stats { margin-top: 24px; }
-  .abf-steps-v2 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; max-width: 1180px; margin: 30px auto 0; }
+  .abf-steps-v2 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; max-width: 1180px; margin: 30px auto 0; zoom: .7; }
   .abf-steps-v2 .step-card { --accent: #43d9e6; --glow: rgba(67,217,230,.35); --tint: rgba(67,217,230,.08); position: relative; border-radius: 18px; padding: 1.35rem 1.35rem 1.75rem; background: radial-gradient(circle at 50% 0%, var(--tint), transparent 65%), linear-gradient(180deg, rgba(19,30,44,.92) 0%, rgba(11,18,28,.96) 100%); border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent); box-shadow: 0 0 24px -4px var(--glow), inset 0 0 20px -6px var(--glow); display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform .25s ease, box-shadow .25s ease; box-sizing: border-box; }
   .abf-steps-v2 .step-card:hover { transform: translateY(-4px); box-shadow: 0 10px 32px -2px var(--glow), inset 0 0 24px -4px var(--glow); }
   .abf-steps-v2 .step-card::before { content: ""; position: absolute; inset: 6px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); pointer-events: none; }
@@ -972,17 +989,7 @@
 
 
 
-  <section class="mqx-section mqx-haunted mqx-bleed">
-    <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-right" style="--tilt:2deg; top:6%" src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async"></div>
-    <div class="mqx-mosaic-head">
-      <p class="mqx-eyebrow">Fresh on the map</p>
-      <h2 class="mqx-h2">Newest displays</h2>
-    </div>
-    <div class="dgrid dgrid-padded">
-      {% for e in entries %}{% if loop.index <= 8 %}{{ display_card(e, views_all=true) }}{% endif %}{% endfor %}
-    </div>
-    <div class="mqx-mosaic-more"><p class="mqx-more"><a class="mqx-ghost-btn" href="/map">Browse the full map →</a></p></div>
-  </section>
+
 
   <section class="mqx-finale mqx-haunted">
     <div class="mqx-finale-card">
