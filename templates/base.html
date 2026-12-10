@@ -105,6 +105,7 @@ two.parentNode.insertBefore(twenty, two);
       .mqx-menu a:hover strong { color: #3df5c8; }
       .mqx-plus-link { border: 1px solid rgba(245, 184, 46, .45); border-radius: 999px; padding: 4px 12px !important; color: #fcd34d !important; font-weight: 700; background: rgba(245, 184, 46, .08); }
       .mqx-plus-link:hover { background: rgba(245, 184, 46, .18); }
+      body.brand-merryquest::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('/static/img/aurora-emblem.jpg') center 16% / min(94vw, 660px) auto no-repeat; opacity: .13; }
     </style>
     <nav class="mqx-nav">
       {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
@@ -151,10 +152,8 @@ two.parentNode.insertBefore(twenty, two);
       <span class="mqx-drop" data-dropdown>
         <button type="button" class="mqx-drop-trigger{% if _p == '/chat' or _p.startswith('/christmas-markets') or _p == '/markets' or _p.startswith('/diy') or _p == '/about' or _p.startswith('/adults-only') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Community <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
-          <a href="/chat" role="menuitem"><strong>Haunt / Holiday Chat</strong><span>The real-time community room</span></a>
+          <a href="/chat" role="menuitem"><strong>Holiday Chat</strong><span>The real-time community room</span></a>
           <a href="/christmas-markets" role="menuitem"><strong>Holiday Markets</strong><span>Seasonal markets &amp; pop-ups</span></a>
-          <a href="/diy" role="menuitem"><strong>DIY Lights</strong><span>Guides for builders &amp; creators</span></a>
-          <a href="/diy-costumes" role="menuitem"><strong>DIY Costumes</strong><span>Builds for the season's characters</span></a>
           <a href="/adults-only" role="menuitem"><strong>Adults Only (18+)</strong><span>Grown-up holiday nights out</span></a>
           <a href="/about" role="menuitem"><strong>About Us</strong><span>Our story &amp; mission</span></a>
         </span>

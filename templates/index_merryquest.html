@@ -1116,7 +1116,7 @@
   @media (max-width: 960px) { .abf-steps-v2 .steps-grid { grid-template-columns: 1fr; max-width: 420px; } .abf-steps-band { padding: 4px 14px 30px; } }
 </style>
   <section class="mqx-universe mqx-bleed mqx-haunted" id="mqx-universe">
-    <p class="mqx-eyebrow">The reveal · Dec 1–17th</p>
+    <p class="mqx-eyebrow">The reveal · Dec 1–14th</p>
     <h2 class="mqx-h2">The Aurora Bitfrost Universe</h2>
     <div class="mqx-lineup">
       <a class="mqx-fig" href="/characters/krampus"><img src="/static/img/neon/krampus-v2.jpg" alt="Krampus — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Krampus</span></a>
@@ -1125,12 +1125,21 @@
       <a class="mqx-fig" href="/characters/ded-moroz"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz — Aurora Bitfrost Legendary" loading="lazy"><span class="mqx-fig-name">Ded Moroz</span></a>
       <a class="mqx-fig" href="/characters/la-befana"><img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana — Aurora Bitfrost Rare" loading="lazy"><span class="mqx-fig-name">La Befana</span></a>
     </div>
+    {% if universe_extra %}
+    <style>
+      .mqx-lineup-extra { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; padding: 6px 12px 0; position: relative; z-index: 3; }
+      @media (max-width: 640px) { .mqx-lineup-extra { grid-template-columns: repeat(3, 1fr); } }
+    </style>
+    <div class="mqx-lineup-extra">
+      {% for c in universe_extra %}<a class="mqx-fig" href="/characters/{{ c.slug }}"><img src="{{ c.img }}" alt="{{ c.name }} — Aurora Bitfrost {{ c.tier | capitalize }}" loading="lazy"><span class="mqx-fig-name">{{ c.name }}</span></a>{% endfor %}
+    </div>
+    {% endif %}
     <a class="mqx-universe-guide" href="/characters/pip-the-star-pin">
       <img src="/static/img/pip-tech.jpg" alt="Pip the Star Pin — your Aurora Bitfrost guide" loading="lazy">
       <span class="mqx-universe-guide-txt"><span class="mqx-universe-guide-name">Pip the Star Pin</span><span class="mqx-universe-guide-tag">Your guide</span></span>
     </a>
     <p class="mqx-universe-note">The five Guardians lead the cast of 32 — the rest are stepping out of the dark.</p>
-    <p class="mqx-universe-next">Next batch steps out of the dark <b>{{ next_reveal_label }}</b>. New legends are revealed in batches every day through Dec 17 — all 32 Guardians of the Glow in the light by Dec 17.</p>
+    {% if reveal_done %}<p class="mqx-universe-next">All 32 Guardians of the Glow are in the light — <b>the full cast has stepped out of the dark.</b></p>{% else %}<p class="mqx-universe-next">Next batch steps out of the dark <b>{{ next_reveal_label }}</b>. New legends are revealed in batches every day through Dec 14 — all 32 Guardians of the Glow in the light by Dec 14.</p>{% endif %}
   </section>
   <section class="mqx-golden">
     <p class="mqx-eyebrow">✦ Golden Nights</p>
@@ -1161,10 +1170,10 @@
       <p><span class="mqx-tier-pill mqx-tier-{{ cotd.tier }}">{{ cotd.tier_label }}</span></p>
       <p class="mqx-p">{{ cotd.flavor }}</p>
       {% if cotd.mode == "teaser" %}
-      <p class="mqx-p">New legends are revealed in batches every day through Dec 17 — all 32 Guardians of the Glow in the light by Dec 17. And the whole cast is hiding out there in the lights.</p>
+      <p class="mqx-p">New legends are revealed in batches every day through Dec 14 — all 32 Guardians of the Glow in the light by Dec 14. And the whole cast is hiding out there in the lights.</p>
       <a class="mqx-cta" href="/signup">Join for launch day</a>
       {% elif cotd.mode == "drip" %}
-      <p class="mqx-p">A new batch of legends steps into the light today. New legends are revealed in batches every day through Dec 17 — all 32 Guardians of the Glow in the light by Dec 17.</p>
+      <p class="mqx-p">A new batch of legends steps into the light today. New legends are revealed in batches every day through Dec 14 — all 32 Guardians of the Glow in the light by Dec 14.</p>
       <a class="mqx-cta" href="/signup">Join for launch day</a>
       {% else %}
       <p class="mqx-p">Hiding somewhere out there tonight. Check in at a display to find out who's waiting.</p>

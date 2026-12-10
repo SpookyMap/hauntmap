@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}💬 The Haunt Chat · {{ site_name }}{% endblock %}
+{% block title %}💬 {% if brand | default('haunt') == 'merryquest' %}Holiday Chat{% else %}The Haunt Chat{% endif %} · {{ site_name }}{% endblock %}
 {% block content %}
 {# Haunt Chat (Dan, Oct 27): one members-only room for HauntMap +
    HauntSocial. Members read the whole room and post; guests get the
@@ -20,15 +20,16 @@
    data and APIs untouched; all styling lives in the z203 CSS block. #}
 <section class="chat-wrap">
   <header class="chat-head">
-    <p class="soc-kicker">👻 <span class="hs-brand">HauntSocial</span></p>
-    <p class="chat-sub">The HauntMap hangout — talk haunts, events, parties, music and costumes with your fellow haunters.</p>
+    {% if brand | default('haunt') == 'merryquest' %}<p class="soc-kicker">🎄 <span class="hs-brand">MerrySocial</span></p>
+    <p class="chat-sub">The Aurora Bitfrost hangout — talk displays, tours, chapters and costumes with your fellow light hunters.</p>{% else %}<p class="soc-kicker">👻 <span class="hs-brand">HauntSocial</span></p>
+    <p class="chat-sub">The HauntMap hangout — talk haunts, events, parties, music and costumes with your fellow haunters.</p>{% endif %}
   </header>
 
   {# z203 RESTYLE (staged): room header band — the room's name + live
      headcount for members; a sneak-peek note for guests. Presence
      users moved to the Who's Here rail inside .chat-layout below. #}
   <div class="chat-roombar">
-    <h1 class="chat-roombar-title">💬 The Haunt Chat</h1>
+    <h1 class="chat-roombar-title">💬 {% if brand | default('haunt') == 'merryquest' %}Holiday Chat{% else %}The Haunt Chat{% endif %}</h1>
     {% if member %}
     <span class="chat-presence-count" id="presenceCount">🟢 Connecting…</span>
     <span class="chat-roombar-actions">
@@ -109,13 +110,13 @@
         </div>
       </div>
       {% else %}
-      <p class="chat-empty" id="chatEmpty">No messages yet — be the first haunter to say boo. 👻</p>
+      <p class="chat-empty" id="chatEmpty">{% if brand | default('haunt') == 'merryquest' %}No messages yet — be the first to spread some holiday cheer. ✨{% else %}No messages yet — be the first haunter to say boo. 👻{% endif %}</p>
       {% endfor %}
     </div>
 
     {% if teaser %}
     <div class="chat-gate">
-      <p class="chat-gate-title">🔒 This room is for <span class="hs-brand">HauntSocial</span> members</p>
+      <p class="chat-gate-title">🔒 This room is for <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span> members</p>
       <p class="chat-gate-sub">Join to read the rest and jump into the conversation.</p>
       <div class="chat-gate-btns">
         <a class="social-promo-btn" href="/signup">Join</a>
@@ -134,7 +135,7 @@
       <button type="button" class="chat-rail-toggle" id="railToggle" aria-label="Collapse who's here list" aria-expanded="true">▾</button>
     </div>
     <div class="chat-presence-users chat-rail-users" id="presenceUsers"></div>
-    <p class="chat-rail-hint">Tap a haunter to challenge them to a word game ⚔️</p>
+    <p class="chat-rail-hint">{% if brand | default('haunt') == 'merryquest' %}Tap a friend to challenge them to a word game ⚔️{% else %}Tap a haunter to challenge them to a word game ⚔️{% endif %}</p>
   </aside>
   </div>{# /.chat-layout #}
   <div class="chat-typingbar"><span class="chat-typing" id="typingLine" aria-live="polite"></span></div>
@@ -652,7 +653,7 @@
       var pc = document.getElementById('presenceCount');
       var pu = document.getElementById('presenceUsers');
       if (!pc || !p) return;
-      pc.textContent = '🟢 ' + p.count + (p.count === 1 ? ' haunter' : ' haunters') + ' in the room';
+      pc.textContent = '🟢 ' + p.count + (p.count === 1 ? '{{ " member" if brand | default("haunt") == "merryquest" else " haunter" }}' : '{{ " members" if brand | default("haunt") == "merryquest" else " haunters" }}') + ' in the room';
       var rc = document.getElementById('railCount');
       if (rc) rc.textContent = '(' + p.count + ')';
       pu.textContent = '';

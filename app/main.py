@@ -4677,6 +4677,8 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          "cat": cat, "cat_labels": CAT_LABELS, "cat_emoji": CAT_EMOJI,
          "cd_launch": _countdown_parts(2026, 11, 25),
          "next_reveal_label": _today_et().strftime("%B ") + str(_today_et().day),
+         "universe_extra": _universe_extra() if _brand_of(request) == "merryquest" else None,
+         "reveal_done": _universe_done(),
          "cd_santa": _countdown_parts(2026, 12, 1),
          "chapter1_trailer_url": CHAPTER1_TRAILER_URL,
          "cotd": _quest_cotd() if _brand_of(request) == "merryquest" else None,
@@ -17640,8 +17642,8 @@ SITE_ANNOUNCEMENTS = [
     {"date": "2026-12-03", "emoji": "✨", "brand": "merryquest",
      "title": "New legends step out of the dark",
      "body": "The reveal is on: new legends are revealed in "
-             "batches every day through Dec 17 — all 32 Guardians "
-             "of the Glow in the light by Dec 17. Meet them in the "
+             "batches every day through Dec 14 — all 32 Guardians "
+             "of the Glow in the light by Dec 14. Meet them in the "
              "Universe, then go find them in the lights. 🎄",
      "href": "/#mqx-universe"},
     {"date": "2026-12-03", "emoji": "🌟", "brand": "merryquest",
@@ -21779,6 +21781,34 @@ _QUEST_REVEAL_BATCHES = [
 ]
 _QUEST_REVEAL_DATES = {slug: d for d, slugs in _QUEST_REVEAL_BATCHES
                        for slug in slugs}
+# Homepage Universe-lineup calendar (Dan, Dec 9, 2026): the
+# Universe row adds one batch per night, Dec 9-14, reusing the
+# quest batch groupings in order; the full cast is on the wall
+# by Dec 14. Separate from the quest reveal calendar above,
+# which gates character pages and COTD.
+_UNIVERSE_BATCHES = [(date(2026, 12, 9) + timedelta(days=i), slugs)
+                     for i, (_d, slugs) in
+                     enumerate(_QUEST_REVEAL_BATCHES)]
+
+
+def _universe_extra(today=None):
+    """Universe-row cards for batches whose night has arrived."""
+    today = today or _today_et()
+    by_slug = {s: (n, t) for s, n, t, _tag in _QUEST_CAST}
+    out = []
+    for d, slugs in _UNIVERSE_BATCHES:
+        if d <= today:
+            for s in slugs:
+                n, t = by_slug[s]
+                out.append({"slug": s, "name": n,
+                            "tier": _QUEST_TIER_LABEL.get(t, t.upper()),
+                            "img": _QUEST_PORTRAITS[s]})
+    return out
+
+
+def _universe_done(today=None):
+    today = today or _today_et()
+    return today > _UNIVERSE_BATCHES[-1][0]
 # Character of the Day during the reveal run: the first-named
 # character of each day's batch takes the single spotlight slot.
 _QUEST_COTD_LEADERS = {d: slugs[0] for d, slugs in
