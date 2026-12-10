@@ -472,8 +472,18 @@ body.brand-merryquest {
   /* Header wrap tier (Dec 7, 2026): below ~995px the one-row header
      overflowed the page and pushed the logo off-screen on laptop
      windows. Wrap like the phone layout: nav gets its own row. */
-  .mqx-header { overflow-x: clip; }
+  .mqx-header { overflow-x: visible; }
   .mqx-header-in { gap: 12px; padding: 10px 14px; flex-wrap: wrap; }
+  /* Phone/tablet dropdown escape (Dec 10, 2026): the nav strip's
+     overflow-y:hidden plus the header's old overflow-x:clip sliced
+     open menus down to a sliver (Dan's phone report). Menus now
+     anchor to the header box as a full-width panel under the bar
+     instead of to the trigger, so neither clip can reach them; the
+     body-level overflow-x:clip still guards sideways page scroll. */
+  .mqx-header-in { position: relative; }
+  .mqx-header .mqx-drop { position: static; }
+  .mqx-header .mqx-menu { left: 10px; right: 10px; top: calc(100% + 6px); transform: translateY(-5px); min-width: 0; }
+  .mqx-header .mqx-drop:hover .mqx-menu, .mqx-header .mqx-drop.is-open .mqx-menu, .mqx-header .mqx-drop:focus-within .mqx-menu { transform: translateY(0); }
   .mqx-brand-wordmark { height: 42px; }
   .mqx-header .mqx-nav {
     justify-content: flex-start; gap: 18px; flex: 1 1 100%; order: 3;
