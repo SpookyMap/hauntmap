@@ -109,6 +109,16 @@ two.parentNode.insertBefore(twenty, two);
     </style>
     <nav class="mqx-nav">
       {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
+      {% if request.query_params.get('nav') != '5' %}
+      {# 4-link bar (Dan, Dec 10, 2026 — his pick after a staged
+         side-by-side against the five dropdowns: cleaner on
+         desktop, one line on phones, and the structured footer
+         now carries the deep links. The dropdowns remain
+         available behind ?nav=5 as a fallback). #}
+      <a href="/#how-to-play">The Quest</a>
+      <a href="/map">Map</a>
+      <a href="/virtual-tour?mode=tv">ABTV</a>
+      {% else %}
       <span class="mqx-drop" data-dropdown>
         <button type="button" class="mqx-drop-trigger{% if _p.startswith('/map') or _p == '/nearby' or _p.startswith('/d/') or _p.startswith('/leaderboard') or _p.startswith('/towns') or _p.startswith('/events') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Explore <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
@@ -158,6 +168,7 @@ two.parentNode.insertBefore(twenty, two);
           <a href="/about" role="menuitem"><strong>About Us</strong><span>Our story &amp; mission</span></a>
         </span>
       </span>
+      {% endif %}
       <a class="mqx-plus-link{% if _p.startswith('/plus') %} mqx-nav-on{% endif %}" href="/plus">Plus ✨</a>
     </nav>
     <script>
