@@ -555,7 +555,7 @@ function hmFrightTouch() {
      header nav and in the homepage top strip, and the pair showed
      3x on the homepage. The rest of the bottom strip is unchanged;
      Virtual Tour / TV stay reachable from the nav on every page. #}
-  {% if not request.url.path.startswith('/admin') %}
+  {% if not request.url.path.startswith('/admin') and not (brand | default('haunt') == 'merryquest' and request.url.path == '/') %}
   <div class="vt-tv-strip vt-tv-strip-bottom">
     {% if brand | default('haunt') != 'merryquest' %}<a class="pop-btn" href="/pop-haunt-culture"><span class="vt-ic">&#x1F37F;</span><span class="vt-label"><span class="vt-l1">Pop Haunt</span> <span class="vt-l2">Culture</span></span></a>
     <a class="makeup-btn" href="/makeup"><span class="vt-ic">&#x1F484;</span><span class="vt-label"><span class="vt-l1">Haunted</span> <span class="vt-l2">Makeup</span></span></a>{% endif %}
