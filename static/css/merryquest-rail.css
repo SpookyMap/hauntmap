@@ -1799,6 +1799,64 @@ button.sack-cast-chip:hover { border-color:var(--gold); color:var(--gold); }
 .mq-map .leaflet-tile-pane { filter: saturate(0.85) contrast(1.05) brightness(1.06); }
 .mq-footer-brand a { color:#ffc82c; text-decoration:none; }
 .mq-footer-brand a:hover { text-decoration:underline; }
+
+/* ==== AB structured footer (Dec 10, 2026) ============================
+   Replaces the single-row link string under the merryquest brand:
+   tagline anchor, a 4-column editorial grid on desktop that collapses
+   into native <details> accordions on phones, mobile-only quick pills,
+   and a slim legal strip. HauntMap's footer is untouched. */
+.ab-footer { max-width:1180px; margin:0 auto; }
+.ab-footer__brand-bar { text-align:center; margin:0 0 22px; }
+.ab-footer__tagline { margin:0; font-size:13px; font-weight:700;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--ink); }
+.ab-footer__tagline span { color:#ffc82c; }
+.ab-footer__quick-pills { display:none; }
+.ab-footer__grid { display:grid; grid-template-columns:repeat(4, 1fr);
+  gap:28px; text-align:left; }
+.ab-footer__heading { display:flex; justify-content:space-between;
+  align-items:center; margin:0 0 12px; min-height:24px; cursor:default;
+  list-style:none; font-size:12px; font-weight:700;
+  letter-spacing:.16em; text-transform:uppercase; color:#ffc82c; }
+.ab-footer__heading::-webkit-details-marker { display:none; }
+.ab-footer__chevron { display:none; }
+.ab-footer__list { list-style:none; margin:0; padding:0; }
+.ab-footer__list li { margin:0 0 9px; }
+.ab-footer__list a { color:var(--mut); text-decoration:none; font-size:14px; }
+.ab-footer__list a:hover { color:#fff; text-decoration:underline; }
+.ab-footer__bottom { display:flex; justify-content:space-between;
+  align-items:center; gap:12px 24px; flex-wrap:wrap; text-align:left;
+  border-top:1px solid rgba(255,255,255,.14); margin-top:28px; padding-top:16px; }
+.ab-footer__credits { margin:0; color:var(--mut); letter-spacing:.08em;
+  font-weight:700; font-size:12.5px; }
+.ab-footer__credits a { color:#ffc82c; text-decoration:none; }
+.ab-footer__credits a:hover { text-decoration:underline; }
+.ab-footer__legal { font-size:13px; }
+.ab-footer__legal a { color:var(--mut); text-decoration:none; }
+.ab-footer__legal a:hover { color:#fff; text-decoration:underline; }
+.ab-footer__legal span { color:#ffc82c; margin:0 4px; }
+@media (min-width:768px) and (max-width:1023px) {
+  .ab-footer__grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:767px) {
+  .ab-footer__quick-pills { display:flex; flex-wrap:wrap; gap:8px;
+    justify-content:center; margin:0 0 18px; }
+  .ab-pill { border:1px solid rgba(255,200,44,.55); color:#fff;
+    border-radius:999px; padding:9px 16px; font-size:14px;
+    text-decoration:none; }
+  .ab-pill--gold { background:#ffc82c; border-color:#ffc82c;
+    color:#12233a; font-weight:700; }
+  .ab-footer__grid { grid-template-columns:1fr; gap:0; }
+  .ab-footer__col { border-top:1px solid rgba(255,255,255,.10); }
+  .ab-footer__heading { cursor:pointer; min-height:44px; margin:0; }
+  .ab-footer__chevron { display:inline-block; font-size:18px;
+    line-height:1; color:#ffc82c; transition:transform .2s ease; }
+  .ab-footer__col[open ] .ab-footer__chevron { transform:rotate(45deg); }
+  .ab-footer__list { padding:2px 0 12px; }
+  .ab-footer__list a { display:block; padding:6px 0; font-size:15px; }
+  .ab-footer__bottom { flex-direction:column; text-align:center;
+    justify-content:center; }
+  .ab-footer__credits { text-align:center; }
+}
 main > h1 { font-family:'Anton',sans-serif; text-transform:uppercase; letter-spacing:.01em;
   font-size:clamp(30px, 5.4vw, 46px); line-height:1.02; }
 
