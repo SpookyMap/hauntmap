@@ -6204,6 +6204,17 @@ COSTUME_SECTIONS = [
         "title": "&#x2B50; Just Added",
         "sub": "The newest costumes on the page — fresh from the feed, straight to the top.",
         "ideas": [
+            # First Facebook entry on /diy-costumes (Dan, 2026-12-10):
+            # Bruna Luiza's neon green skull makeup (Facebook Reel,
+            # public, posted Dec 8, 2026). "fb" marks it — the template
+            # renders the reel's own cover frame (from Facebook's plugin
+            # page, stored locally; signed CDN URLs expire) as a
+            # click-to-play facade and swaps in Facebook's official
+            # embedded player on tap. The video is never re-hosted.
+            {"added": "2026-12-10", "name": "Neon Green Skull Makeup — the Glowing Skeleton", "who": "Adults & teens", "difficulty": "Intermediate", "time": "Watch the full tutorial",
+             "materials": "Neon green face and body paint for the base, black paint for the skull line work, dangling skeleton earrings to finish",
+             "blurb": "Bruna Luiza paints her whole face neon green, then draws the skull over it in black — hollow eye sockets, a full grinning row of teeth, cracks and webbing etched across the forehead — and finishes with a rhinestone skeleton earring. The green glows like the bone itself is radioactive, so the skull reads from clear across the room. Her whole caption is two emojis — 💚☠️ — and honestly that covers it. Tap the video and watch the skull get drawn on.",
+             "source": "@_brunaluizamakeup", "url": "https://www.facebook.com/reel/1154525293869304/", "fb": "1154525293869304", "fb_thumb": "/static/img/bruna_green_skull_fb.jpg"},
                         {"added": "2026-11-01", "name": "DIY Monster Claw Fingers — Rolled Paper, Painted Black", "who": "Adults & teens", "difficulty": "Easy", "time": "About 30 minutes",
              "materials": "Paper rolled into long tapered tubes, tape or glue for the finger joints, black paint and a brush",
              "blurb": "Sanrio Craftiz rolls plain paper into long tapered tubes, joints them like knuckles and paints the whole set black — five spider-leg claws, one for every finger, blended onto the hand with a final coat of paint so they look grown, not glued. Twelve seconds, 1.1 million plays, and the cheapest monster hands on the internet. Tap the video and build a pair.",
