@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:wght@600&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/style.css?v=20261208z264">
-{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261210r147">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261210r147">{% endif %}{% endif %}
+{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261211r148">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261211r148">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
    Screen; push on iOS works only from the installed PWA. #}
@@ -106,19 +106,31 @@ two.parentNode.insertBefore(twenty, two);
       .mqx-plus-link { border: 1px solid rgba(245, 184, 46, .45); border-radius: 999px; padding: 4px 12px !important; color: #fcd34d !important; font-weight: 700; background: rgba(245, 184, 46, .08); }
       .mqx-plus-link:hover { background: rgba(245, 184, 46, .18); }
       body.brand-merryquest::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('/static/img/aurora-emblem.jpg') center 16% / min(94vw, 660px) auto no-repeat; opacity: .13; }
+      /* Nav variant switch (Dan, Dec 11, 2026): the 4-link bar on
+         phones, the five dropdowns on iPad / laptop / larger
+         screens. Both variants render; width decides. ?nav=4 and
+         ?nav=5 still force one variant at any width. */
+      .mqx-nav4 { display: contents; }
+      .mqx-nav5 { display: none; }
+      @media (min-width: 768px) {
+        .mqx-nav4 { display: none; }
+        .mqx-nav5 { display: contents; }
+      }
     </style>
+    {% if request.query_params.get('nav') == '5' %}<style>.mqx-nav4 { display: none !important; } .mqx-nav5 { display: contents !important; }</style>{% endif %}
+    {% if request.query_params.get('nav') == '4' %}<style>.mqx-nav5 { display: none !important; } .mqx-nav4 { display: contents !important; }</style>{% endif %}
     <nav class="mqx-nav">
       {% set _p = request.url.path %}{% set _m = request.query_params.get('mode', '') %}
-      {% if request.query_params.get('nav') != '5' %}
-      {# 4-link bar (Dan, Dec 10, 2026 — his pick after a staged
-         side-by-side against the five dropdowns: cleaner on
-         desktop, one line on phones, and the structured footer
-         now carries the deep links. The dropdowns remain
-         available behind ?nav=5 as a fallback). #}
+      {# Both nav variants render (Dan, Dec 11, 2026): CSS shows
+         the 4-link bar under 768px and the five dropdowns at
+         768px and up — phones get 4 links, iPad / laptop /
+         larger screens get the dropdowns. #}
+      <span class="mqx-nav4">
       <a href="/#how-to-play">The Quest</a>
       <a href="/map">Map</a>
       <a href="/virtual-tour?mode=tv">ABTV</a>
-      {% else %}
+      </span>
+      <span class="mqx-nav5">
       <span class="mqx-drop" data-dropdown>
         <button type="button" class="mqx-drop-trigger{% if _p.startswith('/map') or _p == '/nearby' or _p.startswith('/d/') or _p.startswith('/leaderboard') or _p.startswith('/towns') or _p.startswith('/events') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Explore <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
@@ -168,7 +180,7 @@ two.parentNode.insertBefore(twenty, two);
           <a href="/about" role="menuitem"><strong>About Us</strong><span>Our story &amp; mission</span></a>
         </span>
       </span>
-      {% endif %}
+      </span>
       <a class="mqx-plus-link{% if _p.startswith('/plus') %} mqx-nav-on{% endif %}" href="/plus">Plus ✨</a>
     </nav>
     <script>

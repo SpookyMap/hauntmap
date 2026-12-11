@@ -1266,7 +1266,7 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
   padding: 8px 4px;
 }
 .mqx-nearme:hover { color: #cdefff; }
-.mqx-hero .mqx-search button { background: linear-gradient(94deg, #cdefff 0%, #7dd3fc 42%, #a78bfa 100%); color: #0b1220; box-shadow: none; }
+.mqx-hero .mqx-search button { background: linear-gradient(94deg, #ffe9b0 0%, #f5b942 55%, #e79b1e 100%); color: #0b1220; box-shadow: none; }
 /* Mobile search (Dan's polish pass, Dec 3): on phone widths the
    one-row pill squeezed Town-or-ZIP + Near Me + Search until the
    typing room was gone. The pill wraps instead — input + Search
