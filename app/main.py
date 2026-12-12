@@ -15949,6 +15949,35 @@ class _ZipStreamSink:
         return chunk
 
 
+def _snapshot_db():
+    """Copy the live database into a consistent temp snapshot; return its path.
+
+    The backup downloads used to stream the live DB file itself: the copy
+    took minutes while the site kept writing, so the bytes were torn
+    across moments and the downloaded database often failed to open
+    ("database disk image is malformed"). SQLite's backup API reads
+    through the engine instead, so the snapshot is one consistent
+    point-in-time image — newest WAL rows included — no matter what
+    writers do meanwhile. The snapshot lives in DATA_DIR next to the DB,
+    not /tmp (Render's /tmp is capped at 2 GB; the DB alone is 1.18 GB).
+    The caller streams the snapshot, then unlinks it.
+    """
+    fd, name = tempfile.mkstemp(prefix="hauntmap-snap-", suffix=".db",
+                                dir=DATA_DIR)
+    os.close(fd)
+    snap = Path(name)
+    src = sqlite3.connect(str(DB_PATH), timeout=30)
+    try:
+        dst = sqlite3.connect(str(snap))
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    return snap
+
+
 def _backup_zip_chunks():
     """Yield the backup zip (database + all uploads) as it is generated.
 
@@ -15959,37 +15988,36 @@ def _backup_zip_chunks():
     256 KB chunks, so even a large video never lands in RAM whole.
     """
     sink = _ZipStreamSink()
-    # WAL mode (blip hardening, Oct 25): recently committed rows live in
-    # the hauntmap.db-wal sidecar until a checkpoint folds them into the
-    # main file. Checkpoint first, or the raw file copy below would
-    # silently miss the newest data.
+    # The archive's hauntmap.db entry is a consistent snapshot (see
+    # _snapshot_db), never the live file. Uploads are immutable
+    # uuid-named files, so those are still safe to copy raw.
+    snap = _snapshot_db() if DB_PATH.exists() else None
     try:
-        with get_conn(DB_PATH) as conn:
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    except Exception:
-        pass  # backup proceeds with whatever is already in the main file
-    files = []
-    if DB_PATH.exists():
-        files.append((DB_PATH, "hauntmap.db"))
-    if UPLOAD_DIR.exists():
-        for f in sorted(UPLOAD_DIR.rglob("*")):
-            if f.is_file():
-                files.append((f, f"uploads/{f.relative_to(UPLOAD_DIR)}"))
-    with zipfile.ZipFile(sink, "w", zipfile.ZIP_STORED) as z:
-        for path, arcname in files:
-            zinfo = zipfile.ZipInfo.from_file(path, arcname)
-            with z.open(zinfo, "w") as dest, open(path, "rb") as src:
-                while chunk := src.read(256 * 1024):
-                    dest.write(chunk)
-                    data = sink.drain()
-                    if data:
-                        yield data
-            data = sink.drain()
-            if data:
-                yield data
-    data = sink.drain()
-    if data:
-        yield data
+        files = []
+        if snap is not None:
+            files.append((snap, "hauntmap.db"))
+        if UPLOAD_DIR.exists():
+            for f in sorted(UPLOAD_DIR.rglob("*")):
+                if f.is_file():
+                    files.append((f, f"uploads/{f.relative_to(UPLOAD_DIR)}"))
+        with zipfile.ZipFile(sink, "w", zipfile.ZIP_STORED) as z:
+            for path, arcname in files:
+                zinfo = zipfile.ZipInfo.from_file(path, arcname)
+                with z.open(zinfo, "w") as dest, open(path, "rb") as src:
+                    while chunk := src.read(256 * 1024):
+                        dest.write(chunk)
+                        data = sink.drain()
+                        if data:
+                            yield data
+                data = sink.drain()
+                if data:
+                    yield data
+        data = sink.drain()
+        if data:
+            yield data
+    finally:
+        if snap is not None:
+            snap.unlink(missing_ok=True)
 
 
 @app.get("/admin/backup")
@@ -16024,23 +16052,22 @@ def _backup_db_gz_chunks():
     only needs the DB in full plus the uploads that are new, which
     /admin/backup/manifest enumerates. The DB is 1.18 GB raw but
     ~0.35 GB gzipped (measured Dec 2, 2026), so the nightly pull drops
-    from ~4.6 GB to ~0.4 GB. WAL checkpoint first, same as
-    _backup_zip_chunks, or the raw copy would miss the newest rows.
+    from ~4.6 GB to ~0.4 GB. Streams a consistent snapshot of the DB
+    (see _snapshot_db), never the live file.
     """
+    snap = _snapshot_db()
     try:
-        with get_conn(DB_PATH) as conn:
-            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-    except Exception:
-        pass  # backup proceeds with whatever is already in the main file
-    comp = zlib.compressobj(6, zlib.DEFLATED, 31)  # wbits 31 = gzip wrapper
-    with open(DB_PATH, "rb") as src:
-        while chunk := src.read(256 * 1024):
-            out = comp.compress(chunk)
-            if out:
-                yield out
-    tail = comp.flush()
-    if tail:
-        yield tail
+        comp = zlib.compressobj(6, zlib.DEFLATED, 31)  # wbits 31 = gzip wrapper
+        with open(snap, "rb") as src:
+            while chunk := src.read(256 * 1024):
+                out = comp.compress(chunk)
+                if out:
+                    yield out
+        tail = comp.flush()
+        if tail:
+            yield tail
+    finally:
+        snap.unlink(missing_ok=True)
 
 
 @app.get("/admin/backup/db")
