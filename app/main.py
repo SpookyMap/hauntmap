@@ -16855,6 +16855,11 @@ FRANK_ART = "/static/img/frank_host_art.webp"  # Dan's new header Frank (full ar
 FRANK_AVATAR_ART = "/static/img/frank_avatar.webp"  # head/face crop of the same art
 FRANK_AVATAR_CHOICE = "frank_art"
 FRANK_BANNER_CHOICE = "frank_art"
+# Pip — the Aurora Bitfrost guide. On the merryquest brand Pip holds
+# the host seat Frank holds on HauntSocial (Dan, Dec 12, 2026:
+# "Replace Frank with pip" on the Aurora chat).
+PIP_AVATAR_CHOICE = "pip_art"
+PIP_AVATAR_ART = "/static/img/pip-tech.jpg"  # the cast-page portrait
 FRANK_BIO = ("Your HauntSocial host — I haunt every profile so nobody's "
              "wall is ever empty. Leave treats, show me your haunt, and "
              "make yourself at home. 🎃")
@@ -17223,6 +17228,9 @@ def _avatar_view(choice: str | None, display_name: str | None, handle: str,
     if choice == FRANK_AVATAR_CHOICE:
         # The host's avatar is the head/face crop of Dan's new Frank art.
         return {"emoji": "", "bg": "#12260d", "initial": "", "img": FRANK_AVATAR_ART}
+    if choice == PIP_AVATAR_CHOICE:
+        # The Aurora guide's avatar is Pip's cast-page portrait.
+        return {"emoji": "", "bg": "#0b2e2a", "initial": "", "img": PIP_AVATAR_ART}
     if choice in AVATAR_PRESETS:
         emoji, bg = AVATAR_PRESETS[choice]
         return {"emoji": emoji, "bg": bg, "initial": ""}
@@ -18311,6 +18319,13 @@ FRANK_CHAT_WELCOME = (
     "our room to swap favorite haunts, plan Halloween events and "
     "parties, trade costume ideas, and argue over the best spooky "
     "music. Pull up a tombstone and say hi — just keep it friendly. 🎃")
+# The same pinned seat on the merryquest brand, in Pip's voice
+# (Dan, Dec 12, 2026). Pip is the guide — never a Guardian.
+PIP_CHAT_WELCOME = (
+    "✨ Pip here — welcome to the Holiday Chat, light hunters! This is "
+    "our room to swap favorite displays, plan your night's tour, trade "
+    "costume ideas, and argue over the best chapter so far. Grab a "
+    "cocoa and say hi — just keep it friendly. 🎄")
 
 _CHAT_SELECT = (
     "SELECT m.id, m.body, m.kind, m.reply_to, m.user_id, "
@@ -18379,10 +18394,21 @@ def _chat_recent(limit: int, viewer: dict | None = None) -> list[dict]:
 @app.get("/chat", response_class=HTMLResponse)
 def chat_page(request: Request):
     member = current_member(request)
+    if _brand_of(request) == "merryquest":
+        host_avatar = _avatar_view(PIP_AVATAR_CHOICE, "Pip", "pip")
+        host_welcome = PIP_CHAT_WELCOME
+        host_name, host_href, host_role = (
+            "Pip", "/characters/pip-the-star-pin", "your guide")
+    else:
+        host_avatar = _avatar_view(FRANK_AVATAR_CHOICE, "Frank",
+                                   FRANK_HANDLE)
+        host_welcome = FRANK_CHAT_WELCOME
+        host_name, host_href, host_role = "Frank", "/@frank", "your host"
     ctx = {"request": request, "member": member,
-           "frank_avatar": _avatar_view(FRANK_AVATAR_CHOICE, "Frank",
-                                         FRANK_HANDLE),
-           "frank_welcome": FRANK_CHAT_WELCOME,
+           "frank_avatar": host_avatar,
+           "frank_welcome": host_welcome,
+           "host_name": host_name, "host_href": host_href,
+           "host_role": host_role,
            "chat_max": CHAT_MAX_CHARS}
     if member:
         msgs = _chat_recent(CHAT_ROOM_LIMIT, member)

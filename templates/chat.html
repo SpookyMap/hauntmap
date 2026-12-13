@@ -69,7 +69,7 @@
     <div class="chat-pin">
       <span class="soc-avatar soc-avatar-sm" style="background: {{ frank_avatar.bg }}">{% if frank_avatar.img %}<img class="soc-avatar-img" src="{{ frank_avatar.img }}" alt="">{% elif frank_avatar.emoji %}<span>{{ frank_avatar.emoji }}</span>{% else %}<span>{{ frank_avatar.initial }}</span>{% endif %}</span>
       <div class="chat-pin-main">
-        <p class="chat-pin-meta">📌 <a href="/@frank">Frank</a> · your host</p>
+        <p class="chat-pin-meta">📌 <a href="{{ host_href | default('/@frank') }}">{{ host_name | default('Frank') }}</a> · {{ host_role | default('your host') }}</p>
         <p class="chat-pin-text">{{ frank_welcome }}</p>
       </div>
     </div>
