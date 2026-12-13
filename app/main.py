@@ -16431,6 +16431,30 @@ async def admin_edit(entry_id: int, request: Request):
     return JSONResponse({"ok": True, "id": entry_id, "updated": updates})
 
 
+@app.post("/admin/handpick/{entry_id}")
+async def admin_handpick(entry_id: int, request: Request):
+    """Set or clear Dan's hand-picked lead flag on an entry (admin).
+
+    Dan, Dec 12, 2026: the is_handpicked flag heads the feeds that
+    sort hand-picked first (the Family Fun rail's feature card among
+    them), but no write path could set it — the Dec 3 Macy's feature
+    predates any switch. This route is the switch: form field
+    handpicked=1 sets the flag, handpicked=0 clears it.
+    """
+    _require_admin(request)
+    form = await request.form()
+    raw = str(form.get("handpicked", "")).strip()
+    if raw not in ("0", "1"):
+        return JSONResponse({"error": "handpicked must be 0 or 1"}, status_code=400)
+    if not get_entry(entry_id):
+        return JSONResponse({"error": "No such entry"}, status_code=404)
+    with get_conn(DB_PATH) as conn:
+        conn.execute("UPDATE entries SET is_handpicked = ? WHERE id = ?",
+                     (int(raw), entry_id))
+        conn.commit()
+    return JSONResponse({"ok": True, "id": entry_id, "is_handpicked": int(raw)})
+
+
 @app.post("/admin/video/{entry_id}")
 async def admin_add_video(entry_id: int, request: Request):
     """Append a TikTok video to an entry's video list (admin).
