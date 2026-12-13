@@ -44,6 +44,16 @@
 {% endif %}
 {% endif %}
 
+{% if growth %}
+<h3>📈 Engagement growth <span style="font-size:0.75em;color:#888;">(7 days &amp; 30 days, each vs the period right before it, plus all time — {% if stats_brand == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %})</span></h3>
+<table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+  <tr><th style="text-align:left;padding:8px;">Feature</th><th style="text-align:right;padding:8px;">7 days</th><th style="text-align:right;padding:8px;">vs prev 7</th><th style="text-align:right;padding:8px;">30 days</th><th style="text-align:right;padding:8px;">vs prev 30</th><th style="text-align:right;padding:8px;">All time</th></tr>
+  {% for g in growth %}
+  <tr><td style="padding:8px;">{{ g.label }}</td><td style="text-align:right;padding:8px;">{{ g.v7 }}</td><td style="text-align:right;padding:8px;{% if g.d7[0] == '+' %}color:#4ade80;{% elif g.d7[0] == '-' %}color:#f87171;{% endif %}">{{ g.d7 }}</td><td style="text-align:right;padding:8px;">{{ g.v30 }}</td><td style="text-align:right;padding:8px;{% if g.d30[0] == '+' %}color:#4ade80;{% elif g.d30[0] == '-' %}color:#f87171;{% endif %}">{{ g.d30 }}</td><td style="text-align:right;padding:8px;">{{ g.vall }}</td></tr>
+  {% endfor %}
+</table>
+<p style="color:#888;font-size:0.85em;margin-bottom:24px;">Percentage change compares each window with the same-length period right before it; <strong>new</strong> means the feature had no activity in the comparison period. Attention is total engaged time (front tab only). Engagement events split by brand with the same session/pin proxy as the engagement section below.</p>
+{% endif %}
 {% if story_time %}
 <h3>📖 Story pages — reading time <span style="font-size:0.75em;color:#888;">(last 7 days — how long visitors spend reading the Aurora chapters)</span></h3>
 {% for s in story_time %}

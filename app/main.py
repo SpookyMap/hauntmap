@@ -15791,6 +15791,105 @@ def _admin_engagement(brand: str = "haunt") -> dict:
                              lambda: _admin_engagement_build(brand))
 
 
+_GROWTH_LABELS = {
+    "video_play": "Video plays",
+    "tour_add": "Tour adds",
+    "next_bar_click": "Next-bar clicks",
+    "rail_click": "Rail clicks",
+    "rail_impression": "Rail impressions",
+    "vote": "Votes (likes)",
+    "unvote": "Unvotes",
+    "scare": "Scare ratings",
+    "tip": "Tips",
+}
+
+
+def _pct_change(cur, prev) -> str:
+    if prev == 0:
+        return "new" if cur > 0 else "—"
+    return f"{(cur - prev) / prev * 100:+.0f}%"
+
+
+def _growth_row(label, vals, fmt=None) -> dict:
+    f = fmt or (lambda n: f"{n:,}")
+    w7, p7 = vals["w7"] or 0, vals["p7"] or 0
+    w30, p30 = vals["w30"] or 0, vals["p30"] or 0
+    alln = vals["alln"] or 0
+    return {"label": label, "v7": f(w7), "d7": _pct_change(w7, p7),
+            "v30": f(w30), "d30": _pct_change(w30, p30), "vall": f(alln)}
+
+
+def _engagement_growth_build(brand: str) -> list:
+    """Engagement growth panel (Dan, Dec 13, 2026): every feature's
+    activity for the last 7 days and last 30 days, each with its
+    percentage change vs the same-length period right before it, plus
+    the all-time total. One pass per source with CASE sums; brand
+    split and human screen match the rest of the stats page. Page
+    views use the human/host predicates; engagement events use the
+    documented brand proxy; attention is SUM(seconds) of 'engaged'
+    rows, formatted like the other attention figures."""
+    host = _stats_host_sql(brand)
+    frag, frag_params = _human_ua_sql()
+    esql = _stats_eng_sql(brand)
+
+    def win(col):
+        return {
+            "w7": f"{col} >= datetime('now', '-7 days')",
+            "p7": (f"{col} >= datetime('now', '-14 days') "
+                   f"AND {col} < datetime('now', '-7 days')"),
+            "w30": f"{col} >= datetime('now', '-30 days')",
+            "p30": (f"{col} >= datetime('now', '-60 days') "
+                    f"AND {col} < datetime('now', '-30 days')"),
+        }
+
+    def count_sums(colmap):
+        return (", ".join(
+            f"SUM(CASE WHEN {c} THEN 1 ELSE 0 END) AS {k}"
+            for k, c in colmap.items()) + ", COUNT(*) AS alln")
+
+    ev, pv = win("created_at"), win("viewed_at")
+    rows = []
+    with get_conn(DB_PATH) as conn:
+        r = conn.execute(
+            f"SELECT {count_sums(pv)} FROM page_views "
+            f"WHERE {frag} AND ({host})", list(frag_params)).fetchone()
+        rows.append(_growth_row("Page views", r))
+        sec_sums = (", ".join(
+            f"SUM(CASE WHEN {c} THEN seconds ELSE 0 END) AS {k}"
+            for k, c in ev.items()) + ", SUM(seconds) AS alln")
+        r = conn.execute(
+            f"SELECT {sec_sums} FROM engagement_events "
+            f"WHERE event = 'engaged' AND {esql}").fetchone()
+        rows.append(_growth_row("Attention (time on pages)", r,
+                                fmt=_fmt_attention))
+        data = {}
+        for r in conn.execute(
+                f"SELECT event, {count_sums(ev)} FROM engagement_events "
+                f"WHERE event != 'engaged' AND {esql} GROUP BY event"):
+            data[r["event"]] = r
+        keys = ("w7", "p7", "w30", "p30", "alln")
+        total = {k: 0 for k in keys}
+        order = [e for e in ENGAGEMENT_EVENTS_ALL if e != "engaged"]
+        order += sorted(e for e in data
+                        if e not in ENGAGEMENT_EVENTS_ALL)
+        event_rows = []
+        for e in order:
+            r = data.get(e)
+            vals = {k: (r[k] or 0) if r is not None else 0 for k in keys}
+            for k in keys:
+                total[k] += vals[k]
+            event_rows.append(_growth_row(
+                _GROWTH_LABELS.get(e, e.replace("_", " ").title()), vals))
+        rows.append(_growth_row("All engagement events", total))
+        rows.extend(event_rows)
+    return rows
+
+
+def _engagement_growth(brand: str = "haunt") -> list:
+    return _admin_ttl_cached(f"admin:growth:{brand}",
+                             lambda: _engagement_growth_build(brand))
+
+
 def _boot_warm() -> None:
     """The boot warm, run on the boot-warmer daemon thread from
     _startup (Dec 3, 2026): the visitor-facing hot caches first, the
@@ -15920,6 +16019,7 @@ def admin_stats(request: Request):
          "us_states": _us_states_stats(stats_brand),
          "ip_geo_since": _IP_GEO_COLLECTING_SINCE,
          "page_time": _page_time_stats(stats_brand),
+         "growth": _engagement_growth(stats_brand),
          "game_time": _game_time_stats(),
          "story_time": (_story_time_stats(stats_brand)
                         if stats_brand == "merryquest" else []),
