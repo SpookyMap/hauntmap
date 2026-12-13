@@ -15010,6 +15010,7 @@ def _story_time_build(brand: str = "merryquest") -> list:
             for i in range(6, -1, -1)]
     views_day: dict = {}
     views_tot: dict = {}
+    views_all: dict = {}
     att_day: dict = {}
     att_tot: dict = {}
     dwell: dict = {}
@@ -15022,6 +15023,11 @@ def _story_time_build(brand: str = "merryquest") -> list:
                 "GROUP BY path, d", paths + list(frag_params)):
             views_day[(r["path"], r["d"])] = r["views"]
             views_tot[r["path"]] = views_tot.get(r["path"], 0) + r["views"]
+        for r in conn.execute(
+                "SELECT path, COUNT(*) AS views FROM page_views "
+                f"WHERE path IN ({marks}) AND {frag} AND ({_host_sql}) "
+                "GROUP BY path", paths + list(frag_params)):
+            views_all[r["path"]] = r["views"]
         for r in conn.execute(
                 "SELECT path, date(created_at) AS d, "
                 "SUM(seconds) AS secs FROM engagement_events "
@@ -15061,6 +15067,7 @@ def _story_time_build(brand: str = "merryquest") -> list:
             })
         rows_out.append({
             "path": path, "label": label, "views": views,
+            "views_total": views_all.get(path, 0),
             "avg_s": _fmt_dur_admin(total_secs / views) if views else "0s",
             "median_s": _fmt_dur_admin(median) if n else None,
             "total_s": _fmt_attention(total_secs),

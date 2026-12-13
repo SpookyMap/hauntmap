@@ -51,7 +51,11 @@
 <div style="display:flex;gap:16px;margin:12px 0;flex-wrap:wrap;">
   <div style="background:#1a1a2e;padding:16px;border-radius:12px;flex:1;text-align:center;min-width:110px;">
     <div style="font-size:1.6em;font-weight:bold;">{{ s.views }}</div>
-    <div>Views</div>
+    <div>Views (7 days)</div>
+  </div>
+  <div style="background:#1a1a2e;padding:16px;border-radius:12px;flex:1;text-align:center;min-width:110px;">
+    <div style="font-size:1.6em;font-weight:bold;">{{ s.views_total }}</div>
+    <div>Total views (all time)</div>
   </div>
   <div style="background:#1a1a2e;padding:16px;border-radius:12px;flex:1;text-align:center;min-width:110px;">
     <div style="font-size:1.6em;font-weight:bold;">{{ s.measured }}</div>
@@ -77,7 +81,7 @@
   {% endfor %}
 </table>
 {% endfor %}
-<p style="color:#888;font-size:0.85em;margin-bottom:24px;">Reading time is the same engaged timer as Time on each page below: it counts only while the chapter is the front tab, and stops at 30 active minutes per page view. <strong>Views</strong> are human views of the page; <strong>measured reads</strong> are the views the timer actually timed (a read under about a second sends no timing). <strong>Avg reading time</strong> = total reading time &divide; all views, so quick bounces pull it down; the <strong>median read</strong> is the typical measured read. Days are UTC, matching Views by day below.</p>
+<p style="color:#888;font-size:0.85em;margin-bottom:24px;">Reading time is the same engaged timer as Time on each page below: it counts only while the chapter is the front tab, and stops at 30 active minutes per page view. <strong>Views (7 days)</strong> are human views of the page in the last 7 days; <strong>Total views (all time)</strong> counts every human view on record; <strong>measured reads</strong> are the views the timer actually timed (a read under about a second sends no timing). <strong>Avg reading time</strong> = total reading time &divide; all views, so quick bounces pull it down; the <strong>median read</strong> is the typical measured read. Days are UTC, matching Views by day below.</p>
 {% endif %}
 
 <div style="display:flex;gap:16px;margin:20px 0;">
