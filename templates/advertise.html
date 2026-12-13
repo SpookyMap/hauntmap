@@ -3,7 +3,8 @@
 {% block head %}<meta name="description" content="{% if brand | default('haunt') == 'merryquest' %}Put your business in front of thousands of local Christmas lovers — business sponsor packages from $250, and homeowners can feature their own display from $49 a season.{% else %}Put your business in front of thousands of local Halloween haunters — business sponsor packages from $250, and homeowners can feature their own display from $49 a season.{% endif %}">{% if brand | default('haunt') == 'merryquest' %}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">{% endif %}{% endblock %}
 {% block content %}
 <div class="adv-hero">
-<h1><span class="adv-emoji">&#x1F4E3;</span><span class="adv-mega" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10L16 18H9C7.34315 18 6 19.3431 6 21V27C6 28.6569 7.34315 30 9 30H16L32 38V10Z"/><path d="M14 30L17 40H21L18.5 30"/><path d="M37 18C39.5 20.5 39.5 27.5 37 30"/><path d="M41 14C45 18.5 45 29.5 41 34"/></svg></span> <span class="adv-grad">Advertise on {{ site_name }}</span></h1>
+<svg class="adv-scurve" viewBox="0 0 1440 680" fill="none" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ribbonMain" x1="0%" y1="65%" x2="100%" y2="15%"><stop offset="0%" stop-color="#1d8f75" stop-opacity="0.45"/><stop offset="28%" stop-color="#35b896" stop-opacity="0.38"/><stop offset="52%" stop-color="#5d3f8c" stop-opacity="0.34"/><stop offset="78%" stop-color="#2ea688" stop-opacity="0.42"/><stop offset="100%" stop-color="#196b59" stop-opacity="0.25"/></linearGradient><linearGradient id="ribbonHighlight" x1="10%" y1="55%" x2="90%" y2="10%"><stop offset="0%" stop-color="#6ef2ce" stop-opacity="0.22"/><stop offset="50%" stop-color="#9e7ce0" stop-opacity="0.18"/><stop offset="100%" stop-color="#64e6c2" stop-opacity="0.28"/></linearGradient></defs><path d="M-80 410 C 180 230, 390 420, 690 290 C 980 165, 1140 60, 1520 110 L 1520 260 C 1180 210, 990 320, 690 430 C 380 545, 180 390, -80 540 Z" fill="url(#ribbonMain)"/><path d="M-40 370 C 210 210, 410 385, 710 260 C 990 145, 1160 40, 1490 85 L 1490 155 C 1160 115, 990 215, 710 325 C 410 445, 210 285, -40 435 Z" fill="url(#ribbonHighlight)"/></svg>
+<h1><span class="adv-emoji">&#x1F4E3;</span><span class="adv-mega" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10L16 18H9C7.34315 18 6 19.3431 6 21V27C6 28.6569 7.34315 30 9 30H16L32 38V10Z"/><path d="M14 30L17 40H21L18.5 30"/><path d="M37 18C39.5 20.5 39.5 27.5 37 30"/><path d="M41 14C45 18.5 45 29.5 41 34"/></svg></span> <span class="adv-h1-lines"><span class="adv-line-top">Advertise on</span><span class="adv-line-bottom">{{ site_name }}</span></span></h1>
 <p class="adv-sub">{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost is where local families plan their Christmas lights nights — which displays to drive to, where to stop for coffee, dinner and treats along the way. Put your business on their route.{% else %}HauntMap is where local families plan their Halloween nights — which displays to drive to, where to stop for coffee, dinner and treats along the way. Put your business on their route.{% endif %}</p>
 
 <div class="adv-stats">
@@ -281,11 +282,29 @@ body.brand-merryquest:has(.adv-hero) main.wrap {
 }
 body.brand-merryquest .adv-hero { position: relative; overflow: hidden; }
 body.brand-merryquest .adv-hero > * { position: relative; z-index: 1; }
-body.brand-merryquest .adv-hero::before {
-  content: ""; position: absolute; top: 30px; left: -10%; width: 120%; height: 240px;
-  background: linear-gradient(105deg, transparent 10%, rgba(56, 198, 162, 0.14) 30%, rgba(122, 82, 178, 0.12) 52%, rgba(64, 212, 170, 0.16) 75%, transparent 92%);
-  filter: blur(48px); transform: rotate(-8deg); pointer-events: none; z-index: 0;
+.adv-scurve { display: none; }
+body.brand-merryquest .adv-scurve {
+  display: block; position: absolute; top: -60px; left: -8%; width: 116%; height: 560px;
+  filter: blur(36px); opacity: 0.9; pointer-events: none; z-index: 0;
 }
+body.brand-merryquest .adv-h1-lines { display: inline-block; vertical-align: middle; text-align: left; }
+body.brand-merryquest h1:has(.adv-h1-lines) {
+  font-size: clamp(30px, 4.5vw, 44px); line-height: 1.12; letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+body.brand-merryquest .adv-line-top {
+  display: block;
+  background: linear-gradient(90deg, #95e8d2 0%, #9ce8cf 65%, #b6dfa8 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+body.brand-merryquest .adv-line-bottom {
+  display: block;
+  background: linear-gradient(90deg, #8ee4ce 0%, #96d2e8 48%, #a3a9f7 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+body.brand-merryquest .adv-mega { vertical-align: middle; }
 .adv-mega { display: none; }
 body.brand-merryquest .adv-emoji { display: none; }
 body.brand-merryquest .adv-mega {
