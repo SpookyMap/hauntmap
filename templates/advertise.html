@@ -20,31 +20,31 @@
   <article class="adv-pack">
     <h3 class="pack-drip">Sponsored Display</h3>
     <p class="adv-tier">Included with Featured · $250/yr</p>
-    <p class="adv-blurb">Your name on the lights: a display's page carries &ldquo;Presented by [Your Business]&rdquo;, and your stop is slotted into Build My Tour routes that pass you by — labeled as a sponsored stop, never hidden inside the rankings.</p>
+    <p class="adv-blurb">Your name on the lights: a display's page carries &ldquo;Presented by [Your Business]&rdquo;, and your stop is included in Build My Tour routes that pass you — labeled as a sponsored stop, never hidden inside the rankings.</p>
   </article>
   <article class="adv-pack">
     <h3 class="pack-drip">Display of the Day Presenter</h3>
     <p class="adv-tier">Included with Premium · $500/yr</p>
-    <p class="adv-blurb">One display is featured on the homepage every day of the season. Its presenter is named right on the feature — the most-seen single slot on the site.</p>
+    <p class="adv-blurb">One display is featured on the homepage every day of the season. Its presenter is named right on the feature — the most-seen single slot on the site. Premium presenters get at least two features this season.</p>
   </article>
   <article class="adv-pack">
     <h3 class="pack-drip">Town Sponsorship</h3>
     <p class="adv-tier">Included with Premium · $500/yr</p>
-    <p class="adv-blurb">One local business owns each town's page for the year — your logo and link at the top of the page, above every display in town. 450+ Christmas towns to pick from, and yours is exclusive: one sponsor per town.</p>
+    <p class="adv-blurb">One local business owns each town's page for the year — your logo and link at the top of the page, above every display in town. 450+ Christmas towns to pick from, and yours is exclusive: one sponsor per town, with first right to renew.</p>
   </article>
   <article class="adv-pack">
     <h3 class="pack-drip">Tonight's Quest Location</h3>
     <p class="adv-tier">Included with Premium · $500/yr</p>
-    <p class="adv-blurb">Every night's quest has an anchor stop. Present it, and every player hunting that night sees your name on the stop they're driving to. Always labeled a sponsored stop — and the game stays fair: <strong>No purchase, no prizes to win.</strong></p>
+    <p class="adv-blurb">Every night's quest has an anchor stop. Present it, and every player hunting that night sees your name on the stop they're driving to. Premium presenters get at least two nights this season, with players checking in within 150 feet of your stop. Always labeled a sponsored stop — and the game stays fair: <strong>No purchase, no prizes to win.</strong></p>
   </article>
   <article class="adv-pack">
     <h3 class="pack-drip">Golden Night Presenter</h3>
     <p class="adv-tier">Included with Title Sponsor · $1,000/yr</p>
-    <p class="adv-blurb">Golden Nights — the December Fridays and the Christmas Eve &amp; Day window — are the season's biggest nights, and one sponsor presents all of them: your name on the night, everywhere the quest runs.</p>
+    <p class="adv-blurb">Golden Nights — December 18, Christmas Eve and Christmas Day — are the season's biggest nights. One sponsor presents each night in their region: one of December 18, Christmas Eve, or Christmas Day, one sponsor per night, first come first served — your name on the night for every visitor within 25 miles.</p>
   </article>
 </div>
 <p class="adv-note"><strong>Made for the stops on the route:</strong> restaurants and bars near big displays, Christmas markets, tree farms, event venues, and hot cocoa &amp; coffee spots — the places families already pull into on lights night.</p>
-<p class="adv-note"><strong>Always labeled, always honest:</strong> every placement is marked &ldquo;Sponsored&rdquo; or &ldquo;Presented by&rdquo;. We never sell banner ads in the homepage hero or inside the story chapters. Every sponsor link carries UTM tags and every click is tracked — you get a monthly report with your placement's page views, your clicks, and quest check-ins at your location.</p>
+<p class="adv-note"><strong>Always labeled, always honest:</strong> every placement is marked &ldquo;Sponsored&rdquo; or &ldquo;Presented by&rdquo;. We never sell banner ads in the homepage hero or inside the story chapters. Every sponsor link carries UTM tags and every click is tracked — Premium sponsors get a monthly click report, and Title sponsors get a monthly report with page views, clicks, and check-ins at their location.</p>
 {% endif %}
 
 {% if example %}
@@ -59,12 +59,16 @@
 {% endif %}
 
 <h2 class="adv-h2">Sponsor Packages — For Businesses</h2>
+{% if brand | default('haunt') == 'merryquest' %}
+<p class="adv-note">Seasonal Sponsor rates through January 6. Standard rates apply from January 7. Every tier runs a full year.</p>
+{% else %}
 <p class="adv-note">Full sponsorship for local businesses. <strong>Every tier is a full year</strong> — all four quarters of sponsorship, featured on the site, our social media, and the newsletter for 12 months from purchase: buy after Halloween and your year runs through next Halloween; buy after Christmas, through next Christmas.</p>
+{% endif %}
 <div class="adv-packages">
   {% for p in business_packages %}
   <article class="adv-pack">
     <h3 class="pack-drip">{{ p.name }}</h3>
-    <p class="adv-price">${{ '{:,}'.format(p.price) }} <span>one-time</span></p>
+    <p class="adv-price">${{ '{:,}'.format(p.price) }} <span>{% if p.standard is defined %}(standard ${{ '{:,}'.format(p.standard) }}){% else %}one-time{% endif %}</span></p>
     <p class="adv-blurb">{{ p.blurb }}</p>
     <ul>
       {% for f in p.features %}<li>{{ f }}</li>{% endfor %}
@@ -79,6 +83,13 @@
   </article>
   {% endfor %}
 </div>
+{% if brand | default('haunt') == 'merryquest' %}
+<figure class="adv-kit-sample">
+  <img src="/static/img/sponsor-badge-sample.png" alt="Sample Official 2026 Light Tour Stop badge with QR code">
+  <figcaption>The Official 2026 Light Tour Stop badge + QR kit — every Featured sponsor gets one with their own name on it, and the QR points to their display page.</figcaption>
+</figure>
+<p class="adv-note">Seasonal Sponsors save 20% off the standard rate when they renew for 2027.</p>
+{% endif %}
 
 <h2 class="adv-h2">Feature Your Display — For Homeowners</h2>
 <p class="adv-note">Decorate? Get your home display seen — no business required. These are our <strong>Founding-Sponsor Rates</strong> for private homes: one season = <strong>Halloween</strong> (Sept&ndash;Oct) on HauntMap <em>or</em> the <strong>&#x1F384; Aurora Bitfrost</strong> (Nov&ndash;Dec). Bundle both seasons and save. Founding sponsors lock in these rates — and get <strong>20% off renewal next year</strong>.</p>
@@ -163,5 +174,29 @@
 .adv-form label { display: grid; gap: 0.3rem; font-size: 0.9rem; color: #c9bce8; }
 .adv-form input, .adv-form select { padding: 0.55rem 0.6rem; border-radius: 8px; border: 1px solid #372b5e; background: #0d0a1a; color: #e8e6e3; }
 .adv-fine { color: #9a8fb8; font-size: 0.85rem; margin: 0; }
+/* Aurora Bitfrost (merryquest) only: display type matches the top-left
+   wordmark — Cinzel serif instead of the HauntMap drip face (Dan, Dec 12, 2026). */
+body.brand-merryquest .adv-pack h3.pack-drip {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  letter-spacing: .03em;
+  color: #f0d9a0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+body.brand-merryquest h1,
+body.brand-merryquest .adv-h2 {
+  font-family: 'Cinzel', 'Cinzel Decorative', serif;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+body.brand-merryquest .adv-price {
+  font-family: 'Cinzel', 'Cinzel Decorative', serif;
+  font-weight: 700;
+}
+body.brand-merryquest .adv-kit-sample { margin: 1.1rem auto 0.4rem; max-width: 250px; text-align: center; }
+body.brand-merryquest .adv-kit-sample img { width: 100%; height: auto; border-radius: 14px; border: 1px solid rgba(240, 217, 160, 0.35); }
+body.brand-merryquest .adv-kit-sample figcaption { color: #9a8fb8; font-size: 0.85rem; margin-top: 0.45rem; line-height: 1.45; }
 </style>
 {% endblock %}

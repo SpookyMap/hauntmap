@@ -116,6 +116,25 @@ body.brand-merryquest .nav-join .hs-brand {
 }
 body.brand-merryquest .nav-join-tag { display: none; }
 
+/* Aurora Social (Dan, Dec 12, 2026): the social hub's name set in the
+   wordmark serif on Aurora — replaces the Eater drip face style.css
+   puts on .hs-brand spans, and the social/chat headings to match. */
+body.brand-merryquest .hs-brand {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-weight: 900;
+  letter-spacing: .02em;
+}
+body.brand-merryquest .hs-wordmark-inline {
+  font-family: 'Cinzel Decorative', 'Cinzel', serif;
+  font-weight: 900;
+}
+body.brand-merryquest .hs-about h1,
+body.brand-merryquest .chat-roombar-title {
+  font-family: 'Cinzel', 'Cinzel Decorative', serif;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
 /* Module pills: glass chips */
 body.brand-merryquest .vt-tv-strip { background: transparent; box-shadow: none; }
 body.brand-merryquest .vt-tv-strip .vt-btn,

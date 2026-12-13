@@ -1142,26 +1142,26 @@ document.addEventListener('click', function (ev) {
     <img class="social-promo-ghost" src="/static/img/hauntmap_ghost.webp" alt="" aria-hidden="true">
     <div class="social-promo-head">
       <p class="social-promo-kicker">The First Halloween Social Network</p>
-      <h2 class="social-promo-title social-promo-wordmark">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</h2>
+      <h2 class="social-promo-title social-promo-wordmark">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</h2>
     </div>
   </div>
   <p class="social-promo-sub">The social network for Halloween lovers — your own page, your anthem, your Top 8. Free to join.</p>
   <p class="social-promo-line">Build your haunter profile, show off your haunt, and follow the haunters behind the displays you love.</p>
   <p class="social-promo-line">Post your favorite haunts, share your favorite memories, and chat with your friends about your favorite Halloween events, parties, music, and costumes.</p>
-  <p class="social-promo-line">&#x1F195; Keep up with every new haunt, event and feature on the public <a href="/updates">Fresh From the Crypt</a> blog — no account needed. Join <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span> and you can jump into the <a href="/chat">&#x1F4AC; Haunt Chat</a> and talk it all over live.</p>
+  <p class="social-promo-line">&#x1F195; Keep up with every new haunt, event and feature on the public <a href="/updates">Fresh From the Crypt</a> blog — no account needed. Join <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span> and you can jump into the <a href="/chat">&#x1F4AC; Haunt Chat</a> and talk it all over live.</p>
   {% if request.state.member %}
   <div class="social-promo-cta">
     <a class="social-promo-btn" href="/@{{ request.state.member.handle }}">Go to your page</a>
     <span class="social-promo-alt">Signed in as @{{ request.state.member.handle }}</span>
     <a class="social-promo-what" href="/chat">💬 Haunt Chat</a>
-    <a class="social-promo-what" href="/hauntsocial">What is <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span>?</a>
+    <a class="social-promo-what" href="/hauntsocial">What is <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span>?</a>
   </div>
   {% else %}
   <div class="social-promo-cta">
-    <a class="social-promo-btn" href="/signup"><span class="hs-brand promo-join-first">Join</span> <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span></a>
+    <a class="social-promo-btn" href="/signup"><span class="hs-brand promo-join-first">Join</span> <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span></a>
     <a class="social-promo-alt" href="/login">Already a member? Sign in</a>
     <a class="social-promo-what" href="/chat">💬 Haunt Chat</a>
-    <a class="social-promo-what" href="/hauntsocial">What is <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span>?</a>
+    <a class="social-promo-what" href="/hauntsocial">What is <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span>?</a>
   </div>
   {% endif %}
   </div>

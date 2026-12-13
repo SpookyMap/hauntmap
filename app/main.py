@@ -11826,13 +11826,41 @@ def advertise(request: Request):
         pkg = ""
     business_packages = BUSINESS_PACKAGES
     if _brand_of(request) == "merryquest":
-        # The shared tier blurbs are Halloween-worded; Aurora renders
-        # its own (Dec 3, 2026). Prices/tiers/links are NOT touched.
-        _mq_blurbs = {
-            "featured": "Your business in front of local Christmas-light lovers.",
+        # Aurora renders Dan's sponsor copy (dictated Dec 12, 2026;
+        # source of truth: advertise-copy-2026-12-12.md). Tier names,
+        # standard-rate notes, blurbs and feature bullets are Aurora's
+        # own; ids/prices/Stripe links are shared and NOT touched.
+        _mq_meta = {
+            "featured": {"name": "Featured", "standard": 350,
+                         "blurb": "Your business in front of local Christmas-light lovers."},
+            "premium": {"name": "Premium", "standard": 750,
+                        "blurb": "One sponsor per town."},
+            "title": {"name": "Title", "standard": 1500,
+                      "blurb": "Three sponsors per 25-mile region."},
+        }
+        _mq_features = {
+            "featured": [
+                "A display page that reads \"Presented by [Your Business],\" and your stop is included in Build My Tour routes that pass you",
+                "Featured map pin, plus your logo and link in the homepage Featured Sponsors row",
+                "Official 2026 Light Tour Stop badge and QR kit for your own channels",
+                "Placement across the site, social, and newsletter for a full year"],
+            "premium": [
+                "Everything in Featured, plus:",
+                "Exclusive Town Sponsorship: your logo at the top of your town's page, with first right to renew",
+                "Display of the Day Presenter: at least two features this season",
+                "Tonight's Quest Location: at least two nights this season, with players checking in within 150 feet of your stop",
+                "A custom short video about your business, produced by our team",
+                "Sponsor spot in the email and a monthly click report"],
+            "title": [
+                "Everything in Premium, plus:",
+                "Golden Night Presenter: one of December 18, Christmas Eve, or Christmas Day, one sponsor per night, first come first served",
+                "Top billing and banner placement within 25 miles of your location",
+                "Featured story in the email and a social shoutout",
+                "Monthly report with page views, clicks, and check-ins at your location"],
         }
         business_packages = [
-            {**p, "blurb": _mq_blurbs.get(p["id"], p["blurb"])}
+            {**p, **_mq_meta.get(p["id"], {}),
+             "features": _mq_features.get(p["id"], p["features"])}
             for p in BUSINESS_PACKAGES]
     return templates.TemplateResponse(
         request, "advertise.html",

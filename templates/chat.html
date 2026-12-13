@@ -20,7 +20,7 @@
    data and APIs untouched; all styling lives in the z203 CSS block. #}
 <section class="chat-wrap">
   <header class="chat-head">
-    {% if brand | default('haunt') == 'merryquest' %}<p class="soc-kicker">🎄 <span class="hs-brand">MerrySocial</span></p>
+    {% if brand | default('haunt') == 'merryquest' %}<p class="soc-kicker">🎄 <span class="hs-brand">Aurora Social</span></p>
     <p class="chat-sub">The Aurora Bitfrost hangout — talk displays, tours, chapters and costumes with your fellow light hunters.</p>{% else %}<p class="soc-kicker">👻 <span class="hs-brand">HauntSocial</span></p>
     <p class="chat-sub">The HauntMap hangout — talk haunts, events, parties, music and costumes with your fellow haunters.</p>{% endif %}
   </header>
@@ -116,7 +116,7 @@
 
     {% if teaser %}
     <div class="chat-gate">
-      <p class="chat-gate-title">🔒 This room is for <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span> members</p>
+      <p class="chat-gate-title">🔒 This room is for <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span> members</p>
       <p class="chat-gate-sub">Join to read the rest and jump into the conversation.</p>
       <div class="chat-gate-btns">
         <a class="social-promo-btn" href="/signup">Join</a>

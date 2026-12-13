@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:wght@600&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/style.css?v=20261208z264">
-{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261211r148">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261211r148">{% endif %}{% endif %}
+{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261212r149">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261212r149">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
    Screen; push on iOS works only from the installed PWA. #}
@@ -237,7 +237,7 @@ two.parentNode.insertBefore(twenty, two);
     {% if request.state.member %}
     <a class="nav-join nav-join-member" href="/@{{ request.state.member.handle }}"><span class="nav-join-label">@{{ request.state.member.handle }}</span></a>
     {% else %}
-    <a class="nav-join" href="/signup"><span class="nav-join-label"><span class="hs-brand nav-join-first">Join</span> <span class="hs-brand nav-join-brand">{% if brand | default('haunt') == 'merryquest' %}MerrySocial{% else %}HauntSocial{% endif %}</span><span class="nav-join-tag"> - {% if brand | default('haunt') == 'merryquest' %}The First Christmas Social Network{% else %}The First Halloween Social Network{% endif %}</span></span></a>
+    <a class="nav-join" href="/signup"><span class="nav-join-label"><span class="hs-brand nav-join-first">Join</span> <span class="hs-brand nav-join-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span><span class="nav-join-tag"> - {% if brand | default('haunt') == 'merryquest' %}The First Christmas Social Network{% else %}The First Halloween Social Network{% endif %}</span></span></a>
     {% endif %}
     </div>
     <a class="navbtn" href="/watch"><img src="/static/img/nav2_watch.webp" alt="Watch"><span>Watch</span></a>
@@ -664,6 +664,25 @@ function hmFrightTouch() {
   {% if brand | default('haunt') == 'merryquest' %}<p class="mq-footer-brand">Aurora Bitfrost &middot; aurorabitfrost.com &middot; From the creators of <a href="https://gethauntmap.com" target="_blank" rel="noopener">HauntMap</a></p>{% else %}<p class="footer-social"><a href="https://www.tiktok.com/@gethauntmap" target="_blank" rel="noopener" class="social-btn tiktok-btn">&#x1F3B5; Follow us on TikTok @GetHauntmap</a></p>{% endif %}
   {% endif %}
 </footer>
+{% if brand | default('haunt') == 'merryquest' and request.url.path == '/' %}
+<style>
+.ab-bottombar { background: #0b2e2a; border-top: 1px solid rgba(240, 217, 160, 0.28); padding: 0.95rem 1rem 1.15rem; font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+.ab-bottombar nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+.ab-bottombar a { color: #e8e6e3; text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+.ab-bottombar a:hover { color: #f0d9a0; }
+</style>
+<div class="ab-bottombar"><nav aria-label="Aurora Bitfrost quick links">
+  <a href="/map">Map</a>
+  <a href="/events">Holiday Events</a>
+  <a href="/play">Play the Capture Game</a>
+  <a href="/chapter-1">Story Chapters</a>
+  <a href="/virtual-tour?mode=tv">ABTV</a>
+  <a href="/advertise">Advertise</a>
+  <a href="/media-kit">Media Kit</a>
+  <a href="/about">About</a>
+  <a href="/plus">Plus</a>
+</nav></div>
+{% endif %}
 {% if brand | default('haunt') == 'merryquest' %}
 <script>
 // Footer accordions: columns ship open (desktop grid); on phone-width

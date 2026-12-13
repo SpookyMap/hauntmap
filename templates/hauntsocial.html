@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}What is HauntSocial? · {{ site_name }}{% endblock %}
+{% block title %}What is {% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}? · {{ site_name }}{% endblock %}
 {% block content %}
 <section class="hs-about">
-  <p class="soc-kicker"><span class="hs-brand">HauntSocial</span></p>
-  <h1>What is <span class="hs-wordmark-inline">HauntSocial</span>?</h1>
+  <p class="soc-kicker"><span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span></p>
+  <h1>What is <span class="hs-wordmark-inline">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span>?</h1>
   <img class="hs-about-frank" src="/static/img/frank_host_art.webp" alt="Frank, the HauntSocial host">
   <p>HauntSocial is the social network for people who live for Halloween — and it lives right here on HauntMap.</p>
   <p>You get your own page to show off your haunt, your costume, and your horror obsession:</p>
@@ -24,7 +24,7 @@
     <a class="social-promo-btn" href="/@{{ request.state.member.handle }}">Go to your page</a>
     <span class="social-promo-alt">Signed in as @{{ request.state.member.handle }}</span>
     {% else %}
-    <a class="social-promo-btn" href="/signup"><span class="hs-brand promo-join-first">Join</span> <span class="hs-brand">HauntSocial</span></a>
+    <a class="social-promo-btn" href="/signup"><span class="hs-brand promo-join-first">Join</span> <span class="hs-brand">{% if brand | default('haunt') == 'merryquest' %}Aurora Social{% else %}HauntSocial{% endif %}</span></a>
     <a class="social-promo-alt" href="/login">Already a member? Sign in</a>
     {% endif %}
   </div>
