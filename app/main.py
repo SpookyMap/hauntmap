@@ -15922,6 +15922,7 @@ def _warm_admin_stats_caches() -> None:
             _page_time_stats(brand)
             _story_time_stats(brand)
             _admin_engagement(brand)
+            _engagement_growth(brand)
     except Exception:
         logger.exception("admin stats warm failed; cold-start "
                          "fallback will build on first request")
