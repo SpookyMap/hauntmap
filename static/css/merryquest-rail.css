@@ -4315,3 +4315,9 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
   .mqx-more-full{display:none}
   .mqx-more-cta{display:inline}
 }
+
+/* Aurora lights mark beside the wordmark (Dan, Dec 12, 2026): generated
+   aurora swirl on pure black; screen blend drops the black on the dark
+   header so only the lights show. */
+.mqx-brand-mark { height: 46px; width: auto; display: block; mix-blend-mode: screen; }
+@media (max-width: 767px) { .mqx-brand-mark { height: 38px; } }
