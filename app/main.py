@@ -4033,15 +4033,14 @@ def _trending_state(category: str, state: str) -> list[dict]:
         f"trending:{category}:state:{state}", build)]
 
 
-def _family_fun_home() -> list[dict]:
-    """Homepage "December Family Fun" rail (MerryQuest only, Dan,
-    Dec 3, 2026): December's family content, most-viewed first, 5
-    cards — Trending's rendered count, so the shared flex row gives
-    both rails identical card boxes (the row divides its width by
-    card count) — ranked with the Trending strip's key (-views,
-    -votes, id), with Dan's hand-picked pins boosted to the head
-    (the is_handpicked lead every feed carries; the head card is
-    the tap-to-play feature — see index_merryquest.html)
+def _family_fun_pool() -> list[dict]:
+    """The December Family Fun pool (MerryQuest only, Dan,
+    Dec 3, 2026): December's family content, most-viewed first —
+    ranked with the Trending strip's key (-views, -votes, id),
+    with Dan's hand-picked pins boosted to the head (the
+    is_handpicked lead every feed carries). The homepage rail
+    (_family_fun_home) renders the head of this pool as its 5
+    cards; the /family-fun page (Dec 14, 2026) renders all of it.
     over a family pool assembled ONLY from classifications the
     codebase already keeps. Events ride the /events board's own
     family signals — the stored "Family Event" type, or the computed
@@ -4083,8 +4082,49 @@ def _family_fun_home() -> list[dict]:
         pool.sort(key=lambda d: (0 if d.get("is_handpicked") else 1,
                                  -d["_views"], -(d["votes"] or 0),
                                  d["id"]))
-        return pool[:5]
+        return pool
     return [dict(d) for d in _ttl_cached("familyfun:mq", build)]
+
+
+def _family_fun_home() -> list[dict]:
+    """Homepage "December Family Fun" rail: the head 5 of
+    _family_fun_pool — Trending's rendered count, so the shared
+    flex row gives both rails identical card boxes (the row
+    divides its width by card count); the head card is the
+    tap-to-play feature — see index_merryquest.html."""
+    return _family_fun_pool()[:5]
+
+
+def _family_fun_pool_haunt() -> list[dict]:
+    """HauntMap's side of the /family-fun page (Dec 14, 2026): the
+    fall family pool — events carrying the /events board's computed
+    Fall Family Fun membership (_is_fall_family_fun) plus
+    family-rated Halloween displays (the same stored
+    scare_level='family' rating the MerryQuest pool rides, minus
+    any 21+ tag), ranked exactly like the MerryQuest pool
+    (hand-picked first, then -views, -votes, id). TTL-cached
+    under its own key; callers get copies."""
+    def build():
+        with get_conn(DB_PATH) as conn:
+            events = [row_to_dict(r) for r in conn.execute(
+                "SELECT * FROM entries WHERE hidden = 0 "
+                "AND category = 'events'").fetchall()]
+            displays = [row_to_dict(r) for r in conn.execute(
+                "SELECT * FROM entries WHERE hidden = 0 "
+                "AND category = 'halloween' "
+                "AND scare_level = 'family' "
+                "AND (',' || COALESCE(tags,'') || ',') NOT LIKE '%,21+,%'"
+                ).fetchall()]
+        pool = [d for d in events if _is_fall_family_fun(d)]
+        pool += displays
+        views = _views_by_id()
+        for d in pool:
+            d["_views"] = views.get(d["id"], 0)
+        pool.sort(key=lambda d: (0 if d.get("is_handpicked") else 1,
+                                 -d["_views"], -(d["votes"] or 0),
+                                 d["id"]))
+        return pool
+    return [dict(d) for d in _ttl_cached("familyfun:haunt", build)]
 
 
 def _live_rooms() -> list[dict]:
@@ -5517,6 +5557,94 @@ def adults_only_page(request: Request):
     return templates.TemplateResponse(
         request, "adults_only.html",
         {"site_name": SITE_NAME, "entries": entries},
+    )
+
+
+@app.get("/family-fun", response_class=HTMLResponse)
+def family_fun_page(request: Request, q: str = "", state: str = "",
+                    region: str = ""):
+    # Family Fun (Dan, Dec 14, 2026): the homepage rail's pool on
+    # its own page — the FULL family pool, not the rail's 5 cards —
+    # with search by city / state / region. Both brands: Aurora
+    # serves the December pool (_family_fun_pool, the rail's own
+    # classifications), HauntMap serves the fall pool
+    # (_family_fun_pool_haunt), each under its own skin. Search is
+    # server-rendered like the rest of the site: ?q= text-matches
+    # title + town + the derived 'City, ST' label + state name;
+    # ?state= takes a state code or a full state name, validated
+    # against the states the pool actually covers (options counted
+    # from the pool, like the /events facet counts); ?region= is a
+    # REGION_TABS slug matched with the same _region_terms
+    # place-tabs predicate the homepage and /events use. An
+    # unknown state/region is ignored, exactly like /events.
+    brand = _brand_of(request)
+    pool = _family_fun_pool() if brand == "merryquest" \
+        else _family_fun_pool_haunt()
+    total = len(pool)
+    state_counts: dict[str, int] = {}
+    for d in pool:
+        st = extract_state(d.get("town") or "")
+        if st:
+            state_counts[st] = state_counts.get(st, 0) + 1
+    state_options = [
+        {"value": c, "label": US_STATE_NAMES.get(c, c),
+         "count": state_counts[c]}
+        for c in sorted(state_counts,
+                        key=lambda c: (-state_counts[c],
+                                       US_STATE_NAMES.get(c, c)))]
+    region_options = []
+    for slug, label in REGION_TABS:
+        terms = _region_terms(slug)
+        n = sum(1 for d in pool
+                if any(t in (d.get("town") or "").lower()
+                       for t in terms))
+        if n:
+            region_options.append({"value": slug, "label": label,
+                                   "count": n})
+    raw_state = state.strip()
+    state = ""
+    if raw_state:
+        up = raw_state.upper()
+        if up in state_counts:
+            state = up
+        else:
+            for code, name in US_STATE_NAMES.items():
+                if name.upper() == up and code in state_counts:
+                    state = code
+                    break
+    region = region.strip().lower()
+    region_labels = dict(REGION_TABS)
+    if region not in region_labels:
+        region = ""
+    region_terms = _region_terms(region) if region else []
+    q = q.strip()
+    ql = q.lower()
+
+    def _q_match(d: dict) -> bool:
+        if not ql:
+            return True
+        town = d.get("town") or ""
+        hay = " ".join([d.get("title") or "", town,
+                        extract_city_state(town),
+                        US_STATE_NAMES.get(extract_state(town), "")
+                        ]).lower()
+        return ql in hay
+
+    entries = [d for d in pool
+               if (not state
+                   or extract_state(d.get("town") or "") == state)
+               and (not region
+                    or any(t in (d.get("town") or "").lower()
+                           for t in region_terms))
+               and _q_match(d)]
+    return templates.TemplateResponse(
+        request, "family_fun.html",
+        {"site_name": SITE_NAME, "entries": entries, "total": total,
+         "q": q, "state": state, "region": region,
+         "region_label": region_labels.get(region, ""),
+         "state_options": state_options,
+         "region_options": region_options,
+         "filtered": bool(q or state or region)},
     )
 
 

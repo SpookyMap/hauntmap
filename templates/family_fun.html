@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_display_card.html" import display_card with context %}
+{% block title %}Family Fun &middot; {{ site_name }}{% endblock %}
+{% block head %}<meta name="description" content="{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost's Family Fun page: every family-rated Christmas light show, garden illumination, parade and outing of the season — searchable by city, state and region.{% else %}HauntMap's Family Fun page: pumpkin patches, corn mazes, trunk-or-treats and family-rated Halloween displays — searchable by city, state and region.{% endif %}">
+<style>
+.ff-hero { text-align: center; margin: 0 auto 1rem; max-width: 640px; }
+.ff-hero .ff-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; opacity: .85; }
+body.brand-merryquest .ff-hero h1 { font-family: 'Cinzel', 'Cinzel Decorative', serif; }
+.ff-search { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; justify-content: center; margin: 0 auto 1rem; max-width: 860px; }
+.ff-field { display: flex; flex-direction: column; gap: .25rem; font-size: .8rem; font-weight: 600; text-align: left; }
+.ff-field input, .ff-field select { padding: .5rem .6rem; border-radius: 10px; border: 1px solid #274860; background: var(--card); color: var(--ink); font-size: .95rem; }
+.ff-field-q { flex: 1 1 220px; }
+.ff-go { cursor: pointer; }
+.ff-count { text-align: center; font-size: .92rem; opacity: .88; margin: 0 auto 1.1rem; }
+.ff-empty { text-align: center; padding: 2.4rem 1rem; opacity: .9; }
+</style>{% endblock %}
+{% block content %}
+{# Family Fun (Dan, Dec 14, 2026): the homepage rail's full pool on
+   its own page, searchable by city / state / region. The pool comes
+   from the route — Aurora: _family_fun_pool (family Christmas
+   events + family-rated Christmas displays); HauntMap:
+   _family_fun_pool_haunt (Fall Family Fun events + family-rated
+   Halloween displays). Cards are the shared display_card, the same
+   boxes the homepage rail renders. #}
+{% set _mq = brand | default('haunt') == 'merryquest' %}
+<div class="ff-hero">
+  <p class="ff-kicker">{% if _mq %}&#x1F384; Aurora Bitfrost &middot; Family{% else %}&#x1F383; HauntMap &middot; Family{% endif %}</p>
+  <h1>{% if _mq %}&#x1F384;{% else %}&#x1F383;{% endif %} Family Fun</h1>
+  <p class="lede">{% if _mq %}Light shows, garden illuminations, parades and outings the whole family can enjoy together — every spot on this page is family-rated. Search by city, state or region to find one near you.{% else %}Pumpkin patches, corn mazes, trunk-or-treats and displays rated for the whole family — nothing here is out to scare the little ones. Search by city, state or region to find one near you.{% endif %}</p>
+</div>
+
+<form method="get" action="/family-fun" class="ff-search" role="search">
+  <label class="ff-field ff-field-q">
+    <span>City, town or name</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Try &ldquo;Yonkers&rdquo; or &ldquo;gardens&rdquo;&hellip;">
+  </label>
+  <label class="ff-field">
+    <span>State</span>
+    <select name="state" onchange="this.form.submit()">
+      <option value="">All states</option>
+      {% for o in state_options %}
+      <option value="{{ o.value }}" {% if o.value == state %}selected{% endif %}>{{ o.label }} ({{ o.count }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="ff-field">
+    <span>Region</span>
+    <select name="region" onchange="this.form.submit()">
+      <option value="">All regions</option>
+      {% for o in region_options %}
+      <option value="{{ o.value }}" {% if o.value == region %}selected{% endif %}>{{ o.label }} ({{ o.count }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="btn ff-go">Search</button>
+  {% if filtered %}<a href="/family-fun" class="btn btn-ghost">Clear</a>{% endif %}
+</form>
+
+{% if filtered %}
+<p class="ff-count">Showing {{ entries|length }} matching family spot{{ 's' if entries|length != 1 }}{% if state %} in {{ state_options | selectattr('value', 'equalto', state) | map(attribute='label') | first }}{% endif %}{% if region %} &middot; {{ region_label }}{% endif %}{% if q %} &middot; &ldquo;{{ q }}&rdquo;{% endif %} &middot; <a href="/family-fun">clear filters</a></p>
+{% else %}
+<p class="ff-count">{{ total }} family spot{{ 's' if total != 1 }} this season</p>
+{% endif %}
+
+{% if entries %}
+<div class="dgrid">
+  {% for e in entries %}{{ display_card(e, true) }}{% endfor %}
+</div>
+{% else %}
+<div class="ff-empty">
+  {% if filtered %}
+  <p>No family spots match that search yet — try a nearby city, or <a href="/family-fun">clear the filters</a> to see them all.</p>
+  {% else %}
+  <p>The family spots are still being strung with lights — the first ones land here soon.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<p class="music-crosslink">&#x1F5FA;&#xFE0F; Planning a route? <a href="/map">Open the map &rarr;</a> &middot; <a href="/events">All Events &rarr;</a></p>
+{% endblock %}
