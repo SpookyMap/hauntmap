@@ -1710,6 +1710,19 @@ def _hot_refresh_pass() -> None:
                 now - hit[2] > 2 * ttl + _HOT_REFRESH_SECONDS:
             with _TTL_CACHE_LOCK:
                 _TTL_CACHE.pop(key, None)
+                # The per-key build lock goes with the key (leak fix,
+                # Dec 14, 2026): _TTL_KEY_LOCKS used to keep one RLock
+                # per key EVER built — including the date-keyed
+                # aggregates (evon:{date}, mkvis:{date}) that mint a
+                # fresh key every day — so the dict grew for the whole
+                # process lifetime while its cache entries were being
+                # evicted on schedule. Dropping the dict entry is safe
+                # even if a cold build currently holds the lock object:
+                # that build keeps its reference and stores through
+                # _TTL_CACHE_LOCK as before; a later caller simply
+                # mints a fresh lock (a duplicate build in that rare
+                # race is the same snapshot semantics as cold start).
+                _TTL_KEY_LOCKS.pop(key, None)
             _HOT_BUILDERS.pop(key, None)
             continue
         if hit[0] - now > _HOT_REFRESH_SECONDS:
@@ -1730,6 +1743,20 @@ def _hot_refresher() -> None:
     while not _hot_stop.is_set():
         try:
             _hot_refresh_pass()
+            # Backstop for the per-key lock table (leak fix, Dec 14,
+            # 2026): keys whose cache entry expired through the 10x-TTL
+            # synchronous path (or whose build raised before storing)
+            # never pass through the eviction branch above, so sweep
+            # any lock whose key is neither cached nor registered once
+            # the table grows past a generous bound. Same safety
+            # argument as the eviction-branch pop.
+            if len(_TTL_KEY_LOCKS) > 2048:
+                with _TTL_CACHE_LOCK:
+                    orphaned = [k for k in _TTL_KEY_LOCKS
+                                if k not in _TTL_CACHE
+                                and k not in _HOT_BUILDERS]
+                    for k in orphaned:
+                        _TTL_KEY_LOCKS.pop(k, None)
         except Exception:
             logger.exception("hot-cache refresh pass failed")
         _hot_stop.wait(_HOT_REFRESH_SECONDS)
@@ -2473,6 +2500,12 @@ def parse_event_dates(title: str):
     if cache_key in _EVENT_PARSE_CACHE:
         return _EVENT_PARSE_CACHE[cache_key]
     result = _parse_event_dates(title)
+    if len(_EVENT_PARSE_CACHE) > 8192:   # opportunistic bound
+        # Leak fix (Dec 14, 2026): the cache is keyed by (title, year)
+        # and was never pruned. Parsing is a pure function of the key,
+        # so a full clear (the _reverse_state_cache pattern) costs
+        # only recompute.
+        _EVENT_PARSE_CACHE.clear()
     _EVENT_PARSE_CACHE[cache_key] = result
     return result
 
@@ -10195,6 +10228,16 @@ def _sms_rate_ok(key: str, limit: int, window_s: int = 3600) -> bool:
     """Cheap in-memory rate limit, same spirit as the town-request dupe
     guard. Per-IP submit caps + per-phone confirm-attempt caps."""
     now = time.time()
+    if len(_SMS_SUBMIT_LOG) > 1024:      # opportunistic sweep
+        # Leak fix (Dec 14, 2026): keys (IPs, phone numbers) used to
+        # stay in the dict forever — only their hit lists were pruned.
+        # A key whose hits are ALL outside the window contributes
+        # nothing to any rate decision, so dropping it cannot change
+        # behaviour; the sweep pattern mirrors app/push.py's _recent.
+        stale = [k for k, ts in _SMS_SUBMIT_LOG.items()
+                 if k != key and (not ts or now - max(ts) >= window_s)]
+        for k in stale:
+            _SMS_SUBMIT_LOG.pop(k, None)
     hits = [t for t in _SMS_SUBMIT_LOG.get(key, []) if now - t < window_s]
     if len(hits) >= limit:
         _SMS_SUBMIT_LOG[key] = hits
@@ -17244,6 +17287,15 @@ _auth_throttle: dict[str, list[float]] = {}
 def _throttle_hit(key: str, limit: int, window_s: int) -> bool:
     """Record one attempt; True when the caller is OVER the limit."""
     now = time.time()
+    if len(_auth_throttle) > 1024:      # opportunistic sweep
+        # Leak fix (Dec 14, 2026): keys (per-IP) used to stay in the
+        # dict forever. Every throttle window in use is <= 3600s, so a
+        # key whose newest hit is over a day old is outside every
+        # window and dropping it cannot change any throttle decision.
+        stale = [k for k, ts in _auth_throttle.items()
+                 if k != key and (not ts or now - max(ts) > 86400)]
+        for k in stale:
+            _auth_throttle.pop(k, None)
     hits = [t for t in _auth_throttle.get(key, []) if now - t < window_s]
     hits.append(now)
     _auth_throttle[key] = hits
@@ -19018,6 +19070,15 @@ class _ChatHub:
             if not room:
                 del self.conns[conn.user_id]
         self.typing.pop(conn.user_id, None)
+        if conn.user_id not in self.conns:
+            # Leak fix (Dec 14, 2026): the avatar/admin entries used to
+            # outlive the member's last socket forever — one retained
+            # dict per member who ever connected. presence_payload only
+            # reads avatars for members WITH live conns, and register()
+            # re-adds both on the next connect, so dropping them here
+            # changes nothing observable.
+            self.avatars.pop(conn.user_id, None)
+            self.admin_ids.discard(conn.user_id)
 
     def _push(self, conn: _ChatConn, payload: dict) -> None:
         loop = self.loop
