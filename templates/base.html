@@ -1107,11 +1107,21 @@ function hmTourBtnActivate(b) {
     setTimeout(function () { delete b.dataset.flash; hmTourSync(); }, 1300);
     return;
   }
-  tour.push({ id: id, title: b.getAttribute('data-title') || '',
-              town: b.getAttribute('data-town') || '',
-              lat: lat, lng: lng, thumb: b.getAttribute('data-thumb') || '' });
-  hmTourSet(tour);
-  hmTrack('tour_add', id);
+  var doAdd = function () {
+    tour.push({ id: id, title: b.getAttribute('data-title') || '',
+                town: b.getAttribute('data-town') || '',
+                lat: lat, lng: lng, thumb: b.getAttribute('data-thumb') || '' });
+    hmTourSet(tour);
+    hmTrack('tour_add', id);
+  };
+  // December Pass gate (Dec 14, 2026): a free tour previews at 2
+  // stops — adding a 3rd fires the Plus modal instead and the add
+  // does not run. Removals (above) are never gated.
+  if (tour.length >= 2 && window.hmPlusGate) {
+    window.hmPlusGate.requirePlus('route', doAdd);
+  } else {
+    doAdd();
+  }
 }
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest && ev.target.closest('[data-tour-btn]');
@@ -1248,6 +1258,10 @@ hmTourSync();
 {% include "_capture_prompt.html" %}
 <script src="/static/js/retention2.js?v=20261023z92" defer></script>
 {# === Retention Wave 2, Items 3+5 END === #}
+{# December Pass gate (Dec 14, 2026): modal + gate plumbing for the
+   route builder / export / Pro Filters. All markup and logic live in
+   the partial; this include is its only base.html footprint. #}
+{% include "_plus_gate.html" %}
 {# PWA service worker registration (Wave 1, Oct 27): push handling +
    a network-first fetch layer — see static/js/sw.js. Registration
    is passive: no permission prompts, no install prompts here. #}

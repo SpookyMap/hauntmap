@@ -475,13 +475,22 @@
     if (!entry.lat || !entry.lng) { alert('This {% if brand | default('haunt') == 'merryquest' %}display{% else %}haunt{% endif %} has no map location.'); return; }
     let tour = [];
     try { tour = JSON.parse(localStorage.getItem('haunt_tour') || '[]'); } catch(e) {}
-    if (!tour.some(e => e.id === entry.id)) {
-      tour.push(entry);
-      localStorage.setItem('haunt_tour', JSON.stringify(tour));
-      if (window.hmTourSync) hmTourSync();
-      if (window.hmTrack) hmTrack('tour_add', entry.id);
+    const goTour = function() {
+      if (!tour.some(e => e.id === entry.id)) {
+        tour.push(entry);
+        localStorage.setItem('haunt_tour', JSON.stringify(tour));
+        if (window.hmTourSync) hmTourSync();
+        if (window.hmTrack) hmTrack('tour_add', entry.id);
+      }
+      location.href = '/tour';
+    };
+    // December Pass gate (Dec 14, 2026): adding this display as a 3rd
+    // stop fires the Plus modal instead; already-in-tour just opens.
+    if (!tour.some(e => e.id === entry.id) && tour.length >= 2 && window.hmPlusGate) {
+      window.hmPlusGate.requirePlus('route', goTour);
+    } else {
+      goTour();
     }
-    location.href = '/tour';
   };
   </script>
   {% endif %}
@@ -556,11 +565,19 @@
     let tour = [];
     try { tour = JSON.parse(localStorage.getItem('haunt_tour') || '[]'); } catch(e) {}
     if (tour.some(e => e.id === entry.id)) { alert('Already in your tour!'); return; }
-    tour.push(entry);
-    localStorage.setItem('haunt_tour', JSON.stringify(tour));
-    if (window.hmTourSync) hmTourSync();
-    if (window.hmTrack) hmTrack('tour_add', entry.id);
-    if (confirm('Added! Open your tour now?')) location.href = '/tour';
+    const doAdd = function() {
+      tour.push(entry);
+      localStorage.setItem('haunt_tour', JSON.stringify(tour));
+      if (window.hmTourSync) hmTourSync();
+      if (window.hmTrack) hmTrack('tour_add', entry.id);
+      if (confirm('Added! Open your tour now?')) location.href = '/tour';
+    };
+    // December Pass gate (Dec 14, 2026): a 3rd stop fires the modal.
+    if (tour.length >= 2 && window.hmPlusGate) {
+      window.hmPlusGate.requirePlus('route', doAdd);
+    } else {
+      doAdd();
+    }
   };
   </script>
 
@@ -972,6 +989,21 @@
     var section = b.closest('section');
     if (!section || !window.hmTourGet) return;
     var tour = hmTourGet();
+    // December Pass gate (Dec 14, 2026): a bulk add that would carry
+    // the tour past the 2-stop preview fires the Plus modal instead;
+    // Plus members re-enter once with the pass mark set.
+    var fresh = 0;
+    section.querySelectorAll('.rail [data-tour-btn]').forEach(function (tb) {
+      var id0 = Number(tb.getAttribute('data-id'));
+      if (id0 && !tour.some(function (e) { return e.id === id0; })) fresh++;
+    });
+    if (tour.length + fresh > 2 && window.hmPlusGate && !b.dataset.pgOk) {
+      window.hmPlusGate.requirePlus('route', function () {
+        b.dataset.pgOk = '1'; b.click();
+      });
+      return;
+    }
+    delete b.dataset.pgOk;
     var added = 0;
     section.querySelectorAll('.rail [data-tour-btn]').forEach(function (tb) {
       if (added >= 8) return;

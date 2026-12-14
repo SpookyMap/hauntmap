@@ -17,6 +17,12 @@
 .pin-popup img, .pin-popup video { width: 150px; height: 110px; object-fit: cover; border-radius: 8px; }
 .pin-popup strong { display: block; margin: 0.3rem 0; font-size: 0.9rem; }
 .pin-popup a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.map-filters { position: absolute; top: 64px; left: 10px; z-index: 1000; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 80px); }
+.pf-pill { display: inline-flex; align-items: center; gap: 5px; padding: 0.42rem 0.75rem; border-radius: 999px; border: 1px solid rgba(94,234,178,.5); background: rgba(6,35,26,.88); color: #d8ffef; font-size: 0.82rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.pf-pill .pf-count { background: rgba(94,234,178,.2); border-radius: 999px; padding: 0 7px; font-size: 0.76rem; font-weight: 800; }
+.pf-pill .pf-lock { font-size: 0.78rem; }
+.pf-pill.on { background: linear-gradient(90deg, #37e0a0, #a8e063); color: #06231a; border-color: transparent; }
+.pf-pill.on .pf-count { background: rgba(6,35,26,.18); }
 .thumb-marker { border: 2px solid #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.4); background: #0d0916; }
 .thumb-marker img { width: 64px; height: 48px; object-fit: cover; display: block; }
 .thumb-marker.pin-soon img { filter: grayscale(0.85); opacity: 0.5; }
@@ -59,6 +65,16 @@
     <input type="text" id="map-q" placeholder="Search town or address...">
     <button id="map-go">Go</button>
   </div>
+  {# Pro Filters (December Pass gate, Dec 14, 2026): only attributes
+     the pin data actually backs ship as pills — Walk-Throughs (the
+     'walkthrough' tag) and 2026 Verified (lit_status confirmed this
+     season). A "Synced Music" pill was dropped: the data carries
+     only a generic 'music' tag, which does not prove sync. Counts
+     are real, computed over the pins in the current map view. #}
+  <div class="map-filters" id="pro-filters" aria-label="Pro filters">
+    <button type="button" class="pf-pill pf-locked" data-filter="walkthrough">&#x1F6B6; Walk-Throughs <span class="pf-count" data-count>0</span> <span class="pf-lock" aria-hidden="true">&#x1F512;</span></button>
+    <button type="button" class="pf-pill pf-locked" data-filter="v2026">&#x2713; 2026 Verified <span class="pf-count" data-count>0</span> <span class="pf-lock" aria-hidden="true">&#x1F512;</span></button>
+  </div>
   <button class="btn-locate-map" id="btn-locate" title="My location">&#x1F4CD;</button>
 </div>
 <script>
@@ -85,6 +101,7 @@ function thumbIcon(p) {
     popupAnchor: [0, -52],
   });
 }
+const allMarkers = [];
 pins.forEach(p => {
   const thumb = p.media_path ? (p.thumb_path ? p.thumb_url : p.media_url) : '';
   const media = p.media_path ? (p.media_type === 'video'
@@ -92,6 +109,7 @@ pins.forEach(p => {
     : `<img src="${thumb}" alt="" loading="lazy">`) : '';
   const m = L.marker([p.lat, p.lng], {icon: thumbIcon(p)});
   m.bindPopup(`<div class="pin-popup">${media}<strong>${p.title}</strong>${p.category === 'christmas' && p.lit_status && p.lit_status !== 'lit' ? '<div>🌙 Coming soon — not yet confirmed lit</div>' : ''}${p.votes ? `<div>&#x1F383; ${p.votes} vote${p.votes != 1 ? 's' : ''}</div>` : ''}<a href="/d/${p.id}">{% if brand | default('haunt') == 'merryquest' %}View display{% else %}View haunt{% endif %}</a></div>`);
+  allMarkers.push({p: p, m: m});
   cluster.addLayer(m);
 });
 map.addLayer(cluster);
@@ -99,6 +117,60 @@ if (pins.length) {
   const b = L.latLngBounds(pins.map(p => [p.lat, p.lng]));
   map.fitBounds(b, {padding: [40, 40]});
 }
+// ---- Pro Filters (December Pass gate, Dec 14, 2026) ----
+// Matchers read only real pin attributes: the 'walkthrough' tag and
+// this season's confirmed-lit stamp.
+const PF_MATCH = {
+  walkthrough: p => (p.tags || '').split(',').map(s => s.trim()).includes('walkthrough'),
+  v2026: p => p.lit_status === 'lit' && !!p.lit_at && String(p.lit_at) >= '2026-01-01'
+};
+const pfActive = new Set();
+let pfPlus = false;
+function pfCounts() {
+  const b = map.getBounds();
+  document.querySelectorAll('#pro-filters .pf-pill').forEach(pill => {
+    const fn = PF_MATCH[pill.dataset.filter];
+    let n = 0;
+    pins.forEach(p => { if (b.contains([p.lat, p.lng]) && fn(p)) n++; });
+    const el = pill.querySelector('[data-count]');
+    if (el) el.textContent = n;
+  });
+}
+function pfApply() {
+  cluster.clearLayers();
+  allMarkers.forEach(({p, m}) => {
+    let ok = true;
+    pfActive.forEach(f => { if (!PF_MATCH[f](p)) ok = false; });
+    if (ok) cluster.addLayer(m);
+  });
+}
+document.querySelectorAll('#pro-filters .pf-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    if (!pfPlus) {
+      // Locked for free visitors: the tap is Trigger B for the modal.
+      if (window.hmPlusGate) window.hmPlusGate.show('standard');
+      return;
+    }
+    const f = pill.dataset.filter;
+    if (pfActive.has(f)) { pfActive.delete(f); pill.classList.remove('on'); }
+    else { pfActive.add(f); pill.classList.add('on'); }
+    pfApply();
+  });
+});
+if (window.hmPlusGate) {
+  window.hmPlusGate.status().then(s => {
+    if (s && s.active) {
+      pfPlus = true;
+      document.querySelectorAll('#pro-filters .pf-pill').forEach(pill => {
+        pill.classList.remove('pf-locked');
+        const lock = pill.querySelector('.pf-lock');
+        if (lock) lock.remove();
+      });
+    }
+  });
+}
+map.on('moveend', pfCounts);
+map.whenReady(() => setTimeout(pfCounts, 350));
 document.getElementById('map-go').onclick = async () => {
   const q = document.getElementById('map-q').value.trim();
   if (!q) return;

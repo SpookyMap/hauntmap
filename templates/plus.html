@@ -42,6 +42,11 @@
   .plus-compare td.plus-col{color:#E6B16D;font-weight:700}
 </style>
 <div class="plus-wrap">
+  {% if welcomed and is_plus %}
+  <div class="plus-status">&#x1F384; Your December Pass is active &mdash; unlimited stops, Maps export, Pro Filters and town packs are unlocked on your account through Jan 5.</div>
+  {% elif welcome_failed %}
+  <div class="plus-status" style="border-color:#e07a5f;color:#ffd9cf">We couldn&rsquo;t confirm that checkout &mdash; no pass was added. If Stripe charged you, reply to your receipt email and we&rsquo;ll sort it out today.</div>
+  {% endif %}
   <div class="plus-hero">
     <span class="plus-pill">&#x1F451; {% if brand | default('haunt') == 'merryquest' %}AURORA BITFROST PLUS{% else %}HAUNTMAP PLUS{% endif %}</span>
     {% if brand | default('haunt') == 'merryquest' %}

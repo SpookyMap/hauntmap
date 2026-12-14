@@ -167,8 +167,16 @@ function openAMaps() {
   const dest = `${tour[tour.length-1].lat},${tour[tour.length-1].lng}`;
   window.open(`https://maps.apple.com/?daddr=${dest}&dirflg=${dirflg}`, '_blank');
 }
-document.getElementById('btn-gmaps').onclick = openGMaps;
-document.getElementById('btn-amaps').onclick = openAMaps;
+// December Pass gate (Dec 14, 2026): exporting the route to Apple /
+// Google Maps is a Plus action — free tours preview on this page.
+document.getElementById('btn-gmaps').onclick = () => {
+  if (window.hmPlusGate) window.hmPlusGate.requirePlus('route', openGMaps);
+  else openGMaps();
+};
+document.getElementById('btn-amaps').onclick = () => {
+  if (window.hmPlusGate) window.hmPlusGate.requirePlus('route', openAMaps);
+  else openAMaps();
+};
 document.getElementById('btn-copy-addr').onclick = async () => {
   const text = `{% if brand | default('haunt') == 'merryquest' %}My Aurora Bitfrost Tour 🎄{% else %}My HauntMap Tour 🎃{% endif %}\n\n` + tour.map((e, i) => `${i+1}. ${e.title}\n   📍 ${e.town}`).join('\n\n');
   try { await navigator.clipboard.writeText(text); alert('Addresses copied!'); }

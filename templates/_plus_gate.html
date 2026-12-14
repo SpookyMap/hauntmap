@@ -1,0 +1,118 @@
+{# December Pass gate (Dan adopted the corrected gating plan, Dec 14,
+   2026). One shared partial, included once from base.html so every
+   page carries it. It gates ONLY: adding a 3rd+ tour stop, exporting
+   a tour to Apple/Google Maps, the Pro Filter pills, and town packs.
+   Check-ins and captures are NEVER gated here — no caps, no paid
+   unlocks. Entitlement is asked of the server (/api/plus/status),
+   never read from a URL flag. Copy below is Dan's corrected modal
+   copy, verbatim — do not edit without his word. #}
+<style>
+  .pg-veil{position:fixed;inset:0;background:rgba(2,12,8,.66);z-index:4000;
+    display:none;align-items:flex-end;justify-content:center}
+  .pg-veil.open{display:flex}
+  .pg-sheet{background:linear-gradient(165deg,#0a3524 0%,#06231a 58%,#04170f 100%);
+    color:#eafff5;border:1px solid rgba(94,234,178,.45);border-bottom:none;
+    border-radius:20px 20px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.55),
+    0 0 32px rgba(55,224,160,.18);width:100%;max-width:560px;
+    padding:20px 20px 26px;animation:pg-up .22s ease-out}
+  @keyframes pg-up{from{transform:translateY(26px);opacity:.4}to{transform:none;opacity:1}}
+  @media (min-width:720px){
+    .pg-veil{align-items:center;padding:24px}
+    .pg-sheet{border-radius:20px;border-bottom:1px solid rgba(94,234,178,.45)}
+  }
+  .pg-badge{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.14em;
+    color:#0b2e1f;background:linear-gradient(90deg,#5eeab2,#b7f34a);
+    border-radius:999px;padding:4px 11px;margin-bottom:12px}
+  .pg-sheet h2{margin:0 0 8px;font-size:1.42rem;line-height:1.22;color:#f4fff9}
+  .pg-sheet .pg-sub{margin:0 0 14px;opacity:.92;font-size:.98rem;line-height:1.45}
+  .pg-sheet ul{list-style:none;margin:0 0 18px;padding:0}
+  .pg-sheet li{padding:7px 0 7px 26px;position:relative;font-size:.95rem;line-height:1.4;
+    border-bottom:1px solid rgba(94,234,178,.14)}
+  .pg-sheet li:last-child{border-bottom:none}
+  .pg-sheet li::before{content:"\2726";position:absolute;left:2px;color:#5eeab2}
+  .pg-sheet li strong{color:#d8ffef}
+  .pg-cta{display:block;text-align:center;background:linear-gradient(90deg,#37e0a0,#a8e063);
+    color:#06231a;font-weight:800;font-size:1.05rem;border-radius:12px;
+    padding:14px 16px;text-decoration:none}
+  .pg-micro{text-align:center;font-size:.8rem;opacity:.78;margin:10px 0 4px;line-height:1.5}
+  .pg-micro a{color:#9df0cd}
+  .pg-dismiss{display:block;margin:12px auto 0;background:none;border:none;color:#c9f5e4;
+    font-size:.92rem;text-decoration:underline;cursor:pointer;padding:6px}
+</style>
+<div class="pg-veil" id="pg-veil" role="dialog" aria-modal="true" aria-labelledby="pg-headline" hidden>
+  <div class="pg-sheet">
+    <span class="pg-badge">INSTANT ACCESS &bull; NO SUBSCRIPTION</span>
+    <h2 id="pg-headline">Turn Tonight&rsquo;s Drive Into an Effortless Light Tour.</h2>
+    <p class="pg-sub">Skip the dark houses and save 30+ minutes of typing addresses. Unlock every 2026 pro filter and 1-tap multi-stop routing for the rest of the holiday season.</p>
+    <ul>
+      <li><strong>1-Tap Route Builder:</strong> Chain unlimited displays and export the fastest driving loop straight to Apple or Google Maps.</li>
+      <li><strong>Pro Display Filters:</strong> Filter instantly for Walk-Throughs and 2026 Verified displays.</li>
+      <li><strong>Offline Town Packs:</strong> Download tonight&rsquo;s town as a PDF &mdash; every stop, address, and hours, no signal required.</li>
+      <li><strong>One-Time Payment:</strong> Pay once, use through Jan 5. Zero auto-renewal.</li>
+    </ul>
+    <a class="pg-cta" id="pg-cta" href="#">Unlock December Pass &mdash; $3.99 &rarr;</a>
+    <p class="pg-micro">Instant unlock via Stripe &bull; Works on all devices &bull; Need full-year access? <a href="/plus">View Season &amp; Lifetime Passes</a></p>
+    <button type="button" class="pg-dismiss" id="pg-dismiss">Keep browsing basic map</button>
+  </div>
+</div>
+<script>
+// December Pass gate plumbing. window.hmPlusGate.requirePlus(trigger,
+// proceed): Plus members proceed at once; everyone else gets the
+// modal and the action does NOT run. Status is fetched once from
+// /api/plus/status and cached; the answer comes from the account's
+// server-side entitlement, never from a query flag or localStorage.
+window.hmPlusGate = (function () {
+  var statusPromise = null;
+  var HEADLINES = {
+    route: 'Want to chain 3+ stops into one optimized driving route?',
+    standard: 'Turn Tonight\u2019s Drive Into an Effortless Light Tour.'
+  };
+  function status() {
+    if (!statusPromise) {
+      statusPromise = fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+        .then(function (r) { return r.json(); })
+        .catch(function () { return {active: false, december_link: '#'}; });
+    }
+    return statusPromise;
+  }
+  function show(trigger) {
+    var veil = document.getElementById('pg-veil');
+    if (!veil) return;
+    var h = document.getElementById('pg-headline');
+    if (h) h.textContent = HEADLINES[trigger] || HEADLINES.standard;
+    status().then(function (s) {
+      var cta = document.getElementById('pg-cta');
+      if (cta && s.december_link) cta.href = s.december_link;
+    });
+    veil.hidden = false;
+    veil.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function hide() {
+    var veil = document.getElementById('pg-veil');
+    if (!veil) return;
+    veil.classList.remove('open');
+    veil.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function requirePlus(trigger, proceed) {
+    status().then(function (s) {
+      if (s && s.active) { if (proceed) proceed(); }
+      else show(trigger);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var veil = document.getElementById('pg-veil');
+    if (!veil) return;
+    veil.addEventListener('click', function (ev) { if (ev.target === veil) hide(); });
+    var d = document.getElementById('pg-dismiss');
+    if (d) d.addEventListener('click', hide);
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') hide(); });
+    // Deep link for previews and /plus cross-links: #plus-gate opens
+    // the standard sheet, #plus-gate-route the route headline.
+    if (location.hash === '#plus-gate') show('standard');
+    else if (location.hash === '#plus-gate-route') show('route');
+  });
+  return {requirePlus: requirePlus, show: show, hide: hide, status: status};
+})();
+</script>

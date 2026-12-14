@@ -21595,13 +21595,25 @@ PLUS_LINKS = {
 # silently activate a plan.
 PLUS_PLAN_BY_AMOUNT = {399: "december", 1499: "yearly", 5999: "lifetime"}
 # December Pass expiry: FIXED, not purchase-relative. A pass bought on
-# any December day runs through the end of the season — midnight US
-# Eastern on Jan 1, 2027 (EST = UTC-5). Purchase + 31 days was the
-# alternative; it would sell "December-only" access stretching into
-# late January, so the fixed season end is the honest read of Dan's
-# ruling. Written into current_period_end at activation; _plus_active
-# honors it.
-DECEMBER_PASS_END = "2027-01-01T05:00:00+00:00"
+# any December day runs through Jan 5, 2027 US Eastern — end of Jan 5
+# ET is Jan 6 05:00 UTC. Dan ruled Jan 5 on Dec 14, 2026 (matching the
+# adopted modal copy "Pay once, use through Jan 5"), superseding the
+# Dec 3 Jan 1 ruling. Written into current_period_end at activation;
+# _plus_active honors it.
+DECEMBER_PASS_END = "2027-01-06T05:00:00+00:00"
+# December Pass GATE (Dan adopted the corrected gating plan, Dec 14,
+# 2026): the $3.99 modal gates the multi-stop route builder past a
+# 2-stop preview, Maps export, the Pro Filter pills and town packs.
+# Its CTA points at Dan's December Pass Stripe Payment Link — until he
+# creates it, the placeholder below is what ships in the markup (it is
+# swapped for PLUS_LINK_DECEMBER automatically once that env is set).
+DECEMBER_PASS_LINK = "https://buy.stripe.com/14A00i1BS4uO6Du9iebbG06"
+# The gate grant runs through Jan 5, 2027 US Eastern per the adopted
+# modal copy ("Pay once, use through Jan 5") — end of Jan 5 ET is
+# Jan 6 05:00 UTC. Dan ruled Jan 5 on Dec 14, 2026, so this now
+# matches DECEMBER_PASS_END above; both grant paths stamp the same
+# end date.
+DECEMBER_PASS_GATE_END = "2027-01-06T05:00:00+00:00"
 _plus_ready = False
 
 
@@ -21734,12 +21746,105 @@ def plus_page(request: Request):
         "links": links,
         "creator": _plus_creator_stats(member) if member else None,
         "alerts_set": request.query_params.get("alerts") == "1",
+        "welcomed": request.query_params.get("welcome") == "1",
+        "welcome_failed": request.query_params.get("welcome") == "failed",
+    })
+
+
+def _verify_stripe_checkout(session_id: str, member) -> bool:
+    """Verify a Stripe Checkout session server-side before granting.
+
+    Real path (STRIPE_SECRET_KEY set): GET the session from Stripe and
+    require it paid, require the December Pass amount (399), and
+    require the session to belong to this member — client_reference_id
+    (the /plus page stamps it with the member id) or the checkout
+    email matching the member's email.
+
+    STAGING STUB (no key configured on this instance): ONLY session
+    ids of the form cs_test_STAGING_GRANT_<suffix> verify, so the
+    staging flow can be exercised end to end. The pattern is a
+    deliberate staging-only shape; with a real key configured it is
+    never consulted. A bare ?pass_unlocked-style flag is NEVER
+    trusted on either path.
+    """
+    key = os.environ.get("STRIPE_SECRET_KEY", "")
+    if key:
+        try:
+            req = urllib.request.Request(
+                "https://api.stripe.com/v1/checkout/sessions/"
+                + urllib.parse.quote(session_id, safe=""),
+                headers={"Authorization": f"Bearer {key}"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                sess = json.loads(resp.read().decode("utf-8"))
+        except Exception:
+            return False
+        if sess.get("payment_status") != "paid" \
+                and sess.get("status") != "complete":
+            return False
+        if sess.get("amount_total") != 399:
+            return False
+        ref = str(sess.get("client_reference_id") or "")
+        email = ((sess.get("customer_details") or {}).get("email")
+                 or "").strip().lower()
+        return ref == str(member["id"]) \
+            or (email != "" and email == (member["email"] or "").lower())
+    # STAGING STUB — no Stripe secret configured here.
+    return bool(re.fullmatch(
+        r"cs_test_STAGING_GRANT_[A-Za-z0-9]{6,}", session_id or ""))
+
+
+def _grant_december_from_session(session_id: str, member) -> bool:
+    """Grant the December Pass after a verified checkout session.
+    Never downgrades an active Season/Lifetime membership."""
+    if not _verify_stripe_checkout(session_id, member):
+        return False
+    row = _plus_row(member["id"])
+    if row and row.get("plan") in ("yearly", "lifetime") \
+            and _plus_active(member["id"]):
+        return True
+    _plus_upsert(member["id"], plan="december", status="active",
+                 current_period_end=DECEMBER_PASS_GATE_END)
+    return True
+
+
+@app.get("/api/plus/status")
+def plus_status(request: Request):
+    """Gate plumbing for the December Pass modal (Dec 14, 2026): the
+    shared _plus_gate.html partial asks once whether this visitor's
+    account carries an active Plus entitlement, and where the
+    December Pass CTA should point (member-stamped when signed in)."""
+    from urllib.parse import quote as _q
+    member = current_member(request)
+    link = PLUS_LINKS.get("december") or DECEMBER_PASS_LINK
+    if member and link.startswith("http"):
+        sep = "&" if "?" in link else "?"
+        link = (f"{link}{sep}client_reference_id={member['id']}"
+                f"&prefilled_email={_q(member['email'])}")
+    return JSONResponse({
+        "active": bool(member and _plus_active(member["id"])),
+        "signed_in": bool(member),
+        "december_link": link,
     })
 
 
 @app.get("/plus/welcome", response_class=HTMLResponse)
-def plus_welcome(request: Request):
+def plus_welcome(request: Request, session_id: str = ""):
     member = current_member(request)
+    if session_id:
+        # Stripe Payment Link return (Dan's link redirects here with
+        # ?session_id={CHECKOUT_SESSION_ID}). Sign-in is required so
+        # the entitlement lands on an account; verification is
+        # server-side (see _verify_stripe_checkout) — the session id
+        # alone grants nothing until Stripe confirms it.
+        if not member:
+            from urllib.parse import quote as _q
+            target = _q(f"/plus/welcome?session_id={session_id}", safe="")
+            return RedirectResponse(f"/login?next={target}",
+                                    status_code=303)
+        ok = _grant_december_from_session(session_id, member)
+        return RedirectResponse(
+            "/plus?welcome=1" if ok else "/plus?welcome=failed",
+            status_code=303)
     row = _plus_row(member["id"]) if member else None
     return templates.TemplateResponse(request, "plus_welcome.html", {
         "member": member, "plus_row": row,
@@ -22051,7 +22156,7 @@ async def stripe_webhook(request: Request):
             if plan == "december":
                 # One-time payment, no subscription will ever send a
                 # period end — stamp the fixed season end so
-                # _plus_active lapses the pass on Jan 1 (ET).
+                # _plus_active lapses the pass after Jan 5 (ET).
                 fields["current_period_end"] = DECEMBER_PASS_END
             _plus_upsert(int(uid), **fields)
     elif etype in ("customer.subscription.created",
