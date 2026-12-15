@@ -1766,6 +1766,16 @@ def _hot_refresh_pass() -> None:
     for key, build in list(_HOT_BUILDERS.items()):
         hit = _TTL_CACHE.get(key)
         if hit is None:
+            # A pinned key with no snapshot yet (Dec 15, 2026): the
+            # boot warm aborted before reaching it, or its build has
+            # only ever failed. The sweep is its only remaining
+            # builder — the request path no longer builds these
+            # synchronously (see _admin_snapshot) — so treat it as
+            # maximally overdue instead of skipping it forever.
+            # Non-pinned keys keep the old rule: their first reader
+            # builds, as before.
+            if key in _HOT_PINNED:
+                due.append((0, 0.0, key, build, _ADMIN_STATS_TTL))
             continue
         ttl = hit[3] if len(hit) > 3 else _HOT_TTL
         if key not in _HOT_PINNED and \
@@ -15191,6 +15201,99 @@ def _admin_ttl_cached(key: str, build):
     return _ttl_cached(key, build, ttl=_ADMIN_STATS_TTL)
 
 
+# --------------------------------- admin stats: snapshot reads
+# (Dec 15, 2026): the /admin/stats route must never build on the
+# request path. Every aggregate it composes is behind
+# _admin_ttl_cached, whose steady state serves snapshots — but
+# _ttl_cached still builds SYNCHRONOUSLY on the request thread in
+# two cases: no cache entry yet, or a snapshot older than 10x TTL.
+# At production scale the route's eight builds are minutes of
+# page_views work in series (the inline build alone measured ~57s
+# at 2M rows, the engagement build ~41s), so a stats load that
+# lands in either case runs past Cloudflare's ~120s proxy timeout
+# and returns a 524 — reproduced live Dec 15, 2026, twice in a
+# row, on a morning after the worker had restarted (restarts are
+# routine: deploys plus the OOM sawtooth), while /admin itself —
+# small tables only, no page_views aggregates — loaded instantly.
+# Entries are created by the boot warm or a completed build, and
+# three gaps kept "no entry" reachable: the admin warm runs only
+# after the visitor warm on the boot thread while the worker
+# already serves; one failing warm build aborted the rest of the
+# warm (single try/except — fixed below); and the refresher
+# skipped entry-less keys entirely, so a never-built aggregate
+# could only ever be built by a request (also fixed below).
+#
+# _admin_snapshot is the route's read: it registers + pins the
+# builder exactly like _admin_ttl_cached, returns the current
+# snapshot whatever its age (the refresher owns freshness), and
+# when there is no snapshot — or one older than the same 10x-TTL
+# dead-refresher threshold _ttl_cached uses — it kicks ONE
+# background build (in-flight guarded, double-checked under the
+# per-key lock, stored through the same _ttl_expiry path) and
+# serves the caller's empty default so the page still renders
+# complete. The numbers land in the background; the next load
+# shows them. Builders composing other aggregates (the engagement
+# build reading the inline snapshot) keep the building
+# _admin_ttl_cached path — they already run off the request path.
+_ADMIN_BG_INFLIGHT: set = set()
+_ADMIN_BG_LOCK = threading.Lock()
+
+
+def _kick_admin_build(key: str, build) -> None:
+    """Build one pinned stats aggregate on a daemon thread if it
+    is missing or older than 10x TTL (the _ttl_cached synchronous-
+    fallback thresholds, moved off the request path). At most one
+    in-flight build per key; the per-key lock serializes against
+    the refresher/warm, and the store is skipped if a fresher
+    entry appeared meanwhile."""
+    with _ADMIN_BG_LOCK:
+        if key in _ADMIN_BG_INFLIGHT:
+            return
+        _ADMIN_BG_INFLIGHT.add(key)
+
+    def _run():
+        try:
+            with _ttl_key_lock(key):
+                hit = _TTL_CACHE.get(key)
+                if hit is not None and \
+                        time.monotonic() - (hit[0] - hit[3]) \
+                        < hit[3] * 10:
+                    return
+                value = build()
+                now = time.monotonic()
+                with _TTL_CACHE_LOCK:
+                    _TTL_CACHE[key] = [
+                        _ttl_expiry(key, _ADMIN_STATS_TTL, now),
+                        value, now, _ADMIN_STATS_TTL]
+        except Exception:
+            logger.exception(
+                "admin stats background build failed for %s", key)
+        finally:
+            with _ADMIN_BG_LOCK:
+                _ADMIN_BG_INFLIGHT.discard(key)
+
+    threading.Thread(target=_run, name=f"admin-stats-{key}",
+                     daemon=True).start()
+
+
+def _admin_snapshot(key: str, build, make_default):
+    """Request-path read for /admin/stats aggregates: NEVER builds
+    synchronously. Returns the cached snapshot (any age — the
+    refresher keeps pinned keys fresh), or make_default() while a
+    background build is kicked for a missing/dead snapshot."""
+    _HOT_PINNED.add(key)
+    _HOT_BUILDERS[key] = build
+    now = time.monotonic()
+    hit = _TTL_CACHE.get(key)
+    if hit is not None:
+        hit[2] = now
+        if now - (hit[0] - hit[3]) >= hit[3] * 10:
+            _kick_admin_build(key, build)
+        return hit[1]
+    _kick_admin_build(key, build)
+    return make_default()
+
+
 _GAME_PATHS = {"/play": "Aurora Bitfrost Capture"}
 
 
@@ -16159,6 +16262,100 @@ def _engagement_growth(brand: str = "haunt") -> list:
                              lambda: _engagement_growth_build(brand))
 
 
+# --------------------------------- admin stats: route reads
+# (Dec 15, 2026): the /admin/stats route reads its aggregates
+# through these snapshot accessors (see _admin_snapshot) — same
+# cache keys and builders as the building helpers above, so the
+# warm, the refresher and the background kick all feed the one
+# snapshot the route serves. Defaults are each build's own empty
+# shape (the inline duration default is the build's no-visits
+# return verbatim), so a first load before any snapshot exists
+# still renders the complete page, zeroed, instead of timing out.
+
+def _admin_inline_default() -> dict:
+    return {"total": 0, "today": 0, "week": 0, "by_day": [],
+            "top_referrers": [], "by_device": [],
+            "geo": {"countries": [], "cities": []},
+            "duration": {"visits": 0, "avg": "—", "median": "—",
+                         "engaged_avg": "—", "bounce": 0,
+                         "avg_pages": 0, "buckets": []},
+            "pin_views_week": 0}
+
+
+def _admin_engagement_default() -> dict:
+    return {"counts": [(ev, 0) for ev in ENGAGEMENT_EVENTS_ALL],
+            "rail_sources": [], "total": 0, "with_pin": 0,
+            "pin_views": 0, "ratio": 0, "top_pins": []}
+
+
+def _admin_tracker_default() -> dict:
+    def _hours(label):
+        return {"label": label, "bars": [], "total": 0,
+                "peak_label": "—", "peak_count": 0}
+    return {"hours_today": _hours("Today"),
+            "hours_week": _hours("Last 7 days"),
+            "sources": [], "sources_hosts": [], "sources_total7": 0,
+            "states": [], "cities": [], "geo_since_label": None,
+            "geo_total": 0, "geo_outside_us": 0}
+
+
+def _admin_stats_inline_read(brand: str = "haunt") -> dict:
+    return _admin_snapshot(
+        f"admin:inline:{brand}",
+        lambda: _admin_stats_inline_build(brand),
+        _admin_inline_default)
+
+
+def _admin_engagement_read(brand: str = "haunt") -> dict:
+    return _admin_snapshot(
+        f"admin:engagement:{brand}",
+        lambda: _admin_engagement_build(brand),
+        _admin_engagement_default)
+
+
+def _engagement_growth_read(brand: str = "haunt") -> list:
+    return _admin_snapshot(
+        f"admin:growth:{brand}",
+        lambda: _engagement_growth_build(brand), list)
+
+
+def _page_breakdown_read(brand: str = "haunt") -> list:
+    return _admin_snapshot(
+        f"admin:page_breakdown:{brand}",
+        lambda: _page_breakdown_build(brand), list)
+
+
+def _traffic_tracker_read(brand: str = "haunt") -> dict:
+    return _admin_snapshot(
+        f"admin:traffic_tracker:{brand}",
+        lambda: _traffic_tracker_build(brand),
+        _admin_tracker_default)
+
+
+def _us_states_read(brand: str = "haunt") -> dict:
+    return _admin_snapshot(
+        f"admin:us_states:{brand}",
+        lambda: _us_states_build(brand),
+        lambda: {"rows": [], "unknown": None, "coverage": {}})
+
+
+def _page_time_read(brand: str = "haunt") -> list:
+    return _admin_snapshot(
+        f"admin:page_time:{brand}",
+        lambda: _page_time_build(brand), list)
+
+
+def _story_time_read(brand: str = "merryquest") -> list:
+    return _admin_snapshot(
+        f"admin:story_time:{brand}",
+        lambda: _story_time_build(brand), list)
+
+
+def _game_time_read() -> dict:
+    return _admin_snapshot("admin:game_time", _game_time_build,
+                           lambda: {"games": []})
+
+
 def _boot_warm() -> None:
     """The boot warm, run on the boot-warmer daemon thread from
     _startup (Dec 3, 2026): the visitor-facing hot caches first, the
@@ -16180,21 +16377,32 @@ def _warm_admin_stats_caches() -> None:
     refresher owns their rebuilds from then on: the first admin load
     after a restart — and every load after a quiet spell — reads
     snapshots instead of paying a multi-minute synchronous build.
-    A failure here must never break boot — the cold-start fallback
-    in _ttl_cached covers anything left unbuilt."""
-    try:
-        for brand in ("haunt", "merryquest"):
-            _admin_stats_inline(brand)
-            _page_breakdown(brand)
-            _traffic_tracker(brand)
-            _us_states_stats(brand)
-            _page_time_stats(brand)
-            _story_time_stats(brand)
-            _admin_engagement(brand)
-            _engagement_growth(brand)
-    except Exception:
-        logger.exception("admin stats warm failed; cold-start "
-                         "fallback will build on first request")
+    Each aggregate warms behind its OWN guard (Dec 15, 2026): the
+    old single try/except meant one failing build aborted the warm
+    for every remaining key, and an unbuilt key could then only be
+    built synchronously by a request. Anything still unbuilt is
+    covered by the refresher (which now treats entry-less pinned
+    keys as due) and by the snapshot read's background build."""
+    steps = []
+    for brand in ("haunt", "merryquest"):
+        steps += [
+            lambda b=brand: _admin_stats_inline(b),
+            lambda b=brand: _page_breakdown(b),
+            lambda b=brand: _traffic_tracker(b),
+            lambda b=brand: _us_states_stats(b),
+            lambda b=brand: _page_time_stats(b),
+            lambda b=brand: _story_time_stats(b),
+            lambda b=brand: _admin_engagement(b),
+            lambda b=brand: _engagement_growth(b),
+        ]
+    steps.append(_game_time_stats)
+    for step in steps:
+        try:
+            step()
+        except Exception:
+            logger.exception("admin stats warm step failed; the "
+                             "refresher / background build will "
+                             "cover the missing aggregate")
 
 
 @app.get("/admin/stats", response_class=HTMLResponse)
@@ -16217,7 +16425,14 @@ def admin_stats(request: Request):
     # with 7-day + all-time windows, share and a coverage block.
     # The engagement section is a cached aggregate too (Nov 26,
     # 2026 — see _admin_engagement_build).
-    inl = _admin_stats_inline(stats_brand)
+    # Every aggregate below is read through its _*_read snapshot
+    # accessor (Dec 15, 2026 — see _admin_snapshot): the route
+    # serves the cached snapshot and NEVER pays a synchronous
+    # build, so a first load after a restart renders immediately
+    # (zeroed sections while the warm/sweep lands the numbers)
+    # instead of running minutes of page_views builds into a
+    # Cloudflare 524.
+    inl = _admin_stats_inline_read(stats_brand)
     total = inl["total"]
     today = inl["today"]
     week = inl["week"]
@@ -16226,7 +16441,7 @@ def admin_stats(request: Request):
     by_device = inl["by_device"]
     geo = inl["geo"]
     duration = inl["duration"]
-    engagement = _admin_engagement(stats_brand)
+    engagement = _admin_engagement_read(stats_brand)
     with get_conn(DB_PATH) as conn:
         # --- Quest Stats (MerryQuest view only, Nov 25, 2026): the
         # numbers Dan actually watches this season — check-ins,
@@ -16281,17 +16496,17 @@ def admin_stats(request: Request):
                 quest_stats = None
     return templates.TemplateResponse(request, "stats.html",
         {"request": request, "total": total, "today": today, "week": week,
-         "by_day": by_day, "pages": _page_breakdown(stats_brand),
+         "by_day": by_day, "pages": _page_breakdown_read(stats_brand),
          "top_referrers": top_referrers, "by_device": by_device,
          "duration": duration, "engagement": engagement,
          "geo": geo, "geo_since": _GEO_COLLECTING_SINCE,
-         "tracker": _traffic_tracker(stats_brand),
-         "us_states": _us_states_stats(stats_brand),
+         "tracker": _traffic_tracker_read(stats_brand),
+         "us_states": _us_states_read(stats_brand),
          "ip_geo_since": _IP_GEO_COLLECTING_SINCE,
-         "page_time": _page_time_stats(stats_brand),
-         "growth": _engagement_growth(stats_brand),
-         "game_time": _game_time_stats(),
-         "story_time": (_story_time_stats(stats_brand)
+         "page_time": _page_time_read(stats_brand),
+         "growth": _engagement_growth_read(stats_brand),
+         "game_time": _game_time_read(),
+         "story_time": (_story_time_read(stats_brand)
                         if stats_brand == "merryquest" else []),
          "stats_brand": stats_brand,
          "quest_stats": quest_stats})
