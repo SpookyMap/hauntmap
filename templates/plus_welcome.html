@@ -8,6 +8,36 @@
      Optimized tours, priority alerts, town packs, ad-free browsing and your Gold Pin
      theme are all live.</p>
   <p><a class="btn" href="/plus">See your perks</a> &nbsp; <a class="btn" href="/tour">Build tonight's tour</a></p>
+  {% elif pending_session %}
+  <h1>One moment…</h1>
+  <p>Stripe is confirming your checkout — this can take a few seconds.
+     This page re-checks automatically; your pass switches on the moment
+     Stripe confirms, and there is nothing more to pay.</p>
+  <p id="welcome-check-note">Confirming…</p>
+  <p><a class="btn" href="/plus">Back to Plus</a></p>
+  <script>
+  (function () {
+    var tries = 0, max = 40;
+    function tick() {
+      tries++;
+      fetch("/api/plus/welcome-check?session_id={{ pending_session | urlencode }}",
+            {headers: {"Accept": "application/json"}})
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.active) { window.location = "/plus?welcome=1"; return; }
+          if (d.state === "denied") { window.location = "/plus?welcome=failed"; return; }
+          if (tries >= max) {
+            document.getElementById("welcome-check-note").textContent =
+              "Still confirming — Stripe is taking longer than usual. Your pass activates automatically as soon as it clears; check /plus again in a few minutes.";
+            return;
+          }
+          setTimeout(tick, 4000);
+        })
+        .catch(function () { if (tries < max) setTimeout(tick, 4000); });
+    }
+    setTimeout(tick, 1500);
+  })();
+  </script>
   {% else %}
   <h1>One moment…</h1>
   <p>Stripe is confirming your checkout — your Plus perks usually switch on within

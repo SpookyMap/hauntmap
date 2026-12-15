@@ -327,8 +327,18 @@ document.querySelectorAll('#pro-filters .pf-pill').forEach(pill => {
     pfApply();
   });
 });
-if (window.hmPlusGate) {
-  window.hmPlusGate.status().then(s => {
+// Plus state comes from /api/plus/status fetched directly here,
+// NOT via window.hmPlusGate: base.html includes the gate partial
+// AFTER the content block, so the gate object does not exist yet
+// when this script runs and a parse-time `if (window.hmPlusGate)`
+// registration never fires — Plus members kept locked pills (found
+// in the Dec 15 live checkout test). Same pattern as hmQuestAuth
+// above. The click handler's hmPlusGate.show() call is safe: by
+// click time the partial has been parsed, so the modal still fires
+// for non-Plus visitors.
+fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+  .then(function (r) { return r.json(); })
+  .then(function (s) {
     if (s && s.active) {
       pfPlus = true;
       document.querySelectorAll('#pro-filters .pf-pill').forEach(pill => {
@@ -337,8 +347,8 @@ if (window.hmPlusGate) {
         if (lock) lock.remove();
       });
     }
-  });
-}
+  })
+  .catch(function () {});
 map.on('moveend', pfCounts);
 map.whenReady(() => setTimeout(pfCounts, 350));
 document.getElementById('map-go').onclick = async () => {

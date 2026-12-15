@@ -22097,64 +22097,129 @@ def plus_page(request: Request):
         "creator": _plus_creator_stats(member) if member else None,
         "alerts_set": request.query_params.get("alerts") == "1",
         "welcomed": request.query_params.get("welcome") == "1",
-        "welcome_failed": request.query_params.get("welcome") == "failed",
+        "welcome_failed": (request.query_params.get("welcome") == "failed"
+                           and not (member and _plus_active(member["id"]))),
     })
 
 
-def _verify_stripe_checkout(session_id: str, member) -> bool:
-    """Verify a Stripe Checkout session server-side before granting.
+def _fetch_stripe_checkout(session_id: str):
+    """GET a Checkout session from Stripe; None on any fetch error.
 
-    Real path (STRIPE_SECRET_KEY set): GET the session from Stripe and
-    require it paid, require the December Pass amount (399), and
-    require the session to belong to this member — client_reference_id
-    (the /plus page stamps it with the member id) or the checkout
-    email matching the member's email.
+    A fetch error is NOT evidence the session is unpaid — callers
+    must treat None as "retry", never as a denial. (Dec 15, 2026:
+    a genuine $3.99 session — paid, amount 399, client_reference_id
+    set — failed the one-shot welcome check and the buyer was told
+    "no pass was added"; the /stripe/webhook grant landed the pass
+    minutes later. The welcome flow below now retries and falls
+    back to a confirming page instead of hard-failing.)
+    """
+    try:
+        req = urllib.request.Request(
+            "https://api.stripe.com/v1/checkout/sessions/"
+            + urllib.parse.quote(session_id, safe=""),
+            headers={"Authorization":
+                     f"Bearer {os.environ.get('STRIPE_SECRET_KEY', '')}"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        return None
 
-    STAGING STUB (no key configured on this instance): ONLY session
-    ids of the form cs_test_STAGING_GRANT_<suffix> verify, so the
-    staging flow can be exercised end to end. The pattern is a
-    deliberate staging-only shape; with a real key configured it is
-    never consulted. A bare ?pass_unlocked-style flag is NEVER
-    trusted on either path.
+
+# STAGING ONLY (no Stripe secret configured): how many verdicts for
+# a cs_test_STAGING_SLOW_<suffix> session report "retry" before it
+# verifies — simulates Stripe propagation lag so the welcome retry /
+# confirming flow can be exercised end to end. Never consulted when
+# a real key is configured.
+_STAGING_SLOW_SEEN = {}
+
+
+def _stripe_checkout_verdict(session_id: str, member) -> str:
+    """Tri-state verification of a Checkout session for this member.
+
+    "ok"     — paid, December Pass amount (399), and tied to this
+               member by client_reference_id (the /plus page stamps
+               it with the member id) OR a checkout email
+               (customer_details.email / customer_email) matching
+               the member's account email.
+    "retry"  — cannot decide yet: the Stripe fetch failed, or the
+               session has not reached a final paid state. Wallet
+               checkouts (Apple Pay) rewrite customer_details.email
+               to the wallet's own email, so identity rests on
+               client_reference_id for those — an email mismatch is
+               never, by itself, a denial while a session may still
+               be finalizing.
+    "denied" — definitive: a paid session with the wrong amount, or
+               a paid session tied to a different member.
+
+    A bare ?pass_unlocked-style flag is NEVER trusted on any path.
     """
     key = os.environ.get("STRIPE_SECRET_KEY", "")
-    if key:
-        try:
-            req = urllib.request.Request(
-                "https://api.stripe.com/v1/checkout/sessions/"
-                + urllib.parse.quote(session_id, safe=""),
-                headers={"Authorization": f"Bearer {key}"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                sess = json.loads(resp.read().decode("utf-8"))
-        except Exception:
-            return False
-        if sess.get("payment_status") != "paid" \
-                and sess.get("status") != "complete":
-            return False
-        if sess.get("amount_total") != 399:
-            return False
-        ref = str(sess.get("client_reference_id") or "")
-        email = ((sess.get("customer_details") or {}).get("email")
-                 or "").strip().lower()
-        return ref == str(member["id"]) \
-            or (email != "" and email == (member["email"] or "").lower())
-    # STAGING STUB — no Stripe secret configured here.
-    return bool(re.fullmatch(
-        r"cs_test_STAGING_GRANT_[A-Za-z0-9]{6,}", session_id or ""))
+    if not key:
+        # STAGING STUB — no Stripe secret configured here. Only the
+        # deliberate staging shapes verify; with a real key
+        # configured this branch is never consulted.
+        sid = session_id or ""
+        if re.fullmatch(r"cs_test_STAGING_GRANT_[A-Za-z0-9]{6,}", sid):
+            return "ok"
+        if re.fullmatch(r"cs_test_STAGING_SLOW_[A-Za-z0-9]{6,}", sid):
+            seen = _STAGING_SLOW_SEEN.get(sid, 0) + 1
+            _STAGING_SLOW_SEEN[sid] = seen
+            return "retry" if seen <= 2 else "ok"
+        return "denied"
+    sess = _fetch_stripe_checkout(session_id)
+    if sess is None:
+        return "retry"
+    if sess.get("payment_status") != "paid" \
+            and sess.get("status") != "complete":
+        return "retry"
+    if sess.get("amount_total") != 399:
+        return "denied"
+    ref = str(sess.get("client_reference_id") or "")
+    if ref and ref == str(member["id"]):
+        return "ok"
+    member_email = (member["email"] or "").strip().lower()
+    emails = {
+        ((sess.get("customer_details") or {}).get("email") or "")
+        .strip().lower(),
+        (sess.get("customer_email") or "").strip().lower(),
+    }
+    return "ok" if member_email and member_email in emails else "denied"
 
 
-def _grant_december_from_session(session_id: str, member) -> bool:
-    """Grant the December Pass after a verified checkout session.
-    Never downgrades an active Season/Lifetime membership."""
-    if not _verify_stripe_checkout(session_id, member):
-        return False
+def _verify_stripe_checkout(session_id: str, member) -> bool:
+    """Bool wrapper over _stripe_checkout_verdict (original contract:
+    True only on a fully verified session)."""
+    return _stripe_checkout_verdict(session_id, member) == "ok"
+
+
+def _grant_december_from_session(session_id: str, member,
+                                 attempts: int = 1) -> str:
+    """Try to grant the December Pass from a checkout session.
+
+    Returns "ok" (granted — or an active Season/Lifetime membership
+    already covers the member; never downgraded), "denied"
+    (definitive mismatch), or "pending" (Stripe could not confirm
+    yet; the caller keeps the buyer on a confirming page that
+    re-checks, and the /stripe/webhook grant remains the backstop).
+    """
+    verdict = "retry"
+    for i in range(max(1, attempts)):
+        verdict = _stripe_checkout_verdict(session_id, member)
+        if verdict != "retry":
+            break
+        if i + 1 < attempts:
+            time.sleep(1.5)
+    if verdict == "denied":
+        return "denied"
+    if verdict != "ok":
+        return "pending"
     row = _plus_row(member["id"])
     if row and row.get("plan") in ("yearly", "lifetime") \
             and _plus_active(member["id"]):
-        return True
+        return "ok"
     _plus_upsert(member["id"], plan="december", status="active",
                  current_period_end=DECEMBER_PASS_GATE_END)
-    return True
+    return "ok"
 
 
 @app.get("/api/plus/status")
@@ -22191,14 +22256,50 @@ def plus_welcome(request: Request, session_id: str = ""):
             target = _q(f"/plus/welcome?session_id={session_id}", safe="")
             return RedirectResponse(f"/login?next={target}",
                                     status_code=303)
-        ok = _grant_december_from_session(session_id, member)
-        return RedirectResponse(
-            "/plus?welcome=1" if ok else "/plus?welcome=failed",
-            status_code=303)
+        result = _grant_december_from_session(session_id, member,
+                                              attempts=3)
+        if result == "ok" or _plus_active(member["id"]):
+            # Granted here, or the webhook grant landed during the
+            # retry window — either way the buyer has the pass.
+            return RedirectResponse("/plus?welcome=1", status_code=303)
+        if result == "denied":
+            return RedirectResponse("/plus?welcome=failed",
+                                    status_code=303)
+        # "pending": Stripe has not confirmed yet (fetch error or
+        # the session is still finalizing). Keep the buyer on a
+        # confirming page that re-checks automatically — never the
+        # hard "no pass was added" message for a payment that may
+        # well have succeeded (Dec 15, 2026 checkout test).
+        return templates.TemplateResponse(request, "plus_welcome.html", {
+            "member": member, "plus_row": _plus_row(member["id"]),
+            "is_plus": False,
+            "pending_session": session_id,
+        })
     row = _plus_row(member["id"]) if member else None
     return templates.TemplateResponse(request, "plus_welcome.html", {
         "member": member, "plus_row": row,
         "is_plus": _plus_active(member["id"]) if member else False,
+    })
+
+
+@app.get("/api/plus/welcome-check")
+def plus_welcome_check(request: Request, session_id: str = ""):
+    """Polling endpoint for the /plus/welcome confirming page: one
+    fresh grant attempt per call. The /stripe/webhook grant is the
+    backstop and is honored the moment it lands (_plus_active is
+    checked first), so a paid buyer reaches the success state even
+    if every welcome-side Stripe fetch keeps failing."""
+    member = current_member(request)
+    if not member:
+        return JSONResponse({"active": False, "state": "signed_out"})
+    if _plus_active(member["id"]):
+        return JSONResponse({"active": True, "state": "ok"})
+    if not session_id:
+        return JSONResponse({"active": False, "state": "pending"})
+    result = _grant_december_from_session(session_id, member)
+    return JSONResponse({
+        "active": result == "ok" or _plus_active(member["id"]),
+        "state": result,
     })
 
 
