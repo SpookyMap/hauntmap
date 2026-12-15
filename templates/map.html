@@ -17,6 +17,14 @@
 .pin-popup img, .pin-popup video { width: 150px; height: 110px; object-fit: cover; border-radius: 8px; }
 .pin-popup strong { display: block; margin: 0.3rem 0; font-size: 0.9rem; }
 .pin-popup a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.pin-actions { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 0.45rem; }
+.pin-actions .tour-add-btn { margin-top: 0; }
+.pin-checkin-btn { display: inline-block; padding: 0.34rem 0.75rem; border-radius: 999px; background: var(--accent); border: 1px solid transparent; color: #1a0f00; font-weight: 700; font-size: 0.82rem; cursor: pointer; text-decoration: none; }
+.pin-checkin-btn:disabled { opacity: 0.6; cursor: default; }
+.pin-checkin-msg { font-size: 0.8rem; margin: 0.4rem 0 0; }
+.pin-checkin-msg:empty { margin: 0; }
+.pin-checkin-done { font-size: 0.85rem; margin-top: 0.45rem; }
+.pin-checkin-done div { margin: 0.15rem 0; }
 .map-filters { position: absolute; top: 64px; left: 10px; z-index: 1000; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 80px); }
 .pf-pill { display: inline-flex; align-items: center; gap: 5px; padding: 0.42rem 0.75rem; border-radius: 999px; border: 1px solid rgba(94,234,178,.5); background: rgba(6,35,26,.88); color: #d8ffef; font-size: 0.82rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .pf-pill .pf-count { background: rgba(94,234,178,.2); border-radius: 999px; padding: 0 7px; font-size: 0.76rem; font-weight: 800; }
@@ -49,6 +57,7 @@
 .mq-map .leaflet-popup-tip { background: #0b0f22; }
 .mq-map .leaflet-popup-close-button { color: #ffc82c !important; }
 .mq-map .pin-popup a { color: #ffc82c; }
+.mq-map .pin-checkin-btn { background: linear-gradient(135deg, #ffc82c, #eb7a2c); color: #1a0f00; border-color: transparent; }
 .mq-map .map-search input { background: rgba(8,12,28,0.92); border: 1.5px solid rgba(120,220,255,0.6); color: #eaf7ff; box-shadow: 0 0 14px rgba(64,200,255,0.25); }
 .mq-map .map-search button { background: linear-gradient(135deg, #ffc82c, #eb7a2c); color: #1a0f00; }
 .mq-map .btn-locate-map { background: rgba(8,12,28,0.92); border: 1.5px solid rgba(120,220,255,0.6); box-shadow: 0 0 14px rgba(64,200,255,0.25); }
@@ -79,6 +88,21 @@
 </div>
 <script>
 const pins = {{ pins | tojson }};
+{% if brand | default('haunt') == 'merryquest' %}
+// Quest check-in lives on the Aurora brand only — the capture layer
+// (and the /api/quest/checkin endpoint) is merryquest-gated, and
+// HauntMap detail pages carry no quest panel either, so HauntMap
+// popups get no Check In pill. The category list mirrors
+// QUEST_SPAWN_CATEGORIES in app/main.py — the endpoint re-checks it
+// server-side, so this only decides where the pill renders.
+const QUEST_CHECKIN = true;
+const QUEST_SPAWN_CATS = ['christmas', 'restaurants', 'shops', 'coffee', 'hotels', 'ice_cream'];
+{% else %}
+const QUEST_CHECKIN = false;
+const QUEST_SPAWN_CATS = [];
+{% endif %}
+function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 const map = L.map('full-map', { zoomControl: false }).setView([40.75, -74.0], 10);
 L.control.zoom({ position: 'topright' }).addTo(map);
 {% if brand | default('haunt') == 'merryquest' %}
@@ -108,7 +132,15 @@ pins.forEach(p => {
     ? `<video src="${p.media_url}" poster="${thumb}" muted playsinline style="pointer-events:none"></video>`
     : `<img src="${thumb}" alt="" loading="lazy">`) : '';
   const m = L.marker([p.lat, p.lng], {icon: thumbIcon(p)});
-  m.bindPopup(`<div class="pin-popup">${media}<strong>${p.title}</strong>${p.category === 'christmas' && p.lit_status && p.lit_status !== 'lit' ? '<div>🌙 Coming soon — not yet confirmed lit</div>' : ''}${p.votes ? `<div>&#x1F383; ${p.votes} vote${p.votes != 1 ? 's' : ''}</div>` : ''}<a href="/d/${p.id}">{% if brand | default('haunt') == 'merryquest' %}View display{% else %}View haunt{% endif %}</a></div>`);
+  // The standard card tour button (base.html's data-tour-btn element,
+  // gate and all) plus, on Aurora spawn-category pins, the Check In
+  // pill wired up in the quest block below.
+  const tourBtn = `<span class="tour-add-btn" role="button" tabindex="0" data-tour-btn data-id="${p.id}" data-title="${escAttr(p.title)}" data-town="${escAttr(p.town || '')}" data-lat="${p.lat}" data-lng="${p.lng}" data-thumb="${escAttr(thumb)}">+ Tour</span>`;
+  const checkinBtn = (QUEST_CHECKIN && QUEST_SPAWN_CATS.indexOf(p.category) !== -1)
+    ? `<button type="button" class="pin-checkin-btn" data-checkin-btn data-id="${p.id}">&#x2713; Check In</button>` : '';
+  const checkinMsg = checkinBtn
+    ? `<p class="pin-checkin-msg" data-checkin-msg role="status"></p><div class="pin-checkin-done" data-checkin-done hidden></div>` : '';
+  m.bindPopup(`<div class="pin-popup">${media}<strong>${p.title}</strong>${p.category === 'christmas' && p.lit_status && p.lit_status !== 'lit' ? '<div>🌙 Coming soon — not yet confirmed lit</div>' : ''}${p.votes ? `<div>&#x1F383; ${p.votes} vote${p.votes != 1 ? 's' : ''}</div>` : ''}<a href="/d/${p.id}">{% if brand | default('haunt') == 'merryquest' %}View display{% else %}View haunt{% endif %}</a><div class="pin-actions">${tourBtn}${checkinBtn}</div>${checkinMsg}</div>`);
   allMarkers.push({p: p, m: m});
   cluster.addLayer(m);
 });
@@ -117,6 +149,127 @@ if (pins.length) {
   const b = L.latLngBounds(pins.map(p => [p.lat, p.lng]));
   map.fitBounds(b, {padding: [40, 40]});
 }
+// ---- Quest check-in pill (Aurora popups) ----
+// Reuses the detail pages' flow verbatim: geolocate, then POST
+// /api/quest/checkin with {entry_id, lat, lng}. The server owns the
+// 150 ft rule, the capture and every error state — nothing here is a
+// parallel check-in. Check-ins are never gated: no Plus modal, no
+// cap, no pass prompt ever fires from this pill. The "+ Tour" pill
+// beside it keeps base.html's existing behaviour (December Pass gate
+// included) via the standard hmTourBtnActivate handler.
+let questSignedIn = null;
+if (QUEST_CHECKIN && window.hmPlusGate && window.hmPlusGate.status) {
+  window.hmPlusGate.status().then(function (s) {
+    questSignedIn = !!(s && s.signed_in);
+  });
+}
+function hmPinLoginSwap(btn) {
+  const a = document.createElement('a');
+  a.className = 'pin-checkin-btn';
+  a.href = '/login?next=/map';
+  a.textContent = 'Log in to capture';
+  btn.replaceWith(a);
+  return a;
+}
+function hmPinCheckin(btn) {
+  const root = btn.closest('.pin-popup');
+  const msg = root ? root.querySelector('[data-checkin-msg]') : null;
+  const done = root ? root.querySelector('[data-checkin-done]') : null;
+  const say = function (t) { if (msg) msg.textContent = t; };
+  const reset = function () { btn.disabled = false; btn.textContent = '✓ Check In'; };
+  if (!navigator.geolocation) { say('Location is not available on this device.'); return; }
+  btn.disabled = true; btn.textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    fetch('/api/quest/checkin' + window.location.search, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({entry_id: Number(btn.getAttribute('data-id')), lat: pos.coords.latitude, lng: pos.coords.longitude})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.ok && d.character) {
+        let ptsLine = '';
+        if (d.points) {
+          ptsLine = d.points.earned > 0
+            ? '<div>+' + d.points.earned + ' Quest Points</div>'
+            : '<div>Nightly Quest Point cap reached — the catch still counts in your Sack.</div>';
+        }
+        let badgeLine = d.badge_new ? '<div>🏅 County Cleared — ' + escHtml(d.county ? d.county.name : 'county') + ' badge earned!</div>' : '';
+        if (d.story && d.story.category && d.story.category.complete) {
+          badgeLine += '<div>🎉 ' + escHtml(d.story.category.label) + ' group complete — second halves unlocked in your Sack!</div>';
+        } else if (d.story && d.story.story_state === 'complete') {
+          badgeLine += '<div>★ Story complete for this character — read it in your Sack.</div>';
+        }
+        // Reveal discipline: an unrevealed capture carries no name —
+        // show the tier and the unlock day, exactly like the server
+        // response does.
+        const who = d.character.name
+          ? escHtml(d.character.name)
+          : 'a ' + escHtml(d.character.tier || '') + ' character' + (d.character.reveal_label ? ' — name unlocks ' + escHtml(d.character.reveal_label) : '');
+        btn.disabled = true; btn.textContent = '✓ Checked in';
+        say('');
+        if (done) {
+          done.hidden = false;
+          done.innerHTML = '<div>★ Caught ' + who + '!</div>' +
+            '<div>' + (d.duplicate ? 'Another one for the Sack — now × ' + d.sack_count + '.' : 'New in your Sack!') + '</div>' +
+            ptsLine + badgeLine +
+            '<div><a href="/sack">See Santa’s Sack →</a></div>';
+        }
+      } else if (d.ok) {
+        btn.disabled = true; btn.textContent = '✓ Checked in';
+        say('Checked in — no character is hiding here tonight.');
+      } else if (d.error === 'too_far') {
+        reset();
+        say('You are ' + d.distance_ft + ' ft away — step within 150 ft of the display and try again.');
+      } else if (d.error === 'login_required') {
+        hmPinLoginSwap(btn);
+        say('Your session ended — log in and try again.');
+      } else {
+        reset();
+        say('Something went sideways — try again in a moment.');
+      }
+    }).catch(function () {
+      reset();
+      say('No connection — try again in a moment.');
+    });
+  }, function () {
+    reset();
+    say('Location is off — turn it on to check in.');
+  }, {enableHighAccuracy: true, timeout: 12000});
+}
+map.on('popupopen', function (e) {
+  if (window.hmTourSync) hmTourSync();
+  const root = e.popup.getElement ? e.popup.getElement() : null;
+  if (!root) return;
+  // Popup-pane clicks can be swallowed before document-level
+  // delegation hears them, so wire both pills directly here;
+  // stopPropagation keeps base.html's delegated tour listener from
+  // double-firing on browsers where the click does bubble through.
+  const tBtn = root.querySelector('[data-tour-btn]');
+  if (tBtn && !tBtn.dataset.hmPopupWired) {
+    tBtn.dataset.hmPopupWired = '1';
+    tBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (window.hmTourBtnActivate) hmTourBtnActivate(tBtn);
+    });
+    tBtn.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (window.hmTourBtnActivate) hmTourBtnActivate(tBtn);
+    });
+  }
+  const cBtn = root.querySelector('[data-checkin-btn]');
+  if (cBtn) {
+    if (questSignedIn === false) {
+      // Signed out: mirror the detail panel's anchor, never a
+      // button that can only fail.
+      hmPinLoginSwap(cBtn);
+    } else if (!cBtn.dataset.hmPopupWired) {
+      cBtn.dataset.hmPopupWired = '1';
+      cBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        hmPinCheckin(cBtn);
+      });
+    }
+  }
+});
 // ---- Pro Filters (December Pass gate, Dec 14, 2026) ----
 // Matchers read only real pin attributes: the 'walkthrough' tag and
 // this season's confirmed-lit stamp.

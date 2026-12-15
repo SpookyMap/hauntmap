@@ -1,0 +1,109 @@
+{# Sticky December Pass bar (Dan, Dec 15, 2026 — the sticky-bar item
+   from the audited monetization plan, built our way). Aurora Bitfrost
+   ONLY: base.html includes this partial inside a brand == 'merryquest'
+   guard, so HauntMap never renders it. The bar is a pointer to the
+   EXISTING December Pass gate: tapping it opens the shared gate modal
+   (window.hmPlusGate), whose CTA is filled from /api/plus/status —
+   no link is hardcoded here and no perks are promised beyond the
+   modal's own approved copy. Suppression rules, all client-side:
+   - Plus members never see it (status().active from the server-side
+     entitlement, same answer the gate itself uses).
+   - A tap on the x dismisses it for the rest of the session
+     (sessionStorage), never longer.
+   - Excluded paths: /map (its own gate triggers live there — the Pro
+     Filter pills and + Tour buttons — and a fixed bar would cover the
+     map's locate button / attribution), /plus* (already the buy
+     surface) and /admin*.
+   Stacking follows the site's existing fixed-bar convention: the tour
+   bar (#hm-tourbar, ~60px, z 56) owns bottom:0, the detail page's
+   next-haunt bar (mobile only, z 55) stacks at 61px above it, and this
+   bar (z 54) stacks above whichever of those is present, with body /
+   .detail bottom padding reserved while it is visible (body.spb-on). #}
+<style>
+  .spb-bar{position:fixed;left:0;right:0;bottom:0;z-index:54;
+    display:flex;align-items:center;gap:.55rem;
+    padding:.6rem .8rem calc(.6rem + env(safe-area-inset-bottom));
+    background:linear-gradient(165deg,#0a3524 0%,#06231a 58%,#04170f 100%);
+    border-top:1px solid rgba(94,234,178,.45);
+    box-shadow:0 -6px 24px rgba(0,0,0,.5);color:#eafff5}
+  .spb-bar[hidden]{display:none}
+  .spb-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;
+    background:none;border:none;color:inherit;font:inherit;text-align:left;
+    cursor:pointer;padding:.1rem 0}
+  .spb-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .spb-kicker{font-family:Cinzel,serif;font-weight:700;font-size:.62rem;
+    letter-spacing:.14em;color:#5eeab2}
+  .spb-line{font-size:.9rem;line-height:1.3}
+  .spb-line strong{color:#b7f34a;white-space:nowrap}
+  .spb-pill{flex:none;background:linear-gradient(90deg,#37e0a0,#a8e063);
+    color:#06231a;font-weight:800;font-size:.88rem;border-radius:999px;
+    padding:.5rem .95rem;white-space:nowrap}
+  .spb-x{flex:none;background:none;border:none;color:#c9f5e4;opacity:.85;
+    font-size:1.4rem;line-height:1;padding:.3rem .4rem;cursor:pointer}
+  .spb-x:hover{opacity:1}
+  /* Desktop: a slim floating pill, centered, instead of a full bar. */
+  @media (min-width:761px){
+    .spb-bar{left:50%;right:auto;transform:translateX(-50%);bottom:18px;
+      width:min(680px,calc(100vw - 48px));border:1px solid rgba(94,234,178,.45);
+      border-radius:16px;padding:.7rem .9rem}
+    body.has-tourbar .spb-bar{bottom:78px}
+    .spb-line{font-size:.95rem}
+  }
+  /* Mobile stacking: above the tour bar and the detail page's
+     next-haunt bar, in the site's 60/61px increments. */
+  @media (max-width:760px){
+    body.has-tourbar .spb-bar{bottom:61px}
+    body:has(.next-haunt-bar) .spb-bar{bottom:68px}
+    body.has-tourbar:has(.next-haunt-bar) .spb-bar{bottom:129px}
+    body.spb-on{padding-bottom:77px}
+    body.spb-on.has-tourbar{padding-bottom:138px}
+    body.spb-on .detail:has(.next-haunt-bar){padding-bottom:145px}
+    body.spb-on.has-tourbar .detail:has(.next-haunt-bar){padding-bottom:206px}
+  }
+</style>
+<div class="spb-bar" id="spb-bar" hidden>
+  <button type="button" class="spb-main" id="spb-open">
+    <span class="spb-text">
+      <span class="spb-kicker">December Pass</span>
+      <span class="spb-line">Driving to lights tonight? Unlock 1-Tap Multi-Stop Routing &mdash; <strong>$3.99</strong></span>
+    </span>
+    <span class="spb-pill" aria-hidden="true">Unlock &rarr;</span>
+  </button>
+  <button type="button" class="spb-x" id="spb-x" aria-label="Dismiss December Pass bar">&times;</button>
+</div>
+<script>
+(function () {
+  var bar = document.getElementById('spb-bar');
+  if (!bar) return;
+  var path = location.pathname;
+  // Excluded surfaces: the map (native gate triggers + map controls),
+  // the Plus pages themselves, and admin.
+  if (path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
+      path.indexOf('/admin') === 0) return;
+  try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
+  function show() {
+    bar.hidden = false;
+    document.body.classList.add('spb-on');
+  }
+  function dismiss() {
+    bar.hidden = true;
+    document.body.classList.remove('spb-on');
+    try { sessionStorage.setItem('spb_dismissed', '1'); } catch (e) {}
+  }
+  document.getElementById('spb-x').addEventListener('click', dismiss);
+  document.getElementById('spb-open').addEventListener('click', function () {
+    if (window.hmPlusGate) window.hmPlusGate.show('route');
+    else location.href = '/plus';
+  });
+  // Plus members never see the bar. Reuse the gate's own cached
+  // /api/plus/status answer (server-side entitlement) when available.
+  if (window.hmPlusGate && window.hmPlusGate.status) {
+    window.hmPlusGate.status().then(function (s) { if (!s || !s.active) show(); });
+  } else {
+    fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+      .then(function (r) { return r.json(); })
+      .then(function (s) { if (!s || !s.active) show(); })
+      .catch(function () { show(); });
+  }
+})();
+</script>
