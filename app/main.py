@@ -1622,6 +1622,34 @@ _VIEWS_GROUP_SQL = (
 # the refresher replays them on its own thread at any time.
 _HOT_TTL = float(os.environ.get("HAUNTMAP_HOT_CACHE_TTL", "120"))
 _HOT_REFRESH_SECONDS = float(os.environ.get("HAUNTMAP_HOT_REFRESH_SECONDS", "30"))
+# Spread-the-rebuilds guard (Dec 14, 2026 evening saturation: admin
+# page not loading, HauntMap 503s, Aurora 20s timeout, ~1s recovery).
+# Root cause: aggregates minted together — the ~17 pinned admin:*
+# keys at boot warm / first dashboard visit (TTL 300), the hot
+# visitor keys at boot warm (TTL 120) — expired together, and one
+# refresher sweep rebuilt EVERY due aggregate back-to-back: many
+# multi-second page_views scans in a row on the single 1 CPU / 2GB
+# worker, filling the render slots into 503 shedding. Two bounds:
+# (1) each key's stored expiry carries a deterministic per-key phase
+# (see _ttl_expiry) so same-TTL keys stop expiring in lockstep, and
+# (2) one sweep rebuilds at most _HOT_REFRESH_MAX_BUILDS keys and
+# stops starting new builds once it has spent
+# _HOT_REFRESH_BUDGET_SECONDS building; the rest defer to later
+# sweeps, serving their stale snapshot meanwhile (which _ttl_cached
+# already allows). A single build may itself exceed the budget —
+# the budget only gates STARTING the next one, and at least one due
+# key always rebuilds per sweep, so the queue always drains.
+_HOT_REFRESH_MAX_BUILDS = int(
+    os.environ.get("HAUNTMAP_HOT_REFRESH_MAX_BUILDS", "4"))
+_HOT_REFRESH_BUDGET_SECONDS = float(
+    os.environ.get("HAUNTMAP_HOT_REFRESH_BUDGET_SECONDS", "8"))
+# A due key this far PAST its expiry outranks the visitor-first
+# ordering below (anti-starvation): pinned admin aggregates defer
+# behind visitor keys only while they are merely due, never
+# indefinitely — worst case a pinned snapshot serves ~this long
+# past expiry plus one sweep, nowhere near the 10x-TTL synchronous
+# rebuild _ttl_cached falls back to if the refresher dies.
+_HOT_STARVE_SECONDS = 120.0
 _TTL_CACHE: dict = {}
 # RLock, not Lock: builders may compose other cached helpers (e.g.
 # _trending's build reads _views_by_id), and a nested _ttl_cached on
@@ -1660,6 +1688,29 @@ def _ttl_key_lock(key: str) -> threading.RLock:
         return lock
 
 
+def _ttl_expiry(key: str, ttl: float, now: float) -> float:
+    """Expiry for a snapshot stored at `now`: nominal ttl scaled by
+    a deterministic per-key phase in [0.7, 1.3). Symmetric around
+    the nominal TTL on purpose — the average rebuild rate (the CPU
+    load this cache exists to bound) is unchanged, unlike
+    shorten-only jitter, which would buy spread with ~15% more
+    rebuilds forever. The cost is bounded staleness: a visitor
+    aggregate lives at most ~156s instead of 120s, an admin
+    aggregate ~390s instead of 300s, and the refresher still
+    rebuilds ahead of expiry in steady state. The phase is a crc32
+    of the key — stable across processes and restarts (unlike
+    hash()), so a key keeps its phase every cycle and keys minted
+    in the same second (boot warm, first dashboard visit) spread
+    their expiries across 0.6*ttl: ~180s / six sweeps for the admin
+    set, ~72s for visitor keys. Slot [3] of the cache entry keeps
+    the NOMINAL ttl, so eviction (2*ttl idle) and the 10x-TTL
+    dead-refresher check keep their exact old meaning; the check's
+    reconstructed build time is off by at most the phase offset
+    (<=0.3*ttl), immaterial against a 10x threshold."""
+    phase = zlib.crc32(key.encode("utf-8")) / 4294967296.0
+    return now + ttl * (0.7 + 0.6 * phase)
+
+
 def _ttl_cached(key: str, build, ttl: float | None = None):
     """Return the shared snapshot for key, at most ttl seconds
     old in steady state (ttl defaults to the shared _HOT_TTL; the
@@ -1688,19 +1739,30 @@ def _ttl_cached(key: str, build, ttl: float | None = None):
         value = build()
         now = time.monotonic()
         with _TTL_CACHE_LOCK:
-            _TTL_CACHE[key] = [now + ttl, value, now, ttl]
+            _TTL_CACHE[key] = [_ttl_expiry(key, ttl, now), value, now, ttl]
         return value
 
 
 def _hot_refresh_pass() -> None:
-    """One refresher sweep: rebuild every live aggregate that is
-    within one refresh interval of expiring; drop aggregates nobody
-    has read in over two TTL windows (their next reader rebuilds
-    synchronously, and the refresher stops paying for cold data).
-    Pinned keys (_HOT_PINNED — the /admin/stats aggregates) are
-    exempt from the drop: they stay warm however long they go
-    unread."""
+    """One refresher sweep: rebuild live aggregates that are within
+    one refresh interval of expiring, within a per-sweep budget
+    (see _HOT_REFRESH_MAX_BUILDS / _HOT_REFRESH_BUDGET_SECONDS);
+    drop aggregates nobody has read in over two TTL windows (their
+    next reader rebuilds synchronously, and the refresher stops
+    paying for cold data). Pinned keys (_HOT_PINNED — the
+    /admin/stats aggregates) are exempt from the drop: they stay
+    warm however long they go unread.
+
+    Due keys rebuild in priority order: keys long past expiry
+    first (anti-starvation, most overdue first), then visitor-facing
+    (non-pinned) keys, then pinned keys — most overdue first within
+    each class. Keys the budget defers keep serving their stale
+    snapshot and stay due, so the next sweep picks them up in the
+    same order; because at least one build always runs and overdue
+    keys only rise in priority, every due key eventually rebuilds.
+    Eviction is not budgeted: it is a dict pop, not a scan."""
     now = time.monotonic()
+    due = []
     for key, build in list(_HOT_BUILDERS.items()):
         hit = _TTL_CACHE.get(key)
         if hit is None:
@@ -1727,15 +1789,34 @@ def _hot_refresh_pass() -> None:
             continue
         if hit[0] - now > _HOT_REFRESH_SECONDS:
             continue
+        overdue = now - hit[0]
+        if overdue > _HOT_STARVE_SECONDS:
+            rank = 0
+        elif key not in _HOT_PINNED:
+            rank = 1
+        else:
+            rank = 2
+        due.append((rank, hit[0], key, build, ttl))
+    due.sort(key=lambda item: (item[0], item[1], item[2]))
+    builds_done = 0
+    pass_started = time.monotonic()
+    for _rank, _expiry, key, build, ttl in due:
+        if builds_done and (
+                builds_done >= _HOT_REFRESH_MAX_BUILDS
+                or time.monotonic() - pass_started
+                >= _HOT_REFRESH_BUDGET_SECONDS):
+            break
+        builds_done += 1
         try:
             value = build()
         except Exception:
             logger.exception("hot-cache refresh failed for %s", key)
             continue
+        stored_at = time.monotonic()
         with _TTL_CACHE_LOCK:
             cur = _TTL_CACHE.get(key)
             last_access = cur[2] if cur is not None else now
-            _TTL_CACHE[key] = [time.monotonic() + ttl, value,
+            _TTL_CACHE[key] = [_ttl_expiry(key, ttl, stored_at), value,
                                last_access, ttl]
 
 
@@ -9203,6 +9284,7 @@ async def upload_submit(
     uploader_email: str = Form(""),
     virtual: str = Form(""),
     source: str = Form(""),
+    coords_override: str = Form(""),
     media: UploadFile = File(None),
 ):
     error: str | None = None
@@ -9258,11 +9340,27 @@ async def upload_submit(
     # address + geocode gates entirely and are born with NULL coords.
     if not error and not is_virtual and not looks_like_street_address(address):
         error = ADDRESS_REQUIRED_MSG
+    # Admin coordinate override (Dan, Dec 14, 2026): a signed-in
+    # admin submitting with coords_override=1 and a valid lat/lng
+    # pair places the pin at those coordinates and skips the geocode
+    # gate below — the creation-side twin of /admin/edit's lat/lng,
+    # for addresses OpenStreetMap has no geometry for (Silver Dollar
+    # City's parkway, Skylands Stadium's Championship Place). The
+    # flag is honoured ONLY for admins: for everyone else it is
+    # ignored entirely and the normal geocode path runs unchanged,
+    # so public behaviour is identical with or without the field.
+    admin_coords: tuple[float, float] | None = None
+    if not is_virtual and (coords_override or "").strip() \
+            and lat_f is not None and lng_f is not None \
+            and is_admin(request):
+        admin_coords = (lat_f, lng_f)
     # Geocode the address at submission so the pin is born with coordinates
     # and plots + routes immediately. The geocoded point is authoritative:
     # it replaces any form-supplied lat/lng. An address that cannot be
     # geocoded rejects rather than storing an unplottable pin.
-    if not error and not is_virtual:
+    if not error and not is_virtual and admin_coords is not None:
+        lat_f, lng_f = admin_coords
+    elif not error and not is_virtual:
         geo = geocode_nominatim(f"{address}, {town}") or geocode_nominatim(address)
         # Nominatim fuzzy-matches: a bogus street name can resolve to a
         # same-named street on another continent (rig test: "999999 Nowhere
@@ -16637,10 +16735,13 @@ async def admin_edit(entry_id: int, request: Request):
     empty to clear it back to NULL; title/town must be non-empty when sent.
     Built for the Oct 2026 verified-address cleanup (near-miss town-label
     corrections + storing geocode-verified addresses for bucket-B pins).
+    Also accepts lat/lng (Dec 14, 2026): a hand-set coordinate pair for
+    pins whose address no geocoder can resolve — see the coord block
+    below. Admin-only like every field here (_require_admin above).
     """
     _require_admin(request)
     form = await request.form()
-    updates: dict[str, str | None] = {}
+    updates: dict[str, str | float | None] = {}
     for field in ("title", "town"):
         if field in form:
             value = str(form.get(field, "")).strip()
@@ -16684,6 +16785,34 @@ async def admin_edit(entry_id: int, request: Request):
     if "description" in form:
         desc = str(form.get("description", "")).strip()[:1000]
         updates["description"] = desc or None
+    # Coordinates (Dan, Dec 14, 2026): pins whose street address
+    # OpenStreetMap has no geometry for (Silver Dollar City's
+    # parkway, Skylands Stadium's Championship Place) can never be
+    # placed by /upload — its geocode-or-reject gate has no manual
+    # override — and until now the only correction path was the
+    # PIN_COORD_FIXES boot patch. lat/lng here is that path as a
+    # normal admin write: both fields must arrive together and parse
+    # as in-range floats; either one alone, a non-number, or an
+    # out-of-range value is a 400, never a silent partial move.
+    # Absent fields leave the stored coordinates untouched. A
+    # successful move re-resolves the entry's county from the new
+    # point in the write below (the stored county is cleared first,
+    # so a cross-county move cannot leave the old county behind).
+    coord_move: tuple[float, float] | None = None
+    if "lat" in form or "lng" in form:
+        try:
+            lat_v = float(str(form.get("lat", "")).strip())
+            lng_v = float(str(form.get("lng", "")).strip())
+            if not (-90 <= lat_v <= 90 and -180 <= lng_v <= 180):
+                raise ValueError
+        except ValueError:
+            return JSONResponse(
+                {"error": "lat and lng must both be numbers, "
+                          "lat in -90..90, lng in -180..180"},
+                status_code=400)
+        coord_move = (lat_v, lng_v)
+        updates["lat"] = lat_v
+        updates["lng"] = lng_v
     if not updates:
         return JSONResponse({"error": "No fields to update"}, status_code=400)
     if not get_entry(entry_id):
@@ -16692,6 +16821,12 @@ async def admin_edit(entry_id: int, request: Request):
     with get_conn(DB_PATH) as conn:
         conn.execute(f"UPDATE entries SET {set_sql} WHERE id = ?",
                      (*updates.values(), entry_id))
+        if coord_move is not None:
+            conn.execute(
+                "UPDATE entries SET county_fips = NULL, "
+                "county_name = NULL WHERE id = ?", (entry_id,))
+            _tag_entry_county(conn, entry_id,
+                              coord_move[0], coord_move[1])
         # Multi-video pins (Oct 27): keep entry_videos in sync with an
         # edited primary — a new /video/ URL takes position 0 (the rest
         # of the list stays as more-videos), an emptied field clears
