@@ -2,24 +2,36 @@
 {% block title %}{% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost Plus{% else %}HauntMap Plus{% endif %} · {{ site_name }}{% endblock %}
 {% block content %}
 <style>
-  .plus-wrap{max-width:880px;margin:0 auto;padding:8px 4px 40px}
-  .plus-hero{text-align:center;padding:26px 10px 6px}
-  .plus-hero h1{font-size:2rem;line-height:1.15;margin:0 0 10px}
+  .plus-wrap{max-width:1080px;margin:0 auto;padding:48px 20px 72px}
+  .plus-wrap h1,.plus-wrap h2,.plus-wrap h3{font-family:'Cinzel',serif}
+  .plus-hero{text-align:center;padding:30px 10px 10px;max-width:720px;margin:0 auto}
+  .plus-hero h1{font-size:clamp(2rem,5vw,3.05rem);line-height:1.13;margin:0 0 14px;font-weight:900}
   .plus-hero h1 .gold{color:#E6B16D}
-  .plus-hero p{opacity:.92;max-width:560px;margin:0 auto}
+  .plus-hero p{opacity:.92;max-width:560px;margin:0 auto;font-size:1.05rem;line-height:1.55}
   .plus-pill{display:inline-block;border:1px solid #E6B16D;color:#F9E5C2;
-    border-radius:999px;padding:3px 12px;font-size:.85rem;margin-bottom:12px}
+    border-radius:999px;padding:3px 12px;font-size:.85rem;margin-bottom:14px}
   .plus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:14px;margin:24px 0}
+    gap:18px;margin:34px 0}
   .plus-card{background:var(--card,#1d1430);border:1px solid rgba(230,177,109,.35);
-    border-radius:14px;padding:16px}
-  .plus-card h3{margin:0 0 6px;font-size:1.05rem}
-  .plus-card p{margin:0;opacity:.88;font-size:.95rem}
-  .plus-price{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:14px;margin:10px 0 6px}
-  .price-card{text-align:center}
-  .price-card .amt{font-size:1.9rem;font-weight:800;color:#E6B16D}
+    border-radius:16px;padding:22px}
+  .plus-card h3{margin:0 0 6px;font-size:1.08rem}
+  .plus-card p{margin:0;opacity:.88;font-size:.95rem;line-height:1.5}
+  .plus-price{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:22px;margin:38px 0 10px;align-items:stretch}
+  .price-card{text-align:center;position:relative;display:flex;flex-direction:column;
+    align-items:center;padding:28px 22px 24px}
+  .price-card .amt{font-size:2.3rem;font-weight:800;color:#E6B16D;line-height:1.1}
   .price-card .per{opacity:.75;font-size:.9rem}
+  .price-card .plus-btn{margin-top:auto}
+  .price-card p{margin-bottom:18px}
+  .price-card.featured{border:2px solid #E6B16D;
+    box-shadow:0 14px 44px rgba(230,177,109,.20),0 0 0 1px rgba(230,177,109,.15);
+    background:linear-gradient(165deg,rgba(230,177,109,.10),rgba(230,177,109,0) 55%),var(--card,#1d1430)}
+  .price-ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:linear-gradient(135deg,#F3CD8E,#E6B16D);color:#171106;font-weight:800;
+    font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
+    padding:4px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  @media (min-width:900px){.price-card.featured{transform:translateY(-8px)}}
   .plus-btn{display:inline-block;margin-top:12px;background:#E6B16D;color:#171106;
     font-weight:700;border-radius:10px;padding:11px 18px;text-decoration:none;border:0;cursor:pointer}
   .plus-btn.disabled{background:#4a4237;color:#cfc4ae;pointer-events:none}
@@ -29,10 +41,10 @@
   .plus-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .plus-form input{background:#120c20;border:1px solid rgba(230,177,109,.4);
     color:#fff;border-radius:8px;padding:9px 10px;flex:1;min-width:110px}
-  .plus-faq{max-width:680px;margin:26px auto 0}
+  .plus-faq{max-width:680px;margin:34px auto 0}
   .plus-faq h2{text-align:center}
-  .plus-faq p{opacity:.88}
-  .plus-compare{margin:26px 0 6px;overflow-x:auto}
+  .plus-faq p{opacity:.88;line-height:1.55}
+  .plus-compare{margin:34px 0 6px;overflow-x:auto}
   .plus-compare h2{text-align:center}
   .plus-compare table{width:100%;border-collapse:collapse;min-width:520px}
   .plus-compare th,.plus-compare td{padding:10px 12px;text-align:left;
@@ -50,7 +62,7 @@
   <div class="plus-hero">
     <span class="plus-pill">&#x1F451; {% if brand | default('haunt') == 'merryquest' %}AURORA BITFROST PLUS{% else %}HAUNTMAP PLUS{% endif %}</span>
     {% if brand | default('haunt') == 'merryquest' %}
-    <h1>Less Backtracking. Zero Dead Zones. <span class="gold">More Holiday Magic.</span></h1>
+    <h1>Turn Tonight&rsquo;s Drive Into an <span class="gold">Effortless Light Tour.</span></h1>
     <p>Upgrade your family's light-viewing night with smart multi-stop route optimization, downloadable offline town packs, and year-round access to both Christmas and Halloween maps.</p>
     {% if not is_plus %}
     {% if links.yearly %}
@@ -172,7 +184,8 @@
 
   {% if not is_plus %}
   <div class="plus-price">
-    <div class="plus-card price-card">
+    <div class="plus-card price-card featured">
+      <div class="price-ribbon">Through Jan 5</div>
       <h3>December Pass</h3>
       <div class="amt">$3.99</div>
       <div class="per">December only — no renewal</div>
@@ -199,7 +212,7 @@
       {% endif %}
     </div>
     <div class="plus-card price-card">
-      <h3>Lifetime</h3>
+      <h3>Lifetime Business</h3>
       <div class="amt">$59.99</div>
       <div class="per">once — yours forever</div>
       {% if links.lifetime %}
