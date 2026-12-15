@@ -1262,10 +1262,12 @@ hmTourSync();
    route builder / export / Pro Filters. All markup and logic live in
    the partial; this include is its only base.html footprint. #}
 {% include "_plus_gate.html" %}
-{# Sticky December Pass bar (Dec 15, 2026): Aurora-only pointer to the
-   gate above; all markup, styling and suppression logic live in the
-   partial. HauntMap never renders it. #}
-{% if brand | default('haunt') == 'merryquest' %}{% include "_sticky_pass_bar.html" %}{% endif %}
+{# Sticky December Pass bar (Dec 15, 2026): pointer to the gate above;
+   all markup, styling and suppression logic live in the partial.
+   Aurora-only at first ship; ported to the HauntMap skin later the
+   same day (Dan approved) — the partial carries a body.brand-haunt
+   skin block so each brand renders in its own register. #}
+{% include "_sticky_pass_bar.html" %}
 {# Top slide-in December Pass banner (Dec 15, 2026): the top-of-screen
    companion to the bar above, Aurora ONLY (Dan approved the shape:
    slim banner, timed/scroll trigger, coordinated with the bar so a

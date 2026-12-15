@@ -1,7 +1,11 @@
 {# Sticky December Pass bar (Dan, Dec 15, 2026 — the sticky-bar item
-   from the audited monetization plan, built our way). Aurora Bitfrost
-   ONLY: base.html includes this partial inside a brand == 'merryquest'
-   guard, so HauntMap never renders it. The bar is a pointer to the
+   from the audited monetization plan, built our way). Shipped Aurora
+   Bitfrost only at first (base.html included it inside a
+   brand == 'merryquest' guard); ported to HauntMap later the same day
+   on Dan's approval — base.html now includes it for both brands and
+   the body.brand-haunt block below restyles it in HauntMap's own
+   register (dark blue-black, cream ink, orange accent, Creepster
+   kicker). Behavior is identical on both skins. The bar is a pointer to the
    EXISTING December Pass gate: tapping it opens the shared gate modal
    (window.hmPlusGate), whose CTA is filled from /api/plus/status —
    no link is hardcoded here and no perks are promised beyond the
@@ -60,6 +64,39 @@
     body.spb-on .detail:has(.next-haunt-bar){padding-bottom:145px}
     body.spb-on.has-tourbar .detail:has(.next-haunt-bar){padding-bottom:206px}
   }
+  /* HauntMap skin (Dec 15, 2026 port): same component, HauntMap's own
+     register — the shared style.css palette (--bg #05080a, --bg2
+     #0e1b21, --ink #f9e5c2, --accent #ff7b1c) and Creepster for the
+     kicker, matching HauntMap's display headings. Scoped to
+     body.brand-haunt so Aurora's green/gold bar is untouched. The
+     border-color longhand outranks the desktop media query's border
+     shorthand above, so the floating pill frames orange too. */
+  body.brand-haunt .spb-bar{
+    background:linear-gradient(165deg,#12242e 0%,#0e1b21 58%,#05080a 100%);
+    border-color:rgba(255,123,28,.55);color:#f9e5c2}
+  body.brand-haunt .spb-kicker{font-family:Creepster,"Rubik Wet Paint",cursive;
+    font-weight:400;font-size:.8rem;letter-spacing:.1em;color:#ff7b1c}
+  body.brand-haunt .spb-line strong{color:#ffa53d}
+  body.brand-haunt .spb-pill{background:linear-gradient(90deg,#ff7b1c,#ffb347);
+    color:#1a0f00}
+  body.brand-haunt .spb-x{color:#f9e5c2}
+  /* Radio chip lift (HauntMap port): #hm-radio renders only on the
+     HauntMap skin — fixed bottom-left at z 90, it would sit on top of
+     this bar. style.css already lifts it over the tour / next-haunt
+     bars; lift it over this bar too, using the bar's measured height
+     (--spb-h, published by the script below) plus the same 61/68px
+     stacking increments. Inert on Aurora, where the radio is never
+     rendered. */
+  @media (max-width:760px){
+    body.spb-on #hm-radio{bottom:calc(var(--spb-h,77px) + .75rem)}
+    body.spb-on.has-tourbar #hm-radio{bottom:calc(var(--spb-h,77px) + 61px + .75rem)}
+    body.spb-on:has(.next-haunt-bar) #hm-radio{bottom:calc(var(--spb-h,77px) + 68px + .75rem)}
+    body.spb-on.has-tourbar:has(.next-haunt-bar) #hm-radio{bottom:calc(var(--spb-h,77px) + 129px + .75rem)}
+  }
+  @media (min-width:761px){
+    body.spb-on #hm-radio{bottom:calc(18px + var(--spb-h,64px) + .75rem)}
+    body.spb-on.has-tourbar #hm-radio{bottom:calc(78px + var(--spb-h,64px) + .75rem)}
+  }
 </style>
 <div class="spb-bar" id="spb-bar" hidden>
   <button type="button" class="spb-main" id="spb-open">
@@ -81,15 +118,24 @@
   if (path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
       path.indexOf('/admin') === 0) return;
   try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
+  function measure() {
+    // Publish the bar's real height (the line wraps on narrow phones,
+    // so it is taller than the 77px the static stacking math assumes)
+    // for the #hm-radio lift rules above.
+    if (!bar.hidden) document.body.style.setProperty('--spb-h', bar.offsetHeight + 'px');
+  }
   function show() {
     bar.hidden = false;
     document.body.classList.add('spb-on');
+    measure();
   }
   function dismiss() {
     bar.hidden = true;
     document.body.classList.remove('spb-on');
+    document.body.style.removeProperty('--spb-h');
     try { sessionStorage.setItem('spb_dismissed', '1'); } catch (e) {}
   }
+  window.addEventListener('resize', measure);
   document.getElementById('spb-x').addEventListener('click', dismiss);
   document.getElementById('spb-open').addEventListener('click', function () {
     if (window.hmPlusGate) window.hmPlusGate.show('route');
