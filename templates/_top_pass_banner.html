@@ -1,0 +1,182 @@
+{# Top slide-in December Pass banner (Dan, Dec 15, 2026 — approved
+   shape: a slim banner at the TOP for an easier CTA than the sticky
+   bottom bar alone). Aurora Bitfrost ONLY: base.html includes this
+   partial inside a brand == 'merryquest' guard, so HauntMap never
+   renders it. Like the bottom bar, it is only a pointer to the
+   EXISTING December Pass gate — tapping it opens the shared gate
+   modal (window.hmPlusGate), whose CTA is filled from
+   /api/plus/status; no link is hardcoded here and no perks are
+   promised beyond the modal's own approved copy.
+
+   Layout call: OVERLAY, not push-down — but the sticky Aurora header
+   (.mqx-header, sticky top:0, z 60) is shifted down by the banner's
+   measured height while the banner is up, so the banner never
+   covers the nav or its dropdowns and no page content moves. The
+   shift is a transform (body.tpb-on sets
+   .mqx-header{transform:translateY(var(--tpb-shift))}), NOT a top
+   change: a sticky element that is already stuck does not re-stick
+   when its top changes mid-scroll in Chrome (verified on staging —
+   the scroll-triggered show left the header at top:0 under the
+   banner), while a transform renders below the banner in both the
+   stuck and unstuck states. The banner itself is a fixed slim pill
+   (z 70), contained with margins like the bottom bar's desktop
+   treatment.
+
+   Trigger + suppression rules, all client-side:
+   - Shows ONCE per session, after ~15s of browsing OR ~50% page
+     scroll, whichever comes first — never on page load.
+   - Plus members never see it (status().active, the server-side
+     entitlement — same answer the gate and the bottom bar use).
+   - Sale window: status().december_on_sale, computed server-side
+     from DECEMBER_PASS_END (through Jan 5, 2027 ET). No date is
+     hardcoded here; when the window closes (the Jan 6 Weekend Pass
+     swap is server-side too) the banner simply never arms. A failed
+     status fetch also leaves it hidden (fail-closed, unlike the
+     bottom bar).
+   - The x dismisses it for the rest of the session
+     (sessionStorage tpb_dismissed); having shown once also ends it
+     for the session (tpb_shown).
+   - One pitch at a time: a visitor who already dismissed the bottom
+     bar this session (spb_dismissed) never gets the banner, and
+     while the banner is visible the bottom bar fades out
+     (body.tpb-on #spb-bar); once the banner is dismissed the bar
+     may show again as the persistent fallback.
+   - Excluded paths mirror the bottom bar: /map, /plus*, /admin*.
+   - If the gate modal is already open when the trigger fires, the
+     banner stands down — the visitor is already looking at the
+     pitch. #}
+<style>
+  .tpb-banner{position:fixed;top:calc(8px + env(safe-area-inset-top));
+    left:10px;right:10px;z-index:70;
+    display:flex;align-items:center;gap:.55rem;
+    padding:.6rem .8rem;
+    background:linear-gradient(165deg,#0a3524 0%,#06231a 58%,#04170f 100%);
+    border:1px solid rgba(94,234,178,.45);border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);color:#eafff5;
+    transform:translateY(-170%);transition:transform .38s ease}
+  .tpb-banner[hidden]{display:none}
+  .tpb-banner.tpb-in{transform:translateY(0)}
+  .tpb-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;
+    background:none;border:none;color:inherit;font:inherit;text-align:left;
+    cursor:pointer;padding:.1rem 0}
+  .tpb-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .tpb-kicker{font-family:Cinzel,serif;font-weight:700;font-size:.62rem;
+    letter-spacing:.14em;color:#5eeab2}
+  .tpb-line{font-size:.9rem;line-height:1.3}
+  .tpb-line strong{color:#b7f34a;white-space:nowrap}
+  .tpb-pill{flex:none;background:linear-gradient(90deg,#37e0a0,#a8e063);
+    color:#06231a;font-weight:800;font-size:.88rem;border-radius:999px;
+    padding:.5rem .95rem;white-space:nowrap}
+  .tpb-x{flex:none;background:none;border:none;color:#c9f5e4;opacity:.85;
+    font-size:1.4rem;line-height:1;padding:.3rem .4rem;cursor:pointer}
+  .tpb-x:hover{opacity:1}
+  /* Desktop: the same slim floating pill as the bottom bar, centered. */
+  @media (min-width:761px){
+    .tpb-banner{left:0;right:0;top:12px;width:min(680px,calc(100vw - 48px));
+      margin:0 auto;border-radius:16px;padding:.7rem .9rem}
+    .tpb-line{font-size:.95rem}
+  }
+  /* While the banner is up: the sticky header (and the watch rail
+     heading, the other top:0 sticky on Aurora pages) shifts below
+     it instead of sliding under it, and the bottom bar steps aside.
+     Transform, not top — see the layout note at the top of this
+     partial. */
+  .mqx-header{transition:transform .38s ease}
+  body.tpb-on .mqx-header{transform:translateY(var(--tpb-shift,64px))}
+  body.tpb-on .wn-rail-group{transform:translateY(var(--tpb-shift,64px))}
+  #spb-bar{transition:opacity .3s ease}
+  body.tpb-on #spb-bar{opacity:0;pointer-events:none}
+</style>
+<div class="tpb-banner" id="tpb-banner" hidden>
+  <button type="button" class="tpb-main" id="tpb-open">
+    <span class="tpb-text">
+      <span class="tpb-kicker">December Pass</span>
+      <span class="tpb-line">Driving to lights tonight? Unlock 1-Tap Multi-Stop Routing &mdash; <strong>$3.99</strong></span>
+    </span>
+    <span class="tpb-pill" aria-hidden="true">Unlock &rarr;</span>
+  </button>
+  <button type="button" class="tpb-x" id="tpb-x" aria-label="Dismiss December Pass banner">&times;</button>
+</div>
+<script>
+(function () {
+  var banner = document.getElementById('tpb-banner');
+  if (!banner) return;
+  var path = location.pathname;
+  // Excluded surfaces mirror the bottom bar: the map (native gate
+  // triggers + map controls), the Plus pages themselves, and admin.
+  if (path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
+      path.indexOf('/admin') === 0) return;
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k) { try { sessionStorage.setItem(k, '1'); } catch (e) {} }
+  if (ssGet('tpb_dismissed') === '1' || ssGet('tpb_shown') === '1') return;
+  // One pitch at a time: the bottom bar's dismissal ends pitching
+  // for this session, banner included.
+  if (ssGet('spb_dismissed') === '1') return;
+  var shown = false, timer = null, onScroll = null;
+  function cleanup() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (onScroll) { window.removeEventListener('scroll', onScroll); onScroll = null; }
+  }
+  function show() {
+    if (shown) return;
+    shown = true;
+    cleanup();
+    // If the gate modal is already open the visitor is looking at
+    // the pitch right now — stand down instead of stacking on it.
+    var veil = document.getElementById('pg-veil');
+    if (veil && veil.classList.contains('open')) return;
+    ssSet('tpb_shown');
+    banner.hidden = false;
+    // Measure the rendered banner and shift the sticky header to
+    // sit exactly below it (+10px breathing room). The banner is
+    // still translated off-screen at this point and
+    // getBoundingClientRect() includes transforms, so measure with
+    // the transform momentarily disabled — the layout box (top +
+    // height) is the slide-in destination.
+    banner.style.transform = 'none';
+    var rect = banner.getBoundingClientRect();
+    banner.style.transform = '';
+    document.documentElement.style.setProperty(
+      '--tpb-shift', Math.ceil(rect.bottom + 10) + 'px');
+    void banner.offsetWidth; // reflow so the slide-in transitions
+    document.body.classList.add('tpb-on');
+    banner.classList.add('tpb-in');
+  }
+  function dismiss() {
+    banner.classList.remove('tpb-in');
+    document.body.classList.remove('tpb-on');
+    ssSet('tpb_dismissed');
+    setTimeout(function () { banner.hidden = true; }, 400);
+  }
+  document.getElementById('tpb-x').addEventListener('click', dismiss);
+  document.getElementById('tpb-open').addEventListener('click', function () {
+    if (window.hmPlusGate) window.hmPlusGate.show('route');
+    else location.href = '/plus';
+  });
+  function arm() {
+    timer = setTimeout(show, 15000);
+    onScroll = function () {
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      if (max > 0 && (window.scrollY || doc.scrollTop) / max >= 0.5) show();
+    };
+    window.addEventListener('scroll', onScroll, {passive: true});
+    onScroll(); // a restored/anchored page may already be past 50%
+  }
+  function ready(s) {
+    if (!s || s.active) return;               // members never see it
+    if (s.december_on_sale !== true) return;  // sale window (server-side)
+    arm();
+  }
+  // Reuse the gate's own cached /api/plus/status answer when
+  // available, exactly like the bottom bar does.
+  if (window.hmPlusGate && window.hmPlusGate.status) {
+    window.hmPlusGate.status().then(ready);
+  } else {
+    fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+      .then(function (r) { return r.json(); })
+      .then(ready)
+      .catch(function () {});
+  }
+})();
+</script>

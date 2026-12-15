@@ -21964,6 +21964,25 @@ DECEMBER_PASS_LINK = "https://buy.stripe.com/14A00i1BS4uO6Du9iebbG06"
 # matches DECEMBER_PASS_END above; both grant paths stamp the same
 # end date.
 DECEMBER_PASS_GATE_END = "2027-01-06T05:00:00+00:00"
+
+
+def _december_on_sale() -> bool:
+    """True while the December Pass is still being sold — through
+    Jan 5, 2027 US Eastern, the same instant DECEMBER_PASS_END stops
+    honoring the pass. /api/plus/status exposes this so pitch
+    surfaces (the top slide-in banner, Dec 15, 2026) key off the
+    server-side window instead of a date hardcoded in JS; when the
+    window closes the December slot is swapped server-side (Weekend
+    Pass, Jan 6) and this flips with it."""
+    try:
+        end = datetime.fromisoformat(DECEMBER_PASS_END.replace("Z", "+00:00"))
+        if end.tzinfo is None:
+            end = end.replace(tzinfo=timezone.utc)
+        return datetime.now(timezone.utc) < end
+    except ValueError:
+        return True
+
+
 _plus_ready = False
 
 
@@ -22239,6 +22258,7 @@ def plus_status(request: Request):
         "active": bool(member and _plus_active(member["id"])),
         "signed_in": bool(member),
         "december_link": link,
+        "december_on_sale": _december_on_sale(),
     })
 
 
