@@ -5,7 +5,13 @@
    Check-ins and captures are NEVER gated here — no caps, no paid
    unlocks. Entitlement is asked of the server (/api/plus/status),
    never read from a URL flag. Copy below is Dan's corrected modal
-   copy, verbatim — do not edit without his word. #}
+   copy, verbatim — do not edit without his word.
+   Dec 16, 2026 (Dan): the December Pass is Aurora-only — it does not
+   exist for HauntMap. On the HauntMap brand this same modal presents
+   the generic Plus unlock instead (Season & Lifetime Passes, CTA to
+   /plus, and the CTA is never pointed at the December checkout link).
+   The gate itself — what it gates and how entitlement is checked —
+   is unchanged on both brands. #}
 <style>
   .pg-veil{position:fixed;inset:0;background:rgba(2,12,8,.66);z-index:4000;
     display:none;align-items:flex-end;justify-content:center}
@@ -48,20 +54,29 @@
       <li><strong>1-Tap Route Builder:</strong> Chain unlimited displays and export the fastest driving loop straight to Apple or Google Maps.</li>
       <li><strong>Pro Display Filters:</strong> Filter instantly for Walk-Throughs and 2026 Verified displays.</li>
       <li><strong>Offline Town Packs:</strong> Download tonight&rsquo;s town as a PDF &mdash; every stop, address, and hours, no signal required.</li>
+      {% if brand | default('haunt') == 'merryquest' %}
       <li><strong>One-Time Payment:</strong> Pay once, use through Jan 5. Zero auto-renewal.</li>
+      {% else %}
+      <li><strong>Season or Lifetime:</strong> Season Pass $14.99/yr after a 7-day free trial, or Lifetime &mdash; one payment, forever.</li>
+      {% endif %}
     </ul>
+    {% if brand | default('haunt') == 'merryquest' %}
     <a class="pg-cta" id="pg-cta" href="#">Unlock December Pass &mdash; $3.99 &rarr;</a>
+    {% else %}
+    <a class="pg-cta" id="pg-cta" href="/plus">View Season &amp; Lifetime Passes &rarr;</a>
+    {% endif %}
     <p class="pg-micro">Instant unlock via Stripe &bull; Works on all devices &bull; Need full-year access? <a href="/plus">View Season &amp; Lifetime Passes</a></p>
     <button type="button" class="pg-dismiss" id="pg-dismiss">Keep browsing basic map</button>
   </div>
 </div>
 <script>
-// December Pass gate plumbing. window.hmPlusGate.requirePlus(trigger,
+// Plus gate plumbing. window.hmPlusGate.requirePlus(trigger,
 // proceed): Plus members proceed at once; everyone else gets the
 // modal and the action does NOT run. Status is fetched once from
 // /api/plus/status and cached; the answer comes from the account's
 // server-side entitlement, never from a query flag or localStorage.
 window.hmPlusGate = (function () {
+  var PG_MERRYQUEST = {{ 'true' if brand | default('haunt') == 'merryquest' else 'false' }};
   var statusPromise = null;
   var HEADLINES = {
     route: 'Want to chain 3+ stops into one optimized driving route?',
@@ -82,7 +97,7 @@ window.hmPlusGate = (function () {
     if (h) h.textContent = HEADLINES[trigger] || HEADLINES.standard;
     status().then(function (s) {
       var cta = document.getElementById('pg-cta');
-      if (cta && s.december_link) cta.href = s.december_link;
+      if (cta && s.december_link && PG_MERRYQUEST) cta.href = s.december_link;
     });
     veil.hidden = false;
     veil.classList.add('open');

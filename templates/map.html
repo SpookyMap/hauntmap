@@ -155,12 +155,12 @@ if (pins.length) {
 // 150 ft rule, the capture and every error state — nothing here is a
 // parallel check-in. Check-ins are never gated: no Plus modal, no
 // cap, no pass prompt ever fires from this pill. The "+ Tour" pill
-// beside it keeps base.html's existing behaviour (December Pass gate
+// beside it keeps base.html's existing behaviour (Plus gate
 // included) via the standard hmTourBtnActivate handler.
 let questSignedIn = null;
 let questAuthPromise = null;
 // Sign-in state comes from the same /api/plus/status endpoint the
-// December Pass gate reads. It is fetched directly here rather than
+// Plus gate reads. It is fetched directly here rather than
 // via window.hmPlusGate: base.html includes the gate partial AFTER
 // the content block, so the gate object does not exist yet when this
 // script runs.
@@ -287,7 +287,7 @@ map.on('popupopen', function (e) {
     else applyAuth();
   }
 });
-// ---- Pro Filters (December Pass gate, Dec 14, 2026) ----
+// ---- Pro Filters (Plus gate, Dec 14, 2026) ----
 // Matchers read only real pin attributes: the 'walkthrough' tag and
 // this season's confirmed-lit stamp.
 const PF_MATCH = {

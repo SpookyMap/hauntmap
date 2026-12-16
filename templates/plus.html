@@ -55,7 +55,7 @@
 </style>
 <div class="plus-wrap">
   {% if welcomed and is_plus %}
-  <div class="plus-status">&#x1F384; Your December Pass is active &mdash; unlimited stops, Maps export, Pro Filters and town packs are unlocked on your account through Jan 5.</div>
+  <div class="plus-status">{% if brand | default('haunt') == 'merryquest' %}&#x1F384; Your December Pass is active &mdash; unlimited stops, Maps export, Pro Filters and town packs are unlocked on your account through Jan 5.{% else %}&#x1F383; Your Plus is active &mdash; unlimited stops, Maps export, Pro Filters and town packs are unlocked on your account.{% endif %}</div>
   {% elif welcome_failed %}
   <div class="plus-status" style="border-color:#e07a5f;color:#ffd9cf">We couldn&rsquo;t confirm that checkout &mdash; no pass was added. If Stripe charged you, reply to your receipt email and we&rsquo;ll sort it out today.</div>
   {% endif %}
@@ -184,6 +184,7 @@
 
   {% if not is_plus %}
   <div class="plus-price">
+    {% if brand | default('haunt') == 'merryquest' %}
     <div class="plus-card price-card featured">
       <div class="price-ribbon">Through Jan 5</div>
       <h3>December Pass</h3>
@@ -198,6 +199,7 @@
       <a class="plus-btn" href="/login">Sign in to get Plus</a>
       {% endif %}
     </div>
+    {% endif %}
     <div class="plus-card price-card" style="border-color:#E6B16D">
       <h3>Season Pass &#x2B50; Best Value</h3>
       <div class="amt">$14.99</div>

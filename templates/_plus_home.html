@@ -5,15 +5,21 @@
    templates/plus.html; the CTA routes to /plus, where the buy
    buttons live (env-gated Stripe links + webhook activation).
    When the links are wired, these cards can take direct
-   checkout buttons without a layout change. #}
+   checkout buttons without a layout change.
+   Dec 16, 2026 (Dan): the $3.99 December Pass tier is Aurora-only —
+   it does not exist for HauntMap, so the tier below is guarded to
+   the merryquest brand. HauntMap's seasonal slot is the October
+   Pass (carried by its own bar and /plus card in season). #}
 <section class="plus-home" aria-label="HauntMap Plus membership">
   <h2>&#x2B50; HauntMap Plus</h2>
   <p class="plus-home-pitch">Optimized tour routes, printable town packs, priority text alerts, and an ad-free map — one membership for HauntMap <em>and</em> Aurora Bitfrost.</p>
   <div class="plus-home-tiers">
+    {% if brand | default('haunt') == 'merryquest' %}
     <div class="plus-home-tier">
       <div class="plus-home-amt">$3.99</div>
       <div class="plus-home-note">December Pass — December only, no renewal</div>
     </div>
+    {% endif %}
     <div class="plus-home-tier plus-home-tier--best">
       <div class="plus-home-amt">$14.99<span class="plus-home-per">/yr</span></div>
       <div class="plus-home-note">Season Pass — starts with a 7-day free trial</div>
