@@ -12070,7 +12070,7 @@ SPONSOR_ORDER_OPTIONS = [o for g in SPONSOR_ORDER_GROUPS for o in g["options"]]
 @app.get("/advertise", response_class=HTMLResponse)
 def advertise(request: Request):
     today_d = datetime.now(timezone.utc).date()
-    stats = {"today": 0, "week": 0, "pins": 0, "towns": 0}
+    stats = {"today": 0, "week": 0, "pins": 0, "towns": 0, "human30": 0}
     # Sponsor-facing counts are the SAME human-only numbers the media
     # kit quotes, sourced from the shared _mk_* helpers (Oct 27, 2026
     # fix): this handler used to run its own COUNT(DISTINCT sid) over
@@ -12083,6 +12083,14 @@ def advertise(request: Request):
         vis = _mk_visitors(today_d)
         stats["today"] = vis["today"]
         stats["week"] = vis["week"]
+    except Exception:
+        pass
+    try:
+        # Dec 15, 2026: the sponsor-facing headline stat is the
+        # human-only last-30-days views figure (see _mk_human_views_30d)
+        # — the pitch runners scrape this labelled number, not the old
+        # distinct-session week count.
+        stats["human30"] = _mk_human_views_30d()
     except Exception:
         pass
     try:
@@ -14104,16 +14112,25 @@ def _mk_visitors(today_d) -> dict:
     views, today / last 7 days. TTL-cached per UTC date (fortification
     pass 2): each count was a COUNT(DISTINCT sid) scan over the whole
     page_views table (the substr() date filter defeats the date index)
-    on every /media-kit render."""
+    on every /media-kit render.
+
+    Dec 16, 2026: the path-only _MK_HUMAN screen let crawler sessions
+    on ordinary paths count as visitors (Dec 15, 2026 full day: 34,946
+    "visitors today" vs 7,395 once machine UAs are screened out), so
+    both counts now ALSO carry the _human_ua_sql screen — the same
+    is_machine-stamp read path _mk_human_views_30d uses — putting the
+    kit's today/week figures on the one human-only method every
+    sponsor surface quotes."""
     def build():
         week_start_d = today_d - timedelta(days=6)
+        frag, frag_params = _human_ua_sql()
         with get_conn(DB_PATH) as conn:
             today = conn.execute(
-                "SELECT COUNT(DISTINCT sid) FROM page_views WHERE substr(viewed_at, 1, 10) = ? AND " + _MK_HUMAN,
-                (today_d.isoformat(),)).fetchone()[0]
+                "SELECT COUNT(DISTINCT sid) FROM page_views WHERE substr(viewed_at, 1, 10) = ? AND " + _MK_HUMAN + " AND " + frag,
+                (today_d.isoformat(), *frag_params)).fetchone()[0]
             week = conn.execute(
-                "SELECT COUNT(DISTINCT sid) FROM page_views WHERE substr(viewed_at, 1, 10) >= ? AND " + _MK_HUMAN,
-                (week_start_d.isoformat(),)).fetchone()[0]
+                "SELECT COUNT(DISTINCT sid) FROM page_views WHERE substr(viewed_at, 1, 10) >= ? AND " + _MK_HUMAN + " AND " + frag,
+                (week_start_d.isoformat(), *frag_params)).fetchone()[0]
         return {"today": today, "week": week}
     return dict(_ttl_cached(f"mkvis:{today_d.isoformat()}", build))
 
@@ -14121,11 +14138,19 @@ def _mk_visitors(today_d) -> dict:
 def _mk_total_views() -> int:
     """Media-kit all-time total HUMAN page views (machine paths
     excluded via _MK_HUMAN — see the Oct 26 note above). TTL-cached
-    like the other kit aggregates (fortification pass 2 pattern)."""
+    like the other kit aggregates (fortification pass 2 pattern).
+
+    Dec 16, 2026: aligned to the same human screen as _mk_visitors
+    and _mk_human_views_30d — the count now ALSO carries the
+    _human_ua_sql is_machine-stamp screen, so the kit's all-time
+    total stops counting crawler sessions on ordinary paths and
+    every sponsor-facing figure uses the one human-only method."""
     def build():
+        frag, frag_params = _human_ua_sql()
         with get_conn(DB_PATH) as conn:
             return conn.execute(
-                "SELECT COUNT(*) FROM page_views WHERE " + _MK_HUMAN).fetchone()[0]
+                "SELECT COUNT(*) FROM page_views WHERE " + _MK_HUMAN
+                + " AND " + frag, frag_params).fetchone()[0]
     return int(_ttl_cached("mktotalviews", build))
 
 
@@ -14178,6 +14203,30 @@ def _mk_last30() -> dict:
                 "range": f"{start_et.strftime(fmt_day)} – "
                          f"{today_et.strftime(fmt_day)}"}
     return dict(_ttl_cached("mklast30", build))
+
+
+def _mk_human_views_30d() -> int:
+    """Sponsor pitch figure (Dan, Dec 15, 2026): human page views over
+    the last 30 ET calendar days (today included), screened with the
+    SAME is_machine stamp read path the stats builders use
+    (_human_ua_sql) — this replaces the cumulative/week counters the
+    pitch runners used to scrape from /advertise with a defined,
+    reproducible number (154,865 human views Nov 15 – Dec 15, 2026 in
+    the Dec 15 pull). TTL-cached like the other kit aggregates."""
+    def build():
+        from zoneinfo import ZoneInfo
+        et = ZoneInfo("America/New_York")
+        today_et = datetime.now(et).date()
+        start_et = today_et - timedelta(days=29)
+        cutoff = datetime.combine(
+            start_et, datetime.min.time(), tzinfo=et,
+        ).astimezone(timezone.utc).isoformat()
+        frag, frag_params = _human_ua_sql()
+        with get_conn(DB_PATH) as conn:
+            return conn.execute(
+                "SELECT COUNT(*) FROM page_views WHERE viewed_at >= ? AND "
+                + frag, (cutoff, *frag_params)).fetchone()[0]
+    return int(_ttl_cached("mkhuman30", build))
 
 
 def _mk_geo() -> dict:
