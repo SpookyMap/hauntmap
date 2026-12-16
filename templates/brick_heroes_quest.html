@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_display_card.html" import display_card with context %}
+{% block title %}Brick Heroes: The Great Re-Lighting &middot; {{ site_name }}{% endblock %}
+{% block head %}<meta name="description" content="A season quest from the Brick Heroes crew: visit real displays on the route, check in at each stop, and help push the Gloom back — one brick at a time.">
+<style>
+.bh-hero { text-align: center; margin: 0 auto 1rem; max-width: 680px; }
+.bh-hero .bh-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; opacity: .85; }
+body.brand-merryquest .bh-hero h1 { font-family: 'Cinzel', 'Cinzel Decorative', serif; }
+.bh-dates { display: inline-block; margin-top: .55rem; padding: .32rem .8rem; border-radius: 999px; border: 1.5px solid var(--accent, #ff9a3d); font-weight: 800; font-size: .85rem; letter-spacing: .04em; }
+.bh-crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .9rem; margin: 1.2rem auto 0; max-width: 860px; }
+.bh-hero-card { background: var(--card); border: 1.5px solid rgba(140, 160, 190, .25); border-radius: 16px; padding: 1rem .9rem .9rem; text-align: center; }
+.bh-fig { position: relative; width: 74px; height: 62px; margin: 0 auto .55rem; }
+.bh-fig .bh-cape { position: absolute; top: 16px; left: 50%; width: 62px; height: 44px; transform: translateX(-50%); background: #e2483d; clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); border-radius: 0 0 10px 10px; }
+.bh-fig .bh-body { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 52px; height: 40px; border-radius: 8px; box-shadow: inset 0 -8px 0 rgba(0,0,0,.18), inset 0 5px 0 rgba(255,255,255,.22); }
+.bh-fig .bh-body::before { content: ""; position: absolute; top: -7px; left: 8px; right: 8px; height: 8px; background-image: radial-gradient(circle at 6px 4px, rgba(255,255,255,.5) 3.5px, rgba(0,0,0,.12) 4px, transparent 5px); background-size: 18px 8px; background-repeat: repeat-x; }
+.bh-fig .bh-head { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; background: #f2c894; box-shadow: inset 0 -4px 0 rgba(0,0,0,.08); }
+.bh-fig .bh-head::after { content: ""; position: absolute; top: -2px; left: 1px; right: 1px; height: 10px; border-radius: 10px 10px 0 0; background: var(--figcap, #e2483d); }
+.bh-hero-card h3 { margin: .1rem 0 .25rem; font-size: 1.02rem; }
+.bh-hero-card .bh-role { font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+.bh-hero-card p { font-size: .88rem; line-height: 1.45; opacity: .92; margin-top: .35rem; }
+.bh-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .9rem; margin: 1.4rem auto 0; max-width: 860px; }
+.bh-step { background: var(--card); border: 1.5px dashed rgba(140, 160, 190, .35); border-radius: 16px; padding: .95rem .9rem; }
+.bh-step .bh-step-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent, #ff9a3d); color: #1c1005; font-weight: 900; margin-bottom: .45rem; }
+body.brand-merryquest .bh-step .bh-step-n { color: #06231f; }
+.bh-step h3 { font-size: .98rem; margin-bottom: .3rem; }
+.bh-step p { font-size: .88rem; line-height: 1.45; opacity: .92; }
+.bh-sec-head { text-align: center; margin: 1.8rem 0 .3rem; }
+.bh-sec-sub { text-align: center; opacity: .88; max-width: 620px; margin: 0 auto 1rem; line-height: 1.5; font-size: .95rem; }
+.bh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.bh-stop { position: relative; }
+.bh-stop-n { position: absolute; top: 10px; right: 10px; z-index: 3; background: #ffd23e; color: #241a02; font-weight: 900; font-size: .74rem; letter-spacing: .08em; padding: .28rem .6rem; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.35); text-transform: uppercase; }
+.bh-cta { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin: 1.6rem auto .4rem; }
+.bh-btn { display: inline-block; padding: .72rem 1.3rem; border-radius: 999px; font-weight: 900; letter-spacing: .05em; text-decoration: none; background: var(--accent, #ff9a3d); color: #1c1005; }
+body.brand-merryquest .bh-btn { color: #06231f; }
+.bh-btn.ghost { background: transparent; border: 1.5px solid var(--accent, #ff9a3d); color: inherit; }
+.bh-empty { text-align: center; padding: 2.2rem 1rem; opacity: .9; }
+</style>{% endblock %}
+{% block content %}
+{% set _mq = brand | default('haunt') == 'merryquest' %}
+{# BRICK HEROES SEASON QUEST (staging build, Dec 15, 2026) — an
+   original crew and an original event: chunky brick builders and a
+   caped-crew adventure, no third-party characters, names or marks.
+   The stops are REAL pins from the route's own query (verified
+   displays with coordinates) — nothing here is invented, and
+   check-in is the site's ordinary check-in, open to everyone. #}
+<div class="bh-hero">
+  <p class="bh-kicker">&#x1F9F1; Brick Heroes &middot; Season Quest</p>
+  <h1>The Great Re-Lighting</h1>
+  <p class="lede">{% if _mq %}The Gloom is dimming the season&rsquo;s displays one brick at a time, and the Brick Heroes can&rsquo;t rebuild them all from headquarters. {% else %}The Gloom is dimming the season&rsquo;s haunts one brick at a time, and the Brick Heroes can&rsquo;t rebuild them all from headquarters. {% endif %}{% if _mq %}Pip has marked the route{% else %}Frank has marked the route{% endif %} &mdash; the crew needs boots on the ground. Visit the real displays below, check in at each stop, and help push the Gloom back before the season ends.</p>
+  <span class="bh-dates">&#x1F4C5; December 15, 2026 &ndash; January 5, 2027</span>
+  {% if total_stops %}<p style="margin-top:.6rem; opacity:.88;">{{ total_stops }} real displays on the map are part of the season&rsquo;s push &mdash; the crew&rsquo;s featured route is below.</p>{% endif %}
+</div>
+
+<div class="bh-crew">
+  <div class="bh-hero-card">
+    <div class="bh-fig" style="--figcap:#e2483d;"><span class="bh-cape"></span><span class="bh-head"></span><span class="bh-body" style="background:#3d8bfd;"></span></div>
+    <h3>Captain Snap</h3>
+    <div class="bh-role">The Leader</div>
+    <p>If it clicks, it sticks. Captain Snap plans every build, calls every route, and never leaves a brick &mdash; or a crewmate &mdash; behind.</p>
+  </div>
+  <div class="bh-hero-card">
+    <div class="bh-fig" style="--figcap:#f2a03d;"><span class="bh-cape"></span><span class="bh-head"></span><span class="bh-body" style="background:#e2483d;"></span></div>
+    <h3>Turbo Tile</h3>
+    <div class="bh-role">The Speedster</div>
+    <p>Fastest builder on the block. Turbo Tile rides the paddle in Glow Breaker and still finishes the route before the streetlights flicker.</p>
+  </div>
+  <div class="bh-hero-card">
+    <div class="bh-fig" style="--figcap:#58b368;"><span class="bh-cape"></span><span class="bh-head"></span><span class="bh-body" style="background:#9d6bff;"></span></div>
+    <h3>Bea Baseplate</h3>
+    <div class="bh-role">The Foundation</div>
+    <p>Every great display stands on Bea. She holds the crew &mdash; and the route &mdash; together, town after town, stud after stud.</p>
+  </div>
+</div>
+
+<div class="bh-steps">
+  <div class="bh-step">
+    <span class="bh-step-n">1</span>
+    <h3>Pick your stops</h3>
+    <p>Start with the featured route below, or open the map and build a run of your own &mdash; every display on the map counts toward the push.</p>
+  </div>
+  <div class="bh-step">
+    <span class="bh-step-n">2</span>
+    <h3>Go see them in person</h3>
+    <p>These are real front yards and real streets. Drive out, park safe, and take the display in the way it was built to be seen &mdash; from the sidewalk, after dark.</p>
+  </div>
+  <div class="bh-step">
+    <span class="bh-step-n">3</span>
+    <h3>Check in at each stop</h3>
+    <p>When you&rsquo;re standing there, open the display&rsquo;s page and check in &mdash; the same check-in as always, open to everyone. Every check-in is one more brick relit.</p>
+  </div>
+</div>
+
+<h2 class="bh-sec-head">&#x1F5FA;&#xFE0F; The Featured Route</h2>
+<p class="bh-sec-sub">Hand-picked heavy hitters from the live map &mdash; tap any stop for its page, directions and check-in.</p>
+
+{% if stops %}
+<div class="bh-grid">
+  {% for e in stops %}
+  <div class="bh-stop">
+    <span class="bh-stop-n">Stop {{ loop.index }}</span>
+    {{ display_card(e) }}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="bh-empty">The route board is being rebuilt &mdash; open the map and every display you visit still counts toward the push.</p>
+{% endif %}
+
+<div class="bh-cta">
+  <a class="bh-btn" href="/map">Open the map &rarr;</a>
+  {% if _mq %}<a class="bh-btn ghost" href="/quest">Tonight&rsquo;s Quest</a>{% endif %}
+  <a class="bh-btn ghost" href="/games#brick-heroes">Play the Brick Heroes games</a>
+</div>
+{% endblock %}

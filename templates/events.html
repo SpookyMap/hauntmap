@@ -43,6 +43,10 @@
   </a>
 {% endmacro %}
 {% set _mq = brand | default('haunt') == 'merryquest' %}
+{# BRICK HEROES SEASON QUEST promo (staging build, Dec 15, 2026):
+   the crew's event runs Dec 15 – Jan 5 on real displays; the strip
+   travels to the quest page, which carries the featured route. #}
+<p class="music-crosslink" style="border:1.5px solid #ffd23e; border-radius:12px; padding:.6rem .8rem;">&#x1F9F1; <strong>Season quest:</strong> the Brick Heroes&rsquo; Great Re-Lighting runs December 15 &ndash; January 5 &mdash; visit real displays, check in at each stop, push the Gloom back. <a href="/brick-heroes-quest">See the quest &rarr;</a></p>
 <h1>&#x1F3AA; Events &amp; Parties</h1>
 <p class="lede">{% if brand | default('haunt') == 'merryquest' %}Christmas parties, concerts, DJ nights, parades and festivals{% else %}Halloween parties, concerts, DJ nights, parades and festivals{% endif %} &mdash; search the season by the kind of night you want: filter by event type, music genre and venue style.</p>
 {% if not _mq %}<p class="music-crosslink">&#x1F3B5; Want the soundtrack too? <a href="/music">Halloween playlists, classic videos &amp; music icons &rarr;</a></p>

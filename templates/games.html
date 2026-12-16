@@ -56,6 +56,7 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
    jumps to its section below. #}
 <div class="games-nav">{% if brand | default('haunt') == 'merryquest' %}<a class="games-nav-btn" href="#christmas-games"><span class="gnb-ic" aria-hidden="true">&#x1F384;</span><span class="gnb-label"><span class="gnb-l1">Christmas</span> <span class="gnb-l2">Games</span></span></a>{% endif %}
   {% if brand | default('haunt') != 'merryquest' %}<a class="games-nav-btn" href="#hauntmap-games"><span class="gnb-ic" aria-hidden="true">&#x1F3AE;</span><span class="gnb-label"><span class="gnb-l1">HauntMap</span> <span class="gnb-l2">Games</span></span></a>{% endif %}
+  <a class="games-nav-btn" href="#brick-heroes"><span class="gnb-ic" aria-hidden="true">&#x1F9F1;</span><span class="gnb-label"><span class="gnb-l1">Brick</span> <span class="gnb-l2">Heroes</span></span></a>
   <a class="games-nav-btn games-nav-btn--arcade" href="#halloween-arcade"><span class="gnb-ic" aria-hidden="true">{% if brand | default('haunt') == 'merryquest' %}&#x1F3AE;{% else %}&#x1F383;{% endif %}</span><span class="gnb-label"><span class="gnb-l1">{% if brand | default('haunt') == 'merryquest' %}The{% else %}The Halloween{% endif %}</span> <span class="gnb-l2">Arcade</span></span></a>
   <a class="games-nav-btn games-nav-btn--ninjago" href="#lego-ninjago"><span class="gnb-ic" aria-hidden="true">&#x1F977;</span><span class="gnb-label"><span class="gnb-l1">LEGO</span> <span class="gnb-l2">Ninjago</span></span></a>
   <a class="games-nav-btn games-nav-btn--ninjago" href="#ninja-games"><span class="gnb-ic" aria-hidden="true">&#x1F977;</span><span class="gnb-label"><span class="gnb-l1">Ninja</span> <span class="gnb-l2">Games</span></span></a>
@@ -234,6 +235,41 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
 </div>
 </section>
 {% endif %}
+
+{# BRICK HEROES SHELF (staging build, Dec 15, 2026) — OUR OWN
+   original brick-building hero games, playable in the browser on
+   BOTH brands: Captain Snap's crew, chunky interlocking bricks and
+   caped heroes, every name and drawing invented for this site. No
+   third-party characters, names or marks; the games carry both
+   brand skins in one file each. The last card is the crew's
+   season quest — real displays, ordinary check-ins. #}
+<section class="games-sec" id="brick-heroes">
+<h2 class="games-sec-head">&#x1F9F1; Brick Heroes &bull; Our Own Brick-Building Games</h2>
+<p class="games-sec-intro">Captain Snap, Turbo Tile and Bea Baseplate &mdash; an original crew of caped brick builders, playable right here. Stack a display brick by brick, bounce the light orb and break the Gloom&rsquo;s walls down.</p>
+<div class="games-grid">
+  <a class="game-card" href="/games/brick-stack{% if brand | default('haunt') == 'merryquest' %}?brand=merryquest{% endif %}">
+    <span class="game-emoji">&#x1F9F1;</span>
+    <h3>Brick Stack</h3>
+    <p>The crane swings, you call the drop. Land each brick square or the overhang snaps off &mdash; how tall can Captain Snap&rsquo;s display climb?</p>
+    <span class="portal-tag">TIMING &amp; NERVE</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
+  <a class="game-card" href="/games/brick-breaker{% if brand | default('haunt') == 'merryquest' %}?brand=merryquest{% endif %}">
+    <span class="game-emoji">&#x1F9E9;</span>
+    <h3>Glow Breaker</h3>
+    <p>Turbo Tile rides the paddle. Bounce the light orb, crack the Gloom&rsquo;s brick walls &mdash; gold-capped bricks take two hits &mdash; and relight the street.</p>
+    <span class="portal-tag">ARCADE &amp; AIM</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
+  <a class="game-card game-card-featured" href="/brick-heroes-quest">
+    <span class="game-emoji">&#x1F5FA;&#xFE0F;</span>
+    <h3>The Great Re-Lighting &mdash; Season Quest</h3>
+    <p>The crew&rsquo;s winter call to action: visit real displays on the featured route, check in at each stop, and push the Gloom back before January 5.</p>
+    <span class="portal-tag">SEASON QUEST &middot; DEC 15 &ndash; JAN 5</span>
+    <span class="game-play">See the quest &rarr;</span>
+  </a>
+</div>
+</section>
 
 <section class="games-sec" id="halloween-arcade">
 <h2 class="games-sec-head">{% if brand | default('haunt') == 'merryquest' %}&#x1F3AE; The Arcade{% else %}&#x1F383; The Halloween Arcade{% endif %}</h2>

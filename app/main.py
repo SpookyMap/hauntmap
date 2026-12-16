@@ -23064,16 +23064,65 @@ _ARCADE_GAMES = {
     "sleigh-sprint": "game_sleigh_sprint.html",
 }
 
+# Brick Heroes mini-games (staging build, Dec 15, 2026): an ORIGINAL
+# brick-building hero crew — chunky interlocking bricks and caped
+# heroes, all names/art invented for this site; no third-party
+# characters, names or marks. Unlike the Lane C three these run on
+# BOTH brands: each game file carries both skins (the HauntMap ember
+# palette by default, the Aurora palette when the page's own brand
+# script sees an Aurora host or ?brand=merryquest), so one file
+# serves gethauntmap.com and aurorabitfrost.com alike.
+_ARCADE_GAMES_ALL_BRANDS = {
+    "brick-stack": "game_brick_stack.html",
+    "brick-breaker": "game_brick_breaker.html",
+}
+_ARCADE_GAMES.update(_ARCADE_GAMES_ALL_BRANDS)
+
 
 @app.get("/games/{arcade_slug}")
 async def arcade_game(request: Request, arcade_slug: str):
     fname = _ARCADE_GAMES.get(arcade_slug)
-    if fname is None or _brand_of(request) != "merryquest":
+    if fname is None:
+        raise HTTPException(status_code=404)
+    if arcade_slug not in _ARCADE_GAMES_ALL_BRANDS \
+            and _brand_of(request) != "merryquest":
         raise HTTPException(status_code=404)
     return FileResponse(
         BASE_DIR / "templates" / fname,
         media_type="text/html",
         headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/brick-heroes-quest", response_class=HTMLResponse)
+def brick_heroes_quest_page(request: Request):
+    # Brick Heroes season quest (staging build, Dec 15, 2026): the
+    # crew's event page on BOTH brands. The featured route is REAL
+    # pins only — visible, review-cleared displays that carry
+    # coordinates, hand-picked and featured first, then by votes —
+    # from the brand's own pool (Aurora: Christmas displays;
+    # HauntMap: Halloween displays). Check-in stays the site's
+    # ordinary check-in on each display's own page; this page adds
+    # no mechanics of its own.
+    brand = _brand_of(request)
+    category = "christmas" if brand == "merryquest" else "halloween"
+    with get_conn(DB_PATH) as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) AS n FROM entries WHERE hidden = 0 "
+            "AND pending_review = 0 AND category = ? "
+            "AND lat IS NOT NULL AND lng IS NOT NULL",
+            (category,)).fetchone()["n"]
+        rows = conn.execute(
+            "SELECT * FROM entries WHERE hidden = 0 "
+            "AND pending_review = 0 AND category = ? "
+            "AND lat IS NOT NULL AND lng IS NOT NULL "
+            "ORDER BY is_handpicked DESC, is_featured DESC, "
+            "votes DESC, created_at DESC LIMIT 9",
+            (category,)).fetchall()
+    return templates.TemplateResponse(
+        request, "brick_heroes_quest.html",
+        {"site_name": SITE_NAME, "brand": brand,
+         "stops": [row_to_dict(r) for r in rows],
+         "total_stops": total})
 
 
 @app.get("/chapter-1")
