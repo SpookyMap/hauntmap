@@ -2,10 +2,18 @@
    from the audited monetization plan, built our way). Shipped Aurora
    Bitfrost only at first (base.html included it inside a
    brand == 'merryquest' guard); ported to HauntMap later the same day
-   on Dan's approval — base.html now includes it for both brands and
+   on Dan's approval — base.html included it for both brands and
    the body.brand-haunt block below restyles it in HauntMap's own
    register (dark blue-black, cream ink, orange accent, Creepster
-   kicker). Behavior is identical on both skins. The bar is a pointer to the
+   kicker). Behavior is identical on both skins.
+   Dec 16, 2026 (Dan): the December bar comes OFF HauntMap — December
+   is Aurora's season; HauntMap's seasonal pass is the October Pass
+   (brand-aware seasonal slot, staged separately). The whole partial
+   is therefore wrapped in a merryquest-only guard again: on the
+   HauntMap brand nothing below renders — no markup, no styles, no
+   script. The brand-haunt skin block and the #hm-radio lift rules
+   stay in the file, inert, as the record of the port and the
+   foundation for the October bar's own skin. The bar is a pointer to the
    EXISTING December Pass gate: tapping it opens the shared gate modal
    (window.hmPlusGate), whose CTA is filled from /api/plus/status —
    no link is hardcoded here and no perks are promised beyond the
@@ -23,6 +31,7 @@
    next-haunt bar (mobile only, z 55) stacks at 61px above it, and this
    bar (z 54) stacks above whichever of those is present, with body /
    .detail bottom padding reserved while it is visible (body.spb-on). #}
+{% if brand | default('haunt') == 'merryquest' %}
 <style>
   .spb-bar{position:fixed;left:0;right:0;bottom:0;z-index:54;
     display:flex;align-items:center;gap:.55rem;
@@ -153,3 +162,4 @@
   }
 })();
 </script>
+{% endif %}
