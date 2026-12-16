@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Golden Night Hunt &middot; {{ site_name }}{% endblock %}
+{% block head %}<meta name="description" content="The Golden Night Hunt: one night, one set, gone by morning. On a Golden Night the three Legendaries step out in their golden forms at the best display in every town — Friday, December 18, 5–11 PM ET, with Christmas Eve and Christmas Day still to come.">
+<style>
+.gn-hero { text-align: center; margin: 0 auto 1rem; max-width: 700px; }
+.gn-subhead { font-family: 'Cinzel', 'Cinzel Decorative', serif; font-size: clamp(1.15rem, 3.4vw, 1.5rem); font-weight: 700; color: #ffd75e; margin: .15rem 0 .4rem; line-height: 1.3; }
+.gn-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; font-weight: 800; color: #ffc82c; }
+body.brand-merryquest .gn-hero h1 { font-family: 'Cinzel', 'Cinzel Decorative', serif; }
+.gn-lede { line-height: 1.55; opacity: .94; }
+.gn-window { display: inline-block; margin-top: .55rem; padding: .32rem .8rem; border-radius: 999px; border: 1.5px solid #ffc82c; color: #ffc82c; font-weight: 800; font-size: .85rem; letter-spacing: .04em; }
+.gn-count { margin: 1.1rem auto 0; max-width: 520px; border: 1px solid rgba(255, 200, 44, .45); border-radius: 16px; padding: 14px 16px; background: radial-gradient(90% 160% at 50% 0%, rgba(255, 200, 44, .13), transparent 60%), rgba(255,255,255,.03); }
+.gn-count-label { text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; font-weight: 800; color: #ffc82c; margin: 0 0 6px; }
+.gn-count-clock { font-family: "Russo One", "Inter", sans-serif; font-size: clamp(26px, 7vw, 38px); letter-spacing: .04em; color: #fff; margin: 0; }
+.gn-count-target { opacity: .85; font-size: .9rem; margin: 6px 0 0; }
+.gn-sec-head { text-align: center; margin: 1.9rem 0 .3rem; }
+body.brand-merryquest .gn-sec-head { font-family: 'Cinzel', 'Cinzel Decorative', serif; }
+.gn-sec-sub { text-align: center; opacity: .88; max-width: 620px; margin: 0 auto 1rem; line-height: 1.5; font-size: .95rem; }
+.gn-set { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; margin: 1.1rem auto 0; max-width: 860px; }
+.gn-card { position: relative; border: 1.5px solid rgba(255, 200, 44, .65); border-radius: 16px; overflow: hidden; background: #0d1710; box-shadow: 0 0 18px rgba(255, 170, 50, .22); text-align: center; }
+.gn-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 50% 15%; display: block; filter: brightness(.8) contrast(1.06) saturate(1.05); }
+.gn-card-veil { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 4/3; background: linear-gradient(180deg, rgba(255, 190, 40, .10), transparent 45%, rgba(6, 12, 7, .55)); pointer-events: none; }
+.gn-card-body { padding: .7rem .9rem .95rem; }
+.gn-card-body h3 { margin: .1rem 0 .2rem; font-size: 1.05rem; color: #fff; }
+.gn-tier { text-transform: uppercase; letter-spacing: .14em; font-size: .62rem; font-weight: 800; color: #ffc82c; }
+.gn-card-body p { font-size: .88rem; line-height: 1.45; opacity: .92; margin: .35rem 0 0; }
+.gn-badge { display: inline-block; margin-top: .55rem; padding: .18rem .6rem; border-radius: 999px; background: linear-gradient(92deg, #ffc82c, #eb7a2c); color: #231a02; font-weight: 800; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.gn-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .9rem; margin: 1.1rem auto 0; max-width: 860px; }
+.gn-step { background: var(--card); border: 1.5px dashed rgba(255, 200, 44, .4); border-radius: 16px; padding: .95rem .9rem; }
+.gn-step .gn-step-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(92deg, #ffc82c, #eb7a2c); color: #231a02; font-weight: 900; margin-bottom: .45rem; }
+.gn-step h3 { font-size: .98rem; margin: 0 0 .3rem; }
+.gn-step p { font-size: .88rem; line-height: 1.45; opacity: .92; margin: 0; }
+.gn-nights { list-style: none; padding: 0; margin: 1.1rem auto 0; max-width: 640px; display: grid; gap: .6rem; }
+.gn-nights li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 14px; background: rgba(255,255,255,.03); }
+.gn-nights .gn-night-name { font-weight: 800; color: #fff; }
+.gn-nights .gn-night-when { opacity: .88; font-size: .92rem; }
+.gn-status { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); opacity: .85; }
+.gn-status.next { border-color: #ffc82c; color: #ffc82c; opacity: 1; }
+.gn-status.live { background: linear-gradient(92deg, #ffc82c, #eb7a2c); color: #231a02; border-color: transparent; opacity: 1; }
+.gn-status.past { opacity: .5; }
+.gn-fairplay { text-align: center; opacity: .7; font-size: .88rem; margin: 1.4rem auto 0; max-width: 560px; line-height: 1.5; }
+.gn-cta { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin: 1.5rem auto .4rem; }
+.gn-btn { display: inline-block; padding: .72rem 1.3rem; border-radius: 999px; font-weight: 900; letter-spacing: .05em; text-decoration: none; background: linear-gradient(92deg, #ffc82c, #eb7a2c 55%, #d32f2f); color: #131313; }
+.gn-btn.ghost { background: transparent; border: 1.5px solid #ffc82c; color: #ffc82c; }
+.gn-foot { text-align: center; margin: 1.8rem auto .4rem; font-family: 'Cinzel', 'Cinzel Decorative', serif; letter-spacing: .1em; font-size: .85rem; color: #ffc82c; }
+</style>{% endblock %}
+{% block content %}
+{# GOLDEN NIGHT HUNT EVENT PAGE (Dan, Dec 16, 2026 — 48-hour
+   sprint item 2; shipped the same day on Dan's "Go on Kit" with
+   his kit copy). A frame around the existing golden-night
+   plumbing: the set is the three Legendaries (golden-night-only
+   spawns since the Nov 6 spec), presented as the Golden Set —
+   Golden Editions, golden forms that only walk on Golden
+   Nights. Names/flavor/art are the cast's own, and check-in is
+   the ordinary 150-foot check-in. No new mechanics, prizes, or
+   lore are promised here. #}
+<div class="gn-hero">
+  <p class="gn-kicker">&#x2728; {% if gn_state == 'live' and gn_night %}{{ gn_night.label }} &middot; Live now{% elif gn_next %}{{ gn_next.label }} &middot; {{ gn_next.day_label }}{% else %}The Golden Nights{% endif %}</p>
+  <h1>The Golden Night Hunt</h1>
+  <p class="gn-subhead">One night. One set. Gone by morning.</p>
+  <p class="gn-lede">All season, the Legendaries hide in the lights — and they only step out on Golden Nights, in golden forms you won&rsquo;t see any other time. When one falls, a Legendary hides at the best display in every town, for one night only. Three numbered nights. That is the whole run.</p>
+  <span class="gn-window">&#x1F4C5; {% if gn_state == 'live' and gn_night %}{{ gn_night.day_label }} &middot; until 11:00 PM ET{% elif gn_next %}{{ gn_next.day_label }} &middot; 5:00&ndash;11:00 PM ET{% else %}December 18 &middot; Christmas Eve &middot; Christmas Day{% endif %}</span>
+  {% if gn_target_iso %}
+  <div class="gn-count">
+    <p class="gn-count-label">{% if gn_state == 'live' %}The Legendaries are out — the window closes in{% else %}The hunt opens in{% endif %}</p>
+    <p class="gn-count-clock" id="gnClock">&mdash;</p>
+    <p class="gn-count-target">{{ gn_target_label }}</p>
+  </div>
+  <script>
+  (function () {
+    var el = document.getElementById('gnClock');
+    if (!el) return;
+    var target = new Date('{{ gn_target_iso }}').getTime();
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function tick() {
+      var diff = target - Date.now();
+      if (diff <= 0) { el.textContent = 'Now'; return; }
+      var s = Math.floor(diff / 1000);
+      var d = Math.floor(s / 86400); s -= d * 86400;
+      var h = Math.floor(s / 3600); s -= h * 3600;
+      var m = Math.floor(s / 60); s -= m * 60;
+      el.textContent = (d > 0 ? d + 'd ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+      setTimeout(tick, 1000);
+    }
+    tick();
+  })();
+  </script>
+  {% endif %}
+</div>
+
+<h2 class="gn-sec-head">The Golden Set</h2>
+<p class="gn-sec-sub">Three Legendaries in their golden forms — the Golden Set. They do not come out on ordinary nights — a Golden Night is the only time they walk at all. Catch one while the window is open and it lands in your Sack as a Golden Edition, marked with the night.</p>
+<div class="gn-set">
+  {% for m in gn_members %}
+  <div class="gn-card">
+    <img src="{{ m.img }}" alt="{{ m.name }}" loading="lazy">
+    <div class="gn-card-veil" aria-hidden="true"></div>
+    <div class="gn-card-body">
+      <h3>{{ m.name }}</h3>
+      <div class="gn-tier">{{ m.tier }}</div>
+      <p>{{ m.flavor }}</p>
+      <span class="gn-badge">&#x2728; Golden Edition</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="gn-sec-head">How a Golden Night works</h2>
+<div class="gn-steps">
+  <div class="gn-step"><span class="gn-step-n">1</span><h3>Pick your display</h3><p>Open the map and pick a display near you. On a Golden Night, the best display in every town is where a Legendary hides.</p></div>
+  <div class="gn-step"><span class="gn-step-n">2</span><h3>Check in within 150 feet</h3><p>Stand at the display and tap Check In. The Legendary, its story and its seal land in your Sack. Check-ins are open to every hunter — no pass, no gate.</p></div>
+  <div class="gn-step"><span class="gn-step-n">3</span><h3>Beat the close</h3><p>The window shuts at 11:00 PM ET. When it closes, the set goes back into the dark until the next Golden Night.</p></div>
+</div>
+<p class="gn-fairplay">Driver? Park first. Checking in is for passengers and parked cars.</p>
+
+<h2 class="gn-sec-head">The three nights</h2>
+<p class="gn-sec-sub">Miss Friday and two chances remain. Miss Christmas Day and the numbered run is over.</p>
+<ul class="gn-nights">
+  {% for nt in gn_nights %}
+  <li>
+    <span class="gn-night-name">{{ nt.label }}</span>
+    <span class="gn-night-when">{{ nt.day_label }} &middot; 5:00&ndash;11:00 PM ET</span>
+    <span class="gn-status {{ nt.status }}">{% if nt.status == 'live' %}Live now{% elif nt.status == 'past' %}Gone{% else %}Still to come{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+
+<p class="gn-fairplay">No purchase, no prizes to win. December honors are titles and badges only — the Sack remembers who was out there.</p>
+
+<div class="gn-cta">
+  <a class="gn-btn" href="/map">Find a display &rarr;</a>
+  <a class="gn-btn ghost" href="/quest">Tonight&rsquo;s quest</a>
+  <a class="gn-btn ghost" href="/sack">Open your Sack</a>
+</div>
+
+<div class="gn-foot">Follow the Lights. Save Christmas. Capture the Magic.</div>
+{% endblock %}

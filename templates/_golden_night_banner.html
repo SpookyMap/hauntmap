@@ -1,0 +1,150 @@
+{# Golden Night Hunt homepage banner (Dan, Dec 16, 2026 — his
+   kit copy; shipped the same day on his "Go on Kit"). Aurora
+   Bitfrost ONLY, same top slide-in pattern as
+   _top_pass_banner.html. Included in templates/base.html next to
+   the _top_pass_banner include, merryquest-guarded:
+
+     {% if brand | default('haunt') == 'merryquest' %}{% include "_golden_night_banner.html" %}{% endif %}
+
+   The banner is only a pointer to /golden-night — it promises
+   nothing the event page doesn't say. Its windows are the
+   _GOLDEN_NIGHTS config in app/main.py (Dec 18 / Dec 24 / Dec 25,
+   5:00–11:00 PM ET), mirrored in the script below; it arms itself
+   from Dec 16 (announcement day) and stands down for good when
+   the last window closes, so leaving the include in place after
+   the announcement is safe. No sponsor name rides on the banner —
+   no Title sponsor has claimed a Golden Night. Client-side rules:
+   - Shows ONCE per session, after ~8s of browsing OR ~40% page
+     scroll — never on page load.
+   - Dismiss (×) suppresses it for the session (gnb_dismissed);
+     having shown once also ends it for the session (gnb_shown).
+   - One pitch at a time: while the December Pass top banner is
+     up (body.tpb-on) this banner stands down and retries later;
+     while this banner is up it shifts the sticky header exactly
+     like the Pass banner does (transform, not top).
+   - Excluded paths: /map, /golden-night itself, /plus*, /admin*.
+   - Outside the announcement span (before Dec 16 ET, or after
+     the Dec 25 window closes) it never arms — fail-closed. #}
+<style>
+  .gnb-banner{position:fixed;top:calc(8px + env(safe-area-inset-top));
+    left:10px;right:10px;z-index:70;
+    display:flex;align-items:center;gap:.55rem;
+    padding:.6rem .8rem;
+    background:linear-gradient(165deg,#3a2a05 0%,#241a02 58%,#170f01 100%);
+    border:1px solid rgba(255,200,44,.55);border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff6dd;
+    transform:translateY(-170%);transition:transform .38s ease}
+  .gnb-banner[hidden]{display:none}
+  .gnb-banner.gnb-in{transform:translateY(0)}
+  .gnb-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;
+    color:inherit;font:inherit;text-align:left;text-decoration:none;padding:.1rem 0}
+  .gnb-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .gnb-kicker{font-family:Cinzel,serif;font-weight:700;font-size:.62rem;
+    letter-spacing:.14em;color:#ffc82c}
+  .gnb-line{font-size:.9rem;line-height:1.3}
+  .gnb-line strong{color:#ffd75e;white-space:nowrap}
+  .gnb-pill{flex:none;background:linear-gradient(92deg,#ffc82c,#eb7a2c);
+    color:#231a02;font-weight:800;font-size:.88rem;border-radius:999px;
+    padding:.5rem .95rem;white-space:nowrap}
+  .gnb-x{flex:none;background:none;border:none;color:#ffe9a8;opacity:.85;
+    font-size:1.4rem;line-height:1;padding:.3rem .4rem;cursor:pointer}
+  .gnb-x:hover{opacity:1}
+  @media (min-width:761px){
+    .gnb-banner{left:0;right:0;top:12px;width:min(680px,calc(100vw - 48px));
+      margin:0 auto;border-radius:16px;padding:.7rem .9rem}
+    .gnb-line{font-size:.95rem}
+  }
+  .mqx-header{transition:transform .38s ease}
+  body.gnb-on .mqx-header{transform:translateY(var(--gnb-shift,64px))}
+  body.gnb-on .wn-rail-group{transform:translateY(var(--gnb-shift,64px))}
+</style>
+<div class="gnb-banner" id="gnb-banner" hidden>
+  <a class="gnb-main" href="/golden-night">
+    <span class="gnb-text">
+      <span class="gnb-kicker" id="gnb-kicker">&#x2728; GOLDEN NIGHT HUNT &middot; FRIDAY, DEC 18</span>
+      <span class="gnb-line" id="gnb-line">The Glow burns brightest, and the Golden Luminaries only walk three nights this season. Find a display. Capture one before the lights go out.</span>
+    </span>
+    <span class="gnb-pill" aria-hidden="true">Start the Hunt</span>
+  </a>
+  <button type="button" class="gnb-x" id="gnb-x" aria-label="Dismiss Golden Night banner">&times;</button>
+</div>
+<script>
+(function () {
+  var banner = document.getElementById('gnb-banner');
+  if (!banner) return;
+  var path = location.pathname;
+  if (path === '/map' || path === '/golden-night' ||
+      path === '/plus' || path.indexOf('/plus/') === 0 ||
+      path.indexOf('/admin') === 0) return;
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k) { try { sessionStorage.setItem(k, '1'); } catch (e) {} }
+  if (ssGet('gnb_dismissed') === '1' || ssGet('gnb_shown') === '1') return;
+  // The three numbered Golden Nights (app/main.py _GOLDEN_NIGHTS):
+  // prime windows 5:00–11:00 PM ET (UTC-5, all season).
+  var NIGHTS = [
+    {n: 1, label: 'GOLDEN NIGHT HUNT · FRIDAY, DEC 18',
+     start: Date.UTC(2026, 11, 18, 22, 0), end: Date.UTC(2026, 11, 19, 4, 0)},
+    {n: 2, label: 'GOLDEN NIGHT HUNT · CHRISTMAS EVE',
+     start: Date.UTC(2026, 11, 24, 22, 0), end: Date.UTC(2026, 11, 25, 4, 0)},
+    {n: 3, label: 'GOLDEN NIGHT HUNT · CHRISTMAS DAY',
+     start: Date.UTC(2026, 11, 25, 22, 0), end: Date.UTC(2026, 11, 26, 4, 0)}
+  ];
+  var ARM_FROM = Date.UTC(2026, 11, 16, 5, 0); // Dec 16, 12:00 AM ET — announcement day (Dan's kit: banner live Wed Dec 16)
+  var now = Date.now();
+  if (now < ARM_FROM || now > NIGHTS[NIGHTS.length - 1].end) return;
+  var current = null, live = false;
+  for (var i = 0; i < NIGHTS.length; i++) {
+    if (now <= NIGHTS[i].end) { current = NIGHTS[i]; live = now >= NIGHTS[i].start; break; }
+  }
+  if (!current) return;
+  var kicker = document.getElementById('gnb-kicker');
+  if (kicker) kicker.innerHTML = '&#x2728; ' + current.label + (live ? ' · LIVE NOW' : '');
+  if (live) {
+    var line = document.getElementById('gnb-line');
+    if (line) line.innerHTML = 'The Glow burns brightest tonight, and the Golden Luminaries only walk three nights this season. Find a display. Capture one before the lights go out.';
+  }
+  var shown = false, timer = null, onScroll = null;
+  function cleanup() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (onScroll) { window.removeEventListener('scroll', onScroll); onScroll = null; }
+  }
+  function show() {
+    if (shown) return;
+    // One pitch at a time: if the December Pass banner is up,
+    // stand down and try again shortly instead of stacking.
+    if (document.body.classList.contains('tpb-on')) {
+      timer = setTimeout(show, 20000);
+      return;
+    }
+    shown = true;
+    cleanup();
+    ssSet('gnb_shown');
+    banner.hidden = false;
+    banner.style.transform = 'none';
+    var rect = banner.getBoundingClientRect();
+    banner.style.transform = '';
+    document.documentElement.style.setProperty(
+      '--gnb-shift', Math.ceil(rect.bottom + 10) + 'px');
+    void banner.offsetWidth;
+    document.body.classList.add('gnb-on');
+    banner.classList.add('gnb-in');
+  }
+  function dismiss() {
+    banner.classList.remove('gnb-in');
+    document.body.classList.remove('gnb-on');
+    ssSet('gnb_dismissed');
+    setTimeout(function () { banner.hidden = true; }, 400);
+  }
+  document.getElementById('gnb-x').addEventListener('click', function (e) {
+    e.preventDefault();
+    dismiss();
+  });
+  timer = setTimeout(show, 8000);
+  onScroll = function () {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    if (max > 0 && (window.scrollY || doc.scrollTop) / max >= 0.4) show();
+  };
+  window.addEventListener('scroll', onScroll, {passive: true});
+})();
+</script>

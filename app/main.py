@@ -22748,6 +22748,60 @@ def _quest_is_golden_night(d) -> bool:
     return d.month == 1 and d.day == 6
 
 
+# Golden Night EVENTS (Dan, Dec 16, 2026 — 48-hour sprint item 2;
+# STAGED: the /golden-night page is built and previewed, and the
+# homepage banner partial ships dark — the announcement flip is
+# Dan's tap). The season's three numbered Golden Nights, framed
+# like a raid weekend: a limited set of Luminaries, one narrow
+# window per night, then gone.
+#
+# The nights are the EXISTING golden nights above (Dec 18 is a
+# December Friday; Dec 24/25 are the Christmas window), and the
+# limited set is the three Legendaries — the cast members the
+# spawn engine ALREADY restricts to golden nights ("Legendaries
+# are golden-night only; never in the normal pool", app/db.py).
+# No new capture mechanic: check-in stays the ordinary 150-foot
+# check-in, the Sack stays the Sack. What this block adds is the
+# event frame only — dates, the prime window, and state.
+#
+# PRIME WINDOW: 5:00–11:00 PM ET each night (the hours the
+# displays are lit and the hunt actually runs). The countdown and
+# the Sack marking key off the prime window; spawns keep running
+# on the existing date-based golden-night rule, untouched.
+_GOLDEN_NIGHT_ET = timezone(timedelta(hours=-5))
+_GOLDEN_NIGHT_SET = ("santa-claus", "krampus", "ded-moroz")
+_GOLDEN_NIGHTS = [
+    {"n": 1, "label": "Golden Night #1",
+     "day_label": "Friday, December 18", "short_label": "Fri, Dec 18",
+     "start": datetime(2026, 12, 18, 17, 0, tzinfo=_GOLDEN_NIGHT_ET),
+     "end": datetime(2026, 12, 18, 23, 0, tzinfo=_GOLDEN_NIGHT_ET)},
+    {"n": 2, "label": "Golden Night #2",
+     "day_label": "Christmas Eve, Thursday, December 24",
+     "short_label": "Thu, Dec 24",
+     "start": datetime(2026, 12, 24, 17, 0, tzinfo=_GOLDEN_NIGHT_ET),
+     "end": datetime(2026, 12, 24, 23, 0, tzinfo=_GOLDEN_NIGHT_ET)},
+    {"n": 3, "label": "Golden Night #3",
+     "day_label": "Christmas Day, Friday, December 25",
+     "short_label": "Fri, Dec 25",
+     "start": datetime(2026, 12, 25, 17, 0, tzinfo=_GOLDEN_NIGHT_ET),
+     "end": datetime(2026, 12, 25, 23, 0, tzinfo=_GOLDEN_NIGHT_ET)},
+]
+
+
+def _golden_night_state(now=None):
+    """Where the numbered Golden Night run stands right now:
+    'live' (a night is inside its prime window), 'upcoming' (the
+    next night is still ahead), or 'done' (all three windows have
+    closed). Pure function of the config above."""
+    now = now or datetime.now(_GOLDEN_NIGHT_ET)
+    for night in _GOLDEN_NIGHTS:
+        if night["start"] <= now <= night["end"]:
+            return {"state": "live", "night": night, "next": night}
+        if now < night["start"]:
+            return {"state": "upcoming", "night": None, "next": night}
+    return {"state": "done", "night": None, "next": None}
+
+
 # Character of the Day (Dan approved Nov 18, 2026 — roadmap #1): one
 # spotlight character per US-Eastern day, the same for every visitor.
 # The reveal run starts Dec 1 (Dan, Nov 26, 2026; the whole drip
@@ -23123,6 +23177,56 @@ def brick_heroes_quest_page(request: Request):
         {"site_name": SITE_NAME, "brand": brand,
          "stops": [row_to_dict(r) for r in rows],
          "total_stops": total})
+
+
+@app.get("/golden-night", response_class=HTMLResponse)
+def golden_night_page(request: Request):
+    # Golden Night event page (Dan, Dec 16, 2026 — 48-hour sprint
+    # item 2, STAGED for Dan's preview; the announcement flip is
+    # his tap). Aurora Bitfrost + quest layer only, mirroring
+    # /sack's gating. The page is a frame around the EXISTING
+    # golden-night plumbing (see _GOLDEN_NIGHTS): the limited set
+    # is the three Legendaries, whose names/flavor/portraits come
+    # straight from the cast data — nothing here invents a
+    # mechanic, a prize, or a line of lore. Public page: no login
+    # (the Sack it points to keeps its own login gate).
+    if not _quest_on(request) or _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    state = _golden_night_state()
+    now = datetime.now(_GOLDEN_NIGHT_ET)
+    by_slug = {s: (n, t, f) for s, n, t, f in _QUEST_CAST}
+    members = []
+    for slug in _GOLDEN_NIGHT_SET:
+        name, tier, flavor = by_slug[slug]
+        members.append({"slug": slug, "name": name, "tier": tier,
+                        "flavor": flavor,
+                        "img": _QUEST_PORTRAITS[slug]})
+    nights = []
+    for nt in _GOLDEN_NIGHTS:
+        nights.append({
+            **nt,
+            "status": ("past" if now > nt["end"] else
+                       "live" if nt["start"] <= now else "next")})
+    # Countdown target: while a window is live it counts down to
+    # the close (11 PM); before a night it counts down to the
+    # open (5 PM). Night #1's open is Dec 18, 2026, 5:00 PM ET.
+    target = None
+    target_label = ""
+    if state["state"] == "live":
+        target = state["night"]["end"]
+        target_label = "The window closes at 11:00 PM ET"
+    elif state["state"] == "upcoming":
+        target = state["next"]["start"]
+        target_label = (state["next"]["day_label"]
+                        + " · 5:00 PM ET")
+    return templates.TemplateResponse(
+        request, "golden_night.html",
+        {"site_name": SITE_NAME, "brand": "merryquest",
+         "gn_state": state["state"], "gn_night": state["night"],
+         "gn_next": state["next"], "gn_nights": nights,
+         "gn_members": members,
+         "gn_target_iso": target.isoformat() if target else "",
+         "gn_target_label": target_label})
 
 
 @app.get("/chapter-1")
@@ -25010,11 +25114,18 @@ def sack_page(request: Request):
     _chapter_by_id = {
         _c["id"]: _chapter_num_by_slug[_c["slug"]]
         for _c in cast if _c["slug"] in _chapter_num_by_slug}
+    # Golden Night marking (Dan, Dec 16, 2026 — sprint item 2):
+    # while the numbered run is live or still ahead, the limited
+    # set (the three Legendaries) carries a shared Golden Night
+    # badge in the Sack, driven by the _GOLDEN_NIGHTS event config.
+    _gn = _golden_night_state()
     cast_out = []
     collected = []
     for c in cast:
         h = held.get(c["id"])
         row = {**c, "count": h["count"] if h else 0}
+        row["golden_set"] = (c["slug"] in _GOLDEN_NIGHT_SET
+                             and _gn["state"] != "done")
         row["chapter"] = _chapter_by_id.get(c["id"])
         # The printed chapter label: "Chapter N" from the position,
         # unless Dan's Dec 3, 2026 ruling overrides it (Ded Moroz
@@ -25087,6 +25198,11 @@ def sack_page(request: Request):
         "quest_points": quest_points,
         "completion": completion,
         "aurora_enabled": QUEST_AURORA_ENABLED,
+        "golden_night": {
+            "state": _gn["state"],
+            "next_label": (_gn["next"] or {}).get("day_label"),
+            "next_short": (_gn["next"] or {}).get("short_label"),
+            "live_label": (_gn["night"] or {}).get("label")},
     })
 
 

@@ -64,6 +64,10 @@
      character shows as a captured mystery — "?" face, no name, no
      tier, just the marker that it is yours. */
   .sack-wall-gotmark { color: #ffc82c; font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+  /* Golden Night marking (Dan, Dec 16, 2026): the limited set
+     (the three Legendaries) carries one shared gold badge while
+     the numbered Golden Night run is live or still ahead. */
+  .sack-golden-badge { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: linear-gradient(92deg, #ffc82c, #eb7a2c); color: #231a02; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .sack-wall-cell.mystery.got { border-style: solid; border-color: rgba(255, 200, 44, .45); }
   .sack-card-qface { font-family: "Russo One", "Inter", sans-serif; font-size: 44px; line-height: 1; color: #8fa294; background: #0d1710; border-radius: 10px; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
   .sack-card-sealed { color: #ffc82c; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
@@ -126,6 +130,13 @@
   <style>
   .sack-fairplay { text-align: center; opacity: .65; font-size: .85em; margin: 0 auto 14px; max-width: 520px; }
   </style>
+  {% if golden_night and golden_night.state != 'done' %}
+  <p class="sack-gn-strip">&#x2728; {% if golden_night.state == 'live' %}<a href="/golden-night">{{ golden_night.live_label }} is live</a> — the Legendaries are out until 11 PM ET.{% else %}<a href="/golden-night">Next Golden Night: {{ golden_night.next_label }}</a> — the Legendaries step out 5–11 PM ET.{% endif %}</p>
+  <style>
+  .sack-gn-strip { text-align: center; margin: 0 auto 14px; max-width: 520px; font-size: .95em; }
+  .sack-gn-strip a { color: #ffc82c; font-weight: 700; }
+  </style>
+  {% endif %}
   </div>
 
   {% if completion %}
@@ -214,6 +225,7 @@
       <div class="sack-card-name">{{ c.name }}</div>
       {% if c.chapter_title %}<div class="sack-card-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-card-tier">{{ c.tier }}</div>
+      {% if c.golden_set %}<div class="sack-golden-badge">&#x2728; Golden Night{% if golden_night.state == 'live' %} &mdash; out tonight{% elif golden_night.next_short %} &middot; {{ golden_night.next_short }}{% endif %}</div>{% endif %}
       {% if c.chapter_premiere %}<div class="sack-card-premiere">{{ c.chapter_premiere }}</div>{% endif %}
       {% if c.count > 1 %}<div class="sack-card-count">&times; {{ c.count }}</div>{% endif %}
       {% if c.story_state == 'complete' %}
@@ -266,6 +278,7 @@
       <div class="sack-wall-name">{{ c.name }}</div>
       {% if c.chapter_title %}<div class="sack-wall-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-wall-tier">{{ c.tier }}</div>
+      {% if c.golden_set %}<div class="sack-golden-badge">&#x2728; Golden Night{% if golden_night.state == 'live' %} &mdash; out tonight{% elif golden_night.next_short %} &middot; {{ golden_night.next_short }}{% endif %}</div>{% endif %}
       {% if c.chapter_premiere %}<div class="sack-wall-premiere">{{ c.chapter_premiere }}</div>{% endif %}
       {% if c.count > 1 %}<div class="sack-wall-count">&times; {{ c.count }}</div>{% endif %}
     </div>
@@ -290,6 +303,7 @@
       <div class="sack-wall-name">{{ c.name }}</div>
       {% if c.chapter_title %}<div class="sack-wall-storytitle">&ldquo;{{ c.chapter_title }}&rdquo;</div>{% endif %}
       <div class="sack-wall-tier">{{ c.tier }}</div>
+      {% if c.golden_set %}<div class="sack-golden-badge">&#x2728; Golden Night{% if golden_night.state == 'live' %} &mdash; out tonight{% elif golden_night.next_short %} &middot; {{ golden_night.next_short }}{% endif %}</div>{% endif %}
       {% if c.chapter_premiere %}<div class="sack-wall-premiere">{{ c.chapter_premiere }}</div>{% endif %}
     </button>
     {% else %}
