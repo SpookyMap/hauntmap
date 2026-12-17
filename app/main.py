@@ -22167,6 +22167,41 @@ def _december_on_sale() -> bool:
         return True
 
 
+# October Pass (HauntMap's seasonal pass — Dan, Dec 16, 2026): the
+# seasonal-pass slot is brand-aware. December belongs to Aurora
+# Bitfrost; HauntMap's season is October, so HauntMap gets its own
+# one-time October Pass in the same mechanic family (pay once, the
+# Plus planning layer unlocks for the season window). STAGED ONLY:
+# Dan still has to create the October Stripe Payment Link and rule
+# the price and window terms — until then OCTOBER_PASS_LINK is a
+# clearly-marked placeholder and the checkout/grant plumbing
+# (amount mapping, period end) does NOT exist yet. Only the pitch
+# surfaces are built: the sticky October bar
+# (templates/_october_pass_bar.html) and the /plus seasonal card,
+# both month-gated server-side by _october_pass_on_sale() below.
+OCTOBER_PASS_LINK = "https://buy.stripe.com/PLACEHOLDER_OCTOBER_PASS"
+# The displayed price is likewise a PLACEHOLDER: Dan has not ruled
+# the October price — $3.99 mirrors the December Pass until he does.
+OCTOBER_PASS_PRICE = "$3.99"
+
+
+def _october_pass_on_sale() -> bool:
+    """True only during October, US Eastern — the haunt season.
+    Server-side month gate for every October Pass surface: in
+    October they render, off-season they render nothing at all
+    (no bar, no buy button). OCTOBER_PASS_PREVIEW=1 forces the
+    season open for staging previews ONLY — never set it in
+    production; the production gate is the calendar."""
+    if os.environ.get("OCTOBER_PASS_PREVIEW") == "1":
+        return True
+    return _today_et().month == 10
+
+
+templates.env.globals["october_pass_on_sale"] = _october_pass_on_sale
+templates.env.globals["october_pass_link"] = OCTOBER_PASS_LINK
+templates.env.globals["october_pass_price"] = OCTOBER_PASS_PRICE
+
+
 _plus_ready = False
 
 
@@ -22293,11 +22328,32 @@ def plus_page(request: Request):
             url = (f"{url}{sep}client_reference_id={member['id']}"
                    f"&prefilled_email={_q(member['email'])}")
         links[plan] = url
+    # Inner Circle intel (Dan, Dec 16, 2026 — directive #3): the
+    # Golden Night panel on /plus is a presentation of the EXISTING
+    # _GOLDEN_NIGHTS config, and the intel itself is computed ONLY
+    # for an active pass holder — non-holders' HTML never receives
+    # the dates or the set, just the benefit description. The gate
+    # is the same _plus_active() the December gate uses.
+    gn_intel = None
+    if member and _plus_active(member["id"]):
+        _gn_state = _golden_night_state()
+        _gn_next = (_gn_state["night"] if _gn_state["state"] == "live"
+                    else _gn_state["next"])
+        _gn_names = {s: n for s, n, _t, _f in _QUEST_CAST}
+        gn_intel = {
+            "state": _gn_state["state"],
+            "label": _gn_next["label"] if _gn_next else "",
+            "day_label": _gn_next["day_label"] if _gn_next else "",
+            "window": "5:00–11:00 PM ET",
+            "set": [_gn_names[s] for s in _GOLDEN_NIGHT_SET
+                    if s in _gn_names],
+        }
     return templates.TemplateResponse(request, "plus.html", {
         "member": member, "plus_row": row,
         "is_plus": _plus_active(member["id"]) if member else False,
         "links": links,
         "creator": _plus_creator_stats(member) if member else None,
+        "gn_intel": gn_intel,
         "alerts_set": request.query_params.get("alerts") == "1",
         "welcomed": request.query_params.get("welcome") == "1",
         "welcome_failed": (request.query_params.get("welcome") == "failed"

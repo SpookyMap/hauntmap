@@ -11,7 +11,10 @@
    the generic Plus unlock instead (Season & Lifetime Passes, CTA to
    /plus, and the CTA is never pointed at the December checkout link).
    The gate itself — what it gates and how entitlement is checked —
-   is unchanged on both brands. #}
+   is unchanged on both brands.
+   Dec 16, 2026 (Dan, Clearance Elevation quick win): ONLY the two
+   CTA button labels below were reframed into the Level-7 register;
+   every other word of the modal copy remains Dan's verbatim text. #}
 <style>
   .pg-veil{position:fixed;inset:0;background:rgba(2,12,8,.66);z-index:4000;
     display:none;align-items:flex-end;justify-content:center}
@@ -61,9 +64,9 @@
       {% endif %}
     </ul>
     {% if brand | default('haunt') == 'merryquest' %}
-    <a class="pg-cta" id="pg-cta" href="#">Unlock December Pass &mdash; $3.99 &rarr;</a>
+    <a class="pg-cta" id="pg-cta" href="#">Elevate to Level-7 Clearance &mdash; December Pass &middot; $3.99 &rarr;</a>
     {% else %}
-    <a class="pg-cta" id="pg-cta" href="/plus">View Season &amp; Lifetime Passes &rarr;</a>
+    <a class="pg-cta" id="pg-cta" href="/plus">Elevate Your Clearance &mdash; View Passes &rarr;</a>
     {% endif %}
     <p class="pg-micro">Instant unlock via Stripe &bull; Works on all devices &bull; Need full-year access? <a href="/plus">View Season &amp; Lifetime Passes</a></p>
     <button type="button" class="pg-dismiss" id="pg-dismiss">Keep browsing basic map</button>
