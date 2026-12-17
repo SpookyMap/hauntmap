@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which Guardian Are You? — The Quiz</title>
+<meta name="description" content="Five questions. One Guardian. Pip runs the grid's clearance scan — find out which of the five revealed Guardians of the Glow you are, and take your dossier.">
+<meta property="og:title" content="Which Guardian Are You?">
+<meta property="og:description" content="Five questions. One Guardian. Take the clearance scan and share your dossier card.">
+<meta property="og:type" content="website">
+<style>
+  /* GUARDIAN QUIZ house style (both brands, one file): CSS vars carry
+     the skin. Default = HauntMap (ember orange on deep plum); the .mq
+     class the brand script sets swaps in the Aurora palette (pine
+     teal, mint, gold). Self-contained like the Brick Heroes games —
+     original site content only; the five revealed Guardians and Pip. */
+  :root {
+    --bg0: #150826; --bg1: #241040; --bg2: #0d0618;
+    --panel: rgba(32, 16, 58, .92); --line: rgba(255, 170, 90, .38);
+    --ink: #fdf1e3; --muted: #c9b3d9;
+    --acc: #ff9a3d; --acc2: #ffb35c; --gold: #ffd23e;
+    --btn-ink: #2a1503;
+    --glow: rgba(255, 154, 61, .16);
+    --cardbg: #1d0d33;
+  }
+  html.mq {
+    --bg0: #061f1e; --bg1: #0b3b38; --bg2: #081120;
+    --panel: rgba(9, 42, 40, .92); --line: rgba(61, 245, 200, .35);
+    --ink: #eaf6f1; --muted: #9db8b0;
+    --acc: #3df5c8; --acc2: #6ee7b7; --gold: #eec27a;
+    --btn-ink: #06231f;
+    --glow: rgba(61, 245, 200, .16);
+    --cardbg: #0a2e2b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, var(--bg1) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+    background-color: var(--bg2);
+    padding: 18px 14px 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; position: relative; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wordmark { color: var(--acc); font-weight: 800; letter-spacing: .28em; font-size: 12px; text-transform: uppercase; }
+  .allgames { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .allgames:hover { color: var(--acc); }
+  h1.title { margin-top: 16px; font-size: clamp(28px, 6vw, 42px); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; line-height: 1.05; text-align: center; }
+  h1.title .acc { color: var(--acc); }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: var(--acc); border: 1px solid var(--line); background: var(--glow); white-space: nowrap; text-transform: uppercase; }
+  .panel { position: relative; margin-top: 16px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 0 34px var(--glow), inset 0 0 60px rgba(0,0,0,.35); padding: 22px 18px; }
+  .screen { display: none; }
+  .screen.on { display: block; animation: fadein .25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Pip host block */
+  .pip { display: flex; gap: 12px; align-items: flex-start; }
+  .pip img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--line); flex: none; }
+  .pip .bubble { background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 14px; padding: 10px 13px; font-size: 15px; line-height: 1.45; }
+  .pip .bubble b { color: var(--gold); }
+
+  .intro-art { display: flex; justify-content: center; gap: 8px; margin: 18px 0 4px; }
+  .intro-art img { width: 18%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--line); }
+  .intro-copy { text-align: center; color: var(--muted); font-size: 15.5px; line-height: 1.55; margin-top: 12px; }
+  .friend-note { display: none; text-align: center; margin-top: 12px; font-size: 14px; color: var(--gold); font-weight: 700; }
+  .bigbtn { display: block; width: 100%; margin-top: 20px; border: none; cursor: pointer; border-radius: 999px; padding: 17px 30px; font-size: 17px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); }
+  .bigbtn:active { transform: scale(.98); }
+  .ghostbtn { display: block; width: 100%; margin-top: 10px; cursor: pointer; border-radius: 999px; padding: 14px 30px; font-size: 14.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); background: transparent; border: 1.5px solid var(--line); }
+  .ghostbtn:active { transform: scale(.98); }
+
+  /* Progress */
+  .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .progress .pips { display: flex; gap: 6px; flex: 1; }
+  .progress .pipdot { height: 8px; flex: 1; border-radius: 99px; background: rgba(255,255,255,.14); }
+  .progress .pipdot.done { background: var(--acc); }
+  .progress .plabel { font-size: 11px; font-weight: 800; letter-spacing: .2em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+
+  .qtext { font-size: clamp(21px, 5.4vw, 27px); font-weight: 900; line-height: 1.25; margin: 14px 0 18px; }
+  .answers { display: flex; flex-direction: column; gap: 10px; }
+  .ans { width: 100%; text-align: left; cursor: pointer; border-radius: 16px; padding: 16px 16px; min-height: 60px; font-size: 16.5px; line-height: 1.4; font-weight: 600; color: var(--ink); background: rgba(0,0,0,.30); border: 1.5px solid var(--line); transition: transform .08s ease, border-color .08s ease, background .08s ease; }
+  .ans:hover { border-color: var(--acc); }
+  .ans:active { transform: scale(.985); background: var(--glow); }
+
+  /* Result / share card */
+  .youare { text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .34em; color: var(--muted); text-transform: uppercase; }
+  .sharecard { margin-top: 14px; background: var(--cardbg); border: 2px solid var(--gold); border-radius: 20px; overflow: hidden; box-shadow: 0 0 44px var(--glow); }
+  .sharecard .art { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: center 22%; display: block; }
+  .sharecard .cbody { padding: 18px 20px 16px; text-align: center; }
+  .sharecard .gname { font-size: clamp(32px, 8vw, 44px); font-weight: 900; text-transform: uppercase; letter-spacing: .05em; line-height: 1.05; }
+  .sharecard .gtitle { margin-top: 4px; font-size: clamp(17px, 4.6vw, 22px); font-weight: 800; color: var(--gold); letter-spacing: .14em; text-transform: uppercase; }
+  .sharecard .gsig { margin-top: 10px; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
+  .sharecard .cfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid var(--line); }
+  .sharecard .cfoot .brand { font-size: 11px; font-weight: 800; letter-spacing: .26em; color: var(--acc); text-transform: uppercase; }
+  .sharecard .cfoot .url { font-size: 13.5px; font-weight: 800; color: var(--gold); }
+  .sharemsg { min-height: 20px; text-align: center; margin-top: 10px; font-size: 13.5px; color: var(--gold); font-weight: 700; }
+
+  /* Clearance stamp on the dossier card */
+  .stamp { display: inline-block; margin-top: 16px; padding: 6px 16px; border: 2px solid var(--gold); border-radius: 8px; color: var(--gold); font-size: 12px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; transform: rotate(-3deg); opacity: .92; }
+
+  /* Faction declaration (result screen, after the share actions) */
+  .declare { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .declare .dhead { font-size: 10.5px; font-weight: 800; letter-spacing: .24em; color: var(--muted); text-transform: uppercase; text-align: center; }
+  .declare .dcop { margin-top: 10px; text-align: center; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+  .declare .dbtns { margin-top: 14px; display: flex; gap: 10px; }
+  .declare .dbtn { flex: 1; cursor: pointer; border-radius: 999px; padding: 14px 10px; font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--acc); background: transparent; border: 1.5px solid var(--line); }
+  .declare .dbtn:active { transform: scale(.98); }
+  .declare .dbtn.on { color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); border-color: transparent; box-shadow: 0 6px 22px var(--glow); }
+  .declare .dmsg { min-height: 20px; text-align: center; margin-top: 10px; font-size: 13.5px; color: var(--gold); font-weight: 700; }
+  @media (max-width: 480px) { .declare .dbtns { flex-direction: column; } }
+
+  /* Quiet ecosystem tie-in row */
+  .tiein { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .tiein .thead { font-size: 10.5px; font-weight: 800; letter-spacing: .24em; color: var(--muted); text-transform: uppercase; text-align: center; }
+  .tiein .links { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .tiein a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 6px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; border-bottom: 1px dashed rgba(255,255,255,.08); }
+  .tiein a:last-child { border-bottom: none; }
+  .tiein a .arr { color: var(--acc); font-weight: 900; }
+  .tiein a small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+  .foot { margin-top: 22px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+
+  /* Mission brief (story-first entry) */
+  .alertbar { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 900; letter-spacing: .3em; color: #ff5d5d; text-transform: uppercase; margin-bottom: 14px; }
+  .alertbar .dot { width: 9px; height: 9px; border-radius: 50%; background: #ff5d5d; animation: blink 1s steps(2) infinite; flex: none; }
+  @keyframes blink { 50% { opacity: .15; } }
+  .brieftext { margin-top: 14px; font-size: 17px; line-height: 1.6; min-height: 82px; }
+  .skiplink { display: block; margin: 12px auto 0; background: none; border: none; cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: underline; }
+
+  /* Stinger (post-result tease) */
+  .stinger { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: radial-gradient(900px 600px at 50% 38%, #141428 0%, #05050d 70%); padding: 20px; }
+  .stinger.on { display: flex; }
+  .stinger .inner { text-align: center; max-width: 420px; width: 100%; }
+  .stinger img.sil { width: min(62vw, 260px); aspect-ratio: 1; object-fit: contain; opacity: .92; animation: flick 5s steps(1) both; }
+  @keyframes flick {
+    0%, 100% { opacity: .92; } 7% { opacity: .25; } 9% { opacity: .9; }
+    23% { opacity: .4; } 26% { opacity: .95; } 41% { opacity: .2; }
+    44% { opacity: .85; } 63% { opacity: .5; } 66% { opacity: .92; }
+    82% { opacity: .3; } 85% { opacity: .88; }
+  }
+  .stinger .sig-line { margin-top: 22px; font-size: 13px; font-weight: 900; letter-spacing: .34em; color: #9db4ff; text-transform: uppercase; }
+  .stinger .coords { margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; letter-spacing: .18em; color: #e8ecff; min-height: 20px; }
+  .stinger .drop { margin-top: 8px; font-size: 12px; font-weight: 800; letter-spacing: .26em; color: var(--gold); text-transform: uppercase; }
+  .stinger .syslink { display: inline-block; margin-top: 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #9db4ff; text-decoration: none; animation: flick 3.4s steps(1) infinite; }
+  .stinger .syslink:hover { text-decoration: underline; }
+  .stinger .coords { cursor: pointer; }
+  .stinger .skip { margin-top: 26px; background: none; border: 1px solid rgba(255,255,255,.35); color: #cfd6ff; border-radius: 999px; padding: 10px 26px; font-size: 12.5px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+</style>
+<script>
+  /* Brand skin (both-brand page): Aurora hosts and ?brand=merryquest
+     wear the .mq palette; everything else wears HauntMap ember. */
+  (function () {
+    var h = location.hostname || "";
+    var mq = h.indexOf("aurorabitfrost") >= 0 || h.indexOf("gomerryquest") >= 0
+      || new URLSearchParams(location.search).get("brand") === "merryquest";
+    window.__MQ = mq;
+    if (mq) {
+      document.documentElement.classList.add("mq");
+      document.addEventListener("DOMContentLoaded", function () {
+        var wm = document.getElementById("wordmark");
+        if (wm) wm.textContent = "Aurora Bitfrost · Guardian Quiz";
+        var back = document.getElementById("allGames");
+        if (back && back.search.indexOf("brand=") < 0) back.search = "?brand=merryquest";
+      });
+    }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="wordmark" id="wordmark">HauntMap · Guardian Quiz</div>
+    <a class="allgames" id="allGames" href="/games">All games &rarr;</a>
+  </div>
+
+  <h1 class="title">Which <span class="acc">Guardian</span> Are You?</h1>
+
+  <!-- INTRO -->
+  <section class="panel screen on" id="scr-intro">
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip, your host">
+      <div class="bubble"><b>Pip here.</b> I run the grid&rsquo;s clearance scans. Five questions, five Guardians, one dossier with your name on it. No wrong answers — only true ones. I&rsquo;ll keep it quick.</div>
+    </div>
+    <div class="intro-art" aria-hidden="true">
+      <img src="/static/img/neon/santa.jpg" alt="">
+      <img src="/static/img/neon/krampus-v2.jpg" alt="">
+      <img src="/static/img/neon/scrooge-v2.jpg" alt="">
+      <img src="/static/img/neon/ded-moroz-v3.jpg" alt="">
+      <img src="/static/img/neon/la-befana-v2.jpg" alt="">
+    </div>
+    <p class="intro-copy">The Glow chose its Guardians for a reason, and the grid assigns every post the same way — by who you are. Answer like yourself. The scan does the rest, and issues your dossier.</p>
+    <p class="friend-note" id="friendNote"></p>
+    <button class="bigbtn" id="btnStart" type="button">Start the clearance scan</button>
+  </section>
+
+  <!-- MISSION BRIEF (story-first entry, skippable) -->
+  <section class="panel screen" id="scr-brief">
+    <div class="alertbar"><span class="dot"></span> Clearance Scan · Incoming</div>
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip">
+      <div class="bubble"><b>Pip:</b> Before the grid assigns you a post, it has to know who you are. That&rsquo;s what this scan is for.</div>
+    </div>
+    <p class="brieftext" id="briefText"></p>
+    <button class="bigbtn" id="btnBegin" type="button">Begin the scan</button>
+    <button class="skiplink" id="btnSkipBrief" type="button">Skip the briefing &rarr;</button>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="panel screen" id="scr-q">
+    <div class="progress">
+      <div class="pips" id="pips"></div>
+      <div class="plabel" id="plabel">Question 1 of 5</div>
+    </div>
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip">
+      <div class="bubble" id="pipLine"></div>
+    </div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="panel screen" id="scr-result">
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip">
+      <div class="bubble"><b>Scan complete.</b> The grid read you true — dossier issued. Take the card with you, then declare where you stand.</div>
+    </div>
+    <div class="sharecard" id="sharecard" style="margin-top:16px;">
+      <div class="youare" style="padding-top:16px;">Guardian Dossier · Issued</div>
+      <img class="art" id="rArt" src="" alt="" style="margin-top:12px;">
+      <div class="cbody">
+        <div class="gname" id="rName"></div>
+        <div class="gtitle" id="rTitle"></div>
+        <div class="gsig" id="rSig"></div>
+        <div><span class="stamp">Cleared · Guardian Dossier Issued</span></div>
+      </div>
+      <div class="cfoot">
+        <span class="brand" id="rBrand">HauntMap</span>
+        <span class="url" id="rUrl">gethauntmap.com/quiz</span>
+      </div>
+    </div>
+    <button class="bigbtn" id="btnShare" type="button">Share my dossier</button>
+    <button class="ghostbtn" id="btnCopy" type="button">Copy quiz link</button>
+    <div class="sharemsg" id="shareMsg"></div>
+
+    <div class="declare" id="declareBox">
+      <div class="dhead">Faction Declaration</div>
+      <p class="dcop">The scan says who you are. This part is your choice — when the Warden and the Arbiter next clash over the gate, where do you stand?</p>
+      <div class="dbtns">
+        <button class="dbtn" id="btnWarden" type="button">Declare for the Warden</button>
+        <button class="dbtn" id="btnArbiter" type="button">Declare for the Arbiter</button>
+      </div>
+      <div class="dmsg" id="declareMsg"></div>
+    </div>
+
+    <div class="tiein">
+      <div class="thead">Keep going</div>
+      <div class="links">
+        <a id="tieChapter" href="/chapter-2">
+          <span>Chapter 2 · The Wrong List<small id="tieChapterSub">Watch the active chapter</small></span>
+          <span class="arr">&rarr;</span>
+        </a>
+        <a id="tieVersus" href="/hauntsocial">
+          <span>This week&rsquo;s versus · Warden vs. Arbiter<small>Settle it in the social feed</small></span>
+          <span class="arr">&rarr;</span>
+        </a>
+        <a id="tiePass" href="/plus">
+          <span>The Pass · Inner Circle<small>Level-7 Clearance — intel and drops, first</small></span>
+          <span class="arr">&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <button class="ghostbtn" id="btnRetake" type="button">Run the scan again</button>
+  </section>
+
+  <p class="foot">Clearance scan run by Pip · The five revealed Guardians of the Glow</p>
+</div>
+
+<!-- STINGER: post-result tease. Silhouette only — no name, no face. -->
+<div class="stinger" id="stinger" role="dialog" aria-label="A signal on the grid">
+  <div class="inner">
+    <img class="sil" src="/static/img/quiz/stinger-silhouette.png" alt="">
+    <div class="sig-line">Another signal on the grid</div>
+    <div class="coords" id="stingerCoords" title="Take the signal to the terminal">▓▓.▓▓°N · ▓▓.▓▓°W</div>
+    <div class="drop">Next drop · Tuesday</div>
+    <a class="syslink" href="/decrypt">// SYS.OVERRIDE — OPEN THE TERMINAL</a>
+    <br><button class="skip" id="btnSkipStinger" type="button">Skip</button>
+  </div>
+</div>
+
+<script src="/static/js/episode_frame.js"></script>
+<script>
+(function () {
+  var GUARDIANS = {
+    santa:    { name: "Santa",     title: "The Courier",
+                art: "/static/img/neon/santa.jpg",
+                sig: "Courier of the Glow — every lit window on the horizon is a stop on his route." },
+    krampus:  { name: "Krampus",   title: "The Warden",
+                art: "/static/img/neon/krampus-v2.jpg",
+                sig: "Warden of the North Gate. He carries the List — he does not write it." },
+    scrooge:  { name: "Scrooge",   title: "The Reformed Hacker",
+                art: "/static/img/neon/scrooge-v2.jpg",
+                sig: "He left one door open. He has stood watch over it every night since." },
+    dedmoroz: { name: "Ded Moroz", title: "The Frozen Warden",
+                art: "/static/img/neon/ded-moroz-v3.jpg",
+                sig: "Warden of the Frozen Grid — one flake falls, and the whole winter holds." },
+    befana:   { name: "La Befana", title: "The Arbiter",
+                art: "/static/img/neon/la-befana-v2.jpg",
+                sig: "Keeper of the Threshold and the Ledger — every name weighed, every crossing earned." }
+  };
+
+  var QUESTIONS = [
+    { pip: "Start where every Guardian starts — with the lights.",
+      q: "The lights go out on your street. You…",
+      a: [
+        ["santa",    "Start knocking on doors — nobody sits in the dark on your watch."],
+        ["krampus",  "Take your post at the corner. Nothing gets past you tonight."],
+        ["scrooge",  "Find the fault — breaker, wiring, logs — and fix it yourself."],
+        ["dedmoroz", "Step out into the cold and wait it out. The dark doesn\u2019t rattle you."],
+        ["befana",   "Light a candle, open the ledger, and note exactly who was where."]
+      ] },
+    { pip: "Noted. Now — a knock at midnight.",
+      q: "A stranger knocks at midnight — lost, half-frozen, no phone. You…",
+      a: [
+        ["santa",    "Bring them in, feed them, and get them where they\u2019re going."],
+        ["krampus",  "They can warm up on the porch. Inside is earned, not given."],
+        ["scrooge",  "Ask what they need and what it costs. Then decide — precisely."],
+        ["dedmoroz", "Walk them halfway to shelter yourself, through the snow, in silence."],
+        ["befana",   "One look tells you if they\u2019re honest. For the honest, your door opens."]
+      ] },
+    { pip: "Hmm. The Glow leans a little…",
+      q: "A close friend breaks a serious promise. You…",
+      a: [
+        ["santa",    "Forgive first. The friendship is worth more than the score."],
+        ["krampus",  "It goes in the book. Trust rebuilds slowly — if it rebuilds."],
+        ["scrooge",  "You know exactly what it cost you. You say so once, plainly, and move on."],
+        ["dedmoroz", "Say little. Then watch what they do next — for a long, long time."],
+        ["befana",   "One honest talk, one clear line, and the ledger is settled."]
+      ] },
+    { pip: "Almost there. Pick with your heart, not your head.",
+      q: "Pick your perfect winter night.",
+      a: [
+        ["santa",    "On the road at dusk, every window in town lit gold."],
+        ["krampus",  "A quiet post, a long list, and the northern lights overhead."],
+        ["scrooge",  "Home. Door locked, books balanced, fire burning low and steady."],
+        ["dedmoroz", "Deep snow, deep silence, stars sharp as frost."],
+        ["befana",   "The twelfth night — rooftops, chimney smoke, and deliveries to make."]
+      ] },
+    { pip: "Last one. Make it count.",
+      q: "When people need help, they come to you for…",
+      a: [
+        ["santa",    "A warm meal, a ride — someone who actually shows up."],
+        ["krampus",  "The truth, from someone who isn\u2019t afraid to say it."],
+        ["scrooge",  "A problem taken apart and put back together right."],
+        ["dedmoroz", "Calm. You\u2019re the still point in every storm."],
+        ["befana",   "A fair call. Your word settles the argument."]
+      ] }
+  ];
+
+  var scrIntro = document.getElementById("scr-intro"),
+      scrBrief = document.getElementById("scr-brief"),
+      scrQ = document.getElementById("scr-q"),
+      scrR = document.getElementById("scr-result"),
+      pipsEl = document.getElementById("pips"),
+      plabel = document.getElementById("plabel"),
+      pipLine = document.getElementById("pipLine"),
+      qtext = document.getElementById("qtext"),
+      answersEl = document.getElementById("answers"),
+      shareMsg = document.getElementById("shareMsg");
+
+  var state = { i: 0, picks: [] };
+  var resultKey = null;
+
+  function show(el) {
+    [scrIntro, scrBrief, scrQ, scrR].forEach(function (s) { s.classList.remove("on"); });
+    el.classList.add("on");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function renderQ() {
+    var item = QUESTIONS[state.i];
+    pipsEl.innerHTML = "";
+    for (var k = 0; k < QUESTIONS.length; k++) {
+      var d = document.createElement("div");
+      d.className = "pipdot" + (k < state.i ? " done" : "");
+      pipsEl.appendChild(d);
+    }
+    plabel.textContent = "SCAN " + (state.i + 1) + " OF " + QUESTIONS.length;
+    pipLine.innerHTML = "<b>Pip:</b> " + item.pip;
+    qtext.textContent = item.q;
+    answersEl.innerHTML = "";
+    shuffle(item.a).forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ans";
+      b.textContent = pair[1];
+      b.addEventListener("click", function () {
+        state.picks.push(pair[0]);
+        state.i++;
+        if (state.i < QUESTIONS.length) renderQ();
+        else finish();
+      });
+      answersEl.appendChild(b);
+    });
+    show(scrQ);
+  }
+
+  function score() {
+    var counts = {}, lastSeen = {};
+    state.picks.forEach(function (g, idx) {
+      counts[g] = (counts[g] || 0) + 1;
+      lastSeen[g] = idx;
+    });
+    var best = null;
+    Object.keys(counts).forEach(function (g) {
+      if (best === null || counts[g] > counts[best] ||
+          (counts[g] === counts[best] && lastSeen[g] > lastSeen[best])) best = g;
+    });
+    return best;
+  }
+
+  function quizUrl() {
+    var base = window.__MQ ? "https://aurorabitfrost.com/quiz" : "https://gethauntmap.com/quiz";
+    return resultKey ? base + "?g=" + resultKey : base;
+  }
+
+  function finish() {
+    resultKey = score();
+    /* Operative Dossier (Dec 16, 2026): the scan's Guardian is the
+       dossier's assigned Guardian — record it in the shared
+       standing record so /dossier can issue the card. */
+    try { if (window.GuardianStanding) GuardianStanding.setQuizResult(resultKey); } catch (e) {}
+    var g = GUARDIANS[resultKey];
+    document.getElementById("rArt").src = g.art;
+    document.getElementById("rArt").alt = g.name;
+    document.getElementById("rName").textContent = g.name;
+    document.getElementById("rTitle").textContent = g.title;
+    document.getElementById("rSig").textContent = g.sig;
+    document.getElementById("rBrand").textContent = window.__MQ ? "Aurora Bitfrost" : "HauntMap";
+    document.getElementById("rUrl").textContent = window.__MQ ? "aurorabitfrost.com/quiz" : "gethauntmap.com/quiz";
+    if (!window.__MQ) {
+      /* /chapter-2 lives on the Aurora brand; on HauntMap the chapter
+         tie-in points at the Guardians' arena instead of a dead link. */
+      var tc = document.getElementById("tieChapter");
+      tc.href = "/games/brick-arena";
+      tc.firstElementChild.firstChild.textContent = "Guardians: Arena ";
+      document.getElementById("tieChapterSub").textContent = "Play Chapter 2\u2019s cast in the arena";
+    }
+    try { history.replaceState(null, "", location.pathname + "?g=" + resultKey); } catch (e) {}
+    shareMsg.textContent = "";
+    paintAllegiance();
+    show(scrR);
+    /* The stinger: one beat of quiet, then the tease — once. */
+    setTimeout(playStinger, 800);
+  }
+
+  /* --- Share card image (canvas render of the result card) --- */
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var words = text.split(" "), line = "", yy = y;
+    for (var n = 0; n < words.length; n++) {
+      var test = line ? line + " " + words[n] : words[n];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, yy); line = words[n]; yy += lh;
+      } else line = test;
+    }
+    if (line) ctx.fillText(line, x, yy);
+    return yy;
+  }
+
+  function buildCardBlob(cb) {
+    var g = GUARDIANS[resultKey];
+    var W = 1080, H = 1350;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var mq = window.__MQ;
+    var bg = mq ? "#0a2e2b" : "#1d0d33";
+    var acc = mq ? "#3df5c8" : "#ff9a3d";
+    var gold = mq ? "#eec27a" : "#ffd23e";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var img = new Image();
+    img.onload = function () {
+      /* art: cover-crop into the top band */
+      var bandH = 620, scale = Math.max(W / img.width, bandH / img.height);
+      var dw = img.width * scale, dh = img.height * scale;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, bandH); ctx.clip();
+      ctx.drawImage(img, (W - dw) / 2, (bandH - dh) / 2 - 60);
+      ctx.restore();
+      ctx.strokeStyle = gold; ctx.lineWidth = 10; ctx.strokeRect(14, 14, W - 28, H - 28);
+      ctx.textAlign = "center";
+      ctx.fillStyle = acc;
+      ctx.font = "800 34px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("Y O U   A R E", W / 2, 712);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 104px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(g.name.toUpperCase(), W / 2, 828);
+      ctx.fillStyle = gold;
+      ctx.font = "800 46px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(g.title.toUpperCase(), W / 2, 902);
+      ctx.fillStyle = "#f3ead9";
+      ctx.font = "500 40px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      wrapText(ctx, g.sig, W / 2, 986, W - 180, 56);
+      /* Clearance stamp — the dossier mark rides the shared image. */
+      ctx.save();
+      ctx.translate(W / 2, 1136); ctx.rotate(-0.045);
+      ctx.strokeStyle = gold; ctx.lineWidth = 4;
+      ctx.strokeRect(-330, -28, 660, 56);
+      ctx.fillStyle = gold;
+      ctx.font = "900 30px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("CLEARED · GUARDIAN DOSSIER ISSUED", 0, 11);
+      ctx.restore();
+      ctx.fillStyle = acc;
+      ctx.font = "800 32px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(mq ? "AURORA BITFROST" : "HAUNTMAP", W / 2, 1210);
+      ctx.fillStyle = gold;
+      ctx.font = "800 42px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(mq ? "aurorabitfrost.com/quiz" : "gethauntmap.com/quiz", W / 2, 1272);
+      if (cv.toBlob) cv.toBlob(cb, "image/png"); else cb(null);
+    };
+    img.onerror = function () { cb(null); };
+    img.src = g.art;
+  }
+
+  function copyText(txt, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  document.getElementById("btnShare").addEventListener("click", function () {
+    var g = GUARDIANS[resultKey];
+    var text = "My clearance scan came back: " + g.name + " — " + g.title + ". Which Guardian are you?";
+    var url = quizUrl();
+    buildCardBlob(function (blob) {
+      var file = null;
+      if (blob) { try { file = new File([blob], "my-guardian.png", { type: "image/png" }); } catch (e) {} }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Which Guardian Are You?", text: text, url: url }).catch(function () {});
+      } else if (navigator.share) {
+        navigator.share({ title: "Which Guardian Are You?", text: text, url: url }).catch(function () {});
+        if (blob) downloadBlob(blob);
+      } else {
+        if (blob) downloadBlob(blob);
+        copyText(url, function () { shareMsg.textContent = "Dossier saved — link copied. Post it anywhere."; });
+      }
+    });
+  });
+
+  function downloadBlob(blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "my-guardian.png";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
+  document.getElementById("btnCopy").addEventListener("click", function () {
+    copyText(quizUrl(), function () { shareMsg.textContent = "Link copied — pass it on."; });
+  });
+
+  /* --- Faction declaration: the scan assigns the Guardian; the
+     allegiance is the player's own call. Written to the shared
+     GuardianStanding record (episode_frame.js) so the versus poll
+     and the homepage meter read the same standing. NOT part of the
+     shared dossier image — it is the next tap after sharing. --- */
+  var btnWarden = document.getElementById("btnWarden"),
+      btnArbiter = document.getElementById("btnArbiter"),
+      declareMsg = document.getElementById("declareMsg");
+  function paintAllegiance() {
+    var side = null;
+    try { if (window.GuardianStanding) side = GuardianStanding.get().allegiance; } catch (e) {}
+    btnWarden.classList.toggle("on", side === "warden");
+    btnArbiter.classList.toggle("on", side === "arbiter");
+    declareMsg.textContent =
+      side === "warden" ? "Declared for the Warden. The gate remembers." :
+      side === "arbiter" ? "Declared for the Arbiter. The ledger notes it." : "";
+  }
+  function declare(side) {
+    try { if (window.GuardianStanding) GuardianStanding.setAllegiance(side); } catch (e) {}
+    paintAllegiance();
+  }
+  btnWarden.addEventListener("click", function () { declare("warden"); });
+  btnArbiter.addEventListener("click", function () { declare("arbiter"); });
+
+  document.getElementById("btnRetake").addEventListener("click", function () {
+    state = { i: 0, picks: [] }; resultKey = null; stingerPlayed = false;
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    show(scrIntro);
+  });
+
+  /* --- Mission brief: story-first entry, typed in, skippable --- */
+  var BRIEF = "Five questions stand between you and your post. Each answer tells the grid a little more of who you are — your instincts, your loyalties, your line in the dark. Answer true, and at the end the grid issues your Guardian dossier.";
+  var briefTimer = null;
+  function showBrief() {
+    show(scrBrief);
+    var el = document.getElementById("briefText");
+    el.textContent = "";
+    var n = 0;
+    if (briefTimer) clearInterval(briefTimer);
+    briefTimer = setInterval(function () {
+      n += 3;
+      el.textContent = BRIEF.slice(0, n);
+      if (n >= BRIEF.length) { clearInterval(briefTimer); briefTimer = null; }
+    }, 24);
+  }
+  function startQuiz() {
+    if (briefTimer) { clearInterval(briefTimer); briefTimer = null; }
+    state = { i: 0, picks: [] };
+    renderQ();
+  }
+  document.getElementById("btnStart").addEventListener("click", showBrief);
+  document.getElementById("btnBegin").addEventListener("click", startQuiz);
+  document.getElementById("btnSkipBrief").addEventListener("click", startQuiz);
+  document.getElementById("briefText").addEventListener("click", function () {
+    if (briefTimer) { clearInterval(briefTimer); briefTimer = null; document.getElementById("briefText").textContent = BRIEF; }
+  });
+
+  /* --- Stinger: ~5s post-result tease, plays once, skippable --- */
+  var stingerPlayed = false, stingerTimers = [];
+  function endStinger() {
+    stingerTimers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+    stingerTimers = [];
+    document.getElementById("stinger").classList.remove("on");
+  }
+  function playStinger() {
+    if (stingerPlayed) return;
+    stingerPlayed = true;
+    var st = document.getElementById("stinger");
+    var coords = document.getElementById("stingerCoords");
+    st.classList.add("on");
+    var glyphs = "0123456789▓░#";
+    var iv = setInterval(function () {
+      var s = "";
+      for (var i = 0; i < 17; i++) s += (i === 5 || i === 13) ? "·" : glyphs[Math.floor(Math.random() * glyphs.length)];
+      coords.textContent = s.slice(0, 5) + "°N " + s.slice(5, 12) + " " + s.slice(12) + "°W · LOCKED";
+    }, 90);
+    stingerTimers.push(iv);
+    /* Decrypt Terminal (Dec 16, 2026): the scramble now RESOLVES —
+       for a few seconds it settles into a legible signal key before
+       fading back to ENCRYPTED. The key ships base64'd: it is meant
+       to be caught by watching to the end, not read from source;
+       redemption at /decrypt validates server-side regardless.
+       Registry: decrypt-codes-registry.md */
+    stingerTimers.push(setTimeout(function () {
+      clearInterval(iv);
+      try { coords.textContent = "KEY · " + atob("R0xPV0xJTkU="); } catch (e) {}
+      coords.style.color = "var(--gold)";
+    }, 2200));
+    stingerTimers.push(setTimeout(function () {
+      coords.textContent = "▓▓.▓▓°N · ▓▓.▓▓°W · ENCRYPTED";
+      coords.style.color = "";
+    }, 4900));
+    stingerTimers.push(setTimeout(endStinger, 5600));
+  }
+  document.getElementById("btnSkipStinger").addEventListener("click", endStinger);
+  /* Decrypt Terminal v2 (Dec 16, 2026): the stinger's glyph is a
+     door — tapping the coordinates themselves carries the signal
+     straight to the terminal. */
+  document.getElementById("stingerCoords").addEventListener("click", function () {
+    location.href = "/decrypt";
+  });
+  document.getElementById("stinger").addEventListener("click", function (e) { if (e.target === this) endStinger(); });
+
+  /* A shared link (?g=krampus) names the friend's result on the intro. */
+  (function () {
+    var key = new URLSearchParams(location.search).get("g");
+    if (key && GUARDIANS[key]) {
+      var fn = document.getElementById("friendNote");
+      fn.textContent = "Your friend got " + GUARDIANS[key].name + " — " + GUARDIANS[key].title + ". Your turn.";
+      fn.style.display = "block";
+    }
+  })();
+})();
+</script>
+
+<script>
+/* Play-time metric (Dan, Dec 9, 2026): the site's engaged-time beacon,
+   carried into the quiz so /quiz time lands in the same engagement
+   pipeline as every other page. Only VISIBLE time counts; heartbeat
+   every 15s plus a flush on hide/close. Cap is 4 hours per load
+   (games run longer than articles); the server clamps each beacon. */
+(function () {
+  var PATH = location.pathname;
+  var HEARTBEAT = 15, CAP = 14400;
+  var PVID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24);
+  var pending = 0, sentTotal = 0, visibleSince = null, timer = null;
+  function bank(){ if (visibleSince !== null){ pending += (Date.now() - visibleSince) / 1000; visibleSince = null; } }
+  function total(){ return pending + (visibleSince !== null ? (Date.now() - visibleSince) / 1000 : 0); }
+  function send(secs){ try {
+    var payload = JSON.stringify({ event: 'engaged', seconds: secs, path: PATH, pvid: PVID });
+    if (navigator.sendBeacon){ var blob = new Blob([payload], { type: 'text/plain' }); if (navigator.sendBeacon('/api/track', blob)) return; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {} }
+  function consume(whole){ var t = total() - whole; bank(); pending = t; sentTotal += whole; if (document.visibilityState === 'visible') visibleSince = Date.now(); if (sentTotal >= CAP) stopClock(); }
+  function heartbeat(){ var whole = Math.floor(total()); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= HEARTBEAT){ consume(whole); send(whole); } }
+  function flush(){ bank(); var whole = Math.floor(pending); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= 1){ pending -= whole; sentTotal += whole; send(whole); } }
+  function startClock(){ if (sentTotal >= CAP) return; if (visibleSince === null) visibleSince = Date.now(); if (timer === null) timer = setInterval(heartbeat, 5000); }
+  function stopClock(){ bank(); if (timer !== null){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') startClock(); else { stopClock(); flush(); } });
+  window.addEventListener('pagehide', flush);
+  if (document.visibilityState === 'visible') startClock();
+})();
+</script>
+</body>
+</html>

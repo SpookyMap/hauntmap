@@ -1,0 +1,105 @@
+{# =====================================================================
+   EPISODE FRAME — games built like canon episodes (Dan, Dec 16, 2026,
+   design directive #2). The shared frame every game wears:
+
+     1. STORY-FIRST ENTRY: a ~5s skippable mission brief from Pip
+        (grid alert / radio transmission) before the game's first
+        screen — brief -> play.
+     2. BUILT-IN STINGER: a ~5s skippable tease at a run's end —
+        a flickering silhouette of an unrevealed Guardian
+        (SILHOUETTE ONLY: no name, no face, no role tag — reveal
+        discipline is hard law) or an encrypted-coordinate card
+        pointing at the next Tuesday drop.
+     3. CROSS-GAME CONTINUITY: the GuardianStanding data layer in
+        static/js/episode_frame.js (see that file's header for the
+        full contract: Golden Night variant flag, Warden/Arbiter
+        allegiance setter, Arena progress mirror).
+
+   HOW A GAME ADOPTS THE FRAME: the arcade games are served as raw
+   files (FileResponse), so there is no server-side include — a game
+   pastes the SNIPPET below verbatim (config + the module script tag)
+   immediately BEFORE its own main script, and writes its own brief
+   lines in the config. All rendering/behaviour lives in
+   static/js/episode_frame.js; the frame wears the host page's CSS
+   vars, so it skins itself per brand. Nothing else is required:
+   EpisodeFrame.boot() auto-plays the brief on load, and the game
+   calls EpisodeFrame.stingerFromConfig("silhouette"|"coords", cb)
+   at its run-end moment.
+
+   ------------------------------------------------------------------
+   SNIPPET (paste into a game, edit only the config text):
+
+   <script>
+   window.EpisodeFrameConfig = {
+     game: "brick-stack",
+     brief: {
+       kicker: "GRID ALERT · CHAPTER 2 — THE WRONG LIST",
+       from: "Pip",
+       channel: "Guardian Channel · Live",
+       avatar: "/static/img/pip-tech.jpg",
+       line1: "…two lines max, canon register…",
+       line2: "…the second line hands the player the mission…",
+       cta: "Start",
+       seconds: 6
+     },
+     stingers: {
+       silhouette: { kind: "silhouette", kicker: "SIGNAL FRAGMENT · UNLOGGED",
+                     line: "Not every Guardian has stepped into the light.",
+                     sub: "Identity withheld — for now.", seconds: 5 },
+       coords:     { kind: "coords", kicker: "ENCRYPTED COORDINATES · RECEIVED",
+                     coords: "██.████° N · ██.████° W",
+                     line: "A new light is already plotted on the grid.",
+                     sub: "It decrypts with the next drop · Tuesday", seconds: 5 }
+     }
+   };
+   </script>
+   <script src="/static/js/episode_frame.js?v=20261216z1"></script>
+
+   ------------------------------------------------------------------
+   PROFILE STANDING BLOCK — prepared, NOT wired (flagged follow-up):
+   profile.html is outside this build's file scope, so the block
+   below is staged here ready to paste into the member's own-profile
+   view. It renders purely from GuardianStanding (device-local until
+   the server step in episode_frame.js lands), so it shows nothing
+   until the visitor has standing on this device.
+
+   <section class="profile-standing" id="standingBlock" hidden>
+     <h3>Your standing</h3>
+     <p id="standingAllegiance" hidden></p>
+     <p id="standingArena" hidden></p>
+     <p id="standingGolden" hidden></p>
+   </section>
+   <script src="/static/js/episode_frame.js?v=20261216z1"></script>
+   <script>
+   (function () {
+     var block = document.getElementById("standingBlock");
+     if (!block || !window.GuardianStanding) return;
+     function render(rec) {
+       var any = false;
+       var a = document.getElementById("standingAllegiance");
+       if (rec.allegiance) {
+         a.textContent = rec.allegiance === "warden"
+           ? "Versus standing: you side with the Warden."
+           : "Versus standing: you side with the Arbiter.";
+         a.hidden = false; any = true;
+       } else a.hidden = true;
+       var ar = document.getElementById("standingArena");
+       if (rec.arena && (rec.arena.cleared > 0 || rec.arena.champ)) {
+         ar.textContent = rec.arena.champ
+           ? "Guardians: Arena — Champion of the Glow."
+           : "Guardians: Arena — " + rec.arena.cleared + " round(s) cleared.";
+         ar.hidden = false; any = true;
+       } else ar.hidden = true;
+       var g = document.getElementById("standingGolden");
+       if (rec.goldenNightVariants && rec.goldenNightVariants.length) {
+         g.textContent = "Golden Night variants held: " +
+           rec.goldenNightVariants.length + ".";
+         g.hidden = false; any = true;
+       } else g.hidden = true;
+       block.hidden = !any;
+     }
+     render(GuardianStanding.get());
+     GuardianStanding.onChange(render);
+   })();
+   </script>
+   ===================================================================== #}

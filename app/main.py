@@ -23147,6 +23147,20 @@ async def arcade_game(request: Request, arcade_slug: str):
         headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/quiz")
+async def guardian_quiz(request: Request):
+    # "Which Guardian Are You?" quiz (Dan, Dec 16, 2026 — 48-hour
+    # sprint item 1): a self-contained page in templates/, served on
+    # BOTH brands; the file carries both skins (HauntMap ember by
+    # default, Aurora palette when its brand script sees an Aurora
+    # host or ?brand=merryquest). Five questions, five revealed
+    # Guardians, Pip hosting; the result card is built to be shared.
+    return FileResponse(
+        BASE_DIR / "templates" / "quiz_guardian.html",
+        media_type="text/html",
+        headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/brick-heroes-quest", response_class=HTMLResponse)
 def brick_heroes_quest_page(request: Request):
     # Brick Heroes season quest (staging build, Dec 15, 2026): the
