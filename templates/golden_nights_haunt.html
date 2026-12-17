@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Golden Nights &middot; {{ site_name }}{% endblock %}
+{% block head %}<meta name="description" content="HauntMap Golden Nights: the final Friday, final Saturday and Halloween night of October, the haunts burn brightest. The featured Top Haunts carry the Golden Night mark — check in within 150 feet during the window and earn the night's Golden Haunt badge.">
+<style>
+.hgn-hero { text-align: center; margin: 0 auto 1rem; max-width: 700px; }
+.hgn-hero h1 { font-family: 'Creepster', 'Rubik Wet Paint', cursive; font-weight: 400; letter-spacing: .03em; color: #ffa53d; }
+.hgn-subhead { font-family: 'Creepster', 'Rubik Wet Paint', cursive; font-size: clamp(1.15rem, 3.4vw, 1.5rem); font-weight: 400; letter-spacing: .03em; color: #ffc82c; margin: .15rem 0 .4rem; line-height: 1.3; }
+.hgn-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; font-weight: 800; color: #ff7b1c; }
+.hgn-lede { line-height: 1.55; opacity: .94; }
+.hgn-window { display: inline-block; margin-top: .55rem; padding: .32rem .8rem; border-radius: 999px; border: 1.5px solid #ff7b1c; color: #ffa53d; font-weight: 800; font-size: .85rem; letter-spacing: .04em; }
+.hgn-count { margin: 1.1rem auto 0; max-width: 520px; border: 1px solid rgba(255, 123, 28, .45); border-radius: 16px; padding: 14px 16px; background: radial-gradient(90% 160% at 50% 0%, rgba(255, 123, 28, .13), transparent 60%), rgba(255,255,255,.03); }
+.hgn-count-label { text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; font-weight: 800; color: #ff7b1c; margin: 0 0 6px; }
+.hgn-count-clock { font-family: "Russo One", "Inter", sans-serif; font-size: clamp(26px, 7vw, 38px); letter-spacing: .04em; color: #fff; margin: 0; }
+.hgn-count-target { opacity: .85; font-size: .9rem; margin: 6px 0 0; }
+.hgn-sec-head { text-align: center; margin: 1.9rem 0 .3rem; font-family: 'Creepster', 'Rubik Wet Paint', cursive; font-weight: 400; letter-spacing: .03em; color: #ffa53d; }
+.hgn-sec-sub { text-align: center; opacity: .88; max-width: 620px; margin: 0 auto 1rem; line-height: 1.5; font-size: .95rem; }
+.hgn-set { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; margin: 1.1rem auto 0; max-width: 860px; }
+.hgn-card { position: relative; border: 1.5px solid rgba(255, 200, 44, .65); border-radius: 16px; overflow: hidden; background: #0a141a; box-shadow: 0 0 18px rgba(255, 140, 40, .20); text-align: center; }
+.hgn-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 50% 15%; display: block; filter: brightness(.85) contrast(1.05) saturate(1.05); }
+.hgn-card-noimg { width: 100%; aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: radial-gradient(90% 120% at 50% 0%, rgba(255, 123, 28, .25), transparent 65%), #0a141a; }
+.hgn-card-veil { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 4/3; background: linear-gradient(180deg, rgba(255, 160, 40, .10), transparent 45%, rgba(4, 8, 10, .55)); pointer-events: none; }
+.hgn-card-body { padding: .7rem .9rem .95rem; }
+.hgn-card-body h3 { margin: .1rem 0 .2rem; font-size: 1.05rem; color: #fff; }
+.hgn-card-body h3 a { color: inherit; text-decoration: none; }
+.hgn-town { text-transform: uppercase; letter-spacing: .14em; font-size: .62rem; font-weight: 800; color: #ffa53d; }
+.hgn-card-body p { font-size: .88rem; line-height: 1.45; opacity: .92; margin: .35rem 0 0; }
+.hgn-badge { display: inline-block; margin-top: .55rem; padding: .18rem .6rem; border-radius: 999px; background: linear-gradient(92deg, #ffc82c, #ff7b1c); color: #231300; font-weight: 800; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; }
+.hgn-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .9rem; margin: 1.1rem auto 0; max-width: 860px; }
+.hgn-step { background: var(--card); border: 1.5px dashed rgba(255, 123, 28, .4); border-radius: 16px; padding: .95rem .9rem; }
+.hgn-step .hgn-step-n { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(92deg, #ffc82c, #ff7b1c); color: #231300; font-weight: 900; margin-bottom: .45rem; }
+.hgn-step h3 { font-size: .98rem; margin: 0 0 .3rem; }
+.hgn-step p { font-size: .88rem; line-height: 1.45; opacity: .92; margin: 0; }
+.hgn-nights { list-style: none; padding: 0; margin: 1.1rem auto 0; max-width: 640px; display: grid; gap: .6rem; }
+.hgn-nights li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 10px 14px; background: rgba(255,255,255,.03); }
+.hgn-nights .hgn-night-name { font-weight: 800; color: #fff; }
+.hgn-nights .hgn-night-when { opacity: .88; font-size: .92rem; }
+.hgn-status { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); opacity: .85; }
+.hgn-status.next { border-color: #ff7b1c; color: #ffa53d; opacity: 1; }
+.hgn-status.live { background: linear-gradient(92deg, #ffc82c, #ff7b1c); color: #231300; border-color: transparent; opacity: 1; }
+.hgn-status.past { opacity: .5; }
+.hgn-intel { margin: 1.6rem auto 0; max-width: 640px; border: 1px solid rgba(255, 200, 44, .45); border-radius: 16px; padding: 14px 18px; background: radial-gradient(90% 160% at 50% 0%, rgba(255, 200, 44, .10), transparent 60%), rgba(255,255,255,.03); text-align: center; line-height: 1.55; font-size: .95rem; }
+.hgn-intel strong { color: #ffc82c; }
+.hgn-fairplay { text-align: center; opacity: .7; font-size: .88rem; margin: 1.4rem auto 0; max-width: 560px; line-height: 1.5; }
+.hgn-cta { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin: 1.5rem auto .4rem; }
+.hgn-btn { display: inline-block; padding: .72rem 1.3rem; border-radius: 999px; font-weight: 900; letter-spacing: .05em; text-decoration: none; background: linear-gradient(92deg, #ffc82c, #ff7b1c 60%, #e64a19); color: #1a0d00; }
+.hgn-btn.ghost { background: transparent; border: 1.5px solid #ff7b1c; color: #ffa53d; }
+.hgn-foot { text-align: center; margin: 1.8rem auto .4rem; font-family: 'Creepster', 'Rubik Wet Paint', cursive; letter-spacing: .08em; font-size: .95rem; color: #ff7b1c; }
+</style>{% endblock %}
+{% block content %}
+{# HAUNTMAP GOLDEN NIGHTS EVENT PAGE (Dan, Dec 16, 2026 —
+   STAGED for Dan's preview; the announcement flip is his tap).
+   The HauntMap parallel of Aurora's Golden Night Hunt: the
+   marked set is the featured Top Haunts (the /leaderboard
+   ranking — detail-page views, editor's picks lead), check-in
+   is the ordinary 150-foot check-in on the pin pages, and the
+   Golden Haunt badge is a title/honor in the existing badge
+   register. No new mechanics, currency, prizes, or characters
+   are promised here. The banner include below is a PREVIEW
+   HARNESS only: it renders solely when HAUNT_GOLDEN_PREVIEW=1
+   (staging), so Dan can see the banner in place; the real flip
+   adds the include to base.html beside the Aurora banner's. #}
+{% if haunt_golden_preview() %}{% include "_golden_nights_haunt_banner.html" %}{% endif %}
+<div class="hgn-hero">
+  <p class="hgn-kicker">&#x1F383; {% if hgn_state == 'live' and hgn_night %}{{ hgn_night.label }} &middot; Live now{% elif hgn_next %}{{ hgn_next.label }} &middot; {{ hgn_next.day_label }}{% else %}The Golden Nights{% endif %}</p>
+  <h1>Golden Nights</h1>
+  <p class="hgn-subhead">Three nights. The haunts burn brightest. Then Halloween takes them back.</p>
+  <p class="hgn-lede">All October, the haunts smolder. But on the last weekend of the season — the final Friday, the final Saturday, and Halloween night itself — they burn brightest. On those three nights the featured Top Haunts carry the Golden Night mark, and any hunter who checks in at a marked haunt while the window is open earns that night&rsquo;s Golden Haunt badge.</p>
+  <span class="hgn-window">&#x1F4C5; {% if hgn_state == 'live' and hgn_night %}{{ hgn_night.day_label }} &middot; until 11:00 PM ET{% elif hgn_next %}{{ hgn_next.day_label }} &middot; 5:00&ndash;11:00 PM ET{% else %}The final Friday &middot; final Saturday &middot; Halloween night{% endif %}</span>
+  {% if hgn_target_iso %}
+  <div class="hgn-count">
+    <p class="hgn-count-label">{% if hgn_state == 'live' %}The marked haunts are lit — the window closes in{% else %}The first Golden Night opens in{% endif %}</p>
+    <p class="hgn-count-clock" id="hgnClock">&mdash;</p>
+    <p class="hgn-count-target">{{ hgn_target_label }}</p>
+  </div>
+  <script>
+  (function () {
+    var el = document.getElementById('hgnClock');
+    if (!el) return;
+    var target = new Date('{{ hgn_target_iso }}').getTime();
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function tick() {
+      var diff = target - Date.now();
+      if (diff <= 0) { el.textContent = 'Now'; return; }
+      var s = Math.floor(diff / 1000);
+      var d = Math.floor(s / 86400); s -= d * 86400;
+      var h = Math.floor(s / 3600); s -= h * 3600;
+      var m = Math.floor(s / 60); s -= m * 60;
+      el.textContent = (d > 0 ? d + 'd ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+      setTimeout(tick, 1000);
+    }
+    tick();
+  })();
+  </script>
+  {% endif %}
+</div>
+
+<h2 class="hgn-sec-head">The Marked Haunts</h2>
+<p class="hgn-sec-sub">Golden Edition haunt honors: the featured Top Haunts — the board every hunter already races — carry the Golden Night mark on all three nights. Check in at any of them inside a window and the night&rsquo;s badge is yours.</p>
+<div class="hgn-set">
+  {% for m in hgn_marked %}
+  <div class="hgn-card">
+    {% if m.thumb %}<img src="{{ m.thumb }}" alt="{{ m.title }}" loading="lazy">{% else %}<div class="hgn-card-noimg" aria-hidden="true">&#x1F383;</div>{% endif %}
+    <div class="hgn-card-veil" aria-hidden="true"></div>
+    <div class="hgn-card-body">
+      <h3><a href="/d/{{ m.id }}">{{ m.title }}</a></h3>
+      <div class="hgn-town">{{ m.town }}</div>
+      <p>{% if m.featured %}&#11088; Featured &middot; Top Haunts board{% else %}Top Haunts board{% endif %}{% if m.views %} &middot; {{ m.views }} visits{% endif %}</p>
+      <span class="hgn-badge">&#x1F383; Golden Night mark</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="hgn-sec-head">How a Golden Night works</h2>
+<div class="hgn-steps">
+  <div class="hgn-step"><span class="hgn-step-n">1</span><h3>Pick a marked haunt</h3><p>Open the map or the Top Haunts board and pick a haunt carrying the Golden Night mark. The mark only counts on the three Golden Nights.</p></div>
+  <div class="hgn-step"><span class="hgn-step-n">2</span><h3>Check in within 150 feet</h3><p>Stand at the haunt during the window and tap Check In on its page. Check-ins are open to every hunter — no pass, no gate.</p></div>
+  <div class="hgn-step"><span class="hgn-step-n">3</span><h3>Earn the night&rsquo;s badge</h3><p>A marked check-in inside the window earns that night&rsquo;s Golden Haunt badge — a title in your honors. One badge per night, three on the season.</p></div>
+</div>
+<p class="hgn-fairplay">Driver? Park first. Checking in is for passengers and parked cars.</p>
+
+<h2 class="hgn-sec-head">The three nights</h2>
+<p class="hgn-sec-sub">Miss the final Friday and two chances remain. Miss Halloween night and the season&rsquo;s run is over.</p>
+<ul class="hgn-nights">
+  {% for nt in hgn_nights %}
+  <li>
+    <span class="hgn-night-name">{{ nt.label }} — {{ nt.name }}</span>
+    <span class="hgn-night-when">{{ nt.day_label }} &middot; 5:00&ndash;11:00 PM ET</span>
+    <span class="hgn-status {{ nt.status }}">{% if nt.status == 'live' %}Live now{% elif nt.status == 'past' %}Gone{% else %}Still to come{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="hgn-intel">
+  <strong>&#x1F4E1; October Pass intel lands first.</strong> October Pass holders see each Golden Night&rsquo;s window and the marked set before the public announcement — so the drive is planned before anyone else knows. <a href="/plus">See the October Pass &rarr;</a>
+</div>
+
+<p class="hgn-fairplay">No purchase, no prizes to win. October honors are titles and badges only — the record remembers who was out there.</p>
+
+<div class="hgn-cta">
+  <a class="hgn-btn" href="/map">Find a haunt &rarr;</a>
+  <a class="hgn-btn ghost" href="/leaderboard">Top Haunts</a>
+  <a class="hgn-btn ghost" href="/plus">October Pass</a>
+</div>
+
+<div class="hgn-foot">Where Halloween lives year-round.</div>
+{% endblock %}

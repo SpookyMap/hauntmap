@@ -23730,6 +23730,61 @@ def golden_night_page(request: Request):
          "gn_target_label": target_label})
 
 
+@app.get("/golden-nights", response_class=HTMLResponse)
+def golden_nights_haunt_page(request: Request):
+    # HauntMap GOLDEN NIGHTS event page (Dan, Dec 16, 2026 —
+    # STAGED for Dan's preview; nothing ships, the banner flip
+    # is his tap). HauntMap brand only — the mirror of
+    # /golden-night's gating on the other brand. A frame around
+    # existing plumbing: the marked set is the Top Haunts board
+    # itself (detail-page views, editor's picks lead — the same
+    # _rank_with_featured currency /leaderboard uses), check-in
+    # is the ordinary 150-foot check-in on the pin pages, and
+    # the Golden Haunt badge is a title/honor in the existing
+    # badge register. No new mechanic, currency, or character is
+    # promised here. Public page: no login (the pin pages keep
+    # their own gates).
+    if _brand_of(request) != "haunt":
+        raise HTTPException(status_code=404)
+    state = _haunt_golden_night_state()
+    now = datetime.now(_HAUNT_GOLDEN_TZ)
+    nights = []
+    for nt in state["nights"]:
+        nights.append({
+            **nt,
+            "status": ("past" if now > nt["end"] else
+                       "live" if nt["start"] <= now else "next")})
+    with get_conn(DB_PATH) as conn:
+        top = _rank_with_featured(
+            _entries_with_views(conn, "halloween"), 6)
+    marked = [{"id": e["id"],
+               "title": e.get("_title_short") or e.get("title") or "",
+               "town": e.get("town_label") or e.get("town") or "",
+               "thumb": e.get("thumb_card_url") or e.get("thumb_url"),
+               "featured": bool(e.get("is_featured")),
+               "views": e.get("_views") or 0} for e in top]
+    # Countdown target: while a window is live it counts down to
+    # the close (11 PM); before a night it counts down to the
+    # open (5 PM). Next open: Friday, October 29, 2027, 5 PM ET.
+    target = None
+    target_label = ""
+    if state["state"] == "live":
+        target = state["night"]["end"]
+        target_label = "The window closes at 11:00 PM ET"
+    elif state["state"] == "upcoming" and state["next"]:
+        target = state["next"]["start"]
+        target_label = (state["next"]["day_label"]
+                        + " · 5:00 PM ET")
+    return templates.TemplateResponse(
+        request, "golden_nights_haunt.html",
+        {"site_name": SITE_NAME, "brand": "haunt",
+         "hgn_state": state["state"], "hgn_night": state["night"],
+         "hgn_next": state["next"], "hgn_nights": nights,
+         "hgn_marked": marked,
+         "hgn_target_iso": target.isoformat() if target else "",
+         "hgn_target_label": target_label})
+
+
 @app.get("/chapter-1")
 async def merryquest_chapter1(request: Request):
     # Chapter 1 — Horizon Lost (Dan, Dec 2, 2026): Dan's own HTML as
