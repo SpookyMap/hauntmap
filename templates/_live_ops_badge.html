@@ -1,0 +1,41 @@
+{# Emergency Broadcast live badge (Dan approved Dec 16, 2026 —
+   Quick Wins; STAGED). Renders ONLY when the admin toggle is on
+   (POST /admin/live-ops -> social_meta 'live_ops_badge', or the
+   LIVE_OPS_BADGE env override); OFF renders zero bytes, so the
+   header is byte-identical to before. The stream URL is set in
+   the toggle itself (Dan's or Ave's TikTok Live — whoever is
+   streaming); the copy names no person, only the operation and,
+   during a live Golden Night window, the Luminary being hunted.
+   Included inline in both header variants in base.html; sits in
+   the header bar itself, clear of the pass/Golden Night banners
+   that render below the header. #}
+{% set _lo = live_ops_badge() %}{% if _lo.on %}<a class="liveops-badge" href="{{ _lo.url }}" target="_blank" rel="noopener" aria-label="{{ _lo.text }} — watch the live stream"><span class="liveops-dot" aria-hidden="true"></span><span class="liveops-text">LIVE OPERATION IN PROGRESS<span class="liveops-suffix">{{ _lo.suffix }}</span></span></a><style>
+  .liveops-badge { display: inline-flex; align-items: center; gap: 7px;
+    flex: none; min-width: 0;
+    margin-left: 12px; padding: 5px 12px 5px 10px; border-radius: 999px;
+    background: linear-gradient(90deg, #7a0d1d, #b3122e);
+    border: 1px solid rgba(255, 120, 140, .65); color: #fff;
+    text-decoration: none; font-size: 11px; font-weight: 900;
+    letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+    max-width: min(330px, 32vw); box-shadow: 0 0 14px rgba(227, 25, 55, .35);
+    vertical-align: middle; }
+  .liveops-badge:hover { filter: brightness(1.15); }
+  .liveops-dot { flex: none; width: 9px; height: 9px; border-radius: 50%;
+    background: #ff2d47; box-shadow: 0 0 0 0 rgba(255, 45, 71, .7);
+    animation: liveops-pulse 1.6s ease-out infinite; }
+  @keyframes liveops-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 45, 71, .65); }
+    70% { box-shadow: 0 0 0 8px rgba(255, 45, 71, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 45, 71, 0); } }
+  .liveops-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* The header bar is already fully committed at laptop widths:
+     below 1400px the badge keeps its core line and drops the
+     suffix (the full text stays in the aria-label, and the
+     suffix returns on wide screens). */
+  @media (max-width: 1400px) { .liveops-suffix { display: none; } }
+  @media (max-width: 640px) {
+    .liveops-badge { font-size: 9.5px; letter-spacing: .08em;
+      padding: 4px 9px 4px 8px; margin-left: 8px; max-width: 52vw; } }
+  @media (prefers-reduced-motion: reduce) {
+    .liveops-dot { animation: none; } }
+</style>{% endif %}

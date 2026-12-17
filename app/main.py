@@ -25984,4 +25984,68 @@ def _slot33_decryption():
             "plays": plays, "target": _SLOT33_DECRYPT_TARGET,
             "target_label": f"{_SLOT33_DECRYPT_TARGET:,}"}
 
+# --- (2) Emergency Broadcast live badge ----------------------
+# An admin-toggled header badge for Golden Night Hunt TikTok
+# Lives (Dan or Ave streaming — the stream URL is set in the
+# toggle itself, never hardcoded to a person). Resolution:
+# LIVE_OPS_BADGE env override -> social_meta 'live_ops_badge'
+# row -> default OFF. When OFF the header partial renders zero
+# bytes, so both headers stay byte-identical to before. During
+# a live Golden Night window the badge names the hunted
+# Luminary from the live state (an admin-pinned name in the
+# toggle wins over the rotation).
+_LIVE_OPS_DEFAULT_URL = "https://www.tiktok.com/@gethauntmap"
+_LIVE_OPS_META_KEY = "live_ops_badge"
+_LIVE_OPS_FEATURED = {1: "krampus", 2: "santa-claus", 3: "ded-moroz"}
+
+
+def _live_ops_badge():
+    """Emergency Broadcast badge state for the header partial."""
+    cfg = {}
+    try:
+        raw = _social_meta_get(_LIVE_OPS_META_KEY)
+        if raw:
+            cfg = json.loads(raw) or {}
+    except Exception:
+        cfg = {}
+    if not isinstance(cfg, dict):
+        cfg = {}
+    on = bool(cfg.get("on"))
+    env = os.environ.get("LIVE_OPS_BADGE")
+    if env is not None:
+        on = env.strip().lower() in ("1", "true", "on", "yes")
+    if not on:
+        return {"on": False, "url": "", "text": "", "suffix": ""}
+    url = (cfg.get("url") or "").strip() or _LIVE_OPS_DEFAULT_URL
+    suffix = " \u2014 Golden Night Hunt briefing"
+    try:
+        state = _golden_night_state()
+    except Exception:
+        state = {"state": "done", "night": None}
+    if state.get("state") == "live" and state.get("night"):
+        slug = (cfg.get("name") or "").strip() or \
+            _LIVE_OPS_FEATURED.get(state["night"].get("n"), "")
+        names = {s: n for s, n, _t, _f in _QUEST_CAST}
+        featured = names.get(slug, "")
+        if featured:
+            suffix = f" \u2014 {featured} is being hunted tonight"
+    return {"on": True, "url": url,
+            "text": "LIVE OPERATION IN PROGRESS" + suffix,
+            "suffix": suffix}
+
+
+templates.env.globals["live_ops_badge"] = _live_ops_badge
+
+
+@app.post("/admin/live-ops")
+def admin_live_ops(request: Request, on: str = Form(""),
+                   url: str = Form(""), name: str = Form("")):
+    """Emergency Broadcast toggle (admin session required)."""
+    if not is_admin(request):
+        return JSONResponse({"error": "admins only"}, status_code=403)
+    cfg = {"on": on.strip().lower() in ("1", "true", "on", "yes"),
+           "url": url.strip(), "name": name.strip()}
+    _social_meta_set(_LIVE_OPS_META_KEY, json.dumps(cfg))
+    return JSONResponse({"ok": True, "badge": _live_ops_badge()})
+
 
