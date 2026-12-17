@@ -7817,6 +7817,141 @@ async def api_ghost_maze_score(request: Request):
     return JSONResponse({"ok": True, "best": best, "board": board})
 
 
+# ------------------------------------------------------------- faction meter
+# LIVE FACTION METER — "WHO HOLDS THE GATE?" (Dan's design directive
+# #3, Dec 16, 2026; STAGED for preview, not shipped). The homepage
+# tug-of-war between the WARDEN (Krampus) and the ARBITER (La Befana),
+# rendered by templates/_faction_meter.html.
+#
+# Server truth is faction_declarations: ONE row per signed-in member.
+# Declaring again for the other side MOVES the member's weight — it
+# never stacks — so the public counts are always a headcount of real
+# members. Signed-out visitors declare device-side only, through the
+# GuardianStanding record (static/js/episode_frame.js); those are
+# never posted here and never counted in the bar. The declare POST is
+# modeled on /api/games/ghost-maze/score above: member session
+# required (401 otherwise), body validated (422), rate-limited.
+#
+# POLL HOOKUP (flagged): Aurora Social has no standing Warden vs
+# Arbiter poll yet — chat_polls are per-room, member-created polls and
+# none of them is the versus poll. When that poll ships, its vote
+# handler writes this same table with source='poll'; the meter
+# aggregates every row regardless of source, so no meter change is
+# needed then.
+
+FACTION_SIDES = ("warden", "arbiter")
+
+_FACTION_DECLARE_LOG: dict[str, list[float]] = {}
+
+
+def _faction_rate_ok(key: str, limit: int, window_s: int = 3600) -> bool:
+    """Cheap in-memory rate limit, same spirit as _sms_rate_ok,
+    including its Dec 14 stale-key sweep."""
+    now = time.time()
+    if len(_FACTION_DECLARE_LOG) > 1024:      # opportunistic sweep
+        stale = [k for k, ts in _FACTION_DECLARE_LOG.items()
+                 if k != key and (not ts or now - max(ts) >= window_s)]
+        for k in stale:
+            _FACTION_DECLARE_LOG.pop(k, None)
+    hits = [t for t in _FACTION_DECLARE_LOG.get(key, [])
+            if now - t < window_s]
+    if len(hits) >= limit:
+        _FACTION_DECLARE_LOG[key] = hits
+        return False
+    hits.append(now)
+    _FACTION_DECLARE_LOG[key] = hits
+    return True
+
+
+def _faction_ensure(conn) -> None:
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS faction_declarations ("
+        "user_id INTEGER PRIMARY KEY, "
+        "side TEXT NOT NULL CHECK (side IN ('warden', 'arbiter')), "
+        "source TEXT NOT NULL DEFAULT 'meter', "
+        "declared_at TEXT NOT NULL)")
+
+
+def _faction_counts(conn) -> dict:
+    rows = conn.execute(
+        "SELECT side, COUNT(*) AS n FROM faction_declarations "
+        "GROUP BY side").fetchall()
+    counts = {"warden": 0, "arbiter": 0}
+    for r in rows:
+        counts[r["side"]] = r["n"]
+    total = counts["warden"] + counts["arbiter"]
+    w_pct = round(100 * counts["warden"] / total) if total else 50
+    return {"warden": counts["warden"], "arbiter": counts["arbiter"],
+            "total": total, "warden_pct": w_pct,
+            "arbiter_pct": 100 - w_pct}
+
+
+@app.get("/api/faction/meter")
+def api_faction_meter(request: Request):
+    """Public counts for the homepage faction meter. `mine` carries
+    the caller's own recorded side when they hold a member session,
+    else null — the client reconciles it with the device record."""
+    member = current_member(request)
+    with get_conn(DB_PATH) as conn:
+        _faction_ensure(conn)
+        out = _faction_counts(conn)
+        mine = None
+        if member:
+            row = conn.execute(
+                "SELECT side FROM faction_declarations "
+                "WHERE user_id = ?", (member["id"],)).fetchone()
+            mine = row["side"] if row else None
+    out["mine"] = mine
+    return JSONResponse(out)
+
+
+@app.post("/api/faction/declare")
+async def api_faction_declare(request: Request):
+    """Record (or move) the signed-in member's gate declaration.
+
+    One row per member: re-declaring for the other side moves their
+    weight. Requires a member session (401 otherwise — signed-out
+    declarations live device-side in GuardianStanding and are never
+    counted here). Returns the fresh counts so the meter can animate
+    to them without a second fetch."""
+    member = current_member(request)
+    if member is None:
+        return JSONResponse(
+            {"error": "Sign in to make your declaration count "
+                      "on the gate."},
+            status_code=401)
+    ip = request.client.host if request.client else "?"
+    if not _faction_rate_ok(f"u:{member['id']}", 20) \
+            or not _faction_rate_ok(f"ip:{ip}", 60):
+        return JSONResponse(
+            {"error": "The gate is settling — try again in a "
+                      "little while."},
+            status_code=429)
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    side = data.get("side") if isinstance(data, dict) else None
+    if side not in FACTION_SIDES:
+        return JSONResponse(
+            {"error": "Declare for the Warden or the Arbiter."},
+            status_code=422)
+    now = datetime.now(timezone.utc).isoformat()
+    with get_conn(DB_PATH) as conn:
+        _faction_ensure(conn)
+        conn.execute(
+            "INSERT INTO faction_declarations "
+            "(user_id, side, source, declared_at) VALUES (?, ?, 'meter', ?) "
+            "ON CONFLICT(user_id) DO UPDATE SET "
+            "side = excluded.side, declared_at = excluded.declared_at",
+            (member["id"], side, now))
+        conn.commit()
+        out = _faction_counts(conn)
+    out["ok"] = True
+    out["mine"] = side
+    return JSONResponse(out)
+
+
 # ------------------------------------------------------------- daily trivia
 
 TRIVIA_QUESTIONS = [
