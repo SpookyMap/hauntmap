@@ -23378,6 +23378,276 @@ async def daily_grid(request: Request):
         headers={"Cache-Control": "no-cache"})
 
 
+# ------------------------------------------------------------- decrypt terminal
+# DECRYPT TERMINAL (Dan, Dec 16, 2026 — post-credits secret codes,
+# from the audited Marvel-energy playbook): short cipher codes are
+# planted where only fans who stay to the end will see them — episode
+# stingers (the quiz's post-result stinger and the Arena's
+# championship stinger carry the first two), Tuesday episodes and
+# Ave's Lives later — and redeemed at /decrypt for hidden rewards.
+#
+# Validation is SERVER-SIDE ONLY: this registry stores SHA-256 hashes
+# of the codes, never the codes themselves, and the terminal page
+# carries no trace of them. The plaintext registry lives in Dan's
+# hidden files (decrypt-codes-registry.md) so the same codes can be
+# planted in new surfaces. NO Pass discounts in the reward pool —
+# Dan has not ruled on code-gated discounts, so none are built.
+#
+# V2 (Dec 16, 2026): every entry carries a "type" and a dossier
+# "stamp" (the stamp the terminal awards on a fresh unlock):
+#   "standard" — redeems for anyone (the v1 behavior).
+#   "flash"    — carries an operator-set "expires_at"; after the
+#                window the redeem returns the EXPIRED state (the
+#                payload is never served) plus the entry's
+#                "next_intercept" line.
+#   "pass"     — Level-7 gated intel: without a real Plus
+#                entitlement the redeem returns only the teaser
+#                state; the payload stays server-side.
+# Server-only fields (type / expires_at / next_intercept) are
+# stripped from the payload before it leaves the endpoint.
+_DECRYPT_REWARDS = {
+    # Quiz post-result stinger -> the INTERCEPT wallpaper pack.
+    "aa0478a793c17c3909d7d71d9b8b3e8a097b36f8300d2e20dbb7398d36fcabbd": {
+        "id": "intercept-wallpapers",
+        "kind": "wallpapers",
+        "type": "standard",
+        "stamp": "INTERCEPT PACK",
+        "title": "Intercept Wallpaper Pack",
+        "line": "Three dossiers, sized for your phone. The Warden "
+                "watches your lock screen now.",
+        "files": [
+            {"label": "Santa — The Courier",
+             "url": "/static/img/decrypt/wp-santa.jpg"},
+            {"label": "Krampus — The Warden",
+             "url": "/static/img/decrypt/wp-krampus.jpg"},
+            {"label": "Ded Moroz — The Frozen Warden",
+             "url": "/static/img/decrypt/wp-dedmoroz.jpg"},
+        ],
+    },
+    # Arena championship stinger -> Pip's intercepted transmission.
+    # The log ONLY retells already-public canon (the Static Night,
+    # the failing Glow, the Hunt, the Golden Nights): no cause of
+    # the blackout, no unrevealed names. Text is returned by this
+    # endpoint alone — it never ships in any page.
+    "888f33f401e0b94ef30ca6bb2992562099fa49bbe358c32b95799d55abceea4b": {
+        "id": "intercept-transmission-1",
+        "kind": "transmission",
+        "type": "standard",
+        "stamp": "SIGNAL HUNTER",
+        "title": "Intercepted Transmission // Pip",
+        "line": "A signal log from the Guardian Channel, recovered "
+                "whole. Read it before the next drop.",
+        "text": (
+            "TRANSMISSION // PIP — GUARDIAN CHANNEL\n"
+            "Logged off the grid, for whoever stayed to the end.\n\n"
+            "You already know the shape of it. One night the lights "
+            "went out — not a street, not a city: the whole grid, all "
+            "at once. We call it the Static Night, and nobody on this "
+            "channel pretends it didn't change everything. The Glow "
+            "has been failing ever since — a street here, a window "
+            "there, the dark taking one more corner every time we "
+            "look away.\n\n"
+            "That's why the Hunt matters. Every display you check in "
+            "on is a light held. Every capture is a name the dark "
+            "doesn't get. And the Golden Nights are nearly here — "
+            "December 18, Christmas Eve, Christmas Day — when the "
+            "Golden Set walks and the Glow burns brightest.\n\n"
+            "Stay to the end of things. That's where the signals "
+            "hide.\n— Pip"
+        ),
+    },
+    # FLASH code (v2): the demo flash whose window has already
+    # closed — registered as EXPIRED-DEMO in the plaintext registry
+    # so the EXPIRED state is previewable. A live flash code is the
+    # same shape with a future expires_at; its payload below is
+    # what an in-window redemption would have served.
+    "47238e010718c8fc96fb7b3c3ba277667ff9a2e85b105fd87893d5946d6cee29": {
+        "id": "flash-demo-lumen11",
+        "kind": "note",
+        "type": "flash",
+        "stamp": "FLASH CATCHER",
+        "title": "Flash Signal // Lumen",
+        "line": "A live-window signal, caught while the operation ran.",
+        "text": (
+            "FLASH SIGNAL // RECOVERED INSIDE THE WINDOW\n\n"
+            "This is the demo flash payload — the shape a real "
+            "live-window signal takes when it is caught in time. "
+            "Miss the window and the terminal keeps only the echo: "
+            "the code is recognized, the signal is gone."
+        ),
+        "expires_at": "2026-12-12T23:59:00-05:00",
+        "next_intercept": "NEXT LIVE INTERCEPT: GOLDEN NIGHT HUNT "
+                          "— FRI DEC 18, WINDOW 5–11 PM ET",
+    },
+    # PASS-GATED intel code (v2): without Plus the redeem returns
+    # only the teaser state — this payload never leaves the server.
+    # PLACEHOLDER INTEL: the dossier text below is a stand-in that
+    # Dan replaces with the real Chapter 2 file copy (one place,
+    # this dict); nothing in it is canon yet.
+    "e82ae5eb06ed504baa9af639e90ab8d7e57f071b4a67258b83a1e13e7c447aad": {
+        "id": "intel-ch2-dossier",
+        "kind": "intel",
+        "type": "pass",
+        "stamp": "DOSSIER CLEARED",
+        "title": "Chapter 2 — Field Dossier",
+        "line": "Level-7 extraction complete. Handle as restricted "
+                "intel.",
+        "text": (
+            "FIELD DOSSIER // CHAPTER 2 — THE WRONG LIST\n"
+            "CLEARANCE: LEVEL-7 · INNER CIRCLE EYES ONLY\n\n"
+            "[PLACEHOLDER INTEL — this text is a stand-in for the "
+            "real Chapter 2 dossier file. Nothing here is canon "
+            "yet.]\n\n"
+            "What this file will hold: the Warden's post and how "
+            "he holds it, the List's rules as the operatives on the "
+            "ground know them, and the watch order for the nights "
+            "the Golden Set walks. Until the real file drops, this "
+            "page proves exactly one thing — your clearance works."
+        ),
+    },
+}
+# Attempt throttle: a small in-memory window per client IP. The
+# terminal is a fan toy, not a vault — this just keeps brute-forcing
+# the 8-letter space from being free.
+_DECRYPT_ATTEMPTS: dict = {}
+_DECRYPT_ATTEMPT_LIMIT = 10
+_DECRYPT_ATTEMPT_WINDOW = 300  # seconds
+
+
+@app.get("/decrypt")
+async def decrypt_terminal(request: Request):
+    # Decrypt Terminal (Dan, Dec 16, 2026): Pip's signal-intercept
+    # console, served on BOTH brands as a self-contained page (the
+    # file carries both skins, like the quiz). One input, server-side
+    # validation, rewards rendered from the player's own record.
+    return FileResponse(
+        BASE_DIR / "templates" / "decrypt_terminal.html",
+        media_type="text/html",
+        headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/api/decrypt/redeem")
+async def api_decrypt_redeem(request: Request):
+    """Redeem a planted signal code. Body {code}. The code is hashed
+    and looked up in _DECRYPT_REWARDS; the plaintext never leaves the
+    client and is never stored. Wrong code -> an in-world refusal;
+    too many attempts -> the channel goes quiet for a while."""
+    ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    attempts = [t for t in _DECRYPT_ATTEMPTS.get(ip, [])
+                if now - t < _DECRYPT_ATTEMPT_WINDOW]
+    if len(attempts) >= _DECRYPT_ATTEMPT_LIMIT:
+        return JSONResponse(
+            {"ok": False,
+             "error": "THE CHANNEL HAS GONE QUIET — too many false "
+                      "signals. The grid will listen again shortly."},
+            status_code=429)
+    attempts.append(now)
+    _DECRYPT_ATTEMPTS[ip] = attempts
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    code = data.get("code") if isinstance(data, dict) else None
+    if not isinstance(code, str) or not code.strip():
+        return JSONResponse(
+            {"ok": False,
+             "error": "NO SIGNAL ENTERED — the terminal is listening."},
+            status_code=422)
+    digest = hashlib.sha256(
+        code.strip().upper().encode("utf-8")).hexdigest()
+    entry = _DECRYPT_REWARDS.get(digest)
+    if entry is None:
+        return JSONResponse(
+            {"ok": False,
+             "error": "SIGNAL NOT RECOGNIZED — the List only answers "
+                      "true signals."})
+    # V2 code types (see _DECRYPT_REWARDS): flash windows and the
+    # Level-7 gate are enforced HERE, server-side, before any
+    # payload is built.
+    etype = entry.get("type", "standard")
+    if etype == "flash":
+        when = None
+        try:
+            when = datetime.fromisoformat(
+                str(entry.get("expires_at")).replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+        except (TypeError, ValueError):
+            when = None
+        if when is not None and datetime.now(timezone.utc) > when:
+            return JSONResponse(
+                {"ok": False, "state": "expired",
+                 "error": "SIGNAL EXPIRED (LIVE OPERATION WINDOW "
+                          "CLOSED)",
+                 "next": entry.get("next_intercept") or ""})
+    if etype == "pass":
+        member = current_member(request)
+        if not (member and _plus_active(member["id"])):
+            return JSONResponse(
+                {"ok": False, "state": "plus_required",
+                 "error": "SIGNAL DETECTED — LEVEL-7 CLEARANCE "
+                          "REQUIRED TO EXTRACT"})
+    # Strip the server-only fields before the payload goes out.
+    reward = {k: v for k, v in entry.items()
+              if k not in ("type", "expires_at", "next_intercept")}
+    return JSONResponse({"ok": True, "reward": reward})
+
+
+@app.get("/dossier", response_class=HTMLResponse)
+async def operative_dossier(request: Request):
+    # THE OPERATIVE DOSSIER (Dan, Dec 16, 2026 — the shareable field
+    # profile from the audited playbook): a live ID card at /dossier.
+    # The server contributes only REAL member facts: the operative
+    # ID derived from the user id, the real Plus entitlement
+    # (_plus_active — the Level-7 visual state), the Golden Set
+    # holdings actually in the member's Sack (out of the three), and
+    # the region sector their check-ins actually cover (most-checked
+    # town). Everything device-side — the quiz Guardian, the faction
+    # allegiance, the intercepts, the game stamps — renders
+    # client-side from the GuardianStanding record, so a signed-out
+    # visitor gets the same card driven by the device record alone
+    # (operative ID device-seeded in the browser instead). The card
+    # never promises roster access: unrevealed intel renders as
+    # sealed slots, and Plus is sold on what it really carries.
+    member = current_member(request)
+    data = {"signed_in": False, "op_id": None, "handle": None,
+            "level7": False, "golden_sack": None, "region": None}
+    if member:
+        uid = member["id"]
+        data["signed_in"] = True
+        # Stable per member: a Knuth-hash spread of the user id
+        # into the OP-##### space. Same member, same number,
+        # forever; nothing about the id leaks the raw user id.
+        data["op_id"] = "OP-%05d" % (10000 + (uid * 2654435761) % 90000)
+        data["handle"] = member.get("handle")
+        data["level7"] = _plus_active(uid)
+        with get_conn(DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT COUNT(DISTINCT s.character_id) AS n "
+                "FROM quest_sack s JOIN quest_characters c "
+                "ON c.id = s.character_id WHERE s.user_id = ? "
+                "AND c.slug IN (?, ?, ?)",
+                (uid, *_GOLDEN_NIGHT_SET)).fetchone()
+            data["golden_sack"] = row["n"] if row else 0
+            town = conn.execute(
+                "SELECT e.town AS town, e.county_name AS county, "
+                "COUNT(*) AS n FROM quest_checkins ci "
+                "JOIN entries e ON e.id = ci.entry_id "
+                "WHERE ci.user_id = ? GROUP BY e.town, e.county_name "
+                "ORDER BY n DESC LIMIT 1", (uid,)).fetchone()
+        if town:
+            parts = [town["town"]]
+            if town["county"]:
+                parts.append(town["county"])
+            data["region"] = " — ".join(parts).upper()
+    return templates.TemplateResponse(request, "operative_dossier.html", {
+        "site_name": SITE_NAME,
+        "brand": _brand_of(request),
+        "dossier_json": json.dumps(data),
+    })
+
+
 @app.get("/brick-heroes-quest", response_class=HTMLResponse)
 def brick_heroes_quest_page(request: Request):
     # Brick Heroes season quest (staging build, Dec 15, 2026): the

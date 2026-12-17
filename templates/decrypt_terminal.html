@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Decrypt Terminal — Signal Intercept Console</title>
+<meta name="description" content="Signals hide at the end of things. If you caught a code — in an episode, a stinger, a live — bring it to Pip's Decrypt Terminal and see what it opens.">
+<meta property="og:title" content="Decrypt Terminal">
+<meta property="og:description" content="Stay to the end of things. That's where the signals hide.">
+<meta property="og:type" content="website">
+<style>
+  /* DECRYPT TERMINAL house style (both brands, one file): CSS vars
+     carry the skin, same contract as the quiz — default HauntMap
+     ember, .mq swaps in the Aurora palette. The terminal validates
+     codes SERVER-SIDE (/api/decrypt/redeem); this page holds no
+     codes and no reward content — rewards arrive in the redeem
+     response and are kept in the player's own browser record. */
+  :root {
+    --bg0: #150826; --bg1: #241040; --bg2: #0d0618;
+    --panel: rgba(32, 16, 58, .92); --line: rgba(255, 170, 90, .38);
+    --ink: #fdf1e3; --muted: #c9b3d9;
+    --acc: #ff9a3d; --acc2: #ffb35c; --gold: #ffd23e;
+    --btn-ink: #2a1503;
+    --glow: rgba(255, 154, 61, .16);
+    --cardbg: #1d0d33;
+    --term: #0a0518;
+  }
+  html.mq {
+    --bg0: #061f1e; --bg1: #0b3b38; --bg2: #081120;
+    --panel: rgba(9, 42, 40, .92); --line: rgba(61, 245, 200, .35);
+    --ink: #eaf6f1; --muted: #9db8b0;
+    --acc: #3df5c8; --acc2: #6ee7b7; --gold: #eec27a;
+    --btn-ink: #06231f;
+    --glow: rgba(61, 245, 200, .16);
+    --cardbg: #0a2e2b;
+    --term: #04100e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, var(--bg1) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+    background-color: var(--bg2);
+    padding: 18px 14px 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; position: relative; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wordmark { color: var(--acc); font-weight: 800; letter-spacing: .28em; font-size: 12px; text-transform: uppercase; }
+  .allgames { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .allgames:hover { color: var(--acc); }
+  h1.title { margin-top: 16px; font-size: clamp(28px, 6vw, 42px); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; line-height: 1.05; text-align: center; }
+  h1.title .acc { color: var(--acc); }
+  .panel { position: relative; margin-top: 16px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 0 34px var(--glow), inset 0 0 60px rgba(0,0,0,.35); padding: 22px 18px; }
+  .pip { display: flex; gap: 12px; align-items: flex-start; }
+  .pip img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--line); flex: none; }
+  .pip .bubble { background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 14px; padding: 10px 13px; font-size: 15px; line-height: 1.45; }
+  .pip .bubble b { color: var(--gold); }
+
+  /* console */
+  .alertbar { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; color: var(--acc); margin-bottom: 14px; }
+  .alertbar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc); animation: blink 1.1s steps(1) infinite; flex: none; }
+  @keyframes blink { 0%,60% { opacity: 1; } 61%,100% { opacity: .15; } }
+  .console { background: var(--term); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .readout { min-height: 52px; font-size: 14.5px; line-height: 1.55; letter-spacing: .04em; color: var(--acc2); white-space: pre-wrap; word-break: break-word; }
+  .readout.bad { color: #ff7a7a; }
+  .readout.good { color: var(--gold); }
+  .cursor { display: inline-block; width: 9px; height: 16px; margin-left: 4px; vertical-align: -3px; background: var(--acc); animation: blink 1s steps(1) infinite; }
+  .entryrow { display: flex; gap: 10px; margin-top: 14px; }
+  .entryrow input {
+    flex: 1; min-width: 0; background: rgba(255,255,255,.05); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 14px 20px; color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 17px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; text-align: center;
+  }
+  .entryrow input::placeholder { color: var(--muted); letter-spacing: .14em; font-size: 13.5px; }
+  .entryrow input:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .decryptbtn { flex: none; border: none; cursor: pointer; border-radius: 999px; padding: 14px 26px; font-size: 14.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); }
+  .decryptbtn:active { transform: scale(.97); }
+  .decryptbtn[disabled] { opacity: .55; cursor: wait; }
+  .hint { margin-top: 12px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  /* reward + intercepts */
+  .reward { display: none; }
+  .reward.on { display: block; animation: fadein .3s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .reward h2, .intercepts h2 { font-size: 19px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+  .reward h2 .acc, .intercepts h2 .acc { color: var(--gold); }
+  .reward .rline { margin-top: 6px; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .reward .stamp { display: inline-block; margin-top: 12px; padding: 7px 14px; border: 1.5px dashed var(--gold); border-radius: 8px; color: var(--gold); font-size: 12.5px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; transform: rotate(-1.2deg); }
+  .elevatebtn { display: inline-block; margin-top: 14px; border-radius: 999px; padding: 13px 26px; font-size: 14px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); text-decoration: none; }
+  .elevatebtn:active { transform: scale(.97); }
+  .wpgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .wpgrid figure { text-align: center; }
+  .wpgrid img { width: 100%; aspect-ratio: 9/16; object-fit: cover; border-radius: 12px; border: 1.5px solid var(--gold); display: block; }
+  .wpgrid figcaption { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+  .wpgrid a.dl { display: inline-block; margin-top: 5px; font-size: 11.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+  .wpgrid a.dl:hover { color: var(--gold); }
+  .txlog { margin-top: 14px; background: var(--term); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 15px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.65; letter-spacing: .02em; color: var(--ink); white-space: pre-wrap; }
+  .intercept-card { margin-top: 14px; background: rgba(0,0,0,.24); border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px; }
+  .intercept-card .ic-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .intercept-card .ic-title { font-weight: 900; font-size: 15px; letter-spacing: .04em; }
+  .intercept-card .ic-kind { font-size: 10.5px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+  .intercept-card .ic-body { display: none; margin-top: 6px; }
+  .intercept-card.open .ic-body { display: block; }
+  .empty-note { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .foot { margin-top: 22px; text-align: center; color: var(--muted); font-size: 12.5px; letter-spacing: .05em; line-height: 1.6; }
+  @media (prefers-reduced-motion: reduce) { .alertbar .dot, .cursor { animation: none !important; } }
+</style>
+<script>
+  /* Brand skin (both-brand page): Aurora hosts and ?brand=merryquest
+     wear the .mq palette; everything else wears HauntMap ember. */
+  (function () {
+    var h = location.hostname || "";
+    var mq = h.indexOf("aurorabitfrost") >= 0 || h.indexOf("gomerryquest") >= 0
+      || new URLSearchParams(location.search).get("brand") === "merryquest";
+    window.__MQ = mq;
+    if (mq) {
+      document.documentElement.classList.add("mq");
+      document.addEventListener("DOMContentLoaded", function () {
+        var wm = document.getElementById("wordmark");
+        if (wm) wm.textContent = "Aurora Bitfrost · Decrypt Terminal";
+        var back = document.getElementById("allGames");
+        if (back && back.search.indexOf("brand=") < 0) back.search = "?brand=merryquest";
+      });
+    }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="wordmark" id="wordmark">HauntMap · Decrypt Terminal</span>
+    <a class="allgames" id="allGames" href="/games">All games &rarr;</a>
+  </div>
+
+  <h1 class="title">Decrypt <span class="acc">Terminal</span></h1>
+
+  <section class="panel">
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip, your host">
+      <div class="bubble"><b>Pip:</b> Signals hide at the end of things — the last seconds of an episode, the beat after the win. Catch a code out there, bring it here, and I&rsquo;ll open what it opens. Wrong signals get nothing. The List only answers true ones.</div>
+    </div>
+
+    <div class="console" style="margin-top:18px;">
+      <div class="alertbar"><span class="dot"></span> Signal Intercept · Channel Open</div>
+      <div class="readout" id="readout">Establishing secure relay&hellip;<span class="cursor"></span></div>
+      <form class="entryrow" id="redeemForm" autocomplete="off">
+        <input id="codeInput" type="text" inputmode="text" autocapitalize="characters"
+               spellcheck="false" maxlength="24" placeholder="ENTER CODE" aria-label="Signal code">
+        <button class="decryptbtn" id="btnDecrypt" type="submit">Decrypt</button>
+      </form>
+    </div>
+    <p class="hint">Codes ride the stingers — finish the clearance scan, win the Arena, stay past the credits. New signals drop with new episodes.</p>
+  </section>
+
+  <section class="panel reward" id="rewardPanel" aria-live="polite">
+    <h2 id="rewardTitle"></h2>
+    <p class="rline" id="rewardLine"></p>
+    <div id="rewardStamp"></div>
+    <div id="rewardBody"></div>
+  </section>
+
+  <section class="panel intercepts">
+    <h2>Your <span class="acc">Intercepts</span></h2>
+    <div id="interceptList"></div>
+    <p class="empty-note" id="interceptEmpty">Nothing recovered yet. Your unlocked intercepts will live here, on this device, whenever you come back.</p>
+  </section>
+
+  <p class="foot">Terminal run by Pip · Guardian Channel<br>Stay to the end of things. That&rsquo;s where the signals hide.</p>
+</div>
+
+<script src="/static/js/episode_frame.js?v=20261216z2"></script>
+<script>
+(function () {
+  "use strict";
+  /* The player's recovered rewards live in this browser only (the
+     device-local standing record's companion cache): the redeem
+     response is the only place reward content exists, and it is
+     saved here so "Your intercepts" survives a reload. Standing
+     itself is marked through GuardianStanding.unlockIntercept. */
+  var CACHE_KEY = "decrypt-rewards-v1";
+  var form = document.getElementById("redeemForm");
+  var input = document.getElementById("codeInput");
+  var btn = document.getElementById("btnDecrypt");
+  var readout = document.getElementById("readout");
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function loadCache() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch (e) { return {}; }
+  }
+  function saveCache(c) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+  }
+  function say(text, cls) {
+    readout.className = "readout" + (cls ? " " + cls : "");
+    readout.textContent = text;
+    var cur = document.createElement("span");
+    cur.className = "cursor";
+    readout.appendChild(cur);
+  }
+  function rewardBodyHTML(r) {
+    if (r.kind === "wallpapers" && Array.isArray(r.files)) {
+      var cells = r.files.map(function (f) {
+        return "<figure><img src=\"" + esc(f.url) + "\" alt=\"" + esc(f.label) + "\">" +
+          "<figcaption>" + esc(f.label) + "</figcaption>" +
+          "<a class=\"dl\" href=\"" + esc(f.url) + "\" download>Download</a></figure>";
+      }).join("");
+      return "<div class=\"wpgrid\">" + cells + "</div>";
+    }
+    if ((r.kind === "transmission" || r.kind === "intel" || r.kind === "note")
+        && typeof r.text === "string") {
+      return "<div class=\"txlog\">" + esc(r.text) + "</div>";
+    }
+    return "";
+  }
+  function showReward(r, already) {
+    var panel = document.getElementById("rewardPanel");
+    document.getElementById("rewardTitle").innerHTML =
+      (already ? "Still yours · " : "Signal opened · ") + "<span class=\"acc\">" + esc(r.title) + "</span>";
+    document.getElementById("rewardLine").textContent = r.line || "";
+    /* V2: a fresh unlock stamps the operative's dossier. The stamp
+       rides the reward payload (server-set); the standing record
+       already carries the intercept itself. */
+    document.getElementById("rewardStamp").innerHTML =
+      (!already && r.stamp)
+        ? "<span class=\"stamp\">+ Dossier stamp awarded: [" + esc(r.stamp) + "]</span>"
+        : "";
+    document.getElementById("rewardBody").innerHTML = rewardBodyHTML(r);
+    panel.classList.add("on");
+  }
+  function showLocked() {
+    var panel = document.getElementById("rewardPanel");
+    document.getElementById("rewardTitle").innerHTML =
+      "Payload <span class=\"acc\">Sealed</span>";
+    document.getElementById("rewardLine").textContent =
+      "The terminal can hear this signal — your clearance can't open it. " +
+      "Level-7 operatives extract the payload in full.";
+    document.getElementById("rewardStamp").innerHTML = "";
+    document.getElementById("rewardBody").innerHTML =
+      "<a class=\"elevatebtn\" href=\"/plus\">Unlock Level-7 Access &rarr;</a>";
+    panel.classList.add("on");
+  }
+  function renderIntercepts() {
+    var cache = loadCache();
+    var ids = Object.keys(cache);
+    var list = document.getElementById("interceptList");
+    document.getElementById("interceptEmpty").style.display = ids.length ? "none" : "block";
+    list.innerHTML = ids.map(function (id) {
+      var r = cache[id];
+      return "<div class=\"intercept-card\" data-id=\"" + esc(id) + "\">" +
+        "<div class=\"ic-head\"><span class=\"ic-title\">" + esc(r.title) + "</span>" +
+        "<span class=\"ic-kind\">" + esc(r.kind) + " · recovered</span></div>" +
+        "<div class=\"ic-body\">" + rewardBodyHTML(r) + "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(list.querySelectorAll(".ic-head"), function (h) {
+      h.addEventListener("click", function () {
+        h.parentNode.classList.toggle("open");
+      });
+    });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var code = (input.value || "").trim();
+    if (!code) { say("NO SIGNAL ENTERED — the terminal is listening.", "bad"); input.focus(); return; }
+    btn.disabled = true;
+    say("Listening on the Guardian Channel…");
+    fetch("/api/decrypt/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code })
+    }).then(function (resp) {
+      return resp.json().then(function (data) { return { status: resp.status, data: data }; });
+    }).then(function (res) {
+      btn.disabled = false;
+      var data = res.data || {};
+      if (data.state === "expired") {
+        /* V2 flash state: the cipher is real, its window is not. */
+        say("CIPHER RECOGNIZED: [" + code.toUpperCase() + "]\n" +
+            "STATUS: " + (data.error || "SIGNAL EXPIRED") +
+            (data.next ? "\n" + data.next : ""), "");
+        input.value = "";
+      } else if (data.state === "plus_required") {
+        /* V2 pass gate: the payload stays server-side; all the
+           terminal can show is that the signal exists. */
+        say((data.error || "SIGNAL DETECTED — LEVEL-7 CLEARANCE REQUIRED TO EXTRACT"), "bad");
+        showLocked();
+        input.value = "";
+      } else if (data.ok && data.reward) {
+        var cache = loadCache();
+        var already = !!cache[data.reward.id];
+        cache[data.reward.id] = data.reward;
+        saveCache(cache);
+        if (window.GuardianStanding && GuardianStanding.unlockIntercept) {
+          GuardianStanding.unlockIntercept(data.reward.id);
+        }
+        say(already
+          ? "TRUE SIGNAL — already in your intercepts. Pip keeps the channel open."
+          : "TRUE SIGNAL — intercept recovered and filed under your name.", "good");
+        showReward(data.reward, already);
+        renderIntercepts();
+        input.value = "";
+      } else {
+        say(data.error || "SIGNAL NOT RECOGNIZED — the List only answers true signals.", "bad");
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      say("THE CHANNEL DROPPED — the grid hiccuped. Try the signal again.", "bad");
+    });
+  });
+
+  /* Terminal idle screen (v2): the secure-relay register. The
+     relay name follows the brand skin, like the wordmark. */
+  function idle() {
+    var relay = window.__MQ ? "AURORABITFROST" : "HAUNTMAP";
+    say("> " + relay + " SECURE RELAY v1.4\n" +
+        "> WARNING: UNAUTHORIZED ACCESS LOGGED.\n" +
+        "> ENTER INTERCEPTED CIPHER FROM EPISODE STINGERS OR LIVE TRANSMISSIONS:", "");
+  }
+
+  idle();
+  renderIntercepts();
+})();
+</script>
+</body>
+</html>
