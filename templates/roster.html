@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Guardians of the Glow — The Roster | {{ site_name | default('Aurora Bitfrost') }}{% endblock %}
+{% block meta_description %}The Guardians of the Glow, all 32 — the revealed five with their dossiers, twenty-seven still classified, and one slot nobody can account for.{% endblock %}
+{% block content %}
+{# The Roster (Dan's design directive #1, Dec 16, 2026; STAGED for
+   preview). REVEAL DISCIPLINE IS HARD LAW on this page: only the
+   five revealed Guardians — Santa, Krampus, Scrooge, Ded Moroz,
+   La Befana — get faces, names, tags and taglines, all of it canon
+   copy already public on their character pages. Slots 06–32 are
+   sealed silhouettes: a number and CLASSIFIED, nothing that hints
+   at an identity. Slot 33 is the "???" — silhouette only. Pip
+   hosts the page and is never a slot, never a sixth dossier. #}
+{% set _mq = brand | default('haunt') == 'merryquest' %}
+{% include "_mc_status_strip.html" %}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="rst-sil" viewBox="0 0 100 120">
+    <path d="M50,6 C39,6 31,17 31,31 C31,41 35,48 40,52 C28,58 19,71 17,92 L16,114 L84,114 L83,92 C81,71 72,58 60,52 C65,48 69,41 69,31 C69,17 61,6 50,6 Z"/>
+  </symbol>
+</svg>
+<div class="rst-wrap">
+  <header class="rst-head">
+    <p class="rst-eyebrow">Mission Control &middot; The Roster</p>
+    <h1 class="rst-h1">Guardians of the Glow</h1>
+    <p class="rst-sub">Thirty-two Guardians hold the Glow. Five have stepped into the light. The rest are still out there.</p>
+    <div class="rst-host">
+      <img class="rst-host-img" src="/static/img/pip-portrait.jpg" alt="Pip">
+      <p class="rst-host-line"><strong>Pip</strong> — your guide to the roster. When a Guardian is revealed, their dossier opens here. I will be the first to know, and so will you.</p>
+    </div>
+  </header>
+
+  <div class="rst-grid">
+    {% set dossiers = [
+      {"n": "01", "name": "Santa Claus", "img": "/static/img/neon/santa.jpg", "slug": "santa-claus",
+       "tags": ["Chapter 1 · Horizon Lost"], "line": "The legend himself. Golden nights only."},
+      {"n": "02", "name": "Krampus", "img": "/static/img/neon/krampus-v2.jpg", "slug": "krampus",
+       "tags": ["The Warden", "Overloaded Enforcer", "Chapter 2 · The Wrong List"], "line": "He keeps the naughty list. Pray your name isn't on it."},
+      {"n": "03", "name": "Ebenezer Scrooge", "img": "/static/img/neon/scrooge-v2.jpg", "slug": "ebenezer-scrooge",
+       "tags": ["Chapter 3 · A Door Left Open"], "line": "The hardest catch in the cast — his heart thaws slowly."},
+      {"n": "04", "name": "Ded Moroz", "img": "/static/img/neon/ded-moroz-v3.jpg", "slug": "ded-moroz",
+       "tags": ["Grandfather Frost", "Chapter 4 · One Flake"], "line": "Grandfather Frost, striding out of the Siberian snow."},
+      {"n": "05", "name": "La Befana", "img": "/static/img/neon/la-befana-v2.jpg", "slug": "la-befana",
+       "tags": ["Threshold & Ledger Arbiter"], "line": "Italy's gift-bearing witch, sweeping in on her broom."}
+    ] %}
+    {% for d in dossiers %}
+    <article class="rst-card rst-revealed">
+      <span class="rst-card-media"><img src="{{ d.img }}" alt="{{ d.name }}" loading="lazy" decoding="async"></span>
+      <span class="rst-card-body">
+        <span class="rst-card-top"><span class="rst-num">{{ d.n }}</span><span class="rst-status rst-status-open">Revealed</span></span>
+        <span class="rst-name">{{ d.name }}</span>
+        <span class="rst-tags">{% for t in d.tags %}<span class="rst-tag">{{ t }}</span>{% endfor %}</span>
+        <span class="rst-line">{{ d.line }}</span>
+        {% if _mq %}<a class="rst-link" href="/characters/{{ d.slug }}">Open dossier &rarr;</a>{% else %}<a class="rst-link" href="https://aurorabitfrost.com/characters/{{ d.slug }}" target="_blank" rel="noopener">Open dossier &rarr;</a>{% endif %}
+      </span>
+    </article>
+    {% endfor %}
+
+    {% for i in range(6, 33) %}
+    <article class="rst-card rst-sealed">
+      <span class="rst-card-media rst-silmedia"><svg class="rst-sil" aria-hidden="true"><use href="#rst-sil"></use></svg></span>
+      <span class="rst-card-body">
+        <span class="rst-card-top"><span class="rst-num">{{ "%02d" | format(i) }}</span><span class="rst-status rst-status-sealed">Classified</span></span>
+        <span class="rst-name rst-name-sealed">Guardian {{ "%02d" | format(i) }}</span>
+        <span class="rst-line rst-line-sealed">Identity sealed. Dossier opens on reveal.</span>
+      </span>
+    </article>
+    {% endfor %}
+
+    <article class="rst-card rst-mystery">
+      <span class="rst-card-media rst-qmedia"><span class="rst-q rst-glitch" data-text="???">???</span></span>
+      <span class="rst-card-body">
+        <span class="rst-card-top"><span class="rst-num">33</span><span class="rst-status rst-status-q">???</span></span>
+        <span class="rst-name rst-name-q">???</span>
+        <span class="rst-line rst-line-sealed">File not found.</span>
+        {# Active tease (Dan approved Dec 16, 2026 — Quick Wins;
+           STAGED). The decryption percentage is REAL: computed
+           server-side from community captures + game plays in
+           the DB against the season target (see
+           _slot33_decryption in app/main.py) — never a canned
+           number. The clue slots below are EMPTY placeholders:
+           Dan approves each fragment's text himself after each
+           Golden Night before anything fills them. Nothing here
+           names, shows, or hints at who slot 33 is. #}
+        <span class="rst-decrypt">
+          <span class="rst-decrypt-top"><span>Decryption</span><span class="rst-decrypt-pct">{{ slot33.pct }}%</span></span>
+          <span class="rst-decrypt-bar"><span style="width: {{ slot33.pct }}%"></span></span>
+          <span class="rst-decrypt-sub">{{ slot33.actions }} community field actions logged &middot; target {{ slot33.target_label }}</span>
+        </span>
+        <span class="rst-clues">
+          <span class="rst-clue">&#x1F512; Signal fragment &mdash; unlocks after Golden Night #1</span>
+          <span class="rst-clue">&#x1F512; Signal fragment &mdash; unlocks after Golden Night #2</span>
+          <span class="rst-clue">&#x1F512; Signal fragment &mdash; unlocks after Golden Night #3</span>
+        </span>
+      </span>
+    </article>
+  </div>
+
+  <p class="rst-foot">Five dossiers open. Twenty-seven sealed. One slot unaccounted for. Watch the chapters — every reveal opens a dossier here.</p>
+</div>
+<style>
+  .rst-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 16px 48px; color: #e8ecf4; }
+  .rst-head { text-align: left; margin-bottom: 22px; }
+  .rst-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 900; letter-spacing: .3em;
+    text-transform: uppercase; color: #39d98a; }
+  .rst-h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 900; color: #fff; }
+  .rst-sub { margin: 8px 0 0; font-size: 15.5px; color: #b9c4da; max-width: 640px; }
+  .rst-host { margin-top: 18px; display: flex; align-items: center; gap: 13px;
+    background: #0d1424; border: 1px solid #26314d; border-radius: 14px; padding: 12px 16px; max-width: 720px; }
+  .rst-host-img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+    object-position: 50% 12%; border: 2px solid rgba(245,197,66,.55); flex: none; }
+  .rst-host-line { margin: 0; font-size: 14px; color: #cdd7ea; }
+  .rst-host-line strong { color: #f5c542; }
+  .rst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 13px; }
+  .rst-card { display: flex; flex-direction: column; background: #101828; border: 1px solid #26314d;
+    border-radius: 14px; overflow: hidden; }
+  .rst-card-media { display: block; aspect-ratio: 3 / 3.4; overflow: hidden; background: #0d1424; }
+  .rst-card-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; }
+  .rst-silmedia { display: flex; align-items: flex-end; justify-content: center;
+    background: radial-gradient(circle at 50% 30%, #182540 0%, #0d1424 72%); }
+  .rst-sil { width: 78%; height: 88%; fill: #1b2742; stroke: #2c3c61; stroke-width: 1.4; }
+  .rst-qmedia { display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #1c2947 0%, #070b16 72%); }
+  .rst-q { font-size: 52px; font-weight: 900; letter-spacing: .06em; color: #f5c542;
+    text-shadow: 0 0 26px rgba(245,197,66,.55); }
+  .rst-card-body { display: flex; flex-direction: column; gap: 5px; padding: 11px 12px 13px; }
+  .rst-card-top { display: flex; align-items: center; justify-content: space-between; }
+  .rst-num { font-size: 11px; font-weight: 900; letter-spacing: .2em; color: #93a4c4; }
+  .rst-status { font-size: 9.5px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px; }
+  .rst-status-open { background: rgba(57,217,138,.14); color: #39d98a; border: 1px solid rgba(57,217,138,.45); }
+  .rst-status-sealed { background: rgba(147,164,196,.1); color: #93a4c4; border: 1px solid rgba(147,164,196,.35); }
+  .rst-status-q { background: rgba(245,197,66,.13); color: #f5c542; border: 1px solid rgba(245,197,66,.5); }
+  .rst-name { font-size: 16.5px; font-weight: 900; color: #fff; line-height: 1.2; }
+  .rst-name-sealed { color: #7e8fb3; }
+  .rst-name-q { color: #f5c542; }
+  .rst-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rst-tag { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: #f5c542; border: 1px solid rgba(245,197,66,.4); border-radius: 999px; padding: 2px 7px; }
+  .rst-line { font-size: 12.5px; color: #b9c4da; line-height: 1.45; }
+  .rst-line-sealed { color: #71809e; font-style: italic; }
+  .rst-link { margin-top: 3px; font-size: 12.5px; font-weight: 900; color: #39d98a; text-decoration: none; }
+  .rst-link:hover { text-decoration: underline; }
+  .rst-revealed { border-color: rgba(245,197,66,.4); }
+  .rst-mystery { border: 1px dashed rgba(245,197,66,.65); background: #0a0f1e;
+    box-shadow: 0 0 26px rgba(245,197,66,.1); }
+  /* Slot 33 active tease: a brief, tasteful glitch on hover/tap —
+     RGB-split ghosts of the "???" plus a scanline flicker and a
+     two-frame jitter. The silhouette stays a silhouette; the
+     effect reveals nothing. */
+  .rst-glitch { position: relative; display: inline-block; }
+  .rst-glitch::before, .rst-glitch::after { content: attr(data-text);
+    position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .rst-mystery:hover .rst-glitch, .rst-mystery:active .rst-glitch,
+  .rst-mystery:focus-within .rst-glitch { animation: rst-jitter .45s steps(2) 1; }
+  .rst-mystery:hover .rst-glitch::before, .rst-mystery:active .rst-glitch::before {
+    opacity: .75; color: #ff3b6b; text-shadow: none;
+    animation: rst-shift-a .45s steps(3) 1; }
+  .rst-mystery:hover .rst-glitch::after, .rst-mystery:active .rst-glitch::after {
+    opacity: .75; color: #37e0ff; text-shadow: none;
+    animation: rst-shift-b .45s steps(3) 1; }
+  .rst-mystery:hover .rst-qmedia, .rst-mystery:active .rst-qmedia {
+    animation: rst-scan .45s linear 1; }
+  @keyframes rst-jitter {
+    0% { transform: translate(0, 0); } 25% { transform: translate(-2px, 1px); }
+    55% { transform: translate(2px, -1px); } 100% { transform: translate(0, 0); } }
+  @keyframes rst-shift-a {
+    0% { transform: translate(0, 0); clip-path: inset(12% 0 55% 0); }
+    50% { transform: translate(-4px, 0); clip-path: inset(48% 0 18% 0); }
+    100% { transform: translate(0, 0); clip-path: inset(70% 0 4% 0); } }
+  @keyframes rst-shift-b {
+    0% { transform: translate(0, 0); clip-path: inset(62% 0 8% 0); }
+    50% { transform: translate(4px, 0); clip-path: inset(20% 0 52% 0); }
+    100% { transform: translate(0, 0); clip-path: inset(6% 0 76% 0); } }
+  @keyframes rst-scan {
+    0% { filter: brightness(1); } 30% { filter: brightness(1.5); }
+    60% { filter: brightness(.8); } 100% { filter: brightness(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .rst-mystery:hover .rst-glitch, .rst-mystery:hover .rst-glitch::before,
+    .rst-mystery:hover .rst-glitch::after, .rst-mystery:hover .rst-qmedia,
+    .rst-mystery:active .rst-glitch, .rst-mystery:active .rst-glitch::before,
+    .rst-mystery:active .rst-glitch::after, .rst-mystery:active .rst-qmedia {
+      animation: none; } }
+  .rst-decrypt { display: flex; flex-direction: column; gap: 4px; margin-top: 6px;
+    border-top: 1px dashed rgba(245,197,66,.35); padding-top: 8px; }
+  .rst-decrypt-top { display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 10px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase;
+    color: #93a4c4; }
+  .rst-decrypt-pct { font-size: 15px; color: #f5c542; letter-spacing: .04em; }
+  .rst-decrypt-bar { display: block; height: 6px; border-radius: 999px;
+    background: #1b2742; overflow: hidden; }
+  .rst-decrypt-bar > span { display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #b98a1e, #f5c542);
+    box-shadow: 0 0 10px rgba(245,197,66,.55); }
+  .rst-decrypt-sub { font-size: 10.5px; color: #71809e; line-height: 1.4; }
+  .rst-clues { display: flex; flex-direction: column; gap: 3px; margin-top: 7px; }
+  .rst-clue { font-size: 10.5px; color: #5f708f; letter-spacing: .02em; line-height: 1.4; }
+  .rst-foot { margin: 24px 0 0; font-size: 13.5px; color: #93a4c4; text-align: center; }
+  @media (max-width: 640px) {
+    .rst-wrap { padding: 22px 13px 40px; }
+    .rst-h1 { font-size: 27px; }
+    .rst-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    .rst-host { flex-direction: row; }
+  }
+</style>
+{% endblock %}

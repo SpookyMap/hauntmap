@@ -1,0 +1,136 @@
+{# Mission Control — PHASES (chapter navigation) + ROSTER BAND
+   (Dan's design directive #1, Dec 16, 2026; STAGED for preview).
+   The story framed as Phases: each chapter card carries its status
+   (LIVE / NOW SHOWING / COMING / CLASSIFIED) so a new visitor sees
+   where the story started, what is live now, and what is next.
+   Chapter pages exist only on Aurora Bitfrost (/chapter-1,
+   /chapter-2); on HauntMap the live cards link across to the Aurora
+   host, the same cross-brand pattern as the base footer. Chapters
+   3–5 have no pages yet, so those cards are never links — no dead
+   ends. The roster band under the cards teases the Guardians of the
+   Glow lineup (five revealed faces, the rest sealed) and links to
+   /roster. Self-contained CSS (mcx- prefix). #}
+{% set _mq = brand | default('haunt') == 'merryquest' %}
+{% set _ch1 = '/chapter-1' if _mq else 'https://aurorabitfrost.com/chapter-1' %}
+{% set _ch2 = '/chapter-2' if _mq else 'https://aurorabitfrost.com/chapter-2' %}
+<section class="mcx-phases" aria-label="The story so far">
+  <div class="mcx-phases-in">
+    <p class="mcx-eyebrow">Mission Control &middot; The Story</p>
+    <h2 class="mcx-h2">One story. Phase by phase.</h2>
+    {% include "_abf_poster_ad.html" %}
+    <div class="mcx-cards">
+      <a class="mcx-card" href="{{ _ch1 }}">
+        <span class="mcx-card-media"><img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 — Santa" loading="lazy" decoding="async"></span>
+        <span class="mcx-card-body">
+          <span class="mcx-card-ch">Chapter 1 &middot; Santa</span>
+          <span class="mcx-card-title">Horizon Lost</span>
+          <span class="mcx-chip mcx-chip-live">Live</span>
+        </span>
+      </a>
+      <a class="mcx-card mcx-card-now" href="{{ _ch2 }}">
+        <span class="mcx-card-media"><img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 — Krampus" loading="lazy" decoding="async"></span>
+        <span class="mcx-card-body">
+          <span class="mcx-card-ch">Chapter 2 &middot; Krampus</span>
+          <span class="mcx-card-title">The Wrong List</span>
+          <span class="mcx-chip mcx-chip-now">Now Showing</span>
+        </span>
+      </a>
+      <div class="mcx-card mcx-card-soon">
+        <span class="mcx-card-media"><img src="/static/img/neon/scrooge-v2.jpg" alt="Chapter 3 — Scrooge" loading="lazy" decoding="async"></span>
+        <span class="mcx-card-body">
+          <span class="mcx-card-ch">Chapter 3 &middot; Scrooge</span>
+          <span class="mcx-card-title">A Door Left Open</span>
+          <span class="mcx-chip mcx-chip-soon">Coming</span>
+        </span>
+      </div>
+      <div class="mcx-card mcx-card-soon">
+        <span class="mcx-card-media"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Chapter 4 — Ded Moroz" loading="lazy" decoding="async"></span>
+        <span class="mcx-card-body">
+          <span class="mcx-card-ch">Chapter 4 &middot; Ded Moroz</span>
+          <span class="mcx-card-title">One Flake</span>
+          <span class="mcx-chip mcx-chip-soon">Coming</span>
+        </span>
+      </div>
+      <div class="mcx-card mcx-card-sealed">
+        <span class="mcx-card-media mcx-card-mystery" aria-hidden="true"><span class="mcx-q">???</span></span>
+        <span class="mcx-card-body">
+          <span class="mcx-card-ch">Chapter 5</span>
+          <span class="mcx-card-title">???</span>
+          <span class="mcx-chip mcx-chip-sealed">Classified</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="mcx-rosterband">
+      <div class="mcx-rb-faces" aria-hidden="true">
+        <img src="/static/img/neon/santa.jpg" alt="" loading="lazy" decoding="async">
+        <img src="/static/img/neon/krampus-v2.jpg" alt="" loading="lazy" decoding="async">
+        <img src="/static/img/neon/scrooge-v2.jpg" alt="" loading="lazy" decoding="async">
+        <img src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async">
+        <img src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async">
+        <span class="mcx-rb-q">???</span>
+      </div>
+      <div class="mcx-rb-text">
+        <p class="mcx-rb-title">Guardians of the Glow — The Roster</p>
+        <p class="mcx-rb-line">32 Guardians. Five revealed. Twenty-seven still classified — and one slot nobody can account for.</p>
+      </div>
+      <a class="mcx-rb-btn" href="/roster">Open the Roster &rarr;</a>
+    </div>
+  </div>
+</section>
+<style>
+  .mcx-phases { background: #0a0f1e; color: #e8ecf4; border-top: 1px solid rgba(245,197,66,.25);
+    border-bottom: 1px solid rgba(245,197,66,.25); font-family: inherit; }
+  .mcx-phases-in { max-width: 1200px; margin: 0 auto; padding: 30px 16px 34px; }
+  .mcx-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 900; letter-spacing: .3em;
+    text-transform: uppercase; color: #39d98a; }
+  .mcx-h2 { margin: 0 0 18px; font-size: 26px; line-height: 1.15; font-weight: 900; color: #fff; }
+  .mcx-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .mcx-card { display: flex; flex-direction: column; background: #101828; border: 1px solid #26314d;
+    border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; }
+  a.mcx-card:hover { border-color: #f5c542; }
+  .mcx-card-media { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #0d1424; }
+  .mcx-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mcx-card-mystery { display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 38%, #1c2947 0%, #0a0f1e 70%); }
+  .mcx-q { font-size: 44px; font-weight: 900; letter-spacing: .08em; color: #f5c542;
+    text-shadow: 0 0 22px rgba(245,197,66,.55); }
+  .mcx-card-body { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 13px; }
+  .mcx-card-ch { font-size: 10.5px; font-weight: 800; letter-spacing: .16em;
+    text-transform: uppercase; color: #93a4c4; }
+  .mcx-card-title { font-size: 16.5px; font-weight: 900; color: #fff; line-height: 1.2; }
+  .mcx-chip { align-self: flex-start; margin-top: 6px; font-size: 10px; font-weight: 900;
+    letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
+    white-space: nowrap; }
+  .mcx-chip-live { background: rgba(57,217,138,.16); color: #39d98a; border: 1px solid rgba(57,217,138,.5); }
+  .mcx-chip-now { background: rgba(245,197,66,.16); color: #f5c542; border: 1px solid rgba(245,197,66,.55); }
+  .mcx-chip-soon { background: rgba(147,164,196,.12); color: #93a4c4; border: 1px solid rgba(147,164,196,.4); }
+  .mcx-chip-sealed { background: rgba(255,90,90,.12); color: #ff8a8a; border: 1px solid rgba(255,90,90,.45); }
+  .mcx-card-now { border-color: rgba(245,197,66,.6); box-shadow: 0 0 24px rgba(245,197,66,.12); }
+  .mcx-card-sealed .mcx-card-title { color: #f5c542; }
+  .mcx-rosterband { margin-top: 22px; display: flex; align-items: center; gap: 18px;
+    background: #0d1424; border: 1px solid #26314d; border-radius: 14px; padding: 14px 18px; }
+  .mcx-rb-faces { display: flex; align-items: center; flex: none; }
+  .mcx-rb-faces img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+    object-position: 50% 12%; border: 2px solid #26314d; margin-left: -10px; background: #101828; }
+  .mcx-rb-faces img:first-child { margin-left: 0; }
+  .mcx-rb-q { width: 46px; height: 46px; border-radius: 50%; margin-left: -10px; flex: none;
+    display: flex; align-items: center; justify-content: center; background: #070b16;
+    border: 2px dashed rgba(245,197,66,.6); color: #f5c542; font-size: 12px; font-weight: 900; }
+  .mcx-rb-text { flex: 1; min-width: 0; }
+  .mcx-rb-title { margin: 0; font-size: 16px; font-weight: 900; color: #fff; }
+  .mcx-rb-line { margin: 2px 0 0; font-size: 13px; color: #b9c4da; }
+  .mcx-rb-btn { flex: none; background: #f5c542; color: #14100a; font-weight: 900; font-size: 13.5px;
+    letter-spacing: .04em; padding: 11px 18px; border-radius: 999px; text-decoration: none; }
+  .mcx-rb-btn:hover { background: #ffd968; }
+  @media (max-width: 900px) { .mcx-cards { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) {
+    .mcx-phases-in { padding: 24px 14px 28px; }
+    .mcx-h2 { font-size: 22px; }
+    .mcx-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+    .mcx-card { flex: 0 0 62%; scroll-snap-align: start; }
+    .mcx-rosterband { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .mcx-rb-btn { align-self: stretch; text-align: center; }
+  }
+</style>

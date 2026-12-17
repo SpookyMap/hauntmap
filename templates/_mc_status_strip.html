@@ -1,0 +1,102 @@
+{# Mission Control — LIVE STATUS STRIP (Dan's design directive #1,
+   Dec 16, 2026; STAGED for preview, not yet shipped). One slim strip
+   at the very top of the homepage on BOTH brands: a rotating canon
+   alert on the left (the Glow is failing since the Static Night;
+   Chapter 2 now showing) and a real client-side countdown to the
+   next Golden Night on the right (Golden Nights: Dec 18, Christmas
+   Eve, Christmas Day — 5 PM to 11 PM ET, Dan's Dec 14 ruling).
+   Self-contained CSS/JS (mcx- prefix) so it drops into either
+   homepage template without touching shared stylesheets. #}
+<div class="mcx-strip" role="region" aria-label="Live status">
+  <div class="mcx-strip-in">
+    <div class="mcx-alert">
+      <span class="mcx-dot" aria-hidden="true"></span>
+      <span class="mcx-alert-slot">
+        <span class="mcx-msg mcx-on">GRID STATUS: COMPROMISED &mdash; THE GLOW IS FAILING</span>
+        <span class="mcx-msg">CHAPTER 2 &middot; THE WRONG LIST &mdash; NOW SHOWING</span>
+      </span>
+    </div>
+    <div class="mcx-count">
+      <span class="mcx-count-label" id="mcx-count-label">GOLDEN NIGHT #1</span>
+      <span class="mcx-count-digits" id="mcx-count-digits">FRI DEC 18 &middot; 5:00 PM ET</span>
+    </div>
+  </div>
+</div>
+<style>
+  .mcx-strip { background: #070b16; border-bottom: 1px solid rgba(245,197,66,.45);
+    color: #e8ecf4; font-family: inherit; position: relative; z-index: 5;
+    width: 100vw; margin-left: calc(50% - 50vw); }
+  .mcx-strip-in { max-width: 1200px; margin: 0 auto; padding: 7px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .mcx-alert { display: flex; align-items: center; gap: 9px; min-width: 0;
+    font-size: 12px; font-weight: 800; letter-spacing: .14em; white-space: nowrap; }
+  .mcx-dot { flex: none; width: 9px; height: 9px; border-radius: 50%;
+    background: #ff5a5a; box-shadow: 0 0 10px #ff5a5a; animation: mcx-pulse 1.6s infinite; }
+  @keyframes mcx-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .mcx-alert-slot { position: relative; display: inline-block; min-height: 15px; overflow: hidden; }
+  .mcx-msg { opacity: 0; transition: opacity .6s ease; white-space: nowrap; }
+  .mcx-msg.mcx-on { opacity: 1; }
+  .mcx-msg + .mcx-msg { position: absolute; left: 0; top: 0; }
+  .mcx-count { flex: none; display: flex; align-items: baseline; gap: 9px;
+    font-size: 12px; letter-spacing: .12em; white-space: nowrap; }
+  .mcx-count-label { color: #f5c542; font-weight: 900; }
+  .mcx-count-digits { font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+  .mcx-count.mcx-live .mcx-count-digits { color: #39d98a; }
+  @media (max-width: 640px) {
+    .mcx-strip-in { flex-direction: column; align-items: flex-start; gap: 3px; padding: 7px 14px; }
+    .mcx-alert { font-size: 11px; letter-spacing: .1em; }
+    .mcx-count { font-size: 11px; }
+  }
+</style>
+<script>
+(function () {
+  // Rotating alerts.
+  var msgs = document.querySelectorAll(".mcx-msg");
+  if (msgs.length > 1) {
+    var cur = 0;
+    setInterval(function () {
+      msgs[cur].classList.remove("mcx-on");
+      cur = (cur + 1) % msgs.length;
+      msgs[cur].classList.add("mcx-on");
+    }, 5000);
+  }
+  // Golden Night countdown — Dec 18 / Dec 24 / Dec 25, 2026, 5–11 PM ET.
+  var label = document.getElementById("mcx-count-label");
+  var digits = document.getElementById("mcx-count-digits");
+  if (!label || !digits) return;
+  var box = label.parentNode;
+  var nights = [
+    { n: 1, start: Date.parse("2026-12-18T17:00:00-05:00"), end: Date.parse("2026-12-18T23:00:00-05:00") },
+    { n: 2, start: Date.parse("2026-12-24T17:00:00-05:00"), end: Date.parse("2026-12-24T23:00:00-05:00") },
+    { n: 3, start: Date.parse("2026-12-25T17:00:00-05:00"), end: Date.parse("2026-12-25T23:00:00-05:00") }
+  ];
+  function pad(x) { return (x < 10 ? "0" : "") + x; }
+  function tick() {
+    var now = Date.now();
+    for (var i = 0; i < nights.length; i++) {
+      var g = nights[i];
+      if (now >= g.start && now < g.end) {
+        label.textContent = "GOLDEN NIGHT #" + g.n;
+        digits.textContent = "LIVE NOW — UNTIL 11 PM ET";
+        box.classList.add("mcx-live");
+        return;
+      }
+      if (now < g.start) {
+        var s = Math.floor((g.start - now) / 1000);
+        var d = Math.floor(s / 86400); s -= d * 86400;
+        var h = Math.floor(s / 3600); s -= h * 3600;
+        var m = Math.floor(s / 60); s -= m * 60;
+        label.textContent = "GOLDEN NIGHT #" + g.n;
+        digits.textContent = pad(d) + "D " + pad(h) + "H " + pad(m) + "M " + pad(s) + "S";
+        box.classList.remove("mcx-live");
+        return;
+      }
+    }
+    label.textContent = "GOLDEN NIGHTS";
+    digits.textContent = "ALL THREE NIGHTS COMPLETE";
+    box.classList.remove("mcx-live");
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>

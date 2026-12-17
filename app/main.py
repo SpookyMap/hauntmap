@@ -23268,6 +23268,24 @@ async def merryquest_chapter2(request: Request):
     })
 
 
+@app.get("/roster", response_class=HTMLResponse)
+async def guardians_roster(request: Request):
+    # The Roster (Dan's design directive #1, Dec 16, 2026; STAGED):
+    # the Guardians of the Glow as a cinematic hero lineup — the
+    # five revealed Guardians with dossier cards, slots 06–32 sealed
+    # as CLASSIFIED silhouettes, and the 33rd "???" slot. Reveal
+    # discipline is hard law in the template itself: no unrevealed
+    # name, face, or hint ships in the markup. Both brands (the hub
+    # links here from both homepages); dossier links resolve to the
+    # Aurora character pages, cross-host from HauntMap.
+    return templates.TemplateResponse(request, "roster.html", {
+        "site_name": SITE_NAME,
+        # Slot 33's live decryption percentage (real DB counts —
+        # see _slot33_decryption; Quick Wins, Dec 16, 2026).
+        "slot33": _slot33_decryption(),
+    })
+
+
 @app.get("/live")
 async def merryquest_live(request: Request):
     # Live page (Dan, Dec 3, 2026): "Remove live from earlier and
@@ -25243,3 +25261,42 @@ def sack_unlock_video(request: Request, slug: str):
         path,
         media_type="video/mp4" if kind == "mp4" else "image/gif",
         headers={"Cache-Control": "private, no-store"})
+# --- (1) Slot-33 decryption ---------------------------------
+# Formula (named, auditable — never a hardcoded or random
+# number): pct = min(100, floor(100 * ACTIONS / TARGET)) where
+# ACTIONS = captures + game plays as recorded server-side:
+#   captures   = COUNT(*) of quest_checkins rows with a
+#                character_id (a check-in that captured a
+#                Guardian — the capture event log);
+#   game plays = COUNT(*) of game_scores rows. NOTE: game_scores
+#                holds ONE best-score row per member, so this
+#                counts members who have recorded a game score —
+#                the only server-side game-play record the site
+#                keeps (the arcade games themselves are
+#                localStorage-scored). Named as such on the card.
+# TARGET is the season's community goal: 10,000 field actions.
+_SLOT33_DECRYPT_TARGET = 10000
+
+
+def _slot33_decryption():
+    """Slot 33's decryption state, computed fresh from the real
+    tables on every roster render. Fails closed to zeroes if the
+    DB read ever errors — the card shows 0%, never a made-up
+    number."""
+    captures = plays = 0
+    try:
+        with get_conn(DB_PATH) as conn:
+            captures = conn.execute(
+                "SELECT COUNT(*) FROM quest_checkins "
+                "WHERE character_id IS NOT NULL").fetchone()[0]
+            plays = conn.execute(
+                "SELECT COUNT(*) FROM game_scores").fetchone()[0]
+    except Exception:
+        captures = plays = 0
+    actions = captures + plays
+    pct = min(100, (actions * 100) // _SLOT33_DECRYPT_TARGET)
+    return {"pct": pct, "actions": actions, "captures": captures,
+            "plays": plays, "target": _SLOT33_DECRYPT_TARGET,
+            "target_label": f"{_SLOT33_DECRYPT_TARGET:,}"}
+
+
