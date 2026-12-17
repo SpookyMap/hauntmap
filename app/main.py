@@ -23170,6 +23170,23 @@ async def guardian_quiz(request: Request):
         headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/grid")
+async def daily_grid(request: Request):
+    # Daily Grid (Dan, Dec 16, 2026 — his full spec + weekly-rhythm
+    # and launch corrections): a 5x5 blackout puzzle, one board a
+    # day from a date seed, the same for everyone, served on BOTH
+    # brands as a self-contained static page (no accounts, no data
+    # collection; streaks live in the browser). Launches Friday,
+    # Dec 18, 2026 as Golden Grid #1 — numbering anchors there, and
+    # Golden Night boards (Dec 18 / 24 / 25) turn gold with a Golden
+    # Luminary on the win screen. Luminary of the Day rotates the
+    # five REVEALED Guardians only.
+    return FileResponse(
+        BASE_DIR / "templates" / "game_daily_grid.html",
+        media_type="text/html",
+        headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/brick-heroes-quest", response_class=HTMLResponse)
 def brick_heroes_quest_page(request: Request):
     # Brick Heroes season quest (staging build, Dec 15, 2026): the

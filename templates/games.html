@@ -247,6 +247,13 @@ body.ios-iphone .games-featured-pill { display: inline-block; }
 <h2 class="games-sec-head">&#x1F9F1; Brick Heroes &bull; Our Own Brick-Building Games</h2>
 <p class="games-sec-intro">Captain Snap, Turbo Tile and Bea Baseplate &mdash; an original crew of caped brick builders, playable right here. Stack a display brick by brick, bounce the light orb and break the Gloom&rsquo;s walls down, then take the crew into the arena and recruit new champions round by round.</p>
 <div class="games-grid">
+  <a class="game-card" href="/grid{% if brand | default('haunt') == 'merryquest' %}?brand=merryquest{% endif %}">
+    <span class="game-emoji">&#x1F4A1;</span>
+    <h3>Daily Grid</h3>
+    <p>One blackout puzzle a day, the same board for everyone. Tap a house to flip it and its neighbors &mdash; relight all 25 in as few taps as you can. On Golden Nights, the board turns gold.</p>
+    <span class="portal-tag">DAILY PUZZLE &middot; NEW</span>
+    <span class="game-play">Play now &rarr;</span>
+  </a>
   <a class="game-card" href="/games/brick-stack{% if brand | default('haunt') == 'merryquest' %}?brand=merryquest{% endif %}">
     <span class="game-emoji">&#x1F9F1;</span>
     <h3>Brick Stack</h3>

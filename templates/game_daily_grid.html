@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Grid — Relight the Street</title>
+<meta name="description" content="One blackout puzzle a day, the same board for everyone. Tap houses to flip them and their neighbors — light all 25 in as few taps as you can.">
+<meta property="og:title" content="Daily Grid">
+<meta property="og:description" content="One board a day. Relight the street in as few taps as you can.">
+<meta property="og:type" content="website">
+<style>
+  /* DAILY GRID house style (both brands, one file): CSS vars carry
+     the skin, mirroring the Guardian Quiz / Brick Heroes pages.
+     Default = HauntMap (ember orange on deep plum); the .mq class
+     the brand script sets swaps in the Aurora palette (pine teal,
+     mint, gold). Golden days add the .golden overrides: the board
+     turns gold, whoever the brand is. Self-contained static front
+     end — no accounts, no data collection; streaks and results
+     live in the browser's local storage only. */
+  :root {
+    --bg0: #150826; --bg1: #241040; --bg2: #0d0618;
+    --panel: rgba(32, 16, 58, .92); --line: rgba(255, 170, 90, .38);
+    --ink: #fdf1e3; --muted: #c9b3d9;
+    --acc: #ff9a3d; --acc2: #ffb35c; --gold: #ffd23e;
+    --btn-ink: #2a1503;
+    --glow: rgba(255, 154, 61, .16);
+    --cardbg: #1d0d33;
+    --cell-dark: #170b2a; --cell-dark-edge: rgba(255,170,90,.16);
+    --cell-lit: #ffca7a; --cell-lit-edge: #ffb35c;
+    --cell-lit-glow: rgba(255, 170, 61, .55);
+  }
+  html.mq {
+    --bg0: #061f1e; --bg1: #0b3b38; --bg2: #081120;
+    --panel: rgba(9, 42, 40, .92); --line: rgba(61, 245, 200, .35);
+    --ink: #eaf6f1; --muted: #9db8b0;
+    --acc: #3df5c8; --acc2: #6ee7b7; --gold: #eec27a;
+    --btn-ink: #06231f;
+    --glow: rgba(61, 245, 200, .16);
+    --cardbg: #0a2e2b;
+    --cell-dark: #07211f; --cell-dark-edge: rgba(61,245,200,.16);
+    --cell-lit: #ffe9a8; --cell-lit-edge: #eec27a;
+    --cell-lit-glow: rgba(238, 194, 122, .55);
+  }
+  /* Golden Night boards: gold takes over on either brand. */
+  html.golden {
+    --line: rgba(255, 210, 62, .55);
+    --cell-dark: #1d1405; --cell-dark-edge: rgba(255,210,62,.25);
+    --cell-lit: #ffd94d; --cell-lit-edge: #ffbe1e;
+    --cell-lit-glow: rgba(255, 190, 30, .75);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, var(--bg1) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+    background-color: var(--bg2);
+    padding: 18px 14px 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; position: relative; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wordmark { color: var(--acc); font-weight: 800; letter-spacing: .28em; font-size: 12px; text-transform: uppercase; }
+  .allgames { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .allgames:hover { color: var(--acc); }
+  h1.title { margin-top: 14px; font-size: clamp(30px, 6vw, 44px); font-weight: 900; text-transform: uppercase; letter-spacing: .06em; line-height: 1.05; text-align: center; }
+  h1.title .acc { color: var(--acc); }
+  html.golden h1.title .acc { color: var(--gold); }
+  .dayline { text-align: center; margin-top: 8px; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: var(--acc); border: 1px solid var(--line); background: var(--glow); white-space: nowrap; text-transform: uppercase; }
+  html.golden .tag { color: var(--gold); }
+  .goldribbon { display: none; margin: 12px auto 0; max-width: 520px; text-align: center; padding: 8px 14px; border-radius: 999px; background: linear-gradient(90deg, #8a5d00, #ffbe1e, #8a5d00); color: #2a1a00; font-weight: 900; letter-spacing: .22em; font-size: 12px; text-transform: uppercase; box-shadow: 0 0 26px rgba(255,190,30,.45); }
+  html.golden .goldribbon { display: block; }
+  .presenter { text-align: center; margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .presenter b { color: var(--gold); font-weight: 800; }
+  .presenter img { height: 22px; vertical-align: -6px; margin-right: 8px; border-radius: 4px; }
+
+  .panel { position: relative; margin-top: 16px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 0 34px var(--glow), inset 0 0 60px rgba(0,0,0,.35); padding: 20px 18px; }
+  html.golden .panel { border-color: rgba(255,210,62,.65); box-shadow: 0 0 44px rgba(255,190,30,.30), inset 0 0 60px rgba(0,0,0,.35); }
+
+  /* Pip host block (same pattern as the quiz) */
+  .pip { display: flex; gap: 12px; align-items: flex-start; }
+  .pip img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--line); flex: none; }
+  .pip .bubble { background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 14px; padding: 10px 13px; font-size: 15px; line-height: 1.45; }
+  .pip .bubble b { color: var(--gold); }
+
+  /* Game layout: board + Luminary card */
+  .gamearea { display: flex; gap: 20px; margin-top: 18px; align-items: flex-start; }
+  .boardcol { flex: 1 1 auto; min-width: 0; }
+  .boardframe { border: 2px solid var(--line); border-radius: 16px; padding: 12px; background: rgba(0,0,0,.30); }
+  html.golden .boardframe { border-color: var(--gold); box-shadow: 0 0 30px rgba(255,190,30,.35); }
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .cell { aspect-ratio: 1; border-radius: 12px; border: 1.5px solid var(--cell-dark-edge); background: var(--cell-dark); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: clamp(20px, 6.4vw, 34px); line-height: 1; filter: grayscale(.9) brightness(.55); transition: transform .07s ease, background .15s ease, box-shadow .15s ease, filter .15s ease; padding: 0; }
+  .cell:active { transform: scale(.93); }
+  .cell.lit { background: radial-gradient(circle at 50% 38%, #fff3cf 0%, var(--cell-lit) 55%, var(--cell-lit-edge) 100%); border-color: var(--cell-lit-edge); filter: none; box-shadow: 0 0 16px var(--cell-lit-glow), inset 0 0 12px rgba(255,255,255,.45); }
+  .cell:disabled { cursor: default; }
+
+  .stats { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .stat { flex: 1 1 0; min-width: 74px; text-align: center; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; }
+  .stat .sv { font-size: 19px; font-weight: 900; }
+  .stat .sl { font-size: 9.5px; font-weight: 800; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+  .controls { display: flex; gap: 10px; margin-top: 14px; }
+  .ctl { flex: 1; cursor: pointer; border-radius: 999px; padding: 13px 10px; font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); background: transparent; border: 1.5px solid var(--line); }
+  .ctl:active { transform: scale(.98); }
+  .ctl:disabled { opacity: .38; cursor: default; }
+  .ctlnote { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 9px; }
+  .rules { color: var(--muted); font-size: 14px; line-height: 1.55; margin-top: 14px; text-align: center; }
+
+  .lumcard { flex: 0 0 218px; background: var(--cardbg); border: 1.5px solid var(--line); border-radius: 16px; overflow: hidden; text-align: center; }
+  .lumcard .lhead { font-size: 10px; font-weight: 800; letter-spacing: .24em; color: var(--muted); text-transform: uppercase; padding: 10px 8px 8px; }
+  .lumcard img.art { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 20%; display: block; }
+  .lumcard img.art.goldart { filter: sepia(.5) saturate(1.7) hue-rotate(-10deg) brightness(1.07) contrast(1.03); }
+  .lumcard .lname { font-size: 21px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; padding: 10px 10px 0; }
+  .lumcard .ltitle { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; color: var(--gold); text-transform: uppercase; padding-top: 2px; }
+  .lumcard .lsig { font-size: 12.5px; color: var(--muted); line-height: 1.5; padding: 8px 12px 13px; }
+  @media (max-width: 700px) {
+    .gamearea { flex-direction: column; }
+    .lumcard { flex: none; width: 100%; display: flex; flex-wrap: wrap; text-align: left; align-items: center; }
+    .lumcard .lhead { width: 100%; }
+    .lumcard img.art { width: 84px; height: 84px; aspect-ratio: auto; border-radius: 12px; margin: 0 0 12px 12px; }
+    .lumcard .lmeta { flex: 1; min-width: 180px; }
+    .lumcard .lname { padding-top: 0; }
+    .lumcard .lsig { padding-bottom: 12px; }
+  }
+
+  /* Badges */
+  .badges { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+  .badge { font-size: 11.5px; font-weight: 800; letter-spacing: .08em; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-transform: uppercase; }
+  .badge.earned { color: #2a1a00; background: linear-gradient(90deg, var(--gold), var(--acc2)); border-color: transparent; }
+  html.mq .badge.earned { color: #231a02; }
+
+  /* Win screen */
+  .screen { display: none; }
+  .screen.on { display: block; animation: fadein .25s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .winhead { text-align: center; font-size: clamp(24px, 5.6vw, 34px); font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
+  .winstars { text-align: center; font-size: clamp(38px, 9vw, 54px); letter-spacing: .12em; margin-top: 6px; text-shadow: 0 0 24px var(--cell-lit-glow); }
+  .winstats { text-align: center; font-size: 16.5px; margin-top: 8px; }
+  .winstats b { color: var(--gold); }
+  .winstreak { text-align: center; color: var(--muted); font-size: 14.5px; margin-top: 6px; }
+  .newbadge { display: none; text-align: center; margin-top: 10px; font-weight: 900; color: var(--gold); letter-spacing: .06em; }
+  .winlum { margin: 16px auto 0; max-width: 340px; }
+  .hunt { display: none; margin-top: 16px; border: 1.5px solid var(--gold); border-radius: 14px; padding: 13px 15px; text-align: center; background: rgba(255,190,30,.08); font-size: 14.5px; line-height: 1.5; }
+  .hunt a { color: var(--gold); font-weight: 900; text-decoration: none; text-transform: uppercase; letter-spacing: .08em; font-size: 13.5px; }
+  .winpresenter { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .winpresenter img { max-height: 44px; max-width: 200px; display: block; margin: 0 auto 8px; border-radius: 6px; }
+  .winpresenter .pname { color: var(--ink); font-weight: 800; }
+  .winpresenter a.plink { display: inline-block; margin-top: 9px; padding: 9px 20px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--acc); font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+  .bigbtn { display: block; width: 100%; margin-top: 18px; border: none; cursor: pointer; border-radius: 999px; padding: 16px 30px; font-size: 16px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); }
+  .bigbtn:active { transform: scale(.98); }
+  .ghostbtn { display: block; width: 100%; margin-top: 10px; cursor: pointer; border-radius: 999px; padding: 13px 30px; font-size: 14px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); background: transparent; border: 1.5px solid var(--line); }
+  .ghostbtn:active { transform: scale(.98); }
+  .sharemsg { min-height: 20px; text-align: center; margin-top: 10px; font-size: 13.5px; color: var(--gold); font-weight: 700; }
+  .cardpreview { display: none; margin: 16px auto 0; max-width: 300px; width: 100%; border-radius: 14px; border: 1.5px solid var(--line); }
+  .tomorrow { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 14px; }
+  .foot { margin-top: 22px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+</style>
+<script>
+  /* Brand skin (both-brand page): Aurora hosts and ?brand=merryquest
+     wear the .mq palette; everything else wears HauntMap ember. */
+  (function () {
+    var h = location.hostname || "";
+    var mq = h.indexOf("aurorabitfrost") >= 0 || h.indexOf("gomerryquest") >= 0
+      || new URLSearchParams(location.search).get("brand") === "merryquest";
+    window.__MQ = mq;
+    if (mq) {
+      document.documentElement.classList.add("mq");
+      document.addEventListener("DOMContentLoaded", function () {
+        var wm = document.getElementById("wordmark");
+        if (wm) wm.textContent = "Aurora Bitfrost · Daily Grid";
+        var back = document.getElementById("allGames");
+        if (back && back.search.indexOf("brand=") < 0) back.search = "?brand=merryquest";
+      });
+    }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="wordmark" id="wordmark">HauntMap · Daily Grid</div>
+    <a class="allgames" id="allGames" href="/games">All games &rarr;</a>
+  </div>
+
+  <h1 class="title" id="gameTitle">Daily <span class="acc">Grid</span></h1>
+  <div class="dayline"><span class="tag" id="dayTag">Today&rsquo;s board</span></div>
+  <div class="goldribbon" id="goldRibbon">&#x1F31F; Golden Night &middot; The Golden Set Walks Tonight &#x1F31F;</div>
+  <p class="presenter" id="presenterLine"></p>
+
+  <section class="panel" id="playPanel">
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip, your host">
+      <div class="bubble" id="pipLine"></div>
+    </div>
+
+    <div class="gamearea">
+      <div class="boardcol">
+        <div class="boardframe"><div class="board" id="board" role="grid" aria-label="Daily Grid board"></div></div>
+        <div class="stats">
+          <div class="stat"><div class="sv" id="stLit">0/25</div><div class="sl">Lit</div></div>
+          <div class="stat"><div class="sv" id="stTaps">0</div><div class="sl">Your taps</div></div>
+          <div class="stat"><div class="sv" id="stPar">–</div><div class="sl">Par</div></div>
+          <div class="stat"><div class="sv" id="stStreak">0</div><div class="sl">&#x1F525; Streak</div></div>
+        </div>
+        <div class="controls">
+          <button class="ctl" id="btnUndo" type="button">&#x21A9; Undo</button>
+          <button class="ctl" id="btnReset" type="button">&#x27F2; Reset</button>
+        </div>
+        <p class="ctlnote">Undo and Reset don&rsquo;t cost taps &mdash; and they don&rsquo;t give any back. Every tap counts.</p>
+        <p class="rules">The blackout hit the neighborhood. Every house is dark. Tap a house and it flips &mdash; along with the houses directly above, below, left and right. Light all 25. Fewer taps, more stars.</p>
+      </div>
+
+      <aside class="lumcard" id="lumCard">
+        <div class="lhead" id="lumHead">Luminary of the Day</div>
+        <img class="art" id="lumArt" src="" alt="">
+        <div class="lmeta">
+          <div class="lname" id="lumName"></div>
+          <div class="ltitle" id="lumTitle"></div>
+          <div class="lsig" id="lumSig"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="badges" id="badgeRow"></div>
+  </section>
+
+  <!-- WIN SCREEN -->
+  <section class="panel screen" id="winPanel">
+    <div class="pip">
+      <img src="/static/img/pip-tech.jpg" alt="Pip">
+      <div class="bubble"><b>Street relit!</b> Pip watched the whole block glow from the top of the tree. Here&rsquo;s your card &mdash; take it with you.</div>
+    </div>
+    <div class="winhead" id="winHead" style="margin-top:16px;">The Street Is Lit</div>
+    <div class="winstars" id="winStars"></div>
+    <p class="winstats" id="winStats"></p>
+    <p class="winstreak" id="winStreak"></p>
+    <p class="newbadge" id="newBadge"></p>
+    <div class="lumcard winlum" id="winLum">
+      <div class="lhead" id="winLumHead">Luminary of the Day</div>
+      <img class="art" id="winLumArt" src="" alt="">
+      <div class="lmeta">
+        <div class="lname" id="winLumName"></div>
+        <div class="ltitle" id="winLumTitle"></div>
+        <div class="lsig" id="winLumSig"></div>
+      </div>
+    </div>
+    <div class="hunt" id="huntBox">
+      The Golden Night Hunt is live &mdash; the Golden Set walks tonight, and only tonight.
+      <br><a id="huntLink" href="/golden-night">Join the Hunt &rarr;</a>
+    </div>
+    <div class="winpresenter" id="winPresenter"></div>
+    <img class="cardpreview" id="cardPreview" alt="Your Daily Grid share card">
+    <button class="bigbtn" id="btnShare" type="button">Share your card</button>
+    <button class="ghostbtn" id="btnCopy" type="button">Copy text result</button>
+    <p class="sharemsg" id="shareMsg"></p>
+    <p class="tomorrow">A new board lands at midnight ET. See you tomorrow, Grid Keeper.</p>
+  </section>
+
+  <p class="foot" id="footLine">One board a day, the same for everyone &mdash; boards ease in on Monday and build all week.<br>Streaks and badges live on this device only. No account, no sign-up &mdash; just the grid.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============ Dan's generator, as specced (Dec 16, 2026) ============
+     Seeded RNG from the date string (FNV hash); the board is built by
+     scrambling a fully lit board, so every puzzle is solvable and
+     par = the scramble tap count. */
+  function rng(seed){ let h=2166136261; for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+    return ()=> (h=Math.imul(h^h>>>15,2246822519), (h>>>0)/4294967296); }
+
+  function dailyBoard(dateStr, scrambleTaps){
+    const r = rng(dateStr), b = Array(25).fill(1), tapped = new Set();
+    while(tapped.size < scrambleTaps) tapped.add(Math.floor(r()*25));
+    tapped.forEach(i => tap(b, i));          // scramble from solved
+    return { board: b, par: scrambleTaps };  // par = scramble taps
+  }
+  function tap(b,i){ const x=i%5,y=(i/5)|0;
+    [[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+      const nx=x+dx,ny=y+dy; if(nx>=0&&nx<5&&ny>=0&&ny<5) b[ny*5+nx]^=1; }); }
+
+  /* Weekly rhythm (Dan, Dec 16, 2026): scramble taps ramp inside
+     5–9 across the week — Monday easiest, Sunday hardest.
+     Index = JS weekday (0 = Sunday … 6 = Saturday). */
+  var SCRAMBLE_BY_WEEKDAY = [9, 5, 6, 6, 7, 8, 8]; // Sun Mon Tue Wed Thu Fri Sat
+
+  /* ============ Today, in Eastern Time ============ */
+  function etParts() {
+    var fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York",
+      year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" });
+    var parts = {};
+    fmt.formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[parts.weekday];
+    return { y: +parts.year, m: +parts.month, d: +parts.day, weekday: wd,
+             dateStr: parts.year + "-" + parts.month + "-" + parts.day };
+  }
+  function dateLabel(dateStr) {
+    var p = dateStr.split("-");
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months[+p[1] - 1] + " " + (+p[2]);
+  }
+  function epochDays(dateStr) {
+    var p = dateStr.split("-");
+    return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+  }
+
+  var ET = etParts();
+  var TODAY = ET.dateStr;
+
+  /* Launch anchor (Dan, Dec 16, 2026): Daily Grid launches Friday,
+     Dec 18, 2026 as Golden Grid #1. Numbering counts from there. */
+  var LAUNCH = "2026-12-18";
+  var dayNum = epochDays(TODAY) - epochDays(LAUNCH) + 1;
+
+  /* Golden Nights (the season's three, matching the site's golden
+     night config): the board turns gold and the win screen shows a
+     Golden Luminary. Night number -> which of the Golden Set walks. */
+  var GOLDEN_NIGHTS = { "2026-12-18": 1, "2026-12-24": 2, "2026-12-25": 3 };
+  var goldenNight = GOLDEN_NIGHTS[TODAY] || 0;
+  var isGolden = goldenNight > 0;
+  if (isGolden) document.documentElement.classList.add("golden");
+
+  /* ============ The cast (revealed five only) ============
+     Luminary of the Day cycles through the five revealed Guardians;
+     the pool grows as reveals happen. Golden Set = the three
+     Legendaries in their Golden Editions. Copy/art mirror the
+     Guardian Quiz's locked dossiers. */
+  var LUMINARIES = [
+    { key: "santa",    name: "Santa",     title: "The Courier",
+      art: "/static/img/neon/santa.jpg",
+      sig: "Courier of the Glow — every lit window on the horizon is a stop on his route." },
+    { key: "krampus",  name: "Krampus",   title: "The Warden",
+      art: "/static/img/neon/krampus-v2.jpg",
+      sig: "Warden of the North Gate. He carries the List — he does not write it." },
+    { key: "scrooge",  name: "Scrooge",   title: "The Reformed Hacker",
+      art: "/static/img/neon/scrooge-v2.jpg",
+      sig: "He left one door open. He has stood watch over it every night since." },
+    { key: "dedmoroz", name: "Ded Moroz", title: "The Frozen Warden",
+      art: "/static/img/neon/ded-moroz-v3.jpg",
+      sig: "Warden of the Frozen Grid — one flake falls, and the whole winter holds." },
+    { key: "befana",   name: "La Befana", title: "The Arbiter",
+      art: "/static/img/neon/la-befana-v2.jpg",
+      sig: "Keeper of the Threshold and the Ledger — every name weighed, every crossing earned." }
+  ];
+  var GOLDEN_SET = [
+    { key: "krampus",  name: "Krampus",   edition: "Golden Edition" },
+    { key: "santa",    name: "Santa",     edition: "Golden Edition" },
+    { key: "dedmoroz", name: "Ded Moroz", edition: "Golden Edition" }
+  ];
+  function lumByKey(key) {
+    for (var i = 0; i < LUMINARIES.length; i++) if (LUMINARIES[i].key === key) return LUMINARIES[i];
+    return LUMINARIES[0];
+  }
+  var dayLum = LUMINARIES[((epochDays(TODAY) % 5) + 5) % 5];
+  var goldenLum = isGolden ? lumByKey(GOLDEN_SET[goldenNight - 1].key) : null;
+
+  /* ============ Sponsor slot: Daily Grid Presenter ============
+     One presenter per day, set per date here. A Title sponsor holds
+     ONE Golden Night each (first come) — Dec 18 / Dec 24 / Dec 25
+     are individually assignable below, never bundled. Other days
+     can rotate to Premium sponsors or sell as an add-on. Guardrail:
+     a logo plus a line of about six words; no offers or claims.
+     No sponsor yet -> the house line presents the grid. */
+  var PRESENTERS = {
+    // "2026-12-18": { name: "", line: "", url: "", logo: "" },
+    // "2026-12-24": { name: "", line: "", url: "", logo: "" },
+    // "2026-12-25": { name: "", line: "", url: "", logo: "" }
+  };
+  var HOUSE_PRESENTER = { name: "the Guardians of the Glow",
+    line: "Every street relit, one tap at a time.", url: "", logo: "" };
+  var presenter = PRESENTERS[TODAY] || HOUSE_PRESENTER;
+  if (new URLSearchParams(location.search).get("presenter") === "demo") {
+    /* Staging preview only: shows Dan how the slot renders sold. */
+    presenter = { name: "Sample Sponsor", line: "Your name in lights, right here.", url: "", logo: "" };
+  }
+
+  /* ============ Brand strings ============ */
+  var MQ = !!window.__MQ;
+  var BRAND_NAME = MQ ? "Aurora Bitfrost" : "HauntMap";
+  var BRAND_CARD = MQ ? "AuroraBitfrost" : "HauntMap"; // share-text masthead, Dan's format
+  var SITE_URL = MQ ? "aurorabitfrost.com/grid" : "gethauntmap.com/grid";
+  var QR_SRC = MQ ? "/static/img/grid/qr-aurora.png" : "/static/img/grid/qr-hauntmap.png";
+
+  /* ============ Persistent state (this device only) ============ */
+  var LS_KEY = "dailygrid-v1";
+  var store = { lastWinDate: "", streak: 0, best: 0, badges: [], goldenSeen: {}, today: null };
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) { var parsed = JSON.parse(raw); for (var k in parsed) store[k] = parsed[k]; }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
+
+  var BADGES = [
+    { days: 3,  name: "Pip's Pick" },
+    { days: 7,  name: "Streetlighter" },
+    { days: 14, name: "Keeper of the Glow" }
+  ];
+
+  /* ============ Today's game ============ */
+  var gen = dailyBoard(TODAY, SCRAMBLE_BY_WEEKDAY[ET.weekday]);
+  var PAR = gen.par;
+  var INITIAL = gen.board.slice();
+  var board, taps, history, finished, starsEarned, newBadgeName;
+
+  function freshState() {
+    return { date: TODAY, board: INITIAL.slice(), taps: 0, history: [], finished: false, stars: 0 };
+  }
+  var today = (store.today && store.today.date === TODAY) ? store.today : freshState();
+  board = today.board.slice(); taps = today.taps; history = today.history.slice();
+  finished = today.finished; starsEarned = today.stars || 0;
+  function persistToday() {
+    store.today = { date: TODAY, board: board.slice(), taps: taps,
+                    history: history.slice(), finished: finished, stars: starsEarned };
+    save();
+  }
+
+  /* ============ DOM ============ */
+  function $(id) { return document.getElementById(id); }
+  var boardEl = $("board"), cells = [];
+  for (var i = 0; i < 25; i++) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "cell"; b.textContent = "\uD83C\uDFE0";
+    b.dataset.i = i;
+    b.setAttribute("role", "gridcell");
+    (function (btn) { btn.addEventListener("click", function () { onTap(+btn.dataset.i); }); })(b);
+    boardEl.appendChild(b); cells.push(b);
+  }
+
+  function litCount() { return board.reduce(function (a, v) { return a + v; }, 0); }
+  function paint() {
+    for (var j = 0; j < 25; j++) {
+      cells[j].classList.toggle("lit", board[j] === 1);
+      cells[j].disabled = finished;
+      cells[j].setAttribute("aria-label",
+        "House " + (j + 1) + (board[j] === 1 ? ", lit" : ", dark"));
+    }
+    $("stLit").textContent = litCount() + "/25";
+    $("stTaps").textContent = taps;
+    $("stPar").textContent = PAR;
+    $("stStreak").textContent = store.streak;
+    $("btnUndo").disabled = finished || history.length === 0;
+    $("btnReset").disabled = finished || history.length === 0;
+  }
+
+  function starsFor(t) { return t <= PAR ? 3 : (t <= PAR + 3 ? 2 : 1); }
+
+  function onTap(i) {
+    if (finished) return;
+    tap(board, i); taps++; history.push(i);
+    persistToday(); paint();
+    if (litCount() === 25) finish();
+  }
+  $("btnUndo").addEventListener("click", function () {
+    if (finished || !history.length) return;
+    tap(board, history.pop());   // a tap is its own inverse
+    persistToday(); paint();     // the tap count does not go back
+  });
+  $("btnReset").addEventListener("click", function () {
+    if (finished) return;
+    board = INITIAL.slice(); history = [];
+    persistToday(); paint();     // the tap count does not reset
+  });
+
+  function finish() {
+    finished = true; starsEarned = starsFor(taps); newBadgeName = "";
+    if (store.lastWinDate !== TODAY) {
+      var y = new Date(Date.UTC.apply(null, TODAY.split("-").map(function (v, ix) { return ix === 1 ? +v - 1 : +v; })));
+      y.setUTCDate(y.getUTCDate() - 1);
+      var yStr = y.toISOString().slice(0, 10);
+      store.streak = (store.lastWinDate === yStr) ? store.streak + 1 : 1;
+      store.lastWinDate = TODAY;
+      if (store.streak > store.best) store.best = store.streak;
+      BADGES.forEach(function (bd) {
+        if (store.streak >= bd.days && store.badges.indexOf(bd.name) < 0) {
+          store.badges.push(bd.name); newBadgeName = bd.name;
+        }
+      });
+    }
+    if (isGolden) store.goldenSeen[TODAY] = goldenLum.key;
+    persistToday(); paint(); paintBadges(); showWin();
+  }
+
+  /* ============ Header / host / Luminary card ============ */
+  var numLabel = dayNum >= 1 ? ("#" + dayNum) : "Preview";
+  var gridName = isGolden ? "Golden Grid" : "Daily Grid";
+  if (isGolden) $("gameTitle").innerHTML = "Golden <span class=\"acc\">Grid</span>";
+  $("dayTag").textContent = dayNum >= 1
+    ? gridName + " " + numLabel + " · " + dateLabel(TODAY)
+    : "Preview board · " + gridName + " #1 lands Fri, Dec 18";
+  $("presenterLine").innerHTML = "Tonight&rsquo;s grid restored by <b></b>";
+  $("presenterLine").querySelector("b").textContent = presenter.name;
+  if (presenter.logo) {
+    var pl = document.createElement("img");
+    pl.src = presenter.logo; pl.alt = "";
+    $("presenterLine").insertBefore(pl, $("presenterLine").firstChild);
+  }
+  $("pipLine").innerHTML = finished
+    ? "<b>Welcome back.</b> This street is already lit &mdash; your card is below. A fresh board lands at midnight ET."
+    : (isGolden
+      ? "<b>Pip here &mdash; and tonight the grid burns gold.</b> Relight the street, and a Golden Luminary steps out for whoever brings the lights back."
+      : "<b>Pip here.</b> The blackout took this street &mdash; your job is to relight it. One board a day, the same for everyone. Fewer taps, more stars.");
+
+  function fillLum(prefix, lum, golden) {
+    $(prefix + "Art").src = lum.art;
+    $(prefix + "Art").alt = lum.name;
+    $(prefix + "Art").classList.toggle("goldart", !!golden);
+    $(prefix + "Name").textContent = lum.name;
+    $(prefix + "Title").textContent = golden ? "Golden Edition" : lum.title;
+    $(prefix + "Sig").textContent = lum.sig;
+    $(prefix + "Head").textContent = golden ? "Golden Luminary" : "Luminary of the Day";
+  }
+  fillLum("lum", isGolden ? goldenLum : dayLum, isGolden);
+
+  function paintBadges() {
+    var row = $("badgeRow"); row.innerHTML = "";
+    BADGES.forEach(function (bd) {
+      var s = document.createElement("span");
+      s.className = "badge" + (store.badges.indexOf(bd.name) >= 0 ? " earned" : "");
+      s.textContent = (store.badges.indexOf(bd.name) >= 0 ? "★ " : "☆ ") + bd.name + " · " + bd.days + "-day streak";
+      row.appendChild(s);
+    });
+  }
+  paintBadges();
+
+  /* ============ Win screen ============ */
+  function showWin() {
+    var lum = isGolden ? goldenLum : dayLum;
+    fillLum("winLum", lum, isGolden);
+    $("winHead").textContent = isGolden ? "Golden Street Relit" : "The Street Is Lit";
+    $("winStars").textContent = "⭐".repeat(starsEarned) + "☆".repeat(3 - starsEarned);
+    $("winStats").innerHTML = "&#x1F4A1; <b>25/25 lit</b> · " + taps + " taps (par " + PAR + ")";
+    var st = "&#x1F525; Streak: " + store.streak + (store.best > store.streak ? " · Best: " + store.best : "");
+    if (isGolden) {
+      var seen = GOLDEN_SET.filter(function (g) {
+        return Object.keys(store.goldenSeen).some(function (d) { return store.goldenSeen[d] === g.key; });
+      }).length;
+      st += " · Golden Set: " + seen + " of 3";
+    }
+    $("winStreak").innerHTML = st;
+    if (newBadgeName) {
+      var nb = $("newBadge");
+      nb.style.display = "block";
+      nb.textContent = "New badge earned: " + newBadgeName + " ★";
+    }
+    if (isGolden) {
+      $("huntBox").style.display = "block";
+      $("huntLink").href = MQ ? "/golden-night" : "https://aurorabitfrost.com/golden-night";
+    }
+    var wp = $("winPresenter");
+    var html = "";
+    if (presenter.logo) html += "<img src=\"" + presenter.logo + "\" alt=\"\">";
+    html += "Presented by <span class=\"pname\"></span>";
+    if (presenter.line) html += "<br><span class=\"pline\"></span>";
+    if (presenter.url) html += "<br><a class=\"plink\" target=\"_blank\" rel=\"noopener\">Visit our presenter &rarr;</a>";
+    wp.innerHTML = html;
+    wp.querySelector(".pname").textContent = presenter.name;
+    if (presenter.line) wp.querySelector(".pline").textContent = presenter.line;
+    if (presenter.url) wp.querySelector(".plink").href = presenter.url;
+    $("winPanel").classList.add("on");
+    $("winPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ============ Share: text (Dan's format) ============ */
+  function shareText() {
+    var head = dayNum >= 1
+      ? BRAND_CARD + " " + gridName + " #" + dayNum + " · " + dateLabel(TODAY)
+      : BRAND_CARD + " " + gridName + " · Preview · " + dateLabel(TODAY);
+    return head + "\n"
+      + "\uD83D\uDCA1 25/25 lit · " + taps + " taps (par " + PAR + ") " + "⭐".repeat(starsEarned) + "\n"
+      + "\uD83D\uDD25 Streak: " + store.streak + "\n"
+      + "Presented by " + presenter.name + "\n"
+      + SITE_URL;
+  }
+
+  function copyText(txt, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  /* ============ Share: image card (1080x1920, built in-browser) ============ */
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = rej;
+      im.src = src;
+    });
+  }
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var words = text.split(" "), line = "", yy = y;
+    for (var n = 0; n < words.length; n++) {
+      var test = line ? line + " " + words[n] : words[n];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, yy); line = words[n]; yy += lh;
+      } else line = test;
+    }
+    if (line) ctx.fillText(line, x, yy);
+    return yy;
+  }
+  function buildCardBlob(cb) {
+    var lum = isGolden ? goldenLum : dayLum;
+    var W = 1080, H = 1920;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var bg = MQ ? "#0a2e2b" : "#1d0d33";
+    var acc = MQ ? "#3df5c8" : "#ff9a3d";
+    var gold = MQ ? "#eec27a" : "#ffd23e";
+    var frame = isGolden ? "#ffbe1e" : gold;
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    Promise.all([loadImg(lum.art), loadImg(QR_SRC)]).then(function (imgs) {
+      var art = imgs[0], qr = imgs[1];
+      /* art band: cover-crop into the top, biased toward the top of
+         the portrait so faces stay in frame. On golden cards a
+         GOLDEN NIGHT strip sits above the art. */
+      var bandTop = isGolden ? 118 : 0, bandH = 800 - bandTop;
+      var scale = Math.max(W / art.width, bandH / art.height);
+      var dw = art.width * scale, dh = art.height * scale;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, bandTop, W, bandH); ctx.clip();
+      ctx.drawImage(art, (W - dw) / 2, bandTop + (bandH - dh) * 0.15);
+      if (isGolden) {  // gold tint for the Golden Edition
+        ctx.globalCompositeOperation = "soft-light";
+        ctx.fillStyle = "#ffb52e"; ctx.fillRect(0, bandTop, W, bandH);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "rgba(255,180,40,0.16)"; ctx.fillRect(0, bandTop, W, bandH);
+      }
+      ctx.restore();
+      if (isGolden) {
+        ctx.fillStyle = "#ffbe1e";
+        ctx.fillRect(0, 0, W, 118);
+        ctx.fillStyle = "#2a1a00";
+        ctx.font = "900 44px -apple-system, 'Segoe UI', Roboto, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("G O L D E N   N I G H T", W / 2, 78);
+      }
+      /* frame */
+      ctx.strokeStyle = frame; ctx.lineWidth = isGolden ? 16 : 10;
+      ctx.strokeRect(16, 16, W - 32, H - 32);
+      if (isGolden) { ctx.lineWidth = 4; ctx.strokeRect(44, 44, W - 88, H - 88); }
+      ctx.textAlign = "center";
+      ctx.fillStyle = acc;
+      ctx.font = "800 36px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText((isGolden ? "GOLDEN GRID" : "DAILY GRID") + (dayNum >= 1 ? " #" + dayNum : "") + " · " + dateLabel(TODAY).toUpperCase(), W / 2, 886);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 96px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(lum.name.toUpperCase(), W / 2, 992);
+      ctx.fillStyle = gold;
+      ctx.font = "800 42px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(isGolden ? "GOLDEN EDITION" : lum.title.toUpperCase(), W / 2, 1052);
+      /* stars + result */
+      ctx.font = "92px sans-serif";
+      ctx.fillText("⭐".repeat(starsEarned) + "☆".repeat(3 - starsEarned), W / 2, 1196);
+      ctx.fillStyle = "#f3ead9";
+      ctx.font = "700 52px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("\uD83D\uDCA1 25/25 lit · " + taps + " taps (par " + PAR + ")", W / 2, 1306);
+      ctx.font = "700 46px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText("\uD83D\uDD25 Streak: " + store.streak, W / 2, 1384);
+      /* footer: presenter, URL, QR */
+      ctx.fillStyle = acc;
+      ctx.font = "800 34px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      var presLine = "Presented by " + presenter.name;
+      if (ctx.measureText(presLine).width > W - 160) {
+        ctx.font = "800 28px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      }
+      ctx.fillText(presLine, W / 2, 1500);
+      ctx.fillStyle = gold;
+      ctx.font = "900 58px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(SITE_URL, 84, 1780);
+      ctx.fillStyle = acc;
+      ctx.font = "800 30px -apple-system, 'Segoe UI', Roboto, sans-serif";
+      ctx.fillText(BRAND_NAME.toUpperCase(), 84, 1684);
+      var qs = 230, qx = W - 84 - qs, qy = 1600;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(qx - 14, qy - 14, qs + 28, qs + 28);
+      ctx.drawImage(qr, qx, qy, qs, qs);
+      ctx.textAlign = "center";
+      if (cv.toBlob) cv.toBlob(cb, "image/png"); else cb(null);
+    }).catch(function () { cb(null); });
+  }
+
+  function downloadBlob(blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "daily-grid-card.png";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
+  var shareMsg = $("shareMsg");
+  $("btnShare").addEventListener("click", function () {
+    buildCardBlob(function (blob) {
+      var prev = $("cardPreview");
+      if (blob) { prev.src = URL.createObjectURL(blob); prev.style.display = "block"; }
+      var file = null;
+      if (blob) { try { file = new File([blob], "daily-grid-card.png", { type: "image/png" }); } catch (e) {} }
+      var text = shareText();
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Daily Grid", text: text }).catch(function () {});
+      } else if (navigator.share) {
+        navigator.share({ title: "Daily Grid", text: text, url: "https://" + SITE_URL }).catch(function () {});
+        if (blob) downloadBlob(blob);
+      } else {
+        if (blob) downloadBlob(blob);
+        copyText(text, function () { shareMsg.textContent = "Card saved — text result copied. Post it anywhere."; });
+      }
+    });
+  });
+  $("btnCopy").addEventListener("click", function () {
+    copyText(shareText(), function () { shareMsg.textContent = "Text result copied — no spoilers in it, promise."; });
+  });
+
+  /* ============ Go ============ */
+  paint();
+  if (finished) showWin();
+})();
+</script>
+
+<script>
+/* Play-time metric (Dan, Dec 9, 2026): the site's engaged-time beacon,
+   carried into Daily Grid so /grid time lands in the same engagement
+   pipeline as every other page. Only VISIBLE time counts; heartbeat
+   every 15s plus a flush on hide/close. Cap is 4 hours per load
+   (games run longer than articles); the server clamps each beacon. */
+(function () {
+  var PATH = location.pathname;
+  var HEARTBEAT = 15, CAP = 14400;
+  var PVID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24);
+  var pending = 0, sentTotal = 0, visibleSince = null, timer = null;
+  function bank(){ if (visibleSince !== null){ pending += (Date.now() - visibleSince) / 1000; visibleSince = null; } }
+  function total(){ return pending + (visibleSince !== null ? (Date.now() - visibleSince) / 1000 : 0); }
+  function send(secs){ try {
+    var payload = JSON.stringify({ event: 'engaged', seconds: secs, path: PATH, pvid: PVID });
+    if (navigator.sendBeacon){ var blob = new Blob([payload], { type: 'text/plain' }); if (navigator.sendBeacon('/api/track', blob)) return; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {} }
+  function consume(whole){ var t = total() - whole; bank(); pending = t; sentTotal += whole; if (document.visibilityState === 'visible') visibleSince = Date.now(); if (sentTotal >= CAP) stopClock(); }
+  function heartbeat(){ var whole = Math.floor(total()); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= HEARTBEAT){ consume(whole); send(whole); } }
+  function flush(){ bank(); var whole = Math.floor(pending); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= 1){ pending -= whole; sentTotal += whole; send(whole); } }
+  function startClock(){ if (sentTotal >= CAP) return; if (visibleSince === null) visibleSince = Date.now(); if (timer === null) timer = setInterval(heartbeat, 5000); }
+  function stopClock(){ bank(); if (timer !== null){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') startClock(); else { stopClock(); flush(); } });
+  window.addEventListener('pagehide', flush);
+  if (document.visibilityState === 'visible') startClock();
+})();
+</script>
+</body>
+</html>
