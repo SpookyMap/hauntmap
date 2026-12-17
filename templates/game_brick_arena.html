@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guardians: Arena</title>
+<style>
+  /* GUARDIANS: ARENA house style (both brands, one file): CSS vars carry
+     the skin. Default = HauntMap (ember orange on deep plum); the
+     .mq class the brand script sets swaps in the Aurora palette
+     (pine teal, mint, gold). Fighter art is the cast's locked
+     character portraits — no third-party marks anywhere. */
+  :root {
+    --bg0: #150826; --bg1: #241040; --bg2: #0d0618;
+    --panel: rgba(32, 16, 58, .92); --line: rgba(255, 170, 90, .38);
+    --ink: #fdf1e3; --muted: #c9b3d9;
+    --acc: #ff9a3d; --acc2: #ffb35c; --gold: #ffd23e;
+    --btn-ink: #2a1503;
+    --glow: rgba(255, 154, 61, .16);
+    --bad: #e2483d; --good: #58b368;
+  }
+  html.mq {
+    --bg0: #061f1e; --bg1: #0b3b38; --bg2: #081120;
+    --panel: rgba(9, 42, 40, .92); --line: rgba(61, 245, 200, .35);
+    --ink: #eaf6f1; --muted: #9db8b0;
+    --acc: #3df5c8; --acc2: #6ee7b7; --gold: #eec27a;
+    --btn-ink: #06231f;
+    --glow: rgba(61, 245, 200, .16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, var(--bg1) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+    background-color: var(--bg2);
+    padding: 18px 14px 34px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; position: relative; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wordmark { color: var(--acc); font-weight: 800; letter-spacing: .28em; font-size: 12px; text-transform: uppercase; }
+  .allgames { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .allgames:hover { color: var(--acc); }
+  h1.title { margin-top: 14px; font-size: clamp(26px, 5vw, 40px); font-weight: 900; text-transform: uppercase; letter-spacing: .08em; line-height: 1.05; }
+  h1.title .acc { color: var(--acc); }
+  .howto { margin-top: 8px; color: var(--muted); font-size: 14.5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; line-height: 1.5; }
+  .pipavatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--line); box-shadow: 0 0 14px var(--glow); flex: none; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: var(--acc); border: 1px solid var(--line); background: var(--glow); white-space: nowrap; }
+  .panel { position: relative; margin-top: 12px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 0 34px var(--glow), inset 0 0 60px rgba(0,0,0,.35); overflow: hidden; padding: 16px; }
+  .playbtn { border: none; cursor: pointer; border-radius: 999px; padding: 14px 40px; font-size: 16px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); }
+  .playbtn:active { transform: scale(.97); }
+  .playbtn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+  .ghostbtn { border: 1.5px solid var(--line); background: transparent; color: var(--acc); cursor: pointer; border-radius: 999px; padding: 12px 26px; font-size: 13.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .ghostbtn:active { transform: scale(.97); }
+  .ghostbtn:disabled { opacity: .4; cursor: default; }
+  .presented { text-align: center; margin-top: 14px; color: var(--muted); font-size: 12.5px; letter-spacing: .05em; }
+  .presented a { color: var(--acc); font-weight: 800; text-decoration: none; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(4, 8, 20, .78); backdrop-filter: blur(2px); padding: 18px; z-index: 6; }
+  .overlay.hidden { display: none; }
+  .card { text-align: center; max-width: 460px; width: 100%; }
+  .card h2 { font-size: clamp(24px, 4.5vw, 34px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .card p { color: var(--muted); margin-top: 10px; font-size: 14.5px; line-height: 1.55; }
+  .card .playbtn { margin-top: 18px; }
+
+  /* ---------- fighter plates (locked character art, living-plate
+     animation: the PORTRAIT PLATE moves — breathing push-in, lunge,
+     hit flash, flare — the character art itself is untouched.
+     PLACEHOLDER: true generated idle/attack loops swap in here
+     when the video pipeline has capacity; until then all motion
+     is local CSS plate animation.) ---------- */
+  .plate { border-radius: 16px; padding: 5px; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.25)); border: 1.5px solid var(--line); box-shadow: 0 10px 26px rgba(0,0,0,.45), 0 0 22px var(--glow); transition: transform .18s ease, opacity .3s ease, filter .18s ease, box-shadow .25s ease; }
+  .plate .flip { border-radius: 11px; overflow: hidden; }
+  .plate img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: 50% 16%; animation: plateBob 3.4s ease-in-out infinite; transition: filter .18s ease; }
+  @keyframes plateBob { 0%, 100% { transform: scale(1.03) translateY(0); } 50% { transform: scale(1.07) translateY(-4px); } }
+
+  /* ---------- roster / team pick ---------- */
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .sec-head h2 { font-size: 19px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .sec-head .sub { color: var(--muted); font-size: 13px; }
+  .teamslots { display: flex; gap: 10px; margin: 12px 0 4px; }
+  .slot { flex: 1; min-height: 64px; border: 2px dashed var(--line); border-radius: 14px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; color: var(--muted); font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: rgba(0,0,0,.22); }
+  .slot.filled { border-style: solid; color: var(--ink); border-color: var(--acc); background: var(--glow); text-transform: none; letter-spacing: 0; font-size: 14px; }
+  .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; margin-top: 12px; }
+  .fcard { border: 1.5px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.25); padding: 10px 10px 12px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .fcard:active { transform: scale(.98); }
+  .fcard .plate { width: 108px; margin: 0 auto; }
+  .fcard .fname { font-weight: 900; font-size: 15px; margin-top: 6px; }
+  .fcard .frole { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); margin-top: 2px; }
+  .fcard .fmeta { display: flex; gap: 5px; justify-content: center; margin-top: 5px; flex-wrap: wrap; }
+  .chip { font-size: 9.5px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; padding: 2.5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.r-Common { color: #d8d2e8; }
+  .chip.r-Rare { color: #7dd3fc; border-color: rgba(125, 211, 252, .5); }
+  .chip.r-Epic { color: #c4a6ff; border-color: rgba(157, 107, 255, .55); }
+  .chip.r-Legendary { color: var(--gold); border-color: rgba(255, 210, 62, .6); }
+  .fcard .fstats { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .fcard .fstats b { color: var(--ink); }
+  .fcard .fspec { margin-top: 3px; font-size: 12px; color: var(--gold); font-weight: 800; }
+  .fcard .fblurb { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .fcard.picked { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 18px var(--glow); }
+  .fcard.locked { cursor: default; opacity: .62; }
+  .fcard.locked .plate img { filter: grayscale(1) brightness(.55); animation: none; }
+  .fcard .lockline { margin-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--acc); text-transform: uppercase; }
+  .pickrow { display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+
+  /* ---------- battle ---------- */
+  .roundbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .roundbar .rname { font-weight: 900; letter-spacing: .1em; text-transform: uppercase; font-size: 15px; }
+  .roundbar .rname .acc { color: var(--acc); }
+  .stage { position: relative; margin-top: 10px; border-radius: 14px; overflow: hidden; background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.18) 55%, rgba(0,0,0,.4)); border: 1px solid rgba(255,255,255,.07); }
+  .stagefloor { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 34px, rgba(0,0,0,.14) 34px 36px), linear-gradient(180deg, #2e7d46, #1d5230); opacity: .85; }
+  html.mq .stagefloor { background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 34px, rgba(0,0,0,.14) 34px 36px), linear-gradient(180deg, #14524a, #0b352f); }
+  .fighters { position: relative; display: flex; justify-content: space-between; align-items: flex-end; padding: 14px 6px 8px; gap: 4px; }
+  .side { width: 48%; text-align: center; }
+  .side .plate { width: min(236px, 92%); margin: 0 auto; }
+  .side .plate.big { width: min(258px, 96%); }
+  .side#sideE .plate img { animation-delay: -1.7s; }
+  .side#sideE .plate .flip { transform: scaleX(-1); }
+  .side.lunge-r .plate { transform: translateX(26px) rotate(2deg); }
+  .side.lunge-l .plate { transform: translateX(-26px) rotate(-2deg); }
+  .side.hit .plate img { filter: brightness(2.1) saturate(.4); }
+  .side.flare .plate { box-shadow: 0 0 0 2px var(--gold), 0 0 46px var(--gold); }
+  .side.down .plate { transform: rotate(9deg) translateY(16px); opacity: .45; filter: grayscale(.8); }
+  .side .who { margin-top: 6px; }
+  .side .who .nm { font-weight: 900; font-size: 15.5px; }
+  .side .who .tp { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hpwrap { margin: 6px auto 0; max-width: 230px; }
+  .hpbar { height: 14px; border-radius: 999px; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.22); overflow: hidden; }
+  .hpbar i { display: block; height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #58b368, #8be08b); transition: width .35s ease; }
+  .hpbar.low i { background: linear-gradient(90deg, #e2483d, #ff8a5c); }
+  .hpnum { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-weight: 700; }
+  .pips { font-size: 13px; letter-spacing: .28em; color: var(--gold); margin-top: 2px; min-height: 16px; }
+  .pips .off { color: rgba(255,255,255,.22); }
+  .bench { display: flex; gap: 8px; margin-top: 12px; }
+  .bench .bchip { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 11.5px; background: rgba(0,0,0,.25); min-width: 0; }
+  .bench .bchip .bn { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bench .bchip .bhp { height: 6px; border-radius: 99px; background: rgba(0,0,0,.5); margin-top: 4px; overflow: hidden; }
+  .bench .bchip .bhp i { display: block; height: 100%; background: #58b368; }
+  .bench .bchip.out { opacity: .42; }
+  .bench .bchip.active { border-color: var(--gold); }
+  .bench .blab { font-size: 9.5px; font-weight: 900; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+  .actions { display: flex; gap: 10px; margin-top: 14px; }
+  .actbtn { flex: 1; border: none; cursor: pointer; border-radius: 14px; padding: 15px 6px 13px; font-family: inherit; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 5px 18px var(--glow); min-height: 62px; }
+  .actbtn .ab-t { display: block; font-size: 15.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .actbtn .ab-s { display: block; font-size: 11px; font-weight: 700; opacity: .75; margin-top: 2px; }
+  .actbtn:active { transform: scale(.97); }
+  .actbtn:disabled { opacity: .42; cursor: default; box-shadow: none; }
+  .actbtn.special { background: linear-gradient(90deg, var(--gold), #ffb35c); color: #2a1503; }
+  .actbtn.guard { background: transparent; border: 1.5px solid var(--line); color: var(--acc); box-shadow: none; }
+  .log { margin-top: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; min-height: 86px; }
+  .log div { color: var(--muted); }
+  .log div:first-child { color: var(--ink); }
+  .log b { color: var(--gold); }
+  .log .eff { color: var(--acc2); font-weight: 800; }
+  .battlefoot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+  .unlockfig { margin: 8px auto 0; width: 110px; }
+  .hidden { display: none !important; }
+  @media (max-width: 520px) {
+    .actions { flex-direction: column; }
+    .actbtn { min-height: 56px; }
+    .roster { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+</style>
+<script>
+  /* Brand skin (both-brand game): Aurora hosts and ?brand=merryquest
+     wear the .mq palette; everything else wears HauntMap ember.
+     Pip hosts the arena on BOTH brands. */
+  (function () {
+    var h = location.hostname || "";
+    var mq = h.indexOf("aurorabitfrost") >= 0 || h.indexOf("gomerryquest") >= 0
+      || new URLSearchParams(location.search).get("brand") === "merryquest";
+    if (mq) {
+      document.documentElement.classList.add("mq");
+      document.addEventListener("DOMContentLoaded", function () {
+        var wm = document.getElementById("wordmark");
+        if (wm) wm.textContent = "Aurora Arcade · Guardians";
+        var back = document.getElementById("allGames");
+        if (back && back.search.indexOf("brand=") < 0) back.search = "?brand=merryquest";
+      });
+    }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="wordmark" id="wordmark">HauntMap Games · Guardians</div>
+    <a class="allgames" id="allGames" href="/games">&larr; All games</a>
+  </div>
+
+  <h1 class="title">Guardians: <span class="acc">Arena</span></h1>
+  <div class="howto">
+    <img class="pipavatar" src="/static/img/pip-tech.jpg" alt="Pip">
+    <span id="hostLine">Pip is calling the bouts tonight — the Guardians spar here to stay sharp for the season&rsquo;s hardest nights. Every bout fair, every fall counted.</span>
+    <span>Pick three Guardians, spar the rival trios round by round, and bring more Guardians into your roster as you win. Specials charge as the bout goes on — guard to build charge faster.</span>
+    <span class="tag">Team Tactics</span>
+  </div>
+
+  <!-- ============ TEAM PICK ============ -->
+  <div class="panel" id="pickPanel">
+    <div class="sec-head">
+      <h2>Your Roster</h2>
+      <span class="sub" id="pickSub">Tap three Guardians to form your team.</span>
+    </div>
+    <div class="teamslots">
+      <div class="slot" id="slot0">Slot 1</div>
+      <div class="slot" id="slot1">Slot 2</div>
+      <div class="slot" id="slot2">Slot 3</div>
+    </div>
+    <div class="roster" id="roster"></div>
+    <div class="pickrow">
+      <button class="playbtn" id="fightBtn" type="button" disabled>To the Arena</button>
+      <button class="ghostbtn hidden" id="resetBtn" type="button">Reset progress</button>
+    </div>
+  </div>
+
+  <!-- ============ BATTLE ============ -->
+  <div class="panel hidden" id="battlePanel">
+    <div class="roundbar">
+      <div class="rname" id="roundName">Round 1 · <span class="acc">First Flicker</span></div>
+      <button class="ghostbtn" id="quitBtn" type="button" style="padding:8px 18px; font-size:11.5px;">Change team</button>
+    </div>
+
+    <div class="stage">
+      <div class="stagefloor"></div>
+      <div class="fighters">
+        <div class="side" id="sideP">
+          <div id="figP"></div>
+          <div class="who"><div class="nm" id="nameP">—</div><div class="tp" id="typeP">—</div></div>
+          <div class="hpwrap">
+            <div class="hpbar" id="hpbarP"><i></i></div>
+            <div class="hpnum" id="hpnumP">—</div>
+            <div class="pips" id="pipsP"></div>
+          </div>
+        </div>
+        <div class="side" id="sideE">
+          <div id="figE"></div>
+          <div class="who"><div class="nm" id="nameE">—</div><div class="tp" id="typeE">—</div></div>
+          <div class="hpwrap">
+            <div class="hpbar" id="hpbarE"><i></i></div>
+            <div class="hpnum" id="hpnumE">—</div>
+            <div class="pips" id="pipsE"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bench">
+      <div style="flex:1;"><div class="blab">Your bench</div><div style="display:flex; gap:8px;" id="benchP"></div></div>
+    </div>
+    <div class="bench">
+      <div style="flex:1;"><div class="blab">Rival bench</div><div style="display:flex; gap:8px;" id="benchE"></div></div>
+    </div>
+
+    <div class="actions">
+      <button class="actbtn" id="btnAttack" type="button"><span class="ab-t">Attack</span><span class="ab-s">A solid strike</span></button>
+      <button class="actbtn special" id="btnSpecial" type="button"><span class="ab-t" id="specName">Special</span><span class="ab-s">Needs 3 charge</span></button>
+      <button class="actbtn guard" id="btnGuard" type="button"><span class="ab-t">Guard</span><span class="ab-s">Halve the next hit · +1 charge</span></button>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <div class="overlay hidden" id="roundOverlay">
+      <div class="card">
+        <h2 id="ovTitle">Round Clear!</h2>
+        <div id="ovUnlock"></div>
+        <p id="ovLine"></p>
+        <button class="playbtn" id="ovBtn" type="button">Next round</button>
+        <div style="margin-top:12px;"><button class="ghostbtn" id="ovTeamBtn" type="button">Change team</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="presented">Guardians: Arena &middot; <a href="/brick-heroes-quest">See this season&rsquo;s quest</a></div>
+</div>
+
+<!-- ============ EPISODE FRAME (Dan, Dec 16, 2026 — directive #2:
+     games built like canon episodes). The snippet from
+     templates/_episode_frame.html: per-game config + the shared
+     module (static/js/episode_frame.js). The brief auto-plays on
+     load (brief -> roster/battle); the game calls
+     EpisodeFrame.stingerFromConfig(...) at round-clear / champion.
+     GuardianStanding (in the same module) is the cross-game
+     continuity record — saveProgress() mirrors Arena progress
+     into it on every save. ============ -->
+<script>
+window.EpisodeFrameConfig = {
+  game: "brick-arena",
+  brief: {
+    kicker: "GRID ALERT · CHAPTER 2 — THE WRONG LIST",
+    from: "Pip",
+    channel: "Guardian Channel · Live",
+    avatar: "/static/img/pip-tech.jpg",
+    line1: "The Glow is failing. Since the Static Night, the dark takes one more street every time we look away.",
+    line2: "So the Guardians spar — to stay sharp for the nights that count. Pick your trio, and hold this corner of the light.",
+    cta: "Enter the Arena",
+    seconds: 6
+  },
+  stingers: {
+    silhouette: {
+      kind: "silhouette",
+      kicker: "SIGNAL FRAGMENT · UNLOGGED",
+      line: "Not every Guardian has stepped into the light.",
+      sub: "Identity withheld — for now.",
+      seconds: 5
+    },
+    coords: {
+      kind: "coords",
+      kicker: "ENCRYPTED COORDINATES · RECEIVED",
+      coords: "██.████° N · ██.████° W",
+      line: "A new light is already plotted on the grid.",
+      sub: "It decrypts with the next drop · Tuesday",
+      /* Decrypt Terminal (Dec 16, 2026): the championship stinger
+         carries a planted signal key — mid-stinger the scramble
+         resolves into it for a few seconds before fading back to
+         ENCRYPTED. Base64'd so the key is caught by watching, not
+         by reading page source; redemption validates server-side
+         at /decrypt regardless. Registry: decrypt-codes-registry.md */
+      revealB64: "RU1CRVJLRVk=",
+      seconds: 7
+    }
+  }
+};
+</script>
+<script src="/static/js/episode_frame.js?v=20261216z2"></script>
+
+<script>
+(function () {
+  "use strict";
+  /* ============ DATA — the fighters are the revealed cast, and only
+     the revealed cast: Santa, La Befana, Ded Moroz, Scrooge and
+     Krampus, with Pip hosting (Pip never fights). Art is each
+     Guardian's locked public portrait (the same files the character
+     pages use). No other Guardian is named or shown. Rival teams
+     are trios of the same five — the Guardians spar each other to
+     stay sharp, and Pip calls every bout. ============ */
+  var TYPES = ["Ember", "Frost", "Spark", "Shade"];
+  // type cycle: Ember > Frost > Spark > Shade > Ember
+  var BEATS = { Ember: "Frost", Frost: "Spark", Spark: "Shade", Shade: "Ember" };
+
+  var FIGHTERS = [
+    { id: "santa",   name: "Santa",     role: "The Legend",                 rarity: "Rare",      type: "Ember", hp: 138, atk: 18, def: 3, art: "/static/img/neon/santa.jpg",         special: "Horizon Slam",       sMul: 2.1, blurb: "The legend himself — Santa IS the light the rest of them orbit. In the arena he fights like the old North: heavy, joyful, final." },
+    { id: "befana",  name: "La Befana", role: "Threshold & Ledger Arbiter", rarity: "Rare",      type: "Spark", hp: 112, atk: 16, def: 2, art: "/static/img/neon/la-befana-v2.jpg",   special: "Balance the Ledger", sMul: 1.7, sHeal: 16, blurb: "Italy's gift-bearing witch. Sweets for the good, coal for the rest — in the arena she controls the field and settles every account." },
+    { id: "moroz",   name: "Ded Moroz", role: "Grandfather Frost",          rarity: "Rare",      type: "Frost", hp: 158, atk: 14, def: 5, art: "/static/img/neon/ded-moroz-v3.jpg",  special: "One Flake",          sMul: 1.9, blurb: "He strides out of the Siberian snow, and his staff freezes the ground it touches. He respects one thing: endurance." },
+    { id: "scrooge", name: "Scrooge",   role: "The Second Chance",          rarity: "Epic",      type: "Shade", hp: 118, atk: 20, def: 3, art: "/static/img/neon/scrooge-v2.jpg",     special: "A Door Left Open",   sMul: 2.3, unlock: 2, blurb: "The hardest catch in the cast — his heart thaws slowly and he trusts no one. In the arena, that makes him dangerous." },
+    { id: "krampus", name: "Krampus",   role: "The Warden",                 rarity: "Legendary", type: "Shade", hp: 178, atk: 19, def: 5, art: "/static/img/neon/krampus-v2.jpg",     special: "The Other Column",   sMul: 2.5, unlock: 4, big: true, blurb: "He keeps the naughty list, and he checks it himself. Bells, chains, and consequences — the Warden hits last, and hardest." }
+  ];
+  var BY_ID = {};
+  FIGHTERS.forEach(function (f) { BY_ID[f.id] = f; });
+
+  var ROUNDS = [
+    { n: 1, name: "First Flicker",      team: ["santa", "befana", "moroz"],    scale: 0.88 },
+    { n: 2, name: "The Threshold",      team: ["befana", "moroz", "scrooge"],  scale: 0.98 },
+    { n: 3, name: "Cold Snap",          team: ["moroz", "scrooge", "santa"],   scale: 1.06 },
+    { n: 4, name: "The Other Column",   team: ["scrooge", "krampus", "befana"], scale: 1.14 },
+    { n: 5, name: "Ember & Frost",      team: ["santa", "krampus", "moroz"],   scale: 1.22 },
+    { n: 6, name: "Champion of the Glow", team: ["krampus", "santa", "scrooge"], scale: 1.3 }
+  ];
+  var UNLOCK_BY_ROUND = { 2: "scrooge", 4: "krampus" };
+
+  /* ============ PROGRESS (same pattern as the other house games:
+     bests and progress live in localStorage; new key for the new
+     roster so old Brick Heroes saves can't collide) ============ */
+  var LS_KEY = "guardians-arena-progress-v1";
+  var DEFAULT_UNLOCKED = ["santa", "befana", "moroz"];
+  var progress = { unlocked: DEFAULT_UNLOCKED.slice(), cleared: 0, champ: false };
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (saved && saved.unlocked && saved.unlocked.length) {
+      saved.unlocked = saved.unlocked.filter(function (id) { return !!BY_ID[id]; });
+      if (saved.unlocked.length) progress = saved;
+    }
+  } catch (e) {}
+  function saveProgress() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) {}
+    syncStanding();
+  }
+  /* Cross-game continuity (episode frame): the Arena's own key
+     stays its source of truth; GuardianStanding is the shared
+     record the profile and the other games read. */
+  function syncStanding() {
+    if (window.GuardianStanding) {
+      GuardianStanding.syncArena({
+        cleared: progress.cleared,
+        champ: !!progress.champ,
+        unlocked: progress.unlocked.slice()
+      });
+    }
+  }
+  function isUnlocked(f) { return progress.unlocked.indexOf(f.id) >= 0; }
+
+  /* ============ FIGHTER PLATES (locked portrait art; motion is
+     local living-plate CSS animation — see the .plate styles.
+     PLACEHOLDER for true generated idle/attack loops.) ============ */
+  function plateHTML(f) {
+    return '<div class="plate' + (f.big ? " big" : "") + '"><div class="flip"><img src="' + f.art + '" alt="' + f.name + '"></div></div>';
+  }
+
+  /* ============ ROSTER / TEAM PICK ============ */
+  var rosterEl = document.getElementById("roster");
+  var picked = [];
+  var fightBtn = document.getElementById("fightBtn");
+
+  function renderRoster() {
+    rosterEl.innerHTML = "";
+    FIGHTERS.forEach(function (f) {
+      var unlocked = isUnlocked(f);
+      var card = document.createElement("div");
+      card.className = "fcard" + (unlocked ? "" : " locked") + (picked.indexOf(f.id) >= 0 ? " picked" : "");
+      card.innerHTML = plateHTML(f)
+        + '<div class="fname">' + f.name + "</div>"
+        + '<div class="frole">' + f.role + "</div>"
+        + '<div class="fmeta"><span class="chip r-' + f.rarity + '">' + f.rarity + '</span><span class="chip">' + f.type + "</span></div>"
+        + '<div class="fstats">HP <b>' + f.hp + "</b> · ATK <b>" + f.atk + "</b> · DEF <b>" + f.def + '</b></div>'
+        + '<div class="fspec">Special: ' + f.special + "</div>"
+        + (unlocked
+            ? '<div class="fblurb">' + (f.blurb || "") + "</div>"
+            : '<div class="lockline">Clear Round ' + f.unlock + " — joins the roster</div>");
+      if (unlocked) {
+        card.addEventListener("click", function () {
+          var i = picked.indexOf(f.id);
+          if (i >= 0) picked.splice(i, 1);
+          else if (picked.length < 3) picked.push(f.id);
+          renderRoster(); renderSlots();
+        });
+      }
+      rosterEl.appendChild(card);
+    });
+    var rb = document.getElementById("resetBtn");
+    if (progress.cleared > 0 || progress.unlocked.length > 3) rb.classList.remove("hidden");
+    else rb.classList.add("hidden");
+  }
+  function renderSlots() {
+    for (var i = 0; i < 3; i++) {
+      var el = document.getElementById("slot" + i);
+      if (picked[i]) { el.textContent = BY_ID[picked[i]].name; el.classList.add("filled"); }
+      else { el.textContent = "Slot " + (i + 1); el.classList.remove("filled"); }
+    }
+    fightBtn.disabled = picked.length !== 3;
+    document.getElementById("pickSub").textContent =
+      picked.length === 3 ? "Team set. Pip is raising the flag." :
+      "Tap three Guardians to form your team — " + picked.length + " of 3 picked.";
+  }
+
+  /* ============ BATTLE ============ */
+  var pickPanel = document.getElementById("pickPanel");
+  var battlePanel = document.getElementById("battlePanel");
+  var logEl = document.getElementById("log");
+  var B = null; // battle state
+  var stingerShown = false; // episode-frame stinger: once per run (+ the finale)
+
+  function makeInstance(id, scale) {
+    var f = BY_ID[id];
+    var hp = Math.round(f.hp * (scale || 1));
+    return { base: f, hp: hp, maxHp: hp, atk: Math.round(f.atk * (scale || 1)), def: f.def, charge: 0, guard: false };
+  }
+  function matchup(att, def) {
+    if (BEATS[att.base.type] === def.base.type) return 1.25;
+    if (BEATS[def.base.type] === att.base.type) return 0.8;
+    return 1;
+  }
+  function logLine(html) {
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    logEl.insertBefore(d, logEl.firstChild);
+    while (logEl.children.length > 5) logEl.removeChild(logEl.lastChild);
+  }
+  function startBattle(roundIdx) {
+    var round = ROUNDS[roundIdx];
+    stingerShown = false;
+    B = {
+      roundIdx: roundIdx,
+      pTeam: picked.map(function (id) { return makeInstance(id, 1); }),
+      eTeam: round.team.map(function (id) { return makeInstance(id, round.scale); }),
+      pi: 0, ei: 0, busy: false, over: false
+    };
+    document.getElementById("roundName").innerHTML =
+      "Round " + round.n + ' · <span class="acc">' + round.name + "</span>";
+    logEl.innerHTML = "";
+    document.getElementById("roundOverlay").classList.add("hidden");
+    pickPanel.classList.add("hidden");
+    battlePanel.classList.remove("hidden");
+    logLine("<b>Round " + round.n + " — " + round.name + ".</b> Pip sends out <b>" + B.eTeam[0].base.name + "</b> for the rival trio. You send out <b>" + B.pTeam[0].base.name + "</b>.");
+    refreshBattle();
+  }
+  function cur() { return { p: B.pTeam[B.pi], e: B.eTeam[B.ei] }; }
+
+  function refreshBattle() {
+    var c = cur();
+    document.getElementById("figP").innerHTML = plateHTML(c.p.base);
+    document.getElementById("figE").innerHTML = plateHTML(c.e.base);
+    document.getElementById("sideP").className = "side";
+    document.getElementById("sideE").className = "side";
+    document.getElementById("nameP").textContent = c.p.base.name;
+    document.getElementById("nameE").textContent = c.e.base.name;
+    document.getElementById("typeP").textContent = c.p.base.type + " · " + c.p.base.rarity;
+    document.getElementById("typeE").textContent = c.e.base.type + " · " + c.e.base.rarity;
+    setHp("P", c.p); setHp("E", c.e);
+    document.getElementById("specName").textContent = c.p.base.special;
+    renderBench("P", B.pTeam, B.pi);
+    renderBench("E", B.eTeam, B.ei);
+    setActions();
+  }
+  function setHp(which, inst) {
+    var bar = document.getElementById("hpbar" + which);
+    var fill = bar.querySelector("i");
+    var pct = Math.max(0, Math.round(inst.hp / inst.maxHp * 100));
+    fill.style.width = pct + "%";
+    bar.className = "hpbar" + (pct <= 30 ? " low" : "");
+    document.getElementById("hpnum" + which).textContent = Math.max(0, inst.hp) + " / " + inst.maxHp + " HP";
+    var pips = "";
+    for (var i = 0; i < 4; i++) pips += i < inst.charge ? "●" : '<span class="off">●</span>';
+    document.getElementById("pips" + which).innerHTML = pips;
+  }
+  function renderBench(which, team, activeIdx) {
+    var el = document.getElementById("bench" + which);
+    el.innerHTML = "";
+    team.forEach(function (inst, i) {
+      var d = document.createElement("div");
+      d.className = "bchip" + (inst.hp <= 0 ? " out" : "") + (i === activeIdx ? " active" : "");
+      d.innerHTML = '<div class="bn">' + inst.base.name + '</div><div class="bhp"><i style="width:' + Math.max(0, inst.hp / inst.maxHp * 100) + '%"></i></div>';
+      el.appendChild(d);
+    });
+  }
+  function setActions() {
+    var c = cur();
+    var can = B && !B.busy && !B.over;
+    document.getElementById("btnAttack").disabled = !can;
+    document.getElementById("btnGuard").disabled = !can;
+    document.getElementById("btnSpecial").disabled = !can || c.p.charge < 3;
+  }
+  function dmgCalc(att, def, mul) {
+    var m = matchup(att, def);
+    var raw = att.atk * (mul || 1) * m * (0.9 + Math.random() * 0.2);
+    var dmg = Math.max(1, Math.round(raw - def.def));
+    if (def.guard) dmg = Math.max(1, Math.round(dmg * 0.45));
+    return { dmg: dmg, m: m };
+  }
+  function applyHit(attSide, att, def, defSideEl, mul, label) {
+    var r = dmgCalc(att, def, mul);
+    def.hp -= r.dmg;
+    def.charge = Math.min(4, def.charge + 1);
+    var eff = r.m > 1 ? ' <span class="eff">Super effective!</span>' : r.m < 1 ? ' <span class="eff">Not very effective…</span>' : "";
+    var g = def.guard ? " (guarded)" : "";
+    logLine("<b>" + att.base.name + "</b> uses " + label + " — <b>" + r.dmg + "</b> damage to " + def.base.name + "." + eff + g);
+    defSideEl.classList.add("hit");
+    setTimeout(function () { defSideEl.classList.remove("hit"); }, 220);
+    return r.dmg;
+  }
+  function gainCharge(inst, n) { inst.charge = Math.min(4, inst.charge + n); }
+  function applyHeal(inst) {
+    if (!inst.base.sHeal) return;
+    var amt = Math.min(inst.base.sHeal, inst.maxHp - inst.hp);
+    if (amt > 0) {
+      inst.hp += amt;
+      logLine("<b>" + inst.base.name + "</b> balances the ledger — restored <b>" + amt + "</b> HP.");
+    }
+  }
+  function flare(sideEl) {
+    sideEl.classList.add("flare");
+    setTimeout(function () { sideEl.classList.remove("flare"); }, 650);
+  }
+
+  function playerAction(kind) {
+    if (!B || B.busy || B.over) return;
+    var c = cur();
+    B.busy = true; setActions();
+    var pSide = document.getElementById("sideP"), eSide = document.getElementById("sideE");
+    c.p.guard = false;
+    gainCharge(c.p, 1); // a turn in the arena builds charge
+
+    if (kind === "guard") {
+      c.p.guard = true; gainCharge(c.p, 1);
+      logLine("<b>" + c.p.base.name + "</b> braces and gathers light. Charge building…");
+      refreshNums();
+      return enemyTurn(500);
+    }
+    pSide.classList.add("lunge-r");
+    setTimeout(function () { pSide.classList.remove("lunge-r"); }, 200);
+
+    if (kind === "attack") {
+      setTimeout(function () {
+        applyHit("P", c.p, c.e, eSide, 1, "Attack");
+        afterPlayerHit();
+      }, 180);
+    } else if (kind === "special") {
+      if (c.p.charge < 3) { B.busy = false; setActions(); return; }
+      c.p.charge -= 3;
+      flare(pSide);
+      applyHeal(c.p);
+      var hits = c.p.base.sHits || 1;
+      var done = 0;
+      var iv = setInterval(function () {
+        applyHit("P", c.p, c.e, eSide, c.p.base.sMul, (done === 0 ? c.p.base.special : c.p.base.special + " again"));
+        done++;
+        refreshNums();
+        if (done >= hits || c.e.hp <= 0) { clearInterval(iv); afterPlayerHit(); }
+      }, 340);
+      refreshNums();
+      return;
+    }
+    refreshNums();
+  }
+  function refreshNums() {
+    var c = cur();
+    setHp("P", c.p); setHp("E", c.e);
+    renderBench("P", B.pTeam, B.pi);
+    renderBench("E", B.eTeam, B.ei);
+  }
+  function afterPlayerHit() {
+    refreshNums();
+    var c = cur();
+    if (c.e.hp <= 0) return koEnemy();
+    enemyTurn(650);
+  }
+  function enemyTurn(delay) {
+    setTimeout(function () {
+      if (!B || B.over) return;
+      var c = cur();
+      var e = c.e, p = c.p;
+      e.guard = false;
+      gainCharge(e, 1);
+      var eSide = document.getElementById("sideE"), pSide = document.getElementById("sideP");
+      var roll = Math.random();
+      if (e.charge >= 3 && roll < 0.82) {
+        e.charge -= 3;
+        flare(eSide);
+        applyHeal(e);
+        eSide.classList.add("lunge-l");
+        setTimeout(function () {
+          eSide.classList.remove("lunge-l");
+          applyHit("E", e, p, pSide, e.base.sMul, e.base.special);
+          endEnemyAction();
+        }, 180);
+      } else if (roll < 0.14) {
+        e.guard = true; gainCharge(e, 1);
+        logLine("<b>" + e.base.name + "</b> falls back and gathers light…");
+        endEnemyAction();
+      } else {
+        eSide.classList.add("lunge-l");
+        setTimeout(function () {
+          eSide.classList.remove("lunge-l");
+          applyHit("E", e, p, pSide, 1, "Attack");
+          endEnemyAction();
+        }, 180);
+      }
+      refreshNums();
+    }, delay || 650);
+  }
+  function endEnemyAction() {
+    refreshNums();
+    var c = cur();
+    if (c.p.hp <= 0) return koPlayer();
+    B.busy = false; setActions();
+  }
+  function koEnemy() {
+    var c = cur();
+    document.getElementById("sideE").classList.add("down");
+    logLine("<b>" + c.e.base.name + "</b> goes down — Pip counts it off!");
+    refreshNums();
+    setTimeout(function () {
+      B.ei++;
+      if (B.ei >= B.eTeam.length) return roundWon();
+      B.busy = false;
+      logLine("The rival trio sends out <b>" + B.eTeam[B.ei].base.name + "</b>.");
+      refreshBattle();
+    }, 800);
+  }
+  function koPlayer() {
+    var c = cur();
+    document.getElementById("sideP").classList.add("down");
+    logLine("<b>" + c.p.base.name + "</b> is down! The arena lights dim for a breath.");
+    refreshNums();
+    setTimeout(function () {
+      B.pi++;
+      if (B.pi >= B.pTeam.length) return roundLost();
+      B.busy = false;
+      logLine("<b>" + B.pTeam[B.pi].base.name + "</b> steps into the arena.");
+      refreshBattle();
+    }, 800);
+  }
+  function roundWon() {
+    B.over = true; setActions();
+    var round = ROUNDS[B.roundIdx];
+    var firstClear = B.roundIdx === progress.cleared;
+    if (firstClear) progress.cleared = Math.min(ROUNDS.length, progress.cleared + 1);
+    var unlockId = UNLOCK_BY_ROUND[round.n];
+    var newFighter = null;
+    if (firstClear && unlockId && progress.unlocked.indexOf(unlockId) < 0) {
+      progress.unlocked.push(unlockId);
+      newFighter = BY_ID[unlockId];
+    }
+    var finalRound = round.n === ROUNDS.length;
+    if (finalRound) progress.champ = true;
+    saveProgress();
+
+    var ov = document.getElementById("roundOverlay");
+    document.getElementById("ovTitle").textContent = finalRound ? "Champion of the Glow!" : "Round " + round.n + " Clear!";
+    document.getElementById("ovLine").textContent = finalRound
+      ? "Every Guardian in the arena salutes. The Glow burns a little brighter tonight — and your trio stands champion of the season."
+      : "The rival trio regroups at the gate. Round " + (round.n + 1) + " — " + ROUNDS[B.roundIdx + 1].name + " — is waiting.";
+    var un = document.getElementById("ovUnlock");
+    un.innerHTML = "";
+    if (newFighter) {
+      var p = document.createElement("p");
+      p.innerHTML = "<b style=\"color:var(--gold)\">New Guardian!</b> " + newFighter.name + " joins your roster.";
+      un.appendChild(p);
+      var holder = document.createElement("div");
+      holder.className = "unlockfig";
+      holder.innerHTML = plateHTML(newFighter);
+      un.appendChild(holder);
+    }
+    var btn = document.getElementById("ovBtn");
+    btn.textContent = finalRound ? "Run it back" : "Next round";
+    btn.onclick = function () {
+      ov.classList.add("hidden");
+      if (finalRound) { showPick(); }
+      else startBattle(B.roundIdx + 1);
+    };
+    document.getElementById("ovTeamBtn").onclick = function () {
+      ov.classList.add("hidden");
+      showPick();
+    };
+    /* Episode-frame stinger: the tease plays BEFORE the round-clear
+       card — silhouette on an ordinary clear (once per run), the
+       encrypted coordinates when the championship falls. Skippable;
+       the card waits for it either way. */
+    var showOverlay = function () { ov.classList.remove("hidden"); };
+    if (window.EpisodeFrame && (finalRound || !stingerShown)) {
+      stingerShown = true;
+      EpisodeFrame.stingerFromConfig(finalRound ? "coords" : "silhouette", showOverlay);
+    } else {
+      showOverlay();
+    }
+    renderRoster(); renderSlots();
+  }
+  function roundLost() {
+    B.over = true; setActions();
+    var ov = document.getElementById("roundOverlay");
+    document.getElementById("ovTitle").textContent = "The Bout Is Lost…";
+    document.getElementById("ovUnlock").innerHTML = "";
+    document.getElementById("ovLine").textContent =
+      "Your trio is scattered — but Guardians always rise for one more round. Retry the bout, or change the team and come at it from a new angle.";
+    var btn = document.getElementById("ovBtn");
+    btn.textContent = "Retry round";
+    btn.onclick = function () { ov.classList.add("hidden"); startBattle(B.roundIdx); };
+    document.getElementById("ovTeamBtn").onclick = function () {
+      ov.classList.add("hidden");
+      showPick();
+    };
+    ov.classList.remove("hidden");
+  }
+  function showPick() {
+    B = null;
+    battlePanel.classList.add("hidden");
+    pickPanel.classList.remove("hidden");
+    renderRoster(); renderSlots();
+  }
+
+  document.getElementById("btnAttack").addEventListener("click", function () { playerAction("attack"); });
+  document.getElementById("btnSpecial").addEventListener("click", function () { playerAction("special"); });
+  document.getElementById("btnGuard").addEventListener("click", function () { playerAction("guard"); });
+  document.getElementById("quitBtn").addEventListener("click", showPick);
+  fightBtn.addEventListener("click", function () {
+    startBattle(Math.min(progress.cleared, ROUNDS.length - 1));
+  });
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    progress = { unlocked: DEFAULT_UNLOCKED.slice(), cleared: 0, champ: false };
+    picked = [];
+    saveProgress(); renderRoster(); renderSlots();
+  });
+
+  renderRoster(); renderSlots();
+  syncStanding(); // mirror any pre-existing progress into the shared record
+})();
+</script>
+
+<script>
+/* Play-time metric (Dan, Dec 9, 2026): the site's engaged-time beacon,
+   carried into the game so /play time lands in the same engagement
+   pipeline as every other page. Only VISIBLE time counts; heartbeat
+   every 15s plus a flush on hide/close. Cap is 4 hours per load
+   (games run longer than articles); the server clamps each beacon. */
+(function () {
+  var PATH = location.pathname;
+  var HEARTBEAT = 15, CAP = 14400;
+  var PVID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24);
+  var pending = 0, sentTotal = 0, visibleSince = null, timer = null;
+  function bank(){ if (visibleSince !== null){ pending += (Date.now() - visibleSince) / 1000; visibleSince = null; } }
+  function total(){ return pending + (visibleSince !== null ? (Date.now() - visibleSince) / 1000 : 0); }
+  function send(secs){ try {
+    var payload = JSON.stringify({ event: 'engaged', seconds: secs, path: PATH, pvid: PVID });
+    if (navigator.sendBeacon){ var blob = new Blob([payload], { type: 'text/plain' }); if (navigator.sendBeacon('/api/track', blob)) return; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {} }
+  function consume(whole){ var t = total() - whole; bank(); pending = t; sentTotal += whole; if (document.visibilityState === 'visible') visibleSince = Date.now(); if (sentTotal >= CAP) stopClock(); }
+  function heartbeat(){ var whole = Math.floor(total()); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= HEARTBEAT){ consume(whole); send(whole); } }
+  function flush(){ bank(); var whole = Math.floor(pending); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= 1){ pending -= whole; sentTotal += whole; send(whole); } }
+  function startClock(){ if (sentTotal >= CAP) return; if (visibleSince === null) visibleSince = Date.now(); if (timer === null) timer = setInterval(heartbeat, 5000); }
+  function stopClock(){ bank(); if (timer !== null){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') startClock(); else { stopClock(); flush(); } });
+  window.addEventListener('pagehide', flush);
+  if (document.visibilityState === 'visible') startClock();
+})();
+</script>
+</body>
+</html>

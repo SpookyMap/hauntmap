@@ -23121,7 +23121,10 @@ _ARCADE_GAMES = {
 # Brick Heroes mini-games (staging build, Dec 15, 2026): an ORIGINAL
 # brick-building hero crew — chunky interlocking bricks and caped
 # heroes, all names/art invented for this site; no third-party
-# characters, names or marks. Unlike the Lane C three these run on
+# characters, names or marks. The Arena was reskinned Dec 16, 2026
+# (Dan's Marvel-energy ruling): its fighters are now the revealed
+# cast only — Santa, La Befana, Ded Moroz, Scrooge, Krampus, with
+# Pip hosting — using their locked public portraits. Unlike the Lane C three these run on
 # BOTH brands: each game file carries both skins (the HauntMap ember
 # palette by default, the Aurora palette when the page's own brand
 # script sees an Aurora host or ?brand=merryquest), so one file
@@ -23129,6 +23132,7 @@ _ARCADE_GAMES = {
 _ARCADE_GAMES_ALL_BRANDS = {
     "brick-stack": "game_brick_stack.html",
     "brick-breaker": "game_brick_breaker.html",
+    "brick-arena": "game_brick_arena.html",
 }
 _ARCADE_GAMES.update(_ARCADE_GAMES_ALL_BRANDS)
 
