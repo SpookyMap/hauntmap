@@ -77,10 +77,54 @@
 
   .gnh-bar__text {
     min-width: 0; /* prevents text overflow on small screens */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Flowing beacon dot (Dec 17, 2026 — Dan approved, from the
+     mockup demo): small gold dot left of the eyebrow with a soft
+     pulse + expanding halo. Sized to sit inside the existing row
+     so the phone bar height is unchanged. */
+  .gnh-bar__beacon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fcd34d;
+    box-shadow: 0 0 8px 2px rgba(252, 211, 77, 0.55);
+    animation: gnh-beacon-pulse 2s ease-in-out infinite;
+  }
+
+  .gnh-bar__beacon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(252, 211, 77, 0.7);
+    animation: gnh-beacon-halo 2s ease-in-out infinite;
+  }
+
+  @keyframes gnh-beacon-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.75; }
+  }
+
+  @keyframes gnh-beacon-halo {
+    0% { transform: scale(1); opacity: 0.8; }
+    70%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gnh-bar__beacon,
+    .gnh-bar__beacon::after { animation: none; }
   }
 
   .gnh-bar__eyebrow {
     display: inline-block;
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.03em;
@@ -162,11 +206,28 @@
   .mqx-header{transition:transform .38s ease}
   body.gnb-on .mqx-header{transform:translateY(var(--gnb-shift,52px))}
   body.gnb-on .wn-rail-group{transform:translateY(var(--gnb-shift,52px))}
+
+  /* Desktop rebalance (Dec 17, 2026 fix 2 — Dan's exact drop-in
+     code, pasted in chat): on wide screens the space-between
+     inner stranded the eyebrow far left and the CTA far right
+     with a big empty middle. At >=768px the eyebrow + teaser
+     line + CTA center together as one inline group, and the x
+     pins to the right edge of the (now position:relative)
+     inner. The teaser (.gnh-bar__desc) is desktop-only; the
+     phone bar stays exactly as Dan pasted it. */
+  .gnh-bar__desc { display:none; font-size:13px; font-weight:400; color: rgba(254,243,199,0.85); }
+  @media (min-width:768px) {
+    .gnh-bar__inner { position:relative; justify-content:center; gap:16px; }
+    .gnh-bar__desc { display:inline; }
+    .gnh-bar__close { position:absolute; right:0; }
+  }
 </style>
 <div class="gnh-bar" id="goldenNightBar" role="region" aria-label="Golden Night Hunt announcement" hidden>
   <div class="gnh-bar__inner">
     <div class="gnh-bar__text">
+      <span class="gnh-bar__beacon" aria-hidden="true"></span>
       <span class="gnh-bar__eyebrow" id="gnh-eyebrow">✨ Golden Night Hunt · Dec 18</span>
+      <span class="gnh-bar__desc"> — 3 nights only. Capture a Golden Luminary before the lights go out.</span>
     </div>
 
     <div class="gnh-bar__actions">

@@ -1263,6 +1263,17 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 .mqx-h1 .mqx-grad { color: #7dd3fc; -webkit-text-fill-color: #7dd3fc; animation: none; }
 .mqx-h1.mqx-letters .mqx-l { animation: none; }
 .mqx-hero .mqx-sub { color: #c9d8e8; font-size: 16.5px; line-height: 1.55; max-width: 54ch; margin: 6px auto 24px; }
+/* Laptop fold pass (Dec 17, 2026 fix 4): trim the gaps around
+   the logo and the headline (~12px each) plus the hero's bottom
+   padding, so the Play Aurora Bitfrost card seats comfortably
+   above the fold on standard laptop screens. Desktop only —
+   phone spacing below 761px is untouched. */
+@media (min-width: 761px) {
+  .mqx-hero { padding-bottom: 36px; }
+  .mqx-hero .mqx-epic-art { margin-bottom: 4px; }
+  .mqx-hero .mqx-h1 { margin-bottom: 4px; }
+  .mqx-hero .mqx-sub { margin-bottom: 12px; }
+}
 /* Countdowns: the app-status logic is untouched; while live they
    wear the same type system (Cinzel numerals, no glow/shadow).
    In the current state both are done and hidden — the badge
@@ -1286,6 +1297,21 @@ body.brand-merryquest .dgrid-compact { column-gap: 1.35rem; }
 }
 .mqx-nearme:hover { color: #cdefff; }
 .mqx-hero .mqx-search button { background: linear-gradient(94deg, #ffe9b0 0%, #f5b942 55%, #e79b1e 100%); color: #0b1220; box-shadow: none; }
+/* Near Me demoted to a ghost pill (Dec 17, 2026 fix 3): the
+   generic .mqx-search button rule above paints EVERY button in
+   the pill solid gold — the Near Me button included — so Search
+   had a twin competing with it. This scoped rule outranks it:
+   soft dark translucent fill, hairline gold outline, gold pin
+   and label. Search is now the only solid-gold button in the
+   bar. The phone rules in the media block below still win at
+   <=760px (same specificity, later in the file), so the phone
+   Near Me keeps its subtle text-link seat. */
+.mqx-hero .mqx-search .mqx-nearme {
+  background: rgba(10, 17, 32, 0.45); box-shadow: none;
+  border: 1px solid rgba(245, 185, 66, 0.5); border-radius: 999px;
+  color: #f5cf7d; padding: 8px 14px;
+}
+.mqx-hero .mqx-search .mqx-nearme:hover { color: #ffe9b0; border-color: rgba(245, 185, 66, 0.85); background: rgba(10, 17, 32, 0.6); }
 /* Mobile search (Dan's polish pass, Dec 3): on phone widths the
    one-row pill squeezed Town-or-ZIP + Near Me + Search until the
    typing room was gone. The pill wraps instead — input + Search
