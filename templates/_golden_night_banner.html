@@ -221,8 +221,69 @@
     .gnh-bar__desc { display:inline; }
     .gnh-bar__close { position:absolute; right:0; }
   }
+
+  /* Character silhouettes v3 (Dec 17, 2026 \u2014 Dan's img-based
+     approach, pasted in chat; REPLACES the v2 hand-drawn SVG
+     ::before/::after layers). Two chest-up transparent-PNG
+     cutouts ride inside the bar as <img class="gnh-bar__char">:
+     Krampus left, Scrooge right, run through Dan's sepia/bronze
+     filter + luminosity blend at 0.42 opacity so they read as
+     bronze-gold silhouettes over the gradient. Desktop only
+     (>=1024px); below that the chars are display:none and the
+     phone bar is untouched. The teaser line / centered group
+     stays at the 768px breakpoint above \u2014 only the character
+     images gate at 1024px, per the adaptation rulings.
+     Adaptations from the paste: img srcs use the repo's
+     /static/img/gnh/ paths (his /assets/ paths don't exist
+     here); the cutouts are real transparent PNGs extracted
+     with rembg (u2net) from static/img/cotd/krampus-v2.jpg and
+     static/img/cotd/scrooge-v2.jpg, cropped chest-up per his
+     tuning tips, saved as static/img/gnh/krampus-left.png and
+     static/img/gnh/scrooge-right.png. */
+  .gnh-bar__char { display: none; }
+
+  @media (min-width: 1024px) {
+    .gnh-bar { overflow: hidden; }
+    .gnh-bar__inner { position: relative; z-index: 2; }
+
+    .gnh-bar__char {
+      display: block;
+      position: absolute;
+      top: -10px;
+      height: calc(100% + 28px);
+      width: auto;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      object-fit: contain;
+      /* Blends the art into a subtle bronze-gold silhouette */
+      filter: sepia(100%) saturate(180%) hue-rotate(5deg) brightness(0.65) contrast(1.1);
+      mix-blend-mode: luminosity;
+      opacity: 0.42;
+    }
+
+    .gnh-bar__char--left {
+      left: 4%;
+      -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.15) 0%, #000 30%, #000 70%, transparent 100%);
+      mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.15) 0%, #000 30%, #000 70%, transparent 100%);
+    }
+
+    .gnh-bar__char--right {
+      /* 12.5% (not the paste's 7%): at 7% Scrooge's head landed
+         directly behind the x close button in the render; 12.5%
+         seats him in the open gold between the CTA group and
+         the x, per Dan's own nudge-if-too-close tuning tip. */
+      right: 12.5%;
+      -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.15) 0%, #000 30%, #000 70%, transparent 100%);
+      mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.15) 0%, #000 30%, #000 70%, transparent 100%);
+    }
+  }
 </style>
 <div class="gnh-bar" id="goldenNightBar" role="region" aria-label="Golden Night Hunt announcement" hidden>
+  <!-- Decorative character silhouettes (desktop only) -->
+  <img src="/static/img/gnh/krampus-left.png" alt="" class="gnh-bar__char gnh-bar__char--left" aria-hidden="true">
+  <img src="/static/img/gnh/scrooge-right.png" alt="" class="gnh-bar__char gnh-bar__char--right" aria-hidden="true">
+
   <div class="gnh-bar__inner">
     <div class="gnh-bar__text">
       <span class="gnh-bar__beacon" aria-hidden="true"></span>
