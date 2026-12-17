@@ -1,0 +1,44 @@
+{# Aurora Bitfrost poster ad — HauntMap homepage, directly ABOVE the
+   Chapter 1 card in the Mission Control phases section (Dan, Dec 16,
+   2026; STAGED for preview). Dan's evergreen poster (no Golden Night
+   date banner, so it never expires). Run as a cross-promo on the
+   HauntMap skin only: the story (and Chapter 1) lives on Aurora
+   Bitfrost, so the whole unit links across to
+   https://aurorabitfrost.com — the URL printed on the poster itself.
+   Never renders on the Aurora skin. Responsive creative (Dan, Dec
+   16): wide viewports (>= 900px) get the LANDSCAPE cut — the same
+   evergreen art in 16:9 with the "Featured on gethauntmap.com"
+   badge — in a contained wide block (max 760px); phone/narrow
+   viewports keep the PORTRAIT cut (max 340px, 300px under 640px).
+   Both creatives show full and uncropped, never edge-to-edge.
+   Self-contained CSS (abfad- prefix). #}
+{% if brand | default('haunt') != 'merryquest' %}
+<div class="abfad">
+  <p class="abfad-tag">Ad &middot; From Aurora Bitfrost</p>
+  <a class="abfad-link" href="https://aurorabitfrost.com" target="_blank" rel="noopener"
+     aria-label="Aurora Bitfrost — Capture the Magic. Play at aurorabitfrost.com">
+    <picture>
+      <source media="(min-width: 900px)"
+              srcset="/static/img/aurora-poster-evergreen-wide.webp"
+              width="1170" height="658">
+      <img src="/static/img/aurora-poster-evergreen.webp"
+           alt="Aurora Bitfrost — Capture the Magic. Collect the Luminaries. Play now at aurorabitfrost.com"
+           width="756" height="1344" loading="lazy" decoding="async">
+    </picture>
+  </a>
+</div>
+<style>
+  .abfad { margin: 0 auto 20px; max-width: 340px; background: #0d1424;
+    border: 1px solid rgba(245,197,66,.55); border-radius: 16px;
+    padding: 12px 12px 14px; box-shadow: 0 0 24px rgba(245,197,66,.10); }
+  .abfad-tag { margin: 0 0 9px; font-size: 10px; font-weight: 900;
+    letter-spacing: .22em; text-transform: uppercase; color: #93a4c4;
+    text-align: center; }
+  .abfad-link { display: block; border-radius: 10px; overflow: hidden;
+    text-decoration: none; }
+  .abfad-link img { display: block; width: 100%; height: auto; }
+  .abfad-link:hover { outline: 2px solid #f5c542; outline-offset: 2px; }
+  @media (max-width: 640px) { .abfad { max-width: 300px; margin-bottom: 16px; } }
+  @media (min-width: 900px) { .abfad { max-width: 760px; margin-bottom: 24px; } }
+</style>
+{% endif %}
