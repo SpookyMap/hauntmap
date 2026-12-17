@@ -6,6 +6,7 @@ SOFT limit only (cookies are trivially cleared); it stops casual double
 voting, not determined abuse. See the vote route below.
 """
 import asyncio
+from app.social_config import SOCIAL_CONFIG, CHANNELS as SOCIAL_CHANNELS, social_config as _social_config
 import base64
 import calendar
 import functools
@@ -15166,10 +15167,15 @@ def admin_entry_approve(entry_id: int, request: Request):
             conn.execute("ALTER TABLE entries ADD COLUMN pending_review INTEGER NOT NULL DEFAULT 0")
         except Exception:
             pass  # column already exists
+        _own = conn.execute("SELECT owner_user_id, title FROM entries WHERE id=?", (entry_id,)).fetchone()
         conn.execute(
             "UPDATE entries SET hidden = 0, pending_review = 0 "
             "WHERE id = ?", (entry_id,))
+        if _own and _own["owner_user_id"]:
+            _award_badge(conn, _own["owner_user_id"], "spotter")
         conn.commit()
+    if _own:
+        _social_system_post(f"🗺️ A new pin just went live: {_own['title']} — /d/{entry_id}")
     return RedirectResponse("/admin", status_code=303)
 
 
@@ -19202,7 +19208,7 @@ PIP_CHAT_WELCOME = (
     "cocoa and say hi — just keep it friendly. 🎄")
 
 _CHAT_SELECT = (
-    "SELECT m.id, m.body, m.kind, m.reply_to, m.user_id, "
+    "SELECT m.id, m.body, m.kind, m.channel, m.pin_id, m.reply_to, m.user_id, "
     "m.created_at, u.handle, "
     "p.display_name, p.avatar_choice, p.avatar_path "
     "FROM chat_messages m JOIN users u ON u.id = m.user_id "
@@ -19225,6 +19231,8 @@ def _chat_view(row) -> dict:
                                    row["avatar_path"]),
             "body": row["body"],
             "kind": row["kind"] or "text",
+            "channel": (row["channel"] if "channel" in row.keys() else None) or "general",
+            "pin_id": (row["pin_id"] if "pin_id" in row.keys() else None),
             "reply_to": row["reply_to"],
             "created_at": row["created_at"]}
 
@@ -19254,20 +19262,91 @@ def _chat_visibility(viewer: dict | None,
     return f" AND m.user_id NOT IN ({marks})", hide
 
 
-def _chat_recent(limit: int, viewer: dict | None = None) -> list[dict]:
-    """The newest `limit` live messages, oldest first (room order),
-    shadow-mute filtered for `viewer`."""
+def _chat_recent(limit: int, viewer: dict | None = None, channel: str = "general") -> list[dict]:
+    if channel not in SOCIAL_CHANNELS: channel = "general"
     with get_conn(DB_PATH) as conn:
         frag, params = _chat_visibility(viewer, _shadow_muted_ids(conn))
         rows = conn.execute(
-            _CHAT_SELECT + "WHERE m.deleted = 0" + frag +
-            " ORDER BY m.id DESC LIMIT ?", (*params, limit)).fetchall()
+            _CHAT_SELECT + "WHERE m.deleted = 0 AND COALESCE(m.channel,'general') = ?" + frag +
+            " ORDER BY m.id DESC LIMIT ?", (channel, *params, limit)).fetchall()
     return [_chat_view(r) for r in reversed(rows)]
+
+# ---- Social refactor helpers (Dec 16, 2026) ----
+def _award_badge(conn, user_id, badge_key):
+    try:
+        conn.execute("INSERT OR IGNORE INTO user_badges (user_id, badge_key, awarded_at) VALUES (?,?,?)", (user_id, badge_key, _now_iso()))
+    except Exception: pass
+
+def _badges_for(conn, user_id, brand):
+    cfg = _social_config(brand)
+    try: keys=[r["badge_key"] for r in conn.execute("SELECT badge_key FROM user_badges WHERE user_id=? ORDER BY awarded_at", (user_id,)).fetchall()]
+    except Exception: keys=[]
+    return [{"key":k, "label": cfg["badges"].get(k,k)} for k in keys]
+
+def _sync_badges(conn, user_id):
+    """Award counter badges from real data signals."""
+    try:
+        n = conn.execute("SELECT COUNT(*) c FROM quest_checkins WHERE user_id=?", (user_id,)).fetchone()["c"]
+        uniq = conn.execute("SELECT COUNT(DISTINCT entry_id) c FROM quest_checkins WHERE user_id=?", (user_id,)).fetchone()["c"]
+        if n>=1: _award_badge(conn, user_id, "first_checkin")
+        if uniq>=5: _award_badge(conn, user_id, "road_warrior")
+        # Spotter: a submitted display owned by the member is live (approved path sets hidden=0, pending_review=0)
+        sp = conn.execute("SELECT 1 FROM entries WHERE owner_user_id=? AND hidden=0 AND COALESCE(pending_review,0)=0 LIMIT 1", (user_id,)).fetchone()
+        if sp: _award_badge(conn, user_id, "spotter")
+    except Exception: pass
+
+def _top_scouts(brand, limit=3):
+    with get_conn(DB_PATH) as conn:
+        rows=conn.execute("SELECT u.id, u.handle, COUNT(*) n, COUNT(DISTINCT c.entry_id) uniq FROM quest_checkins c JOIN users u ON u.id=c.user_id GROUP BY u.id ORDER BY n DESC, u.id ASC LIMIT ?", (limit,)).fetchall()
+        return [{"handle":r["handle"],"count":r["n"],"unique":r["uniq"]} for r in rows]
+
+def _pinned_poll_view(brand, viewer):
+    cfg=_social_config(brand)
+    with get_conn(DB_PATH) as conn:
+        row=conn.execute("SELECT * FROM chat_polls WHERE pinned=1 AND brand=? AND closed=0 ORDER BY id DESC LIMIT 1", (brand,)).fetchone()
+        if row is None:
+            # seed launch poll for this brand (authored by Frank/host if present, else first admin/system user)
+            host=conn.execute("SELECT id FROM users WHERE handle IN ('frank','dan','gethauntmap') ORDER BY id LIMIT 1").fetchone()
+            uid=host["id"] if host else None
+            now=_now_iso()
+            cur=conn.execute("INSERT INTO chat_messages (user_id, body, kind, channel, created_at) VALUES (?,?, 'poll','general',?)", (uid, cfg["pinned_poll"]["question"], now)) if uid else None
+            mid=cur.lastrowid if cur else None
+            pc=conn.execute("INSERT INTO chat_polls (message_id, question, options, created_by, pinned, brand, closed, created_at) VALUES (?,?,?,?,1,?,0,?)", (mid, cfg["pinned_poll"]["question"], json.dumps(cfg["pinned_poll"]["options"]), uid, brand, now))
+            conn.commit()
+            row=conn.execute("SELECT * FROM chat_polls WHERE id=?", (pc.lastrowid,)).fetchone()
+        return _poll_view(conn, row, viewer)
+
+def _social_system_post(body, channel="general"):
+    """Live map pulse: ONLY call from real event paths."""
+    try:
+        with get_conn(DB_PATH) as conn:
+            frank=conn.execute("SELECT id FROM users WHERE handle='frank'").fetchone()
+            if not frank: return
+            conn.execute("INSERT INTO chat_messages (user_id, body, kind, channel, created_at) VALUES (?,?,'system',?,?)", (frank["id"], body[:300], channel, _now_iso()))
+            conn.commit()
+    except Exception: pass
+
+def _social_on_checkin(member, entry, note=""):
+    """Create check-in card in sightings + system pulse in general + badges. Called from real quest_checkin."""
+    try:
+        body=(note or "")[:180] or f"Checked in at {entry['title']}"
+        with get_conn(DB_PATH) as conn:
+            conn.execute("INSERT INTO chat_messages (user_id, body, kind, channel, pin_id, created_at) VALUES (?,?, 'checkin','sightings',?,?)", (member["id"], body, entry["id"], _now_iso()))
+            _sync_badges(conn, member["id"])
+            conn.commit()
+        _social_system_post(f"📍 @{member['handle']} just checked in at {entry['title']} — /d/{entry['id']}")
+    except Exception:
+        pass
+
 
 
 @app.get("/chat", response_class=HTMLResponse)
 def chat_page(request: Request):
     member = current_member(request)
+    _brand = _brand_of(request)
+    _cfg = _social_config(_brand)
+    _channel = request.query_params.get("channel") or "general"
+    if _channel not in SOCIAL_CHANNELS: _channel = "general"
     if _brand_of(request) == "merryquest":
         host_avatar = _avatar_view(PIP_AVATAR_CHOICE, "Pip", "pip")
         host_welcome = PIP_CHAT_WELCOME
@@ -19278,16 +19357,31 @@ def chat_page(request: Request):
                                    FRANK_HANDLE)
         host_welcome = FRANK_CHAT_WELCOME
         host_name, host_href, host_role = "Frank", "/@frank", "your host"
-    ctx = {"request": request, "member": member,
+    ctx = {"request": request, "member": member, "social_cfg": _cfg, "social_channel": _channel, "social_channels": SOCIAL_CHANNELS,
            "frank_avatar": host_avatar,
            "frank_welcome": host_welcome,
            "host_name": host_name, "host_href": host_href,
            "host_role": host_role,
            "chat_max": CHAT_MAX_CHARS}
     if member:
-        msgs = _chat_recent(CHAT_ROOM_LIMIT, member)
+        msgs = _chat_recent(CHAT_ROOM_LIMIT, member, _channel)
         _attach_chat_extras(msgs, member)
-        ctx.update({"messages": msgs,
+        try:
+            with get_conn(DB_PATH) as _c2:
+                _uids={m["handle"]:None for m in msgs}
+                for m in msgs:
+                    _r=_c2.execute("SELECT u.id FROM users u JOIN chat_messages cm ON cm.user_id=u.id WHERE cm.id=?", (m["id"],)).fetchone()
+                    if _r: m["badges"]=_badges_for(_c2, _r["id"], _brand); m["plus"]=False
+        except Exception: pass
+        # badges / profile card / board / pinned poll
+        try:
+            with get_conn(DB_PATH) as _c:
+                _sync_badges(_c, member["id"]); _c.commit()
+                _badges=_badges_for(_c, member["id"], _brand)
+                _ci=_c.execute("SELECT COUNT(*) c FROM quest_checkins WHERE user_id=?", (member["id"],)).fetchone()["c"]
+        except Exception:
+            _badges=[]; _ci=0
+        ctx.update({"messages": msgs, "my_badges": _badges, "my_checkins": _ci, "is_plus_member": _plus_active(member["id"]), "top_scouts": _top_scouts(_brand), "pinned_poll": _pinned_poll_view(_brand, member),
                     "can_moderate": _chat_is_admin(member),
                     "teaser": False,
                     "pinned": _chat_pinned_view(member),
@@ -19300,16 +19394,16 @@ def chat_page(request: Request):
                         "muted_handles": _chat_muted_handles(),
                         "slow_mode_s": _chat_slow_mode_s()})
     else:
-        msgs = _chat_recent(CHAT_TEASER_LIMIT)
+        msgs = _chat_recent(CHAT_TEASER_LIMIT, None, _channel)
         _attach_chat_extras(msgs, None)
-        ctx.update({"messages": msgs,
+        ctx.update({"messages": msgs, "my_badges": [], "my_checkins": 0, "is_plus_member": False, "top_scouts": _top_scouts(_brand), "pinned_poll": None,
                     "can_moderate": False, "teaser": True,
                     "pinned": None, "mention_unseen": 0})
     return templates.TemplateResponse(request, "chat.html", ctx)
 
 
 @app.get("/api/chat/messages")
-def chat_poll(request: Request, after: int = 0, before: int = 0):
+def chat_poll(request: Request, after: int = 0, before: int = 0, channel: str = "general"):
     """The polling endpoint (members only). ?after=<last id seen>
     returns just the newer live messages plus the ids of messages a
     moderator deleted in the last 30 minutes ('gone'), so open rooms
@@ -19324,11 +19418,12 @@ def chat_poll(request: Request, after: int = 0, before: int = 0):
     gone: list[int] = []
     with get_conn(DB_PATH) as conn:
         frag, vparams = _chat_visibility(member, _shadow_muted_ids(conn))
+        if channel not in SOCIAL_CHANNELS: channel="general"
         if before > 0:
             rows = conn.execute(
-                _CHAT_SELECT + "WHERE m.deleted = 0 AND m.id < ?" + frag +
+                _CHAT_SELECT + "WHERE m.deleted = 0 AND COALESCE(m.channel,'general')=? AND m.id < ?" + frag +
                 " ORDER BY m.id DESC LIMIT 100",
-                (before, *vparams)).fetchall()
+                (channel, before, *vparams)).fetchall()
             msgs = [_chat_view(r) for r in reversed(rows)]
             _attach_chat_extras(msgs, member)
             resp = JSONResponse(
@@ -19338,8 +19433,8 @@ def chat_poll(request: Request, after: int = 0, before: int = 0):
             return resp
         if after > 0:
             rows = conn.execute(
-                _CHAT_SELECT + "WHERE m.deleted = 0 AND m.id > ?" + frag +
-                " ORDER BY m.id ASC LIMIT 100", (after, *vparams)).fetchall()
+                _CHAT_SELECT + "WHERE m.deleted = 0 AND COALESCE(m.channel,'general')=? AND m.id > ?" + frag +
+                " ORDER BY m.id ASC LIMIT 100", (channel, after, *vparams)).fetchall()
             gone = [r["id"] for r in conn.execute(
                 "SELECT id FROM chat_messages WHERE deleted = 1 "
                 "AND id <= ? AND deleted_at > ?",
@@ -19347,7 +19442,7 @@ def chat_poll(request: Request, after: int = 0, before: int = 0):
                          - timedelta(minutes=30)).isoformat())).fetchall()]
             msgs = [_chat_view(r) for r in rows]
         else:
-            msgs = _chat_recent(CHAT_ROOM_LIMIT, member)
+            msgs = _chat_recent(CHAT_ROOM_LIMIT, member, channel)
     _attach_chat_extras(msgs, member)
     resp = JSONResponse({"messages": msgs, "gone": gone,
                          "latest_id": msgs[-1]["id"] if msgs else after})
@@ -19402,7 +19497,8 @@ def _chat_rate_error(member: dict) -> JSONResponse | None:
 
 
 def _chat_insert_and_fanout(member: dict, body: str, kind: str = "text",
-                            reply_to: int | None = None) -> dict:
+                            reply_to: int | None = None, channel: str = "general", pin_id=None) -> dict:
+    if channel not in SOCIAL_CHANNELS: channel="general"
     """Insert one room message, record its @mentions, and fan it out
     over the sockets with the shadow-mute rule. Returns the message
     view (extras attached). Caller has already validated the body,
@@ -19412,9 +19508,9 @@ def _chat_insert_and_fanout(member: dict, body: str, kind: str = "text",
     reply_blocked = False
     with get_conn(DB_PATH) as conn:
         cur = conn.execute(
-            "INSERT INTO chat_messages (user_id, body, kind, reply_to, "
-            "created_at) VALUES (?, ?, ?, ?, ?)",
-            (member["id"], body, kind, reply_to, now.isoformat()))
+            "INSERT INTO chat_messages (user_id, body, kind, reply_to, channel, pin_id, "
+            "created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (member["id"], body, kind, reply_to, channel, pin_id, now.isoformat()))
         message_id = cur.lastrowid
         mentioned = (_record_mentions(conn, message_id, member, body)
                      if kind == "text" else [])
@@ -19484,6 +19580,7 @@ async def chat_post(request: Request):
         return JSONResponse({"ok": False, "error": "bad request"},
                             status_code=400)
     sticker = str(data.get("sticker") or "")
+    _chan = str(data.get("channel") or "general")
     reply_to = data.get("reply_to")
     if sticker:
         # Sticker send (brief §4): a treats sticker as its own
@@ -19494,7 +19591,7 @@ async def chat_post(request: Request):
         err = _chat_rate_error(member)
         if err:
             return err
-        view = _chat_insert_and_fanout(member, sticker, kind="sticker")
+        view = _chat_insert_and_fanout(member, sticker, kind="sticker", channel=_chan)
         return JSONResponse({"ok": True, "message": view})
     body = str(data.get("body") or "").strip()
     if not body:
@@ -19541,7 +19638,7 @@ async def chat_post(request: Request):
     if err:
         return err
     view = _chat_insert_and_fanout(member, body, kind="text",
-                                   reply_to=reply_id)
+                                   reply_to=reply_id, channel=_chan)
     return JSONResponse({"ok": True, "message": view})
 
 
@@ -19984,6 +20081,19 @@ def _attach_chat_extras(msgs: list[dict],
     this viewer), its poll card, and a 👉 link on Frank's listing
     announcements."""
     _attach_reactions(msgs, viewer["id"] if viewer else None)
+    # reply counts + checkin pin info
+    try:
+        with get_conn(DB_PATH) as _cc:
+            for m in msgs:
+                m["reply_count"]=_cc.execute("SELECT COUNT(*) c FROM chat_messages WHERE reply_to=? AND deleted=0", (m["id"],)).fetchone()["c"]
+                m["pin_title"]=None
+                if m.get("pin_id"):
+                    _e=_cc.execute("SELECT title FROM entries WHERE id=?", (m["pin_id"],)).fetchone()
+                    m["pin_title"]=_e["title"] if _e else None
+                # author badges (labels resolved later per brand in template via keys)
+                m["badges"]=_badges_for(_cc, _cc.execute("SELECT user_id FROM chat_messages WHERE id=?", (m["id"],)).fetchone()["user_id"], "haunt") if False else []
+    except Exception:
+        for m in msgs: m.setdefault("reply_count",0); m.setdefault("pin_title",None)
     for m in msgs:
         m.setdefault("mentions", [])
         m.setdefault("reply", None)
@@ -20313,7 +20423,7 @@ async def chat_poll_create(request: Request):
     # transaction below, which stays authoritative.
     with get_conn(DB_PATH) as conn:
         already_open = conn.execute(
-            "SELECT id FROM chat_polls WHERE closed = 0").fetchone()
+            "SELECT id FROM chat_polls WHERE closed = 0 AND COALESCE(pinned,0)=0").fetchone()
     if already_open is not None:
         return JSONResponse(
             {"ok": False,
@@ -20325,7 +20435,7 @@ async def chat_poll_create(request: Request):
     now = datetime.now(timezone.utc)
     with get_conn(DB_PATH) as conn:
         open_poll = conn.execute(
-            "SELECT id FROM chat_polls WHERE closed = 0").fetchone()
+            "SELECT id FROM chat_polls WHERE closed = 0 AND COALESCE(pinned,0)=0").fetchone()
         if open_poll is not None:
             return JSONResponse(
                 {"ok": False,
@@ -25215,6 +25325,7 @@ async def quest_checkin(request: Request):
                 "aurora_eligible": _snap["aurora_eligible"],
             }
         conn.commit()
+    _social_on_checkin(member, {"id": entry["id"], "title": entry["title"]}, note=str(payload.get("note") or ""))
     # Reveal discipline (Dan, Nov 25, 2026): the capture moment
     # itself stays dark for an unrevealed character — the response
     # carries no name and no slug until the reveal day, just the

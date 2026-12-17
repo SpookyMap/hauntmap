@@ -19,6 +19,26 @@
    MOTD, typing line above a sticky auto-growing composer. Behavior,
    data and APIs untouched; all styling lives in the z203 CSS block. #}
 <section class="chat-wrap">
+<style>
+.social-shell{--acc:{{ social_cfg.accent }};--acc2:{{ social_cfg.accent2 }}}
+.social-left{width:220px;flex:0 0 220px;background:#0b1220;border:1px solid #243044;border-radius:12px;padding:14px;height:fit-content}
+.social-left h3{color:var(--acc);margin:.2em 0 .6em}
+.chan-link{display:block;padding:9px 10px;border-radius:8px;color:#e5e7eb;text-decoration:none;margin:3px 0}
+.chan-link.active{background:var(--acc);color:#111;font-weight:700}
+.new-checkin{display:block;text-align:center;background:var(--acc);color:#111!important;font-weight:800;padding:10px;border-radius:9px;margin:12px 0;text-decoration:none}
+.profile-card{background:#111827;border-radius:10px;padding:10px;color:#e5e7eb}
+.badge-pill{display:inline-block;background:var(--acc);color:#111;border-radius:999px;padding:1px 8px;font-size:.72em;font-weight:700;margin:1px}
+.plus-pill{background:#facc15;color:#111}
+.pinned-poll{border:2px solid var(--acc);border-radius:12px;padding:12px;margin:0 0 12px;background:#0b1220;color:#e5e7eb}
+.checkin-card{border:1px solid var(--acc);border-radius:10px;padding:8px;margin:4px 0;background:rgba(255,255,255,.04)}
+.social-board{background:#111827;border-radius:10px;padding:10px;margin-top:14px;color:#e5e7eb}
+.chan-pills{display:none;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chan-pills a{background:#1f2937;color:#fff;padding:6px 10px;border-radius:999px;text-decoration:none}
+.chan-pills a.active{background:var(--acc);color:#111;font-weight:700}
+.bottom-nav{display:none}
+@media(max-width:900px){.social-left{display:none}.chan-pills{display:flex}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#0b1220;z-index:50;justify-content:space-around;padding:10px}.bottom-nav a{color:#fff;text-decoration:none}body{padding-bottom:56px}}
+</style>
+<div class="social-shell">
   <header class="chat-head">
     {% if brand | default('haunt') == 'merryquest' %}<p class="soc-kicker">🎄 <span class="hs-brand">Aurora Social</span></p>
     <p class="chat-sub">The Aurora Bitfrost hangout — talk displays, tours, chapters and costumes with your fellow light hunters.</p>{% else %}<p class="soc-kicker">👻 <span class="hs-brand">HauntSocial</span></p>
@@ -42,13 +62,26 @@
   </div>
 
   {% if member %}
+  <nav class="chan-pills">{% for ch in social_channels %}<a class="{% if social_channel==ch %}active{% endif %}" href="/chat?channel={{ch}}{% if brand=='merryquest' %}&brand=merryquest{% endif %}">{{ social_cfg.channels[ch] }}</a>{% endfor %}</nav>
   <div class="chat-mention-panel" id="mentionPanel" hidden></div>
   <div id="pushSettingsWrap" data-push-wrap hidden>
     {% include "_push_settings.html" %}
   </div>
 
   <div class="chat-layout">
+  <aside class="social-left">
+    <h3>{{ social_cfg.social_name }}</h3>
+    <p style="color:#9ca3af">{{ social_cfg.member_noun }} HQ</p>
+    {% for ch in social_channels %}<a class="chan-link {% if social_channel==ch %}active{% endif %}" href="/chat?channel={{ch}}{% if brand=='merryquest' %}&brand=merryquest{% endif %}">{{ social_cfg.channels[ch] }}</a>{% endfor %}
+    <a class="new-checkin" href="/map">📍 New Check-In</a>
+    <div class="profile-card"><strong>@{{ member.handle }}</strong>{% if is_plus_member %} <span class="badge-pill plus-pill">Plus</span>{% endif %}<br>
+    {% for b in my_badges %}<span class="badge-pill">{{ b.label }}</span>{% endfor %}<br>
+    <span>{{ my_checkins }} check-ins</span><br><a href="/@{{ member.handle }}">Profile</a></div>
+  </aside>
   <div class="chat-main">
+  {% if pinned_poll %}<div class="pinned-poll chat-poll" data-poll="{{ pinned_poll.id }}"><strong>📌 Quick Poll</strong><p class="chat-poll-q">{{ pinned_poll.question }}</p>
+  {% for opt in pinned_poll.options %}<button type="button" class="chat-poll-opt{% if pinned_poll.my_vote==loop.index0 %} mine{% endif %}" data-poll-vote="{{ pinned_poll.id }}" data-idx="{{ loop.index0 }}"><span class="chat-poll-bar" style="width: {{ (100*opt.votes/pinned_poll.total) if pinned_poll.total else 0 }}%"></span><span class="chat-poll-opt-text">{{ opt.text }}</span><span class="chat-poll-opt-n">{{ opt.votes }}</span></button>{% endfor %}
+  <p class="chat-poll-meta">{{ pinned_poll.total }} votes</p></div>{% endif %}
   <div class="chat-games" id="chatGames">
     <div class="chat-games-head">
       <span class="chat-games-title">🎮 Word Games</span>
@@ -91,7 +124,7 @@
         <a class="chat-ava" href="/@{{ m.handle }}" aria-label="@{{ m.handle }}'s page"><span class="soc-avatar soc-avatar-sm" style="background: {{ m.avatar.bg }}">{% if m.avatar.img %}<img class="soc-avatar-img" src="{{ m.avatar.img }}" alt="">{% elif m.avatar.emoji %}<span>{{ m.avatar.emoji }}</span>{% else %}<span>{{ m.avatar.initial }}</span>{% endif %}</span></a>
         <div class="chat-msg-main">
           {% if m.reply %}<button type="button" class="chat-quote" data-jump="{{ m.reply.id }}">{% if m.reply.gone %}<span class="chat-quote-gone">Original message unavailable</span>{% else %}<span class="chat-quote-who">@{{ m.reply.handle }}</span> <span class="chat-quote-snip">{{ m.reply.snippet }}</span>{% endif %}</button>{% endif %}
-          <p class="chat-line"><a class="chat-handle" href="/@{{ m.handle }}">@{{ m.handle }}</a> <time class="chat-time" datetime="{{ m.created_at }}">{{ m.created_at[11:16] }}</time>{% if member %}<span class="chat-actions">{% if member %} <button type="button" class="chat-replybtn" data-reply="{{ m.id }}" data-reply-handle="{{ m.handle }}" title="Reply to this message" aria-label="Reply to this message">↩</button>{% endif %}{% if member and m.handle != member.handle %} <button type="button" class="chat-report" data-report="{{ m.id }}" title="Report message" aria-label="Report message">⚑</button>{% endif %}{% if can_moderate %} <button type="button" class="chat-pinbtn" data-pin="{{ m.id }}" title="Pin this message" aria-label="Pin this message">📌</button> <button type="button" class="chat-del" data-del="{{ m.id }}" title="Delete message" aria-label="Delete message">✕</button>{% endif %}</span>{% endif %}{% if m.kind not in ('sticker', 'poll') %} <span class="chat-text">{{ m.body }}</span>{% endif %}</p>
+          <p class="chat-line"><a class="chat-handle" href="/@{{ m.handle }}">@{{ m.handle }}</a>{% for b in m.badges|default([]) %} <span class="badge-pill">{{ b.label }}</span>{% endfor %} <time class="chat-time" datetime="{{ m.created_at }}">{{ m.created_at[11:16] }}</time>{% if member %}<span class="chat-actions">{% if member %} <button type="button" class="chat-replybtn" data-reply="{{ m.id }}" data-reply-handle="{{ m.handle }}" title="Reply to this message" aria-label="Reply to this message">↩</button>{% endif %}{% if member and m.handle != member.handle %} <button type="button" class="chat-report" data-report="{{ m.id }}" title="Report message" aria-label="Report message">⚑</button>{% endif %}{% if can_moderate %} <button type="button" class="chat-pinbtn" data-pin="{{ m.id }}" title="Pin this message" aria-label="Pin this message">📌</button> <button type="button" class="chat-del" data-del="{{ m.id }}" title="Delete message" aria-label="Delete message">✕</button>{% endif %}</span>{% endif %}{% if m.kind not in ('sticker', 'poll') %} <span class="chat-text">{{ m.body }}</span>{% endif %}</p>
           {% if m.kind == 'sticker' %}<p class="chat-text chat-sticker-big">{{ m.body }}</p>
           {% elif m.kind == 'poll' and member and m.poll %}<div class="chat-poll" data-poll="{{ m.poll.id }}" data-my-vote="{{ m.poll.my_vote if m.poll.my_vote is not none else '' }}">
             <p class="chat-poll-q">📊 {{ m.poll.question }}</p>
@@ -102,6 +135,7 @@
           {% elif m.kind == 'poll' %}<p class="chat-text">📊 Poll: {{ m.body }}</p><p class="chat-poll-teaser">Join to vote!</p>
           {% endif %}{# plain text rides the .chat-line above (z203) #}
           {% if m.link %}<p class="chat-linkrow"><a class="chat-link" href="{{ m.link }}">👉 View it on the map</a></p>{% endif %}
+          {% if m.kind == 'checkin' %}<div class="checkin-card">📍 <strong>Check-in</strong>{% if m.pin_id %} · <a href="/d/{{ m.pin_id }}">{{ m.pin_title or 'View pin' }}</a>{% endif %}<p>{{ m.body }}</p><p>💬 {{ m.reply_count|default(0) }} replies</p></div>{% elif m.kind == 'system' %}<div class="checkin-card">📡 {{ m.body }}</div>{% endif %}
           <div class="chat-reacts" data-reacts="{{ m.id }}">
             {% for sticker, n in m.reactions.counts.items() %}{% if member %}<button type="button" class="chat-react-chip{% if sticker in m.reactions.mine %} mine{% endif %}" data-react="{{ m.id }}" data-sticker="{{ sticker }}">{{ sticker }} {{ n }}</button>{% else %}<span class="chat-react-chip">{{ sticker }} {{ n }}</span>{% endif %}{% endfor %}
             {% if member %}<button type="button" class="chat-react-add" data-addreact="{{ m.id }}" title="Add a treat" aria-label="Add a treat reaction">🎃+</button>{% endif %}
@@ -135,12 +169,18 @@
       <button type="button" class="chat-rail-toggle" id="railToggle" aria-label="Collapse who's here list" aria-expanded="true">▾</button>
     </div>
     <div class="chat-presence-users chat-rail-users" id="presenceUsers"></div>
-    <p class="chat-rail-hint">{% if brand | default('haunt') == 'merryquest' %}Tap a friend to challenge them to a word game ⚔️{% else %}Tap a haunter to challenge them to a word game ⚔️{% endif %}</p>
+    <div class="social-board"><h4>🏆 {{ social_cfg.board_title }}</h4>
+    {% for t in top_scouts %}<p>{{ loop.index }}. @{{ t.handle }} — {{ t.count }} check-ins</p>{% else %}<p>No check-ins yet — be the first.</p>{% endfor %}
+    <p><a href="/map">🗺️ Open the live map</a></p>
+    {% if pinned_poll %}<p>📌 Quick poll is at the top of the feed.</p>{% endif %}
+    </div>
+  <p class="chat-rail-hint">{% if brand | default('haunt') == 'merryquest' %}Tap a friend to challenge them to a word game ⚔️{% else %}Tap a haunter to challenge them to a word game ⚔️{% endif %}</p>
   </aside>
   </div>{# /.chat-layout #}
   <div class="chat-typingbar"><span class="chat-typing" id="typingLine" aria-live="polite"></span></div>
   {% endif %}
 
+  <nav class="bottom-nav"><a href="/chat">Feed</a><a href="/map">Map</a><a href="/map">Check-In</a><a href="/@{{ member.handle if member else '' }}">Profile</a></nav>
   <script src="/static/js/push.js?v=20261027z198" defer></script>
   <script>
   // Every visitor gets local times (the server renders a UTC fallback
@@ -252,6 +292,7 @@
     var CAN_MOD = {{ 'true' if can_moderate else 'false' }};
     var ME = {{ member.handle|tojson }};
     var STICKERS = {{ stickers|tojson }};
+    var CHANNEL = {{ social_channel|tojson }};
     var INITIAL_GAMES = {{ games|tojson }};
     var lastId = 0;
     msgs.querySelectorAll('.chat-msg').forEach(function (el) {
@@ -569,6 +610,7 @@
       return row;
     }
     function addMessage(m) {
+      if (m.channel && m.channel !== CHANNEL) return;
       if (msgs.querySelector('.chat-msg[data-mid="' + m.id + '"]')) {
         if (m.id > lastId) lastId = m.id;
         return;
@@ -610,7 +652,7 @@
         var before = oldest ? parseInt(oldest.getAttribute('data-mid'), 10) : 0;
         if (!before || fetches >= 4) return;
         fetches += 1;
-        fetch('/api/chat/messages?before=' + before, {headers: {'Accept': 'application/json'}})
+        fetch('/api/chat/messages?channel=' + CHANNEL + '&before=' + before, {headers: {'Accept': 'application/json'}})
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
             if (!d || !(d.messages || []).length) return;
@@ -634,7 +676,7 @@
       if ((d.gone || []).length && window.hmChatGroup) window.hmChatGroup(msgs);
     }
     function catchUp() {
-      return fetch('/api/chat/messages?after=' + lastId, {headers: {'Accept': 'application/json'}})
+      return fetch('/api/chat/messages?channel=' + CHANNEL + '&after=' + lastId, {headers: {'Accept': 'application/json'}})
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(applyPoll)
         .catch(function () {});
@@ -872,7 +914,7 @@
       fetch('/api/chat/messages', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({sticker: b.getAttribute('data-sticker-send')})
+        body: JSON.stringify({sticker: b.getAttribute('data-sticker-send'), channel: CHANNEL})
       }).then(function (r) {
           return r.json().then(function (d) { return {ok: r.ok, d: d}; });
         })
@@ -889,7 +931,7 @@
       if (!body) return;
       err.textContent = '';
       clearTimeout(typingTimer); sendTyping(false);
-      var payload = {body: body};
+      var payload = {body: body, channel: CHANNEL};
       if (replyTo) payload.reply_to = replyTo.id;
       fetch('/api/chat/messages', {
         method: 'POST',
@@ -1294,5 +1336,5 @@
   })();
   </script>
   {% endif %}
-</section>
+</div></section>
 {% endblock %}

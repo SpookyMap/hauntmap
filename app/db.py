@@ -566,7 +566,9 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     body TEXT NOT NULL,
-    kind TEXT NOT NULL DEFAULT 'text',  -- text | sticker | poll
+    kind TEXT NOT NULL DEFAULT 'text',  -- text | sticker | poll | checkin | system
+    channel TEXT NOT NULL DEFAULT 'general',  -- general|sightings|tips|events (Social refactor Dec 16, 2026)
+    pin_id INTEGER,                     -- entries.id for kind='checkin' cards
     reply_to INTEGER REFERENCES chat_messages(id) ON DELETE SET NULL,
     deleted INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
@@ -643,6 +645,8 @@ CREATE TABLE IF NOT EXISTS chat_polls (
     question TEXT NOT NULL,
     options TEXT NOT NULL,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    pinned INTEGER NOT NULL DEFAULT 0,  -- 1 = the ONE pinned quick poll (Social refactor)
+    brand TEXT NOT NULL DEFAULT 'haunt',
     closed INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     closed_at TEXT
@@ -653,6 +657,15 @@ CREATE TABLE IF NOT EXISTS chat_poll_votes (
     option_idx INTEGER NOT NULL,
     created_at TEXT NOT NULL,
     PRIMARY KEY (poll_id, user_id)
+);
+-- Social refactor (Dec 16, 2026): counter badges on the shared users
+-- identity. badge_key is brand-neutral; LABELS come from
+-- app/social_config.py per brand. Plus is NOT a badge (display marker only).
+CREATE TABLE IF NOT EXISTS user_badges (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    badge_key TEXT NOT NULL,  -- first_checkin | road_warrior | spotter | day_one
+    awarded_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, badge_key)
 );
 -- Per-member, per-game win/loss tally rendered on HauntSocial profiles.
 CREATE TABLE IF NOT EXISTS chat_game_tallies (
@@ -1057,6 +1070,20 @@ def init_db(db_path: Path) -> None:
             conn.execute(
                 "ALTER TABLE chat_messages ADD COLUMN reply_to INTEGER"
             )
+        # Social refactor (Dec 16, 2026): additive only.
+        if mcols and "channel" not in mcols:
+            conn.execute("ALTER TABLE chat_messages ADD COLUMN channel TEXT NOT NULL DEFAULT 'general'")
+        if mcols and "pin_id" not in mcols:
+            conn.execute("ALTER TABLE chat_messages ADD COLUMN pin_id INTEGER")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_chat_messages_channel ON chat_messages(channel, id)")
+        pcols2 = {r["name"] for r in conn.execute("PRAGMA table_info(chat_polls)").fetchall()}
+        if pcols2 and "pinned" not in pcols2:
+            conn.execute("ALTER TABLE chat_polls ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+        if pcols2 and "brand" not in pcols2:
+            conn.execute("ALTER TABLE chat_polls ADD COLUMN brand TEXT NOT NULL DEFAULT 'haunt'")
+        conn.execute("CREATE TABLE IF NOT EXISTS user_badges (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, badge_key TEXT NOT NULL, awarded_at TEXT NOT NULL, PRIMARY KEY (user_id, badge_key))")
+        # Day One flair: every account existing at migration time.
+        conn.execute("INSERT OR IGNORE INTO user_badges (user_id, badge_key, awarded_at) SELECT id, 'day_one', created_at FROM users")
         # Embed-dead flag (Nov 26, 2026): DBs created before the
         # display-page TikTok audit gain entry_videos.embed_dead.
         evcols = {r["name"] for r in conn.execute("PRAGMA table_info(entry_videos)").fetchall()}
