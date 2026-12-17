@@ -25817,6 +25817,135 @@ def sack_unlock_video(request: Request, slug: str):
         path,
         media_type="video/mp4" if kind == "mp4" else "image/gif",
         headers={"Cache-Control": "private, no-store"})
+# HauntMap GOLDEN NIGHTS (Dan, Dec 16, 2026 — "We haven't built
+# golden nights for hauntmaps"; STAGED for Dan's preview: the
+# /golden-nights page is built and previewed, and the homepage
+# banner partial ships dark — included NOWHERE; the flip is Dan's
+# tap, and the season is October 2027 anyway). The HauntMap
+# parallel of the Aurora Golden Night Hunt above, in HauntMap's
+# own register: where Aurora's limited set is three Legendaries,
+# HauntMap has no Legendary trio — its marked set is the featured
+# Top Haunts carrying a Golden Night mark (see the
+# /golden-nights route), and the honor for checking in at a
+# marked haunt inside a window is that night's Golden Haunt
+# badge, a title/honor in the existing badge register (cf.
+# County Cleared: "a title/honor only — no cash"). No new
+# capture currency, no new characters.
+#
+# THE NIGHTS: the three peak nights of October, computed from
+# the calendar per year — the final Friday, the final Saturday,
+# and Halloween night (Oct 31). When Halloween IS the final
+# Friday or Saturday, that date carries both names and the run
+# is two distinct nights that year. Next run (2027): Fri Oct 29,
+# Sat Oct 30, Sun Oct 31. PRIME WINDOW: 5:00–11:00 PM ET each
+# night, same as Aurora's. October is EDT (UTC-4) until the
+# first Sunday of November, so these use real America/New_York
+# zone times, not the December block's fixed EST.
+from zoneinfo import ZoneInfo as _ZoneInfo
+
+_HAUNT_GOLDEN_TZ = _ZoneInfo("America/New_York")
+
+
+def _haunt_golden_nights_for_year(year):
+    """One October's Golden Nights, in date order, numbered:
+    the final Friday, the final Saturday and Halloween night,
+    each with its 5:00–11:00 PM ET prime window. Pure function
+    of the calendar."""
+    def last_weekday(wd):
+        d = date(year, 10, 31)
+        return d - timedelta(days=(d.weekday() - wd) % 7)
+
+    names = {}
+    names[last_weekday(4)] = "The Final Friday"
+    names[last_weekday(5)] = "The Final Saturday"
+    halloween = date(year, 10, 31)
+    if halloween in names:
+        names[halloween] += " · Halloween Night"
+    else:
+        names[halloween] = "Halloween Night"
+    nights = []
+    for i, d in enumerate(sorted(names), start=1):
+        nights.append({
+            "n": i, "label": f"Golden Night #{i}", "name": names[d],
+            "date": d,
+            "day_label": f"{d.strftime('%A, %B')} {d.day}",
+            "short_label": f"{d.strftime('%a, %b')} {d.day}",
+            "start": datetime(d.year, d.month, d.day, 17, 0,
+                              tzinfo=_HAUNT_GOLDEN_TZ),
+            "end": datetime(d.year, d.month, d.day, 23, 0,
+                            tzinfo=_HAUNT_GOLDEN_TZ)})
+    return nights
+
+
+def _haunt_golden_night_state(now=None):
+    """Where the HauntMap Golden Night run stands right now:
+    'live' (a night is inside its prime window) or 'upcoming'
+    (the next night is still ahead — there is always a next
+    October, so the run never reads 'done'). Pure function of
+    the calendar: this year's nights, rolling to next year's
+    once Halloween's window has closed."""
+    now = now or datetime.now(_HAUNT_GOLDEN_TZ)
+    for year in (now.year, now.year + 1):
+        nights = _haunt_golden_nights_for_year(year)
+        for night in nights:
+            if night["start"] <= now <= night["end"]:
+                return {"state": "live", "night": night,
+                        "next": night, "nights": nights}
+            if now < night["start"]:
+                return {"state": "upcoming", "night": None,
+                        "next": night, "nights": nights}
+    return {"state": "upcoming", "night": None, "next": None,
+            "nights": []}
+
+
+def _haunt_golden_preview() -> bool:
+    """HAUNT_GOLDEN_PREVIEW=1 forces the banner's arm window open
+    for staging previews ONLY — never set it in production; the
+    production gate is the calendar (Oct 1 through the Halloween
+    window close). Mirrors OCTOBER_PASS_PREVIEW above."""
+    return os.environ.get("HAUNT_GOLDEN_PREVIEW") == "1"
+
+
+def _haunt_golden_banner_data():
+    """The banner partial's arming data, computed per render:
+    the season's windows as ISO strings plus the Oct 1 arm
+    opening, so the client script never hardcodes a year."""
+    st = _haunt_golden_night_state()
+    nights = st["nights"]
+    arm_from = ""
+    if nights:
+        y = nights[0]["date"].year
+        arm_from = datetime(y, 10, 1, 0, 0,
+                            tzinfo=_HAUNT_GOLDEN_TZ).isoformat()
+    return {
+        "preview": _haunt_golden_preview(),
+        "arm_from": arm_from,
+        "nights": [{"n": nt["n"],
+                    "label": ("GOLDEN NIGHTS · "
+                              + nt["day_label"].upper()),
+                    "start": nt["start"].isoformat(),
+                    "end": nt["end"].isoformat()}
+                   for nt in nights]}
+
+
+templates.env.globals["haunt_golden_banner_data"] = \
+    _haunt_golden_banner_data
+templates.env.globals["haunt_golden_preview"] = _haunt_golden_preview
+
+
+# ============================================================
+# QUICK WINS (Dan approved Dec 16, 2026; STAGED for preview —
+# nothing here ships without his tap):
+#  (1) Roster slot 33 as an ACTIVE TEASE: the "???" card gets a
+#      hover glitch plus a live DECRYPTION percentage computed
+#      from REAL community activity in the DB (see
+#      _slot33_decryption) and three EMPTY clue slots Dan fills
+#      himself after each Golden Night.
+#  (2) EMERGENCY BROADCAST live badge: an admin-toggled header
+#      badge for Ave's Golden Night Hunt TikTok Lives (see
+#      _live_ops_badge / POST /admin/live-ops).
+# ============================================================
+
 # --- (1) Slot-33 decryption ---------------------------------
 # Formula (named, auditable — never a hardcoded or random
 # number): pct = min(100, floor(100 * ACTIONS / TARGET)) where
