@@ -24,53 +24,162 @@
      like the Pass banner does (transform, not top).
    - Excluded paths: /map, /golden-night itself, /plus*, /admin*.
    - Outside the announcement span (before Dec 16 ET, or after
-     the Dec 25 window closes) it never arms — fail-closed. #}
+     the Dec 25 window closes) it never arms — fail-closed.
+
+   Dec 17, 2026 — FINAL PRESENTATION IS DAN'S OWN CODE. Dan pasted
+   the exact HTML/CSS/JS for a slim single-row bar (eyebrow +
+   "Start the Hunt →" pill + ×, one row, gold gradient) and
+   directed: swap the placeholder /hunt href for the real link and
+   drop it above the header/nav. His markup and CSS are reproduced
+   below as given (CTA href = /golden-night, the real route);
+   this supersedes the Dec 17 staged card variants. Reconciliation
+   with the behavior shell above (one banner, one dismiss path):
+   - Dan's snippet carried its own sessionStorage key
+     ('gnhBarDismissed') and an .is-hidden toggle written for an
+     always-in-flow bar. The partial already runs the fuller
+     session lifecycle (gnb_dismissed / gnb_shown, arm windows,
+     one-pitch rule), so dismissal folds into that single existing
+     mechanism — his key is NOT duplicated. His .is-hidden utility
+     rule ships in the CSS as given; show/hide state is driven by
+     the [hidden] attribute + .gnh-in slide class, as before.
+   - His IDs (goldenNightBar / closeGnhBar) are used as pasted;
+     the eyebrow span gains id="gnh-eyebrow" so the script can
+     keep the per-night labels and the LIVE NOW live-state.
+   - The extra CSS block after Dan's rules is integration
+     plumbing only: fixed slide-in positioning at the very top
+     (his "above the header" placement, via the header-shift
+     below) and the sticky-header shift rules carried over from
+     the previous presentation. #}
 <style>
-  .gnb-banner{position:fixed;top:calc(8px + env(safe-area-inset-top));
-    left:10px;right:10px;z-index:70;
-    display:flex;align-items:center;gap:.55rem;
-    padding:.6rem .8rem;
-    background:linear-gradient(165deg,#3a2a05 0%,#241a02 58%,#170f01 100%);
-    border:1px solid rgba(255,200,44,.55);border-radius:14px;
-    box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff6dd;
-    transform:translateY(-170%);transition:transform .38s ease}
-  .gnb-banner[hidden]{display:none}
-  .gnb-banner.gnb-in{transform:translateY(0)}
-  .gnb-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.7rem;
-    color:inherit;font:inherit;text-align:left;text-decoration:none;padding:.1rem 0}
-  .gnb-text{display:flex;flex-direction:column;gap:1px;min-width:0}
-  .gnb-kicker{font-family:Cinzel,serif;font-weight:700;font-size:.62rem;
-    letter-spacing:.14em;color:#ffc82c}
-  .gnb-line{font-size:.9rem;line-height:1.3}
-  .gnb-line strong{color:#ffd75e;white-space:nowrap}
-  .gnb-pill{flex:none;background:linear-gradient(92deg,#ffc82c,#eb7a2c);
-    color:#231a02;font-weight:800;font-size:.88rem;border-radius:999px;
-    padding:.5rem .95rem;white-space:nowrap}
-  .gnb-x{flex:none;background:none;border:none;color:#ffe9a8;opacity:.85;
-    font-size:1.4rem;line-height:1;padding:.3rem .4rem;cursor:pointer}
-  .gnb-x:hover{opacity:1}
-  @media (min-width:761px){
-    .gnb-banner{left:0;right:0;top:12px;width:min(680px,calc(100vw - 48px));
-      margin:0 auto;border-radius:16px;padding:.7rem .9rem}
-    .gnb-line{font-size:.95rem}
+  /* Dan's CSS, as pasted Dec 17, 2026. */
+  .gnh-bar {
+    width: 100%;
+    background: linear-gradient(90deg, rgba(61, 41, 10, 0.96) 0%, rgba(92, 62, 16, 0.96) 50%, rgba(61, 41, 10, 0.96) 100%);
+    border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    padding: 10px 14px;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
+
+  .gnh-bar.is-hidden {
+    display: none;
+  }
+
+  .gnh-bar__inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .gnh-bar__text {
+    min-width: 0; /* prevents text overflow on small screens */
+  }
+
+  .gnh-bar__eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #fde68a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gnh-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .gnh-bar__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
+    color: #140f05;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .gnh-bar__cta:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .gnh-bar__close {
+    background: transparent;
+    border: none;
+    color: rgba(253, 230, 138, 0.75);
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+  }
+
+  .gnh-bar__close:hover {
+    color: #fef3c7;
+  }
+
+  /* Extra compact tweak for very narrow phones (e.g. iPhone SE) */
+  @media (max-width: 390px) {
+    .gnh-bar {
+      padding: 8px 10px;
+    }
+
+    .gnh-bar__eyebrow {
+      font-size: 12px;
+    }
+
+    .gnh-bar__cta {
+      font-size: 11.5px;
+      padding: 6px 10px;
+    }
+  }
+
+  /* Integration plumbing (not Dan's paste): slide-in positioning
+     at the very top of the screen + the sticky-header shift the
+     previous presentation carried, so the bar lands above the
+     header exactly like the Pass banner does. */
+  .gnh-bar{position:fixed;top:0;left:0;right:0;z-index:70;
+    transform:translateY(-110%);transition:transform .38s ease}
+  .gnh-bar[hidden]{display:none}
+  .gnh-bar.gnh-in{transform:translateY(0)}
   .mqx-header{transition:transform .38s ease}
-  body.gnb-on .mqx-header{transform:translateY(var(--gnb-shift,64px))}
-  body.gnb-on .wn-rail-group{transform:translateY(var(--gnb-shift,64px))}
+  body.gnb-on .mqx-header{transform:translateY(var(--gnb-shift,52px))}
+  body.gnb-on .wn-rail-group{transform:translateY(var(--gnb-shift,52px))}
 </style>
-<div class="gnb-banner" id="gnb-banner" hidden>
-  <a class="gnb-main" href="/golden-night">
-    <span class="gnb-text">
-      <span class="gnb-kicker" id="gnb-kicker">&#x2728; GOLDEN NIGHT HUNT &middot; FRIDAY, DEC 18</span>
-      <span class="gnb-line" id="gnb-line">The Glow burns brightest, and the Golden Luminaries only walk three nights this season. Find a display. Capture one before the lights go out.</span>
-    </span>
-    <span class="gnb-pill" aria-hidden="true">Start the Hunt</span>
-  </a>
-  <button type="button" class="gnb-x" id="gnb-x" aria-label="Dismiss Golden Night banner">&times;</button>
+<div class="gnh-bar" id="goldenNightBar" role="region" aria-label="Golden Night Hunt announcement" hidden>
+  <div class="gnh-bar__inner">
+    <div class="gnh-bar__text">
+      <span class="gnh-bar__eyebrow" id="gnh-eyebrow">✨ Golden Night Hunt · Dec 18</span>
+    </div>
+
+    <div class="gnh-bar__actions">
+      <a href="/golden-night" class="gnh-bar__cta">Start the Hunt →</a>
+      <button type="button" class="gnh-bar__close" id="closeGnhBar" aria-label="Dismiss announcement">
+        &times;
+      </button>
+    </div>
+  </div>
 </div>
 <script>
 (function () {
-  var banner = document.getElementById('gnb-banner');
+  var banner = document.getElementById('goldenNightBar');
   if (!banner) return;
   var path = location.pathname;
   if (path === '/map' || path === '/golden-night' ||
@@ -82,11 +191,11 @@
   // The three numbered Golden Nights (app/main.py _GOLDEN_NIGHTS):
   // prime windows 5:00–11:00 PM ET (UTC-5, all season).
   var NIGHTS = [
-    {n: 1, label: 'GOLDEN NIGHT HUNT · FRIDAY, DEC 18',
+    {n: 1, label: 'Golden Night Hunt · Dec 18',
      start: Date.UTC(2026, 11, 18, 22, 0), end: Date.UTC(2026, 11, 19, 4, 0)},
-    {n: 2, label: 'GOLDEN NIGHT HUNT · CHRISTMAS EVE',
+    {n: 2, label: 'Golden Night Hunt · Christmas Eve',
      start: Date.UTC(2026, 11, 24, 22, 0), end: Date.UTC(2026, 11, 25, 4, 0)},
-    {n: 3, label: 'GOLDEN NIGHT HUNT · CHRISTMAS DAY',
+    {n: 3, label: 'Golden Night Hunt · Christmas Day',
      start: Date.UTC(2026, 11, 25, 22, 0), end: Date.UTC(2026, 11, 26, 4, 0)}
   ];
   var ARM_FROM = Date.UTC(2026, 11, 16, 5, 0); // Dec 16, 12:00 AM ET — announcement day (Dan's kit: banner live Wed Dec 16)
@@ -97,12 +206,8 @@
     if (now <= NIGHTS[i].end) { current = NIGHTS[i]; live = now >= NIGHTS[i].start; break; }
   }
   if (!current) return;
-  var kicker = document.getElementById('gnb-kicker');
-  if (kicker) kicker.innerHTML = '&#x2728; ' + current.label + (live ? ' · LIVE NOW' : '');
-  if (live) {
-    var line = document.getElementById('gnb-line');
-    if (line) line.innerHTML = 'The Glow burns brightest tonight, and the Golden Luminaries only walk three nights this season. Find a display. Capture one before the lights go out.';
-  }
+  var eyebrow = document.getElementById('gnh-eyebrow');
+  if (eyebrow) eyebrow.textContent = '✨ ' + current.label + (live ? ' · LIVE NOW' : '');
   var shown = false, timer = null, onScroll = null;
   function cleanup() {
     if (timer) { clearTimeout(timer); timer = null; }
@@ -124,18 +229,18 @@
     var rect = banner.getBoundingClientRect();
     banner.style.transform = '';
     document.documentElement.style.setProperty(
-      '--gnb-shift', Math.ceil(rect.bottom + 10) + 'px');
+      '--gnb-shift', Math.ceil(rect.bottom) + 'px');
     void banner.offsetWidth;
     document.body.classList.add('gnb-on');
-    banner.classList.add('gnb-in');
+    banner.classList.add('gnh-in');
   }
   function dismiss() {
-    banner.classList.remove('gnb-in');
+    banner.classList.remove('gnh-in');
     document.body.classList.remove('gnb-on');
     ssSet('gnb_dismissed');
     setTimeout(function () { banner.hidden = true; }, 400);
   }
-  document.getElementById('gnb-x').addEventListener('click', function (e) {
+  document.getElementById('closeGnhBar').addEventListener('click', function (e) {
     e.preventDefault();
     dismiss();
   });
