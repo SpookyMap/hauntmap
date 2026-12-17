@@ -23133,6 +23133,11 @@ _ARCADE_GAMES_ALL_BRANDS = {
     "brick-stack": "game_brick_stack.html",
     "brick-breaker": "game_brick_breaker.html",
     "brick-arena": "game_brick_arena.html",
+    # Guardians: Squad (staging build, Dec 16, 2026 — Dan's
+    # Strike Force-style squad battler): 5v5 turn-meter battles,
+    # the revealed five only, golden variants as the collection
+    # chase, chapter campaign ladders, episode frame throughout.
+    "guardians": "game_guardians.html",
 }
 _ARCADE_GAMES.update(_ARCADE_GAMES_ALL_BRANDS)
 

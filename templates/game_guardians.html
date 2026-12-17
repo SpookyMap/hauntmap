@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guardians: Squad</title>
+<style>
+  /* GUARDIANS: SQUAD house style (both brands, one file): CSS vars carry
+     the skin. Default = HauntMap (ember orange on deep plum); the .mq
+     class the brand script sets swaps in the Aurora palette (pine teal,
+     mint, gold). Fighter art is the cast's locked character portraits —
+     no third-party marks anywhere. */
+  :root {
+    --bg0: #150826; --bg1: #241040; --bg2: #0d0618;
+    --panel: rgba(32, 16, 58, .92); --line: rgba(255, 170, 90, .38);
+    --ink: #fdf1e3; --muted: #c9b3d9;
+    --acc: #ff9a3d; --acc2: #ffb35c; --gold: #ffd23e;
+    --btn-ink: #2a1503;
+    --glow: rgba(255, 154, 61, .16);
+    --bad: #e2483d; --good: #58b368;
+  }
+  html.mq {
+    --bg0: #061f1e; --bg1: #0b3b38; --bg2: #081120;
+    --panel: rgba(9, 42, 40, .92); --line: rgba(61, 245, 200, .35);
+    --ink: #eaf6f1; --muted: #9db8b0;
+    --acc: #3df5c8; --acc2: #6ee7b7; --gold: #eec27a;
+    --btn-ink: #06231f;
+    --glow: rgba(61, 245, 200, .16);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, var(--bg1) 0%, rgba(0,0,0,0) 60%),
+      linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, var(--bg2) 100%);
+    background-color: var(--bg2);
+    padding: 18px 14px 34px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; position: relative; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wordmark { color: var(--acc); font-weight: 800; letter-spacing: .28em; font-size: 12px; text-transform: uppercase; }
+  .allgames { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .06em; }
+  .allgames:hover { color: var(--acc); }
+  h1.title { margin-top: 14px; font-size: clamp(26px, 5vw, 40px); font-weight: 900; text-transform: uppercase; letter-spacing: .08em; line-height: 1.05; }
+  h1.title .acc { color: var(--acc); }
+  .howto { margin-top: 8px; color: var(--muted); font-size: 14.5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; line-height: 1.5; }
+  .pipavatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--line); box-shadow: 0 0 14px var(--glow); flex: none; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: var(--acc); border: 1px solid var(--line); background: var(--glow); white-space: nowrap; }
+  .panel { position: relative; margin-top: 12px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 0 34px var(--glow), inset 0 0 60px rgba(0,0,0,.35); overflow: hidden; padding: 16px; }
+  .playbtn { border: none; cursor: pointer; border-radius: 999px; padding: 14px 40px; font-size: 16px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); }
+  .playbtn:active { transform: scale(.97); }
+  .playbtn:disabled { opacity: .4; cursor: default; box-shadow: none; }
+  .ghostbtn { border: 1.5px solid var(--line); background: transparent; color: var(--acc); cursor: pointer; border-radius: 999px; padding: 12px 26px; font-size: 13.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .ghostbtn:active { transform: scale(.97); }
+  .ghostbtn:disabled { opacity: .4; cursor: default; }
+  .presented { text-align: center; margin-top: 14px; color: var(--muted); font-size: 12.5px; letter-spacing: .05em; }
+  .presented a { color: var(--acc); font-weight: 800; text-decoration: none; }
+  .hidden { display: none !important; }
+
+  /* ---------- fighter plates (locked portrait art, living-plate CSS
+     animation: the PLATE moves — breathing push-in, lunge, hit flash —
+     the character art itself is untouched. PLACEHOLDER: true generated
+     idle/attack loops swap in here when the video pipeline has
+     capacity.) ---------- */
+  .plate { border-radius: 14px; padding: 4px; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.25)); border: 1.5px solid var(--line); box-shadow: 0 8px 20px rgba(0,0,0,.45), 0 0 18px var(--glow); transition: transform .18s ease, opacity .3s ease, filter .18s ease, box-shadow .25s ease; }
+  .plate .flip { border-radius: 10px; overflow: hidden; }
+  .plate img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: 50% 16%; animation: plateBob 3.4s ease-in-out infinite; transition: filter .18s ease; }
+  @keyframes plateBob { 0%, 100% { transform: scale(1.03) translateY(0); } 50% { transform: scale(1.07) translateY(-4px); } }
+  .plate.gold { border-color: var(--gold); box-shadow: 0 8px 22px rgba(0,0,0,.5), 0 0 26px rgba(255, 210, 62, .45); background: linear-gradient(180deg, rgba(255,210,62,.35), rgba(120,70,0,.35)); }
+  .plate.gold img { filter: sepia(.45) saturate(1.55) hue-rotate(-10deg) brightness(1.07); }
+  .plate.echo img { filter: grayscale(.65) brightness(.72) contrast(1.1); animation: none; }
+  .plate.echo { border-color: rgba(226, 72, 61, .55); }
+  .plate.husk { background: linear-gradient(180deg, #1a1a26, #05050c); border-color: rgba(140,140,170,.35); }
+  .plate.husk .flip { aspect-ratio: 1/1; display: flex; align-items: flex-end; justify-content: center; background: radial-gradient(120% 90% at 50% 0%, rgba(90,90,130,.35), rgba(0,0,0,.2) 60%); }
+  .plate.husk svg { width: 82%; height: 92%; filter: drop-shadow(0 0 10px rgba(0,0,0,.9)); animation: plateBob 4.1s ease-in-out infinite; }
+
+  /* ---------- home / chapters ---------- */
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+  .sec-head h2 { font-size: 19px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .sec-head .sub { color: var(--muted); font-size: 13px; }
+  .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin-top: 12px; }
+  .chap { text-align: left; border: 1.5px solid var(--line); border-radius: 16px; background: rgba(0,0,0,.25); padding: 14px; cursor: pointer; color: var(--ink); font: inherit; width: 100%; }
+  .chap:active { transform: scale(.99); }
+  .chap .ckick { font-size: 10.5px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--acc); }
+  .chap h3 { font-size: 20px; font-weight: 900; letter-spacing: .04em; margin-top: 4px; text-transform: uppercase; }
+  .chap .csub { color: var(--muted); font-size: 13px; margin-top: 3px; line-height: 1.45; }
+  .chap .cmeta { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .stars { color: var(--gold); font-size: 13px; font-weight: 900; letter-spacing: .08em; }
+  .chap.locked { cursor: default; opacity: .66; }
+  .chap.mystery { border-style: dashed; border-color: var(--gold); text-align: center; }
+  .chap.mystery h3 { color: var(--gold); font-size: 30px; letter-spacing: .3em; }
+  .pill { font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.live { color: var(--good); border-color: rgba(88,179,104,.55); }
+  .pill.done { color: var(--gold); border-color: rgba(255,210,62,.55); }
+
+  /* ---------- node chain ---------- */
+  .nodes { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .node { display: flex; gap: 12px; align-items: center; text-align: left; border: 1.5px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.25); padding: 11px 13px; cursor: pointer; color: var(--ink); font: inherit; width: 100%; }
+  .node:active { transform: scale(.99); }
+  .node .nnum { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--acc); color: var(--acc); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; }
+  .node.finale .nnum { border-color: var(--gold); color: var(--gold); }
+  .node .nmain { flex: 1; min-width: 0; }
+  .node .nname { font-weight: 900; font-size: 15.5px; letter-spacing: .03em; }
+  .node .nintro { color: var(--muted); font-size: 12.5px; line-height: 1.4; margin-top: 1px; }
+  .node .nfoes { display: flex; gap: 4px; margin-top: 6px; }
+  .node .nfoes .mini { width: 26px; height: 26px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line); background: #0a0a14; flex: none; }
+  .node .nfoes .mini img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; }
+  .node .nfoes .mini.echo img { filter: grayscale(.65) brightness(.72); }
+  .node .nfoes .mini.huskmini { display: flex; align-items: flex-end; justify-content: center; }
+  .node .nfoes .mini.huskmini svg { width: 80%; height: 88%; }
+  .node .nstars { flex: none; text-align: right; }
+  .node.locked { cursor: default; opacity: .55; }
+  .node .lockline { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--acc); text-transform: uppercase; }
+
+  /* ---------- squad select ---------- */
+  .squadrows { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .srow { display: flex; gap: 12px; border: 1.5px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.25); padding: 10px; align-items: flex-start; }
+  .srow .plate { width: 86px; flex: none; }
+  .srow .smain { flex: 1; min-width: 0; }
+  .srow .sname { font-weight: 900; font-size: 16px; }
+  .srow .srole { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); margin-top: 1px; }
+  .srow .sstats { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .srow .sstats b { color: var(--ink); }
+  .srow .skit { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .srow .skit b { color: var(--ink); }
+  .vertoggle { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .verbtn { border: 1.5px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; border-radius: 999px; padding: 7px 14px; font-size: 11.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .verbtn.on { color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); border-color: transparent; }
+  .verbtn.goldbtn.on { background: linear-gradient(90deg, #ffd23e, #ffb35c); color: #2a1503; }
+  .verbtn:disabled { opacity: .45; cursor: default; }
+  .foepreview { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .foepreview .fprev { width: 62px; text-align: center; }
+  .foepreview .fprev .pname { font-size: 9.5px; font-weight: 800; letter-spacing: .04em; color: var(--muted); margin-top: 3px; text-transform: uppercase; line-height: 1.25; }
+  .btnrow { display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+
+  /* ---------- battle ---------- */
+  .battlehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .battlehead .bname { font-weight: 900; letter-spacing: .08em; text-transform: uppercase; font-size: 15px; }
+  .battlehead .bname .acc { color: var(--acc); }
+  .bbtns { display: flex; gap: 6px; }
+  .bbtn { border: 1.5px solid var(--line); background: rgba(0,0,0,.3); color: var(--muted); cursor: pointer; border-radius: 999px; padding: 7px 13px; font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+  .bbtn.on { color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); border-color: transparent; }
+  .field { margin-top: 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.07); background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.16) 55%, rgba(0,0,0,.4)); padding: 10px 8px 12px; }
+  .sidelabel { font-size: 10px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-align: center; margin: 2px 0 6px; }
+  .urow { display: flex; gap: 6px; justify-content: space-between; }
+  .unit { flex: 1 1 0; min-width: 0; max-width: 128px; margin: 0 auto; text-align: center; position: relative; }
+  .unit .plate { cursor: default; }
+  .unit.targetable .plate { cursor: pointer; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255,210,62,.5); animation: targetPulse 1s ease-in-out infinite; }
+  @keyframes targetPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+  .unit.active .plate { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc), 0 0 22px var(--glow); }
+  .unit.dead { opacity: .32; filter: grayscale(1); }
+  .unit.dead .plate img { animation: none; }
+  .unit .uname { font-size: 10.5px; font-weight: 900; letter-spacing: .03em; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unit .ubar { height: 7px; border-radius: 99px; background: rgba(255,255,255,.14); margin-top: 3px; overflow: hidden; }
+  .unit .ubar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #58b368, #8fd694); transition: width .3s ease; }
+  .unit.enemy .ubar i { background: linear-gradient(90deg, #e2483d, #ff8a5c); }
+  .unit .utmb { height: 4px; border-radius: 99px; background: rgba(255,255,255,.10); margin-top: 2px; overflow: hidden; }
+  .unit .utmb i { display: block; height: 100%; background: var(--acc); border-radius: 99px; transition: width .12s linear; }
+  .unit .ushield { font-size: 9.5px; font-weight: 900; color: #9fd8ff; letter-spacing: .05em; min-height: 12px; }
+  .unit .ustat { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; margin-top: 2px; min-height: 15px; }
+  .stchip { font-size: 8.5px; font-weight: 900; letter-spacing: .06em; padding: 1.5px 5px; border-radius: 99px; background: rgba(255,255,255,.13); color: var(--ink); text-transform: uppercase; }
+  .stchip.bad { background: rgba(226,72,61,.35); }
+  .stchip.good { background: rgba(88,179,104,.35); }
+  .stchip.ctl { background: rgba(157,107,255,.4); }
+  .unit .ultbar { height: 4px; border-radius: 99px; background: rgba(255,255,255,.10); margin-top: 2px; overflow: hidden; }
+  .unit .ultbar i { display: block; height: 100%; background: var(--gold); border-radius: 99px; transition: width .3s ease; }
+  .unit.lungeP { z-index: 3; }
+  .unit.lungeP .plate { transform: translateY(14px) scale(1.07); }
+  .unit.lungeE .plate { transform: translateY(-14px) scale(1.07); }
+  .unit.hit .plate { animation: hitShake .32s ease; filter: brightness(1.7); }
+  @keyframes hitShake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
+  .unit.healed .plate { filter: brightness(1.25) saturate(1.3); box-shadow: 0 0 24px rgba(88,179,104,.55); }
+  .dmgnum { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font-weight: 900; font-size: 15px; color: #ffb0a5; text-shadow: 0 2px 6px rgba(0,0,0,.85); pointer-events: none; animation: dmgFloat .95s ease-out both; z-index: 5; white-space: nowrap; }
+  .dmgnum.heal { color: #9be29b; }
+  .dmgnum.crit { color: var(--gold); font-size: 18px; }
+  .dmgnum.info { color: #cfe6ff; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+  @keyframes dmgFloat { 0% { opacity: 0; transform: translate(-50%, 6px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+  .blog { margin-top: 10px; min-height: 38px; border-radius: 10px; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.07); padding: 8px 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .blog b { color: var(--ink); }
+  .abilitybar { margin-top: 10px; }
+  .abhint { font-size: 12.5px; color: var(--muted); text-align: center; min-height: 17px; }
+  .abhint b { color: var(--acc); }
+  .abgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 7px; }
+  .actbtn { position: relative; border: 1.5px solid var(--line); background: rgba(0,0,0,.35); color: var(--ink); border-radius: 14px; padding: 10px 5px 9px; cursor: pointer; font: inherit; min-height: 62px; overflow: hidden; }
+  .actbtn .aname { display: block; font-size: 12px; font-weight: 900; line-height: 1.2; letter-spacing: .02em; }
+  .actbtn .ameta { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+  .actbtn.sel { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(255,210,62,.4); }
+  .actbtn:disabled { opacity: .42; cursor: default; }
+  .actbtn.ultbtn { border-color: rgba(255,210,62,.55); }
+  .actbtn.ultbtn.ready { background: linear-gradient(180deg, rgba(255,210,62,.28), rgba(255,150,40,.18)); box-shadow: 0 0 18px rgba(255,210,62,.35); }
+  .actbtn .cdveil { position: absolute; inset: 0; background: rgba(2,2,8,.62); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 900; color: var(--ink); }
+
+  /* ---------- results overlay ---------- */
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(4, 8, 20, .8); backdrop-filter: blur(2px); padding: 18px; z-index: 6; }
+  .overlay.hidden { display: none; }
+  .card { text-align: center; max-width: 460px; width: 100%; }
+  .card h2 { font-size: clamp(24px, 4.5vw, 34px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .card p { color: var(--muted); margin-top: 10px; font-size: 14.5px; line-height: 1.55; }
+  .card .playbtn, .card .ghostbtn { margin-top: 16px; }
+  .card .bigstars { font-size: 34px; color: var(--gold); letter-spacing: .2em; margin-top: 8px; }
+  .unlocknote { margin-top: 12px; border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; color: var(--gold); font-weight: 800; font-size: 13.5px; line-height: 1.5; background: rgba(255,210,62,.08); }
+
+  /* ---------- collection ---------- */
+  .collgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+  .ccard { border: 1.5px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.25); padding: 12px; }
+  .ccard.goldcard { border-color: rgba(255,210,62,.6); }
+  .ccard .chead { display: flex; gap: 11px; align-items: center; }
+  .ccard .plate { width: 74px; flex: none; }
+  .ccard .cname { font-weight: 900; font-size: 16px; }
+  .ccard .crole { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); margin-top: 1px; }
+  .ccard.goldcard .crole { color: var(--gold); }
+  .ccard .cstats { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ccard .cstats b { color: var(--ink); }
+  .ccard .ckit { margin-top: 9px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .ccard .ckit b { color: var(--ink); }
+  .ccard .clock { margin-top: 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--acc); line-height: 1.5; }
+  .ccard.lockedcard { opacity: .72; }
+  .sealedgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; margin-top: 12px; }
+  .sealed { border: 1.5px dashed rgba(255,255,255,.18); border-radius: 12px; padding: 8px 4px 7px; text-align: center; background: rgba(0,0,0,.3); }
+  .sealed svg { width: 34px; height: 44px; opacity: .8; }
+  .sealed .snum { font-size: 9px; font-weight: 900; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin-top: 2px; line-height: 1.3; }
+  .sealed.mystery { border-color: var(--gold); }
+  .sealed.mystery .snum { color: var(--gold); }
+  .standline { margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+  .standline b { color: var(--gold); }
+
+  @media (max-width: 560px) {
+    .abgrid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .actbtn { min-height: 58px; padding: 8px 3px 7px; }
+    .actbtn .aname { font-size: 10.5px; }
+    .unit .uname { font-size: 9px; }
+    .srow { flex-direction: row; }
+    .srow .plate { width: 68px; }
+    .chapters { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plate img, .plate.husk svg { animation: none !important; }
+  }
+</style>
+<script>
+  /* Brand skin (both-brand game): Aurora hosts and ?brand=merryquest
+     wear the .mq palette; everything else wears HauntMap ember.
+     Pip hosts the squad on BOTH brands. */
+  (function () {
+    var h = location.hostname || "";
+    var mq = h.indexOf("aurorabitfrost") >= 0 || h.indexOf("gomerryquest") >= 0
+      || new URLSearchParams(location.search).get("brand") === "merryquest";
+    if (mq) {
+      document.documentElement.classList.add("mq");
+      document.addEventListener("DOMContentLoaded", function () {
+        var wm = document.getElementById("wordmark");
+        if (wm) wm.textContent = "Aurora Arcade · Guardians";
+        var back = document.getElementById("allGames");
+        if (back && back.search.indexOf("brand=") < 0) back.search = "?brand=merryquest";
+      });
+    }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="wordmark" id="wordmark">HauntMap Games · Guardians</div>
+    <a class="allgames" id="allGames" href="/games">&larr; All games</a>
+  </div>
+
+  <h1 class="title">Guardians: <span class="acc">Squad</span></h1>
+  <div class="howto">
+    <img class="pipavatar" src="/static/img/pip-tech.jpg" alt="Pip">
+    <span id="hostLine">Pip here — this is the big one. Five Guardians, one squad, fighting the Static chapter by chapter. Build your five, mind the cooldowns, and save the ultimates for when the night turns.</span>
+    <span class="tag">Squad Battler</span>
+  </div>
+
+  <!-- ============ HOME / CAMPAIGN ============ -->
+  <section class="panel" id="screenHome">
+    <div class="sec-head">
+      <h2>The Campaign</h2>
+      <span class="sub" id="homeSub">Chapter by chapter, the way the story falls.</span>
+    </div>
+    <div class="chapters" id="chapterCards"></div>
+    <div class="btnrow">
+      <button class="ghostbtn" id="collectionBtn" type="button">The Collection</button>
+    </div>
+    <p class="presented">Golden variants are earned in the campaign — and on <a href="/golden-night">Golden Nights</a>, for the Legendaries who walk them.</p>
+  </section>
+
+  <!-- ============ CHAPTER / NODE CHAIN ============ -->
+  <section class="panel hidden" id="screenChapter">
+    <div class="sec-head">
+      <h2 id="chapTitle">Chapter</h2>
+      <span class="sub" id="chapSub"></span>
+    </div>
+    <div class="nodes" id="nodeList"></div>
+    <div class="btnrow">
+      <button class="ghostbtn" id="chapBackBtn" type="button">&larr; All chapters</button>
+    </div>
+  </section>
+
+  <!-- ============ SQUAD SELECT ============ -->
+  <section class="panel hidden" id="screenSquad">
+    <div class="sec-head">
+      <h2 id="squadTitle">Assemble the Squad</h2>
+      <span class="sub" id="squadSub"></span>
+    </div>
+    <p class="howto" style="margin-top:2px"><span id="nodeIntro"></span></p>
+    <div class="sec-head" style="margin-top:12px"><h2 style="font-size:14px">The Opposition</h2></div>
+    <div class="foepreview" id="foePreview"></div>
+    <div class="sec-head" style="margin-top:14px"><h2 style="font-size:14px">Your Five</h2><span class="sub">Tap a golden plate to field the golden variant.</span></div>
+    <div class="squadrows" id="squadRows"></div>
+    <div class="btnrow">
+      <button class="playbtn" id="beginBtn" type="button">Begin Battle</button>
+      <button class="ghostbtn" id="squadBackBtn" type="button">&larr; Nodes</button>
+    </div>
+  </section>
+
+  <!-- ============ BATTLE ============ -->
+  <section class="panel hidden" id="screenBattle">
+    <div class="battlehead">
+      <div class="bname" id="battleName">Battle</div>
+      <div class="bbtns">
+        <button class="bbtn" id="speedBtn" type="button">1&times;</button>
+        <button class="bbtn" id="autoBtn" type="button">Auto</button>
+        <button class="bbtn" id="fleeBtn" type="button">Flee</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="sidelabel">The Static</div>
+      <div class="urow" id="enemyRow"></div>
+      <div class="sidelabel" style="margin-top:10px">Your Squad</div>
+      <div class="urow" id="playerRow"></div>
+    </div>
+    <div class="blog" id="battleLog">The night holds its breath&hellip;</div>
+    <div class="abilitybar">
+      <div class="abhint" id="abHint"></div>
+      <div class="abgrid" id="abGrid"></div>
+    </div>
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="card">
+        <h2 id="resultTitle">Victory</h2>
+        <div class="bigstars" id="resultStars"></div>
+        <p id="resultText"></p>
+        <div class="unlocknote hidden" id="resultUnlock"></div>
+        <div>
+          <button class="playbtn" id="resultNextBtn" type="button">Continue</button>
+          <button class="ghostbtn" id="resultRetryBtn" type="button">Retry</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COLLECTION ============ -->
+  <section class="panel hidden" id="screenCollection">
+    <div class="sec-head">
+      <h2>The Collection</h2>
+      <span class="sub">Five Guardians. Two plates each. The rest of the grid is sealed.</span>
+    </div>
+    <p class="standline" id="standLine"></p>
+    <div class="collgrid" id="collGrid"></div>
+    <div class="sec-head" style="margin-top:18px">
+      <h2 style="font-size:15px">Sealed Dossiers</h2>
+      <span class="sub">Classified — identity sealed. Dossiers open on reveal.</span>
+    </div>
+    <div class="sealedgrid" id="sealedGrid"></div>
+    <div class="btnrow">
+      <button class="ghostbtn" id="collBackBtn" type="button">&larr; Campaign</button>
+    </div>
+  </section>
+
+  <p class="presented">Guardians: Squad — a HauntMap / Aurora Bitfrost game. The Guardians spar so the nights that count go better.</p>
+</div>
+
+<!-- ============ EPISODE FRAME (design directive #2, Dan, Dec 16,
+     2026): the shared canon-episode frame — Pip's mission brief on
+     entry, the built-in stinger at a run's end, and the
+     GuardianStanding cross-game continuity record (golden-variant
+     flags live there; this game reads and writes them through that
+     module's API only). Snippet pasted per
+     templates/_episode_frame.html; all behaviour lives in
+     static/js/episode_frame.js. ============ -->
+<script>
+window.EpisodeFrameConfig = {
+  game: "guardians-squad",
+  brief: {
+    kicker: "GRID ALERT · GUARDIAN CHANNEL",
+    from: "Pip",
+    channel: "Guardian Channel · Live",
+    avatar: "/static/img/pip-tech.jpg",
+    line1: "The Glow is failing, and the dark is done waiting its turn.",
+    line2: "Five Guardians. One squad. Hold the line, chapter by chapter — that's the whole mission.",
+    cta: "Assemble the Squad",
+    seconds: 6
+  },
+  stingers: {
+    silhouette: {
+      kind: "silhouette",
+      kicker: "SIGNAL FRAGMENT · UNLOGGED",
+      line: "Not every Guardian has stepped into the light.",
+      sub: "Identity withheld — for now.",
+      seconds: 5
+    },
+    coords: {
+      kind: "coords",
+      kicker: "ENCRYPTED COORDINATES · RECEIVED",
+      coords: "██.████° N · ██.████° W",
+      line: "A new light is already plotted on the grid.",
+      sub: "It decrypts with the next drop · Tuesday",
+      seconds: 5
+    }
+  }
+};
+</script>
+<script src="/static/js/episode_frame.js?v=20261216z1"></script>
+
+<script>
+(function () {
+  "use strict";
+  /* ============ DATA — the playable cast is the revealed five, and
+     only the revealed five: Santa, Krampus, Scrooge, Ded Moroz and
+     La Befana, with Pip hosting (Pip never fights). Enemy squads are
+     rival ECHOES of the same five plus STATIC HUSKS — faceless dark
+     figures, a hazard of the Static Night, not characters. No other
+     Guardian is named, shown, or playable. Art is each Guardian's
+     locked public portrait (the same files the character pages and
+     the Arena use); golden variants are a gold TREATMENT of that
+     same portrait, never new art. ============ */
+
+  var HUSK_SVG =
+    '<svg viewBox="0 0 200 260" aria-hidden="true" focusable="false">' +
+    '<path fill="#07070f" d="M100 14c-23 0-36 20-37 41-.6 13-4 21-12 30C38 100 31 146 27 246h146c-4-100-11-146-24-161-8-9-11-17-12-30-1-21-14-41-37-41z"/>' +
+    '<ellipse cx="100" cy="58" rx="21" ry="27" fill="#000"/>' +
+    '<path fill="rgba(160,160,200,.07)" d="M63 55c1-21 14-41 37-41-14 2-30 16-33 41-1 12-4 20-10 28 4-8 6-17 6-28z"/>' +
+    "</svg>";
+
+  /* Ability metadata (display + targeting). Behaviour lives in
+     ABILITIES below. target: enemy | ally | self | allenemy |
+     allally | random. cd in turns; ult charges instead. */
+  var GUARDIANS = [
+    {
+      id: "santa", slug: "santa-claus", name: "Santa", role: "The Courier",
+      type: "Ember", art: "/static/img/neon/santa.jpg",
+      hp: 1180, atk: 152, def: 42, spd: 114,
+      blurb: "Courier of the Glow — every lit window on the horizon is a stop on his route, and the route does not stop for weather, dark, or doubt.",
+      kit: [
+        { slot: "basic", name: "Sleigh-Bell Strike", target: "enemy", desc: "Damage one enemy. Santa gains Momentum (Speed Up) for 1 turn." },
+        { slot: "a1", name: "The Whole Route", cd: 3, target: "allenemy", desc: "Damage ALL enemies — the route passes every window." },
+        { slot: "a2", name: "Special Delivery", cd: 3, target: "ally", desc: "Heal one ally and rush their turn meter forward." },
+        { slot: "ult", name: "Horizon Run", target: "allenemy", desc: "Heavy damage to ALL enemies; the whole squad gains Speed Up for 2 turns." }
+      ]
+    },
+    {
+      id: "krampus", slug: "krampus", name: "Krampus", role: "The Warden",
+      type: "Shade", art: "/static/img/neon/krampus-v2.jpg",
+      hp: 1380, atk: 168, def: 56, spd: 90,
+      blurb: "Warden of the North Gate. He carries the List — he does not write it. What he does is enforce it, and the other column is a heavy place to land.",
+      kit: [
+        { slot: "basic", name: "Chain Lash", target: "enemy", desc: "Damage one enemy. Hits harder against enemies carrying any debuff — the Warden punishes." },
+        { slot: "a1", name: "The Other Column", cd: 3, target: "enemy", desc: "Heavy damage and the target's Defense drops for 2 turns. A name moved is a name marked." },
+        { slot: "a2", name: "Hold the Gate", cd: 4, target: "self", desc: "Krampus gains Taunt, a Shield, and Defense Up for 2 turns. All roads go through him." },
+        { slot: "ult", name: "Checked Twice", target: "enemy", desc: "Massive damage to one enemy. If it falls, the next enemy is Stunned — he checks the list twice." }
+      ]
+    },
+    {
+      id: "scrooge", slug: "ebenezer-scrooge", name: "Scrooge", role: "The Second Chance",
+      type: "Shade", art: "/static/img/neon/scrooge-v2.jpg",
+      hp: 990, atk: 188, def: 36, spd: 106,
+      blurb: "The Reformed Hacker. He left one door open, and has stood watch over it every night since — a gambler's heart in a miser's coat.",
+      kit: [
+        { slot: "basic", name: "Cold Coin", target: "enemy", desc: "Damage one enemy, with a sharp chance to crit. Every coin lands how it lands." },
+        { slot: "a1", name: "A Door Left Open", cd: 3, target: "enemy", desc: "A gamble: usually very heavy damage — sometimes the door swings back and Scrooge is Slowed instead." },
+        { slot: "a2", name: "Chains He Forged", cd: 4, target: "enemy", desc: "Damage over time and Slow for 2 turns — link by link, the chains do their work." },
+        { slot: "ult", name: "The Third Visit", target: "random", desc: "Three strikes land on random enemies. The visits never ask permission." }
+      ]
+    },
+    {
+      id: "moroz", slug: "ded-moroz", name: "Ded Moroz", role: "The Frozen Warden",
+      type: "Frost", art: "/static/img/neon/ded-moroz-v3.jpg",
+      hp: 1560, atk: 132, def: 72, spd: 84,
+      blurb: "Warden of the Frozen Grid — Grandfather Frost himself. He respects one thing: endurance. One flake falls, and the whole winter holds.",
+      kit: [
+        { slot: "basic", name: "Staff of Frost", target: "enemy", desc: "Damage one enemy, with a chance to Slow it — frost creeps." },
+        { slot: "a1", name: "One Flake", cd: 4, target: "enemy", desc: "Damage and Stun one enemy for 1 turn. One flake, exactly placed." },
+        { slot: "a2", name: "Siberian Wall", cd: 4, target: "self", desc: "Ded Moroz gains Taunt, a heavy Shield, and Defense Up for 2 turns. Winter does not move." },
+        { slot: "ult", name: "The Whole Winter", target: "allenemy", desc: "Damage ALL enemies, each may Freeze (Stun); the squad gains a Shield." }
+      ]
+    },
+    {
+      id: "befana", slug: "la-befana", name: "La Befana", role: "The Arbiter",
+      type: "Spark", art: "/static/img/neon/la-befana-v2.jpg",
+      hp: 1060, atk: 142, def: 40, spd: 102,
+      blurb: "Keeper of the Threshold and the Ledger — every name weighed, every crossing earned. Sweets for the good, coal for the rest, and the books always balance.",
+      kit: [
+        { slot: "basic", name: "Coal or Candy", target: "enemy", desc: "Damage one enemy — and often a little candy besides: your most hurt ally is healed a touch." },
+        { slot: "a1", name: "Balance the Ledger", cd: 3, target: "allally", desc: "Heal ALL allies, clear a debuff from each, and drop every enemy's Defense for 1 turn." },
+        { slot: "a2", name: "Threshold Tax", cd: 3, target: "enemy", desc: "Damage one enemy, drain its turn meter, and Slow it — nobody crosses for nothing." },
+        { slot: "ult", name: "Every Name Weighed", target: "allally", desc: "A great healing for the whole squad, all debuffs cleared, Defense Up — and every enemy's Attack is weighed down." }
+      ]
+    }
+  ];
+  var BY_ID = {};
+  GUARDIANS.forEach(function (g) { BY_ID[g.id] = g; });
+
+  var FOES = {
+    husk:  { id: "husk",  name: "Static Husk",  hp: 640, atk: 108, def: 22, spd: 80 },
+    brute: { id: "brute", name: "Static Brute", hp: 990, atk: 124, def: 30, spd: 72 }
+  };
+
+  /* Campaign — two ladders live; Chapters 3-5 are phase cards only.
+     Node foes: ["husk"|"brute"|guardianId(echo), scale]. */
+  var CHAPTERS = [
+    {
+      id: "c1", n: 1, title: "Horizon Lost", guardian: "santa",
+      sub: "The route goes dark, one window at a time. Santa runs it anyway.",
+      nodes: [
+        { name: "First Dark", intro: "The first street went dark before anyone believed it could.", foes: [["husk", .9], ["husk", .9], ["husk", .9]] },
+        { name: "Cold Windows", intro: "Window by window, the route is going cold.", foes: [["husk", .95], ["husk", .95], ["husk", .95], ["husk", .95]] },
+        { name: "The Long Road", intro: "The route is long. The dark is patient. Keep moving.", foes: [["husk", 1], ["husk", 1], ["brute", 1], ["husk", 1], ["husk", 1]] },
+        { name: "Ember Line", intro: "Hold the ember line — every lit window is a promise kept.", foes: [["husk", .9], ["befana", .9], ["husk", .9], ["moroz", .9]] },
+        { name: "Static on the Wind", intro: "The Static rides the wind tonight. It has learned the route.", foes: [["brute", 1.08], ["santa", 1.08], ["scrooge", 1.08], ["befana", 1.08]] },
+        { name: "Horizon Lost", intro: "The horizon is dark. Light it again.", foes: [["santa", .62], ["befana", .62], ["moroz", .62], ["scrooge", .62], ["krampus", .62]], finale: true }
+      ]
+    },
+    {
+      id: "c2", n: 2, title: "The Wrong List", guardian: "krampus",
+      sub: "The List is open, and names are not where they should be. The Warden reads it himself.",
+      nodes: [
+        { name: "The Gate Holds", intro: "The gate holds. The List is already open.", foes: [["husk", .95], ["moroz", .95], ["husk", .95], ["befana", .95]] },
+        { name: "Names in the Dark", intro: "Names are moving in the dark, and none of them asked to.", foes: [["brute", 1.18], ["scrooge", 1.18], ["husk", 1.18], ["santa", 1.18]] },
+        { name: "The Other Column", intro: "Every name weighed. Every crossing earned. Stand ready.", foes: [["husk", 1.05], ["krampus", 1.05], ["befana", 1.05], ["husk", 1.05]] },
+        { name: "Bells at Midnight", intro: "The bells ring for the ones who stopped listening.", foes: [["krampus", 1.15], ["brute", 1.15], ["scrooge", 1.15], ["brute", 1.15]] },
+        { name: "Checked Twice", intro: "He checks it himself. Tonight, so do you.", foes: [["santa", .8], ["krampus", .8], ["moroz", .8], ["befana", .8]] },
+        { name: "The Wrong List", intro: "The List never lies. Read it right, or not at all.", foes: [["krampus", .9], ["scrooge", .9], ["santa", .9], ["moroz", .9], ["befana", .9]], finale: true }
+      ]
+    },
+    { id: "c3", n: 3, title: "A Door Left Open", locked: true, sub: "Scrooge's chapter. The door opens when the chapter drops." },
+    { id: "c4", n: 4, title: "One Flake", locked: true, sub: "Ded Moroz's chapter. The winter arrives when the chapter drops." },
+    { id: "c5", n: 5, title: "???", mystery: true, sub: "Classified. There is no Chapter 5. There is especially no Chapter 5." }
+  ];
+  var CH_BY_ID = {};
+  CHAPTERS.forEach(function (c) { CH_BY_ID[c.id] = c; });
+
+  /* Golden variant unlock rules (campaign hooks; the three
+     Legendaries can also arrive on Golden Nights — those flags are
+     written into GuardianStanding by the Golden Night capture flow,
+     and this game reads them from the same record). */
+  var GOLDEN_RULES = {
+    "santa":   { variantId: "santa-claus-golden",    text: "Earn 3 stars on the Chapter 1 finale — or catch his golden plate on a Golden Night." },
+    "krampus": { variantId: "krampus-golden",        text: "Earn 3 stars on the Chapter 2 finale — or catch his golden plate on a Golden Night." },
+    "moroz":   { variantId: "ded-moroz-golden",      text: "Earn 3 stars on every Chapter 1 node — or catch his golden plate on a Golden Night. He respects one thing: endurance." },
+    "scrooge": { variantId: "ebenezer-scrooge-golden", text: "Earn 3 stars on every Chapter 2 node. The door only opens all the way for the thorough." },
+    "befana":  { variantId: "la-befana-golden",      text: "Clear both chapter finales. Every account settled, every book balanced." }
+  };
+
+  /* ============ PROGRESS — own key as source of truth (the house
+     pattern); golden-variant flags are ALSO written into the shared
+     GuardianStanding record through its API, and read back from it,
+     so a variant earned here — or on a Golden Night — is standing
+     every game on the site can see. ============ */
+  var LS_KEY = "guardians-squad-progress-v1";
+  var progress = { nodes: {}, golden: [] };
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (saved.nodes && typeof saved.nodes === "object") progress.nodes = saved.nodes;
+      if (Array.isArray(saved.golden)) progress.golden = saved.golden.filter(function (x) { return typeof x === "string"; });
+    }
+  } catch (e) {}
+  function saveProgress() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) {}
+  }
+  function goldenUnlocked(gid) {
+    var rule = GOLDEN_RULES[gid];
+    if (!rule) return false;
+    if (progress.golden.indexOf(rule.variantId) >= 0) return true;
+    if (window.GuardianStanding && GuardianStanding.hasGoldenVariant(rule.variantId)) return true;
+    return false;
+  }
+  function grantGolden(gid) {
+    var rule = GOLDEN_RULES[gid];
+    if (!rule || goldenUnlocked(gid)) return false;
+    if (progress.golden.indexOf(rule.variantId) < 0) progress.golden.push(rule.variantId);
+    saveProgress();
+    if (window.GuardianStanding) GuardianStanding.unlockGoldenVariant(rule.variantId);
+    return true;
+  }
+  function nodeStars(chId, idx) { return progress.nodes[chId + "-" + (idx + 1)] || 0; }
+  function nodeUnlocked(ch, idx) {
+    if (idx === 0) return chapterUnlocked(ch);
+    return nodeStars(ch.id, idx - 1) > 0;
+  }
+  function chapterUnlocked(ch) {
+    if (!ch.nodes) return false;
+    if (ch.id === "c1") return true;
+    if (ch.id === "c2") return nodeStars("c1", 5) > 0;
+    return false;
+  }
+  function chapterStars(ch) {
+    var t = 0;
+    if (ch.nodes) ch.nodes.forEach(function (_, i) { t += nodeStars(ch.id, i); });
+    return t;
+  }
+  function checkGoldenGrants() {
+    var granted = [];
+    function allThree(chId, count) {
+      for (var i = 0; i < count; i++) if (nodeStars(chId, i) !== 3) return false;
+      return true;
+    }
+    if (nodeStars("c1", 5) === 3 && grantGolden("santa")) granted.push("Santa");
+    if (nodeStars("c2", 5) === 3 && grantGolden("krampus")) granted.push("Krampus");
+    if (allThree("c1", 6) && grantGolden("moroz")) granted.push("Ded Moroz");
+    if (allThree("c2", 6) && grantGolden("scrooge")) granted.push("Scrooge");
+    if (nodeStars("c1", 5) > 0 && nodeStars("c2", 5) > 0 && grantGolden("befana")) granted.push("La Befana");
+    return granted;
+  }
+
+  /* ============ SCREEN NAV ============ */
+  var SCREENS = ["screenHome", "screenChapter", "screenSquad", "screenBattle", "screenCollection"];
+  function show(id) {
+    SCREENS.forEach(function (s) {
+      document.getElementById(s).classList.toggle("hidden", s !== id);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function starStr(n) {
+    var s = "";
+    for (var i = 0; i < 3; i++) s += i < n ? "★" : "☆";
+    return s;
+  }
+  function plateHTML(g, variant, extraCls) {
+    var cls = "plate" + (variant === "golden" ? " gold" : "") + (extraCls ? " " + extraCls : "");
+    return '<div class="' + cls + '"><div class="flip"><img src="' + g.art + '" alt="' + esc(g.name) + '"></div></div>';
+  }
+  function huskPlateHTML(brute) {
+    return '<div class="plate husk"><div class="flip">' + HUSK_SVG + "</div></div>";
+  }
+
+  /* ============ HOME ============ */
+  var currentChapter = null;
+  function renderHome() {
+    var wrap = document.getElementById("chapterCards");
+    wrap.innerHTML = "";
+    CHAPTERS.forEach(function (ch) {
+      var card = document.createElement(ch.mystery || ch.locked ? "div" : "button");
+      card.type = "button";
+      if (ch.mystery) {
+        card.className = "chap mystery locked";
+        card.innerHTML = '<div class="ckick">Chapter 5 · Classified</div><h3>???</h3>' +
+          '<p class="csub">' + esc(ch.sub) + "</p>" +
+          '<div class="cmeta"><span class="pill">Sealed</span></div>';
+      } else if (ch.locked) {
+        card.className = "chap locked";
+        card.innerHTML = '<div class="ckick">Chapter ' + ch.n + "</div><h3>" + esc(ch.title) + "</h3>" +
+          '<p class="csub">' + esc(ch.sub) + "</p>" +
+          '<div class="cmeta"><span class="pill">Locked — opens with the chapter</span></div>';
+      } else {
+        var un = chapterUnlocked(ch);
+        var stars = chapterStars(ch);
+        var done = stars === ch.nodes.length * 3;
+        card.className = "chap" + (un ? "" : " locked");
+        card.innerHTML = '<div class="ckick">Chapter ' + ch.n + "</div><h3>" + esc(ch.title) + "</h3>" +
+          '<p class="csub">' + esc(ch.sub) + "</p>" +
+          '<div class="cmeta">' +
+          (un ? '<span class="pill ' + (done ? "done" : "live") + '">' + (done ? "Complete" : "Live") + "</span>"
+              : '<span class="pill">Locked — finish Chapter ' + (ch.n - 1) + "</span>") +
+          '<span class="stars">' + starStr(Math.min(3, Math.round(stars / ch.nodes.length))) + "</span>" +
+          '<span class="pill">' + stars + " / " + (ch.nodes.length * 3) + " stars</span></div>";
+        if (un) card.addEventListener("click", function () { openChapter(ch.id); });
+      }
+      wrap.appendChild(card);
+    });
+  }
+  function openChapter(chId) {
+    currentChapter = CH_BY_ID[chId];
+    renderChapter();
+    show("screenChapter");
+  }
+  function foeMiniHTML(foe) {
+    var kind = foe[0];
+    if (kind === "husk" || kind === "brute") {
+      return '<span class="mini huskmini">' + HUSK_SVG + "</span>";
+    }
+    var g = BY_ID[kind];
+    return '<span class="mini echo"><img src="' + g.art + '" alt=""></span>';
+  }
+  function renderChapter() {
+    var ch = currentChapter;
+    document.getElementById("chapTitle").textContent = "Chapter " + ch.n + " · " + ch.title;
+    document.getElementById("chapSub").textContent = chapterStars(ch) + " / " + (ch.nodes.length * 3) + " stars";
+    var list = document.getElementById("nodeList");
+    list.innerHTML = "";
+    ch.nodes.forEach(function (node, i) {
+      var un = nodeUnlocked(ch, i);
+      var st = nodeStars(ch.id, i);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "node" + (node.finale ? " finale" : "") + (un ? "" : " locked");
+      btn.setAttribute("data-node", ch.id + "-" + (i + 1));
+      var foes = node.foes.map(foeMiniHTML).join("");
+      btn.innerHTML =
+        '<span class="nnum">' + (i + 1) + "</span>" +
+        '<span class="nmain"><span class="nname">' + esc(node.name) + (node.finale ? " — Finale" : "") + "</span>" +
+        '<span class="nintro" style="display:block">' + esc(node.intro) + "</span>" +
+        '<span class="nfoes">' + foes + "</span></span>" +
+        '<span class="nstars"><span class="stars">' + starStr(st) + "</span>" +
+        (un ? "" : '<span class="lockline" style="display:block">Clear the node before</span>') + "</span>";
+      if (un) btn.addEventListener("click", function () { openSquad(ch.id, i); });
+      list.appendChild(btn);
+    });
+  }
+
+  /* ============ SQUAD SELECT ============ */
+  var squadCtx = null; // { chId, nodeIdx }
+  var squadPick = {};  // guardianId -> "base" | "golden"
+  GUARDIANS.forEach(function (g) { squadPick[g.id] = "base"; });
+
+  function openSquad(chId, nodeIdx) {
+    squadCtx = { chId: chId, nodeIdx: nodeIdx };
+    GUARDIANS.forEach(function (g) {
+      if (squadPick[g.id] === "golden" && !goldenUnlocked(g.id)) squadPick[g.id] = "base";
+    });
+    renderSquad();
+    show("screenSquad");
+  }
+  function foePreviewHTML(foe) {
+    var kind = foe[0], scale = foe[1];
+    if (kind === "husk" || kind === "brute") {
+      var f = FOES[kind];
+      return '<div class="fprev">' + huskPlateHTML(kind === "brute") +
+        '<div class="pname">' + f.name + "<br>HP " + Math.round(f.hp * scale) + "</div></div>";
+    }
+    var g = BY_ID[kind];
+    return '<div class="fprev">' + plateHTML(g, "base", "echo") +
+      '<div class="pname">Echo ' + esc(g.name) + "<br>HP " + Math.round(g.hp * scale) + "</div></div>";
+  }
+  function kitLine(k) {
+    var meta = k.slot === "ult" ? "Ultimate · charges" : (k.cd ? "Cooldown " + k.cd : "Basic");
+    return "<b>" + esc(k.name) + "</b> <span style='opacity:.75'>(" + meta + ")</span> — " + esc(k.desc);
+  }
+  function renderSquad() {
+    var ch = CH_BY_ID[squadCtx.chId];
+    var node = ch.nodes[squadCtx.nodeIdx];
+    document.getElementById("squadTitle").textContent = node.name;
+    document.getElementById("squadSub").textContent = "Chapter " + ch.n + " · " + ch.title + " · Node " + (squadCtx.nodeIdx + 1);
+    document.getElementById("nodeIntro").textContent = "“" + node.intro + "”";
+    document.getElementById("foePreview").innerHTML = node.foes.map(foePreviewHTML).join("");
+    var rows = document.getElementById("squadRows");
+    rows.innerHTML = "";
+    GUARDIANS.forEach(function (g) {
+      var gold = goldenUnlocked(g.id);
+      var ver = squadPick[g.id];
+      var row = document.createElement("div");
+      row.className = "srow";
+      var statMul = ver === "golden" ? 1.12 : 1;
+      row.innerHTML =
+        plateHTML(g, ver) +
+        '<div class="smain"><div class="sname">' + esc(g.name) + (ver === "golden" ? " · Golden" : "") + "</div>" +
+        '<div class="srole">' + esc(g.role) + " · " + g.type + "</div>" +
+        '<div class="sstats">HP <b>' + Math.round(g.hp * statMul) + "</b> · ATK <b>" + Math.round(g.atk * statMul) + "</b> · DEF <b>" + g.def + "</b> · SPD <b>" + g.spd + "</b></div>" +
+        '<div class="skit">' + g.kit.map(function (k) { return kitLine(k); }).join("<br>") + "</div>" +
+        '<div class="vertoggle">' +
+        '<button type="button" class="verbtn' + (ver === "base" ? " on" : "") + '" data-g="' + g.id + '" data-v="base">Standard</button>' +
+        '<button type="button" class="verbtn goldbtn' + (ver === "golden" ? " on" : "") + '" data-g="' + g.id + '" data-v="golden"' + (gold ? "" : " disabled") + ">" +
+        (gold ? "★ Golden" : "🔒 Golden") + "</button>" +
+        "</div>" +
+        (gold ? "" : '<div class="skit" style="margin-top:5px">' + esc(GOLDEN_RULES[g.id].text) + "</div>") +
+        "</div>";
+      rows.appendChild(row);
+    });
+    rows.querySelectorAll(".verbtn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        squadPick[b.getAttribute("data-g")] = b.getAttribute("data-v");
+        renderSquad();
+      });
+    });
+  }
+
+  /* ============ COLLECTION ============ */
+  function renderCollection() {
+    var standing = window.GuardianStanding ? GuardianStanding.get() : null;
+    var held = standing ? standing.goldenNightVariants.length : 0;
+    document.getElementById("standLine").innerHTML =
+      "Golden variants held in your standing: <b>" + held + "</b> — earned here and on Golden Nights, and carried across every game on the site." +
+      (standing && standing.allegiance ? " Versus standing: you side with the " + (standing.allegiance === "warden" ? "Warden" : "Arbiter") + "." : "");
+    var grid = document.getElementById("collGrid");
+    grid.innerHTML = "";
+    GUARDIANS.forEach(function (g) {
+      [["base", "Standard"], ["golden", "Golden"]].forEach(function (pair) {
+        var ver = pair[0];
+        var isGold = ver === "golden";
+        var un = !isGold || goldenUnlocked(g.id);
+        var mul = isGold ? 1.12 : 1;
+        var card = document.createElement("div");
+        card.className = "ccard" + (isGold ? " goldcard" : "") + (un ? "" : " lockedcard");
+        card.innerHTML =
+          '<div class="chead">' + plateHTML(g, ver) +
+          '<div><div class="cname">' + esc(g.name) + (isGold ? " · Golden" : "") + "</div>" +
+          '<div class="crole">' + esc(g.role) + " · " + g.type + "</div>" +
+          '<div class="cstats">HP <b>' + Math.round(g.hp * mul) + "</b> · ATK <b>" + Math.round(g.atk * mul) + "</b> · DEF <b>" + g.def + "</b> · SPD <b>" + g.spd + "</b></div></div></div>" +
+          '<div class="ckit">' + g.kit.map(function (k) { return kitLine(k); }).join("<br>") + "</div>" +
+          (un ? '<div class="clock" style="color:var(--good)">' + (isGold ? "★ In your roster — field it from any squad screen." : "In your roster.") + "</div>"
+              : '<div class="clock">🔒 ' + esc(GOLDEN_RULES[g.id].text) + "</div>");
+        grid.appendChild(card);
+      });
+    });
+    var sealed = document.getElementById("sealedGrid");
+    sealed.innerHTML = "";
+    for (var i = 6; i <= 32; i++) {
+      var tile = document.createElement("div");
+      tile.className = "sealed";
+      tile.innerHTML = HUSK_SVG + '<div class="snum">Guardian ' + (i < 10 ? "0" + i : i) + "<br>Classified</div>";
+      sealed.appendChild(tile);
+    }
+    var mys = document.createElement("div");
+    mys.className = "sealed mystery";
+    mys.innerHTML = HUSK_SVG + '<div class="snum">???<br>File not found</div>';
+    sealed.appendChild(mys);
+  }
+
+  /* ============ NAV WIRING ============ */
+  document.getElementById("collectionBtn").addEventListener("click", function () { renderCollection(); show("screenCollection"); });
+  document.getElementById("collBackBtn").addEventListener("click", function () { renderHome(); show("screenHome"); });
+  document.getElementById("chapBackBtn").addEventListener("click", function () { renderHome(); show("screenHome"); });
+  document.getElementById("squadBackBtn").addEventListener("click", function () { renderChapter(); show("screenChapter"); });
+  document.getElementById("beginBtn").addEventListener("click", function () { startBattle(); });
+
+  /* ============ BATTLE ENGINE — 5v5, speed-order turn meter
+     (Strike Force grammar: turn meter fills by Speed; basic + two
+     cooldown abilities + a charging ultimate per Guardian). ============ */
+  var battle = null;
+  var uidSeq = 0;
+
+  function effAtk(u) { return u.atk * (u.st.atkup > 0 ? 1.3 : 1) * (u.st.atkdown > 0 ? 0.7 : 1); }
+  function effDef(u) { return u.def * (u.st.defup > 0 ? 1.4 : 1) * (u.st.defdown > 0 ? 0.6 : 1); }
+  function effSpd(u) { return u.spd * (u.st.speedup > 0 ? 1.25 : 1) * (u.st.slow > 0 ? 0.7 : 1); }
+  function hasDebuff(u) { return u.st.stun > 0 || u.st.slow > 0 || u.st.defdown > 0 || u.st.atkdown > 0 || u.st.dot > 0; }
+  function livingUnits(side) { return battle.units.filter(function (x) { return x.side === side && x.alive; }); }
+  function foeSide(u) { return u.side === "P" ? "E" : "P"; }
+  function lowestHpUnit(units) {
+    var best = null;
+    units.forEach(function (x) { if (!best || (x.hp / x.maxHp) < (best.hp / best.maxHp)) best = x; });
+    return best;
+  }
+  function abilityMeta(u, slot) {
+    if (u.gid === "husk" || u.gid === "brute") {
+      if (slot === "a1") return { slot: "a1", name: "Static Surge", cd: 3, target: "enemy", desc: "" };
+      return { slot: "basic", name: "Static Lash", target: "enemy", desc: "" };
+    }
+    var g = BY_ID[u.gid];
+    for (var i = 0; i < g.kit.length; i++) if (g.kit[i].slot === slot) return g.kit[i];
+    return g.kit[0];
+  }
+  function canUse(u, slot) {
+    if (slot === "basic") return true;
+    if (slot === "a1") return u.cd.a1 <= 0;
+    if (slot === "a2") return u.cd.a2 <= 0;
+    if (slot === "ult") return u.ult >= 100;
+    return false;
+  }
+
+  function makeUnit(side, gid, variant, scale, foeKind) {
+    uidSeq++;
+    var u = {
+      uid: "u" + uidSeq, side: side, gid: gid, variant: variant || "base",
+      tm: 0, ult: 0, cd: { a1: 0, a2: 0 }, shield: 0, alive: true,
+      st: { stun: 0, slow: 0, defdown: 0, defup: 0, atkup: 0, atkdown: 0, speedup: 0, taunt: 0, dot: 0, dotVal: 0 },
+      el: null
+    };
+    if (foeKind) {
+      var f = FOES[foeKind];
+      u.name = f.name; u.maxHp = Math.round(f.hp * scale); u.atk = Math.round(f.atk * scale);
+      u.def = f.def; u.spd = f.spd; u.foeKind = foeKind;
+    } else {
+      var g = BY_ID[gid];
+      var mul = (variant === "golden" ? 1.12 : 1) * scale;
+      u.name = (side === "E" ? "Echo " : "") + g.name + (variant === "golden" ? " · Golden" : "");
+      u.maxHp = Math.round(g.hp * mul); u.atk = Math.round(g.atk * mul);
+      u.def = g.def; u.spd = g.spd;
+    }
+    u.hp = u.maxHp;
+    return u;
+  }
+  function unitPlateHTML(u) {
+    if (u.foeKind) return huskPlateHTML(u.foeKind === "brute");
+    var g = BY_ID[u.gid];
+    return plateHTML(g, u.variant, u.side === "E" ? "echo" : "");
+  }
+  function buildUnitEl(u) {
+    var d = document.createElement("div");
+    d.className = "unit " + (u.side === "E" ? "enemy" : "player");
+    d.setAttribute("data-uid", u.uid);
+    d.setAttribute("data-side", u.side);
+    d.innerHTML = unitPlateHTML(u) +
+      '<div class="uname">' + esc(u.name) + "</div>" +
+      '<div class="ubar"><i></i></div>' +
+      '<div class="utmb"><i></i></div>' +
+      '<div class="ultbar"><i></i></div>' +
+      '<div class="ushield"></div>' +
+      '<div class="ustat"></div>';
+    d.addEventListener("click", function () { onUnitClick(u); });
+    u.el = d;
+    return d;
+  }
+  var ST_CHIPS = [
+    ["stun", "Stun", "ctl"], ["taunt", "Taunt", "ctl"], ["dot", "DoT", "bad"],
+    ["slow", "Slow", "bad"], ["defdown", "Def ↓", "bad"], ["atkdown", "Atk ↓", "bad"],
+    ["defup", "Def ↑", "good"], ["atkup", "Atk ↑", "good"], ["speedup", "Spd ↑", "good"]
+  ];
+  function renderUnit(u) {
+    if (!u.el) return;
+    u.el.classList.toggle("dead", !u.alive);
+    u.el.querySelector(".ubar i").style.width = Math.max(0, (u.hp / u.maxHp) * 100) + "%";
+    u.el.querySelector(".utmb i").style.width = Math.min(100, u.tm / 10) + "%";
+    u.el.querySelector(".ultbar i").style.width = Math.min(100, u.ult) + "%";
+    u.el.querySelector(".ushield").textContent = u.shield > 0 ? "🛡 " + u.shield : "";
+    var chips = "";
+    ST_CHIPS.forEach(function (c) {
+      if (u.st[c[0]] > 0) chips += '<span class="stchip ' + c[2] + '">' + c[1] + " " + u.st[c[0]] + "</span>";
+    });
+    u.el.querySelector(".ustat").innerHTML = chips;
+  }
+  function renderAllUnits() { if (battle) battle.units.forEach(renderUnit); }
+  function floatNum(u, text, cls) {
+    if (!u.el) return;
+    var s = document.createElement("span");
+    s.className = "dmgnum" + (cls ? " " + cls : "");
+    s.textContent = text;
+    u.el.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 980);
+  }
+  function lunge(u) {
+    if (!u.el) return;
+    var cls = u.side === "P" ? "lungeP" : "lungeE";
+    u.el.classList.add(cls);
+    setTimeout(function () { u.el.classList.remove(cls); }, 280);
+  }
+  function flashHit(u) {
+    if (!u.el) return;
+    u.el.classList.add("hit");
+    setTimeout(function () { u.el.classList.remove("hit"); }, 340);
+  }
+  function markHealed(u) {
+    if (!u.el) return;
+    u.el.classList.add("healed");
+    setTimeout(function () { u.el.classList.remove("healed"); }, 520);
+  }
+  function logMsg(html) {
+    if (!battle) return;
+    battle.log.push(html);
+    if (battle.log.length > 2) battle.log.shift();
+    document.getElementById("battleLog").innerHTML = battle.log.join("<br>");
+  }
+
+  function dealDamage(src, tgt, mul, opts) {
+    opts = opts || {};
+    if (!tgt || !tgt.alive) return { dmg: 0, crit: false, killed: false };
+    var crit = !!opts.canCrit && Math.random() < (opts.critCh || 0.25);
+    var raw = effAtk(src) * mul * (crit ? (opts.critMul || 1.6) : 1);
+    if (opts.punish && hasDebuff(tgt)) raw *= 1.4;
+    var dmg = Math.max(1, Math.round(raw * (100 / (100 + effDef(tgt))) * (0.92 + Math.random() * 0.16)));
+    var absorbed = Math.min(tgt.shield, dmg);
+    tgt.shield -= absorbed;
+    tgt.hp -= (dmg - absorbed);
+    tgt.ult = Math.min(100, tgt.ult + 10);
+    floatNum(tgt, "-" + dmg, crit ? "crit" : "");
+    flashHit(tgt);
+    if (tgt.hp <= 0) { tgt.hp = 0; killUnit(tgt); }
+    renderUnit(tgt);
+    return { dmg: dmg, crit: crit, killed: !tgt.alive };
+  }
+  function healUnit(src, tgt, amt) {
+    if (!tgt || !tgt.alive) return 0;
+    var h = Math.min(amt, tgt.maxHp - tgt.hp);
+    if (h > 0) { tgt.hp += h; floatNum(tgt, "+" + h, "heal"); markHealed(tgt); renderUnit(tgt); }
+    return h;
+  }
+  function addStatus(u, kind, turns, val) {
+    if (!u || !u.alive) return;
+    if (turns > (u.st[kind] || 0)) u.st[kind] = turns;
+    if (val !== undefined) u.st.dotVal = val;
+    renderUnit(u);
+  }
+  function cleanse(u, count) {
+    var order = ["dot", "slow", "defdown", "atkdown"];
+    for (var i = 0; i < order.length && count > 0; i++) {
+      if (u.st[order[i]] > 0) { u.st[order[i]] = 0; if (order[i] === "dot") u.st.dotVal = 0; count--; }
+    }
+    renderUnit(u);
+  }
+  function killUnit(u) {
+    u.alive = false;
+    u.tm = 0;
+    renderUnit(u);
+    logMsg("<b>" + esc(u.name) + "</b> falls.");
+  }
+  function checkEnd() {
+    if (!battle || battle.over) return true;
+    if (livingUnits("E").length === 0) { endBattle(true); return true; }
+    if (livingUnits("P").length === 0) { endBattle(false); return true; }
+    return false;
+  }
+
+  /* ============ ABILITIES ============ */
+  function doAbility(u, slot, target) {
+    var gold = u.variant === "golden";
+    var foes = livingUnits(foeSide(u));
+    var allies = livingUnits(u.side);
+    var msg = "";
+    function D(t, mul, opts) { return dealDamage(u, t, mul, opts); }
+    lunge(u);
+
+    if (u.gid === "husk" || u.gid === "brute") {
+      if (slot === "a1") { var rs = D(target, 1.35); msg = "<b>" + esc(u.name) + "</b> surges with Static — " + rs.dmg + " to " + esc(target.name) + "."; }
+      else { var rb = D(target, 1.0); msg = "<b>" + esc(u.name) + "</b> lashes " + esc(target.name) + " for " + rb.dmg + "."; }
+      return finishAction(u, slot, msg);
+    }
+
+    if (u.gid === "santa") {
+      if (slot === "basic") { var r1 = D(target, 1.0); addStatus(u, "speedup", 1); msg = "<b>Santa</b> rings in for " + r1.dmg + " — and the route speeds up."; }
+      else if (slot === "a1") { var tot = 0; foes.slice().forEach(function (f) { tot += D(f, 0.75).dmg; }); if (gold) allies.forEach(function (a) { a.tm += 100; }); msg = "<b>Santa</b> runs the Whole Route — " + tot + " across the dark."; }
+      else if (slot === "a2") { var h = healUnit(u, target, gold ? 260 : 230); target.tm += 260; renderUnit(target); msg = "<b>Santa</b> makes a Special Delivery — " + esc(target.name) + " healed " + h + " and rushed forward."; }
+      else { var t2 = 0; foes.slice().forEach(function (f) { t2 += D(f, 1.5).dmg; }); allies.forEach(function (a) { addStatus(a, "speedup", 2); }); msg = "<b>Santa</b> runs the HORIZON RUN — " + t2 + " across every enemy, and the squad flies."; }
+    }
+    else if (u.gid === "krampus") {
+      if (slot === "basic") { var r2 = D(target, 1.0, { punish: true }); msg = "<b>Krampus</b> lashes " + esc(target.name) + " for " + r2.dmg + (hasDebuff(target) ? " — the marked pay more." : "."); }
+      else if (slot === "a1") { var r3 = D(target, 1.7); addStatus(target, "defdown", gold ? 3 : 2); msg = "<b>Krampus</b> moves " + esc(target.name) + " to the Other Column — " + r3.dmg + ", defense down."; }
+      else if (slot === "a2") { addStatus(u, "taunt", 2); addStatus(u, "defup", 2); u.shield += 260; renderUnit(u); msg = "<b>Krampus</b> holds the gate — taunting, shielded, immovable."; }
+      else { var r4 = D(target, gold ? 3.3 : 2.9); msg = "<b>Krampus</b> checks " + esc(target.name) + " twice — " + r4.dmg + "."; if (r4.killed) { var rest = livingUnits(foeSide(u)); if (rest.length) { var nx = rest[0]; rest.forEach(function (f) { if (f.tm > nx.tm) nx = f; }); addStatus(nx, "stun", 1); msg += " " + esc(nx.name) + " is stunned by what it saw."; } } }
+    }
+    else if (u.gid === "scrooge") {
+      if (slot === "basic") { var r5 = D(target, 1.0, { canCrit: true, critCh: 0.25 }); msg = "<b>Scrooge</b> flips a Cold Coin — " + r5.dmg + (r5.crit ? ". It lands hard." : "."); }
+      else if (slot === "a1") { if (Math.random() < (gold ? 0.65 : 0.55)) { var r6 = D(target, 2.2); msg = "<b>Scrooge</b> opens the door — " + r6.dmg + ". Whatever was behind it, it was angry."; } else { var r7 = D(target, 0.7); addStatus(u, "slow", 1); msg = "The door swings back — only " + r7.dmg + ", and <b>Scrooge</b> is slowed by the draft."; } }
+      else if (slot === "a2") { var r8 = D(target, 0.8); addStatus(target, "dot", 2, 90); addStatus(target, "slow", 2); msg = "<b>Scrooge</b> hangs his chains on " + esc(target.name) + " — " + r8.dmg + ", and they will keep pulling."; }
+      else { var parts = []; for (var i = 0; i < 3; i++) { var pool = livingUnits(foeSide(u)); if (!pool.length) break; var t3 = pool[Math.floor(Math.random() * pool.length)]; parts.push(D(t3, 1.1).dmg); } msg = "<b>Scrooge</b> receives the Third Visit — " + parts.join(", ") + "."; }
+    }
+    else if (u.gid === "moroz") {
+      if (slot === "basic") { var r9 = D(target, 1.0); var slowed = Math.random() < 0.3; if (slowed) addStatus(target, "slow", 1); msg = "<b>Ded Moroz</b> strikes for " + r9.dmg + (slowed ? " — frost creeps in." : "."); }
+      else if (slot === "a1") { var r10 = D(target, 1.2); addStatus(target, "stun", 1); msg = "One flake, exactly placed — " + r10.dmg + ", and <b>" + esc(target.name) + "</b> is frozen still."; }
+      else if (slot === "a2") { addStatus(u, "taunt", 2); addStatus(u, "defup", 2); u.shield += 340; renderUnit(u); msg = "<b>Ded Moroz</b> raises the Siberian Wall — winter does not move."; }
+      else { var t4 = 0; foes.slice().forEach(function (f) { t4 += D(f, 1.1).dmg; if (Math.random() < (gold ? 0.55 : 0.4)) addStatus(f, "stun", 1); }); allies.forEach(function (a) { a.shield += 150; renderUnit(a); }); msg = "THE WHOLE WINTER arrives — " + t4 + " across the dark, and the squad stands behind ice."; }
+    }
+    else if (u.gid === "befana") {
+      if (slot === "basic") { var r11 = D(target, 0.95); var extra = ""; if (Math.random() < 0.35) { var la = lowestHpUnit(allies); var h2 = healUnit(u, la, 90); if (h2 > 0) extra = " Candy besides: " + esc(la.name) + " +" + h2 + "."; } msg = "<b>La Befana</b> deals coal — " + r11.dmg + "." + extra; }
+      else if (slot === "a1") { var th = 0; allies.forEach(function (a) { th += healUnit(u, a, gold ? 220 : 170); cleanse(a, 1); }); foes.forEach(function (f) { addStatus(f, "defdown", 1); }); msg = "<b>La Befana</b> balances the ledger — " + th + " healed across the squad, enemy defenses marked down."; }
+      else if (slot === "a2") { var r12 = D(target, 0.7); target.tm = Math.max(0, target.tm - 300); addStatus(target, "slow", 1); renderUnit(target); msg = "<b>La Befana</b> collects the Threshold Tax — " + r12.dmg + ", and " + esc(target.name) + " pays in time."; }
+      else { var th2 = 0; allies.forEach(function (a) { th2 += healUnit(u, a, gold ? 400 : 330); cleanse(a, 9); addStatus(a, "defup", 2); }); foes.forEach(function (f) { addStatus(f, "atkdown", 2); }); msg = "EVERY NAME WEIGHED — " + th2 + " healed, the books wiped clean, the enemy found wanting."; }
+    }
+    return finishAction(u, slot, msg);
+  }
+  function finishAction(u, slot, msg) {
+    var meta = abilityMeta(u, slot);
+    if (slot === "ult") u.ult = 0;
+    else u.ult = Math.min(100, u.ult + 22);
+    if (meta.cd) u.cd[slot] = meta.cd;
+    u.tm -= 1000;
+    if (msg) logMsg(msg);
+    renderAllUnits();
+    checkEnd();
+  }
+
+  /* ============ AI (enemies — and the player's Auto) ============ */
+  function pickFoeTarget(u) {
+    var fs = livingUnits(foeSide(u));
+    if (!fs.length) return null;
+    var taunters = fs.filter(function (x) { return x.st.taunt > 0; });
+    var pool = taunters.length ? taunters : fs;
+    if (Math.random() < 0.75) return lowestHpUnit(pool);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function aiChoose(u) {
+    var foes = livingUnits(foeSide(u));
+    var allies = livingUnits(u.side);
+    var foe = pickFoeTarget(u);
+    if (u.gid === "husk" || u.gid === "brute") {
+      if (canUse(u, "a1") && foe) return { slot: "a1", target: foe };
+      return { slot: "basic", target: foe };
+    }
+    if (u.gid === "befana") {
+      var hurt = allies.filter(function (a) { return a.hp / a.maxHp < 0.75; });
+      if (canUse(u, "ult") && allies.some(function (a) { return a.hp / a.maxHp < 0.7; })) return { slot: "ult", target: null };
+      if (canUse(u, "a1") && (hurt.length || allies.some(hasDebuff))) return { slot: "a1", target: null };
+      if (canUse(u, "a2") && foe) return { slot: "a2", target: foe };
+      return { slot: "basic", target: foe };
+    }
+    if (u.gid === "santa") {
+      if (canUse(u, "ult")) return { slot: "ult", target: null };
+      var la = lowestHpUnit(allies);
+      if (canUse(u, "a2") && la && la.hp / la.maxHp < 0.6) return { slot: "a2", target: la };
+      if (canUse(u, "a1") && foes.length >= 3) return { slot: "a1", target: null };
+      return { slot: "basic", target: foe };
+    }
+    if (u.gid === "krampus") {
+      var low = lowestHpUnit(foes);
+      if (canUse(u, "ult") && low && low.hp / low.maxHp < 0.4) return { slot: "ult", target: low };
+      if (canUse(u, "a2") && u.st.taunt <= 0 && u.hp / u.maxHp > 0.45) return { slot: "a2", target: null };
+      if (canUse(u, "a1") && foe) return { slot: "a1", target: foe };
+      var marked = foes.filter(hasDebuff);
+      return { slot: "basic", target: marked.length ? marked[0] : foe };
+    }
+    if (u.gid === "scrooge") {
+      if (canUse(u, "ult")) return { slot: "ult", target: null };
+      if (canUse(u, "a1") && foe) return { slot: "a1", target: lowestHpUnit(foes) };
+      if (canUse(u, "a2") && foe) return { slot: "a2", target: foe };
+      return { slot: "basic", target: foe };
+    }
+    /* moroz */
+    if (canUse(u, "a2") && u.st.taunt <= 0) return { slot: "a2", target: null };
+    if (canUse(u, "a1") && foe) { var fast = foes[0]; foes.forEach(function (f) { if (f.tm > fast.tm) fast = f; }); return { slot: "a1", target: fast }; }
+    if (canUse(u, "ult") && foes.length >= 3) return { slot: "ult", target: null };
+    return { slot: "basic", target: foe };
+  }
+
+  /* ============ TURN FLOW ============ */
+  function beginTurn(u) {
+    if (u.st.dot > 0 && u.alive) {
+      var d = u.st.dotVal || 90;
+      u.hp -= d;
+      floatNum(u, "-" + d, "info");
+      if (u.hp <= 0) { u.hp = 0; killUnit(u); }
+    }
+    var stunned = u.st.stun > 0;
+    ["stun", "slow", "defdown", "defup", "atkup", "atkdown", "speedup", "taunt", "dot"].forEach(function (k) {
+      if (u.st[k] > 0) u.st[k]--;
+    });
+    if (u.st.dot <= 0) u.st.dotVal = 0;
+    if (u.cd.a1 > 0) u.cd.a1--;
+    if (u.cd.a2 > 0) u.cd.a2--;
+    renderUnit(u);
+    return stunned && u.alive;
+  }
+  function tick() {
+    if (!battle || battle.over || battle.state !== "run") return;
+    battle.units.forEach(function (u) { if (u.alive) u.tm += effSpd(u) * 0.09 * battle.speed; });
+    renderAllUnits();
+    var actor = null;
+    battle.units.forEach(function (u) {
+      if (u.alive && u.tm >= 1000 && (!actor || u.tm > actor.tm)) actor = u;
+    });
+    if (!actor) return;
+    battle.state = "anim";
+    setTimeout(function () { takeTurn(actor); }, 230);
+  }
+  function takeTurn(u) {
+    if (!battle || battle.over) return;
+    if (!u.alive) { battle.state = "run"; return; }
+    var stunned = beginTurn(u);
+    if (!u.alive) { u.tm = Math.max(0, u.tm - 1000); battle.state = "run"; checkEnd(); return; }
+    if (stunned) {
+      logMsg("<b>" + esc(u.name) + "</b> is stunned — the turn is lost in the cold.");
+      u.tm -= 1000;
+      renderAllUnits();
+      setTimeout(function () { if (battle && !battle.over) battle.state = "run"; }, 380);
+      return;
+    }
+    battle.active = u;
+    markActive();
+    if (u.side === "P" && !battle.auto) {
+      battle.state = "input";
+      renderAbilityBar();
+    } else {
+      setTimeout(function () {
+        if (!battle || battle.over || !u.alive) { if (battle && !battle.over) battle.state = "run"; return; }
+        var choice = aiChoose(u);
+        if (!choice.target && abilityMeta(u, choice.slot).target === "enemy") choice.target = pickFoeTarget(u);
+        executeAndContinue(u, choice.slot, choice.target);
+      }, 330);
+    }
+  }
+  function executeAndContinue(u, slot, target) {
+    battle.state = "anim";
+    clearTargetMarks();
+    doAbility(u, slot, target);
+    setTimeout(function () {
+      if (battle && !battle.over) { battle.state = "run"; battle.active = null; markActive(); clearAbilityBar(); }
+    }, 460);
+  }
+  function markActive() {
+    if (!battle) return;
+    battle.units.forEach(function (x) {
+      if (x.el) x.el.classList.toggle("active", battle.active === x && x.alive);
+    });
+  }
+
+  /* ============ PLAYER INPUT ============ */
+  function hint(html) { document.getElementById("abHint").innerHTML = html; }
+  function clearAbilityBar() {
+    document.getElementById("abGrid").innerHTML = "";
+    hint("The night moves&hellip;");
+  }
+  function renderAbilityBar() {
+    var u = battle.active;
+    var grid = document.getElementById("abGrid");
+    grid.innerHTML = "";
+    if (!u) { hint("The night moves&hellip;"); return; }
+    hint("<b>" + esc(u.name) + "</b> — choose an action.");
+    ["basic", "a1", "a2", "ult"].forEach(function (slot) {
+      var meta = abilityMeta(u, slot);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "actbtn" + (slot === "ult" ? " ultbtn" : "") +
+        (battle.pending && battle.pending.slot === slot ? " sel" : "") +
+        (slot === "ult" && u.ult >= 100 ? " ready" : "");
+      btn.setAttribute("data-slot", slot);
+      var metaLine = slot === "ult" ? "Ult · " + Math.floor(u.ult) + "%"
+        : slot === "basic" ? "Basic" : "Cooldown " + meta.cd;
+      btn.innerHTML = '<span class="aname">' + esc(meta.name) + '</span><span class="ameta">' + metaLine + "</span>" +
+        (slot !== "basic" && slot !== "ult" && !canUse(u, slot) ? '<span class="cdveil">' + u.cd[slot] + "</span>" : "");
+      btn.disabled = !canUse(u, slot);
+      btn.addEventListener("click", function () { onAbilityClick(slot); });
+      grid.appendChild(btn);
+    });
+  }
+  function validTargets(u, meta) {
+    var pool;
+    if (meta.target === "enemy") {
+      pool = livingUnits(foeSide(u));
+      var taunters = pool.filter(function (x) { return x.st.taunt > 0; });
+      if (taunters.length) pool = taunters;
+    } else if (meta.target === "ally") {
+      pool = livingUnits(u.side);
+    } else pool = [];
+    return pool;
+  }
+  function clearTargetMarks() {
+    if (!battle) return;
+    battle.units.forEach(function (x) { if (x.el) x.el.classList.remove("targetable"); });
+    battle.validTargets = null;
+    battle.pending = null;
+  }
+  function onAbilityClick(slot) {
+    if (!battle || !battle.active) return;
+    if (battle.state !== "input" && battle.state !== "target") return;
+    var u = battle.active;
+    if (!canUse(u, slot)) return;
+    var meta = abilityMeta(u, slot);
+    if (meta.target === "enemy" || meta.target === "ally") {
+      battle.state = "target";
+      battle.pending = { slot: slot };
+      clearTargetMarks();
+      battle.pending = { slot: slot };
+      var pool = validTargets(u, meta);
+      battle.validTargets = pool.map(function (x) { return x.uid; });
+      pool.forEach(function (x) { if (x.el) x.el.classList.add("targetable"); });
+      renderAbilityBar();
+      hint("Tap a target for <b>" + esc(meta.name) + "</b>.");
+    } else {
+      battle.pending = null;
+      executeAndContinue(u, slot, meta.target === "self" ? u : null);
+    }
+  }
+  function onUnitClick(u) {
+    if (!battle || battle.state !== "target" || !battle.pending) return;
+    if (!battle.validTargets || battle.validTargets.indexOf(u.uid) < 0) return;
+    var slot = battle.pending.slot;
+    var actor = battle.active;
+    battle.pending = null;
+    executeAndContinue(actor, slot, u);
+  }
+
+  /* ============ BATTLE LIFECYCLE ============ */
+  function startBattle() {
+    var ch = CH_BY_ID[squadCtx.chId];
+    var node = ch.nodes[squadCtx.nodeIdx];
+    if (battle && battle.loop) clearInterval(battle.loop);
+    battle = {
+      chId: squadCtx.chId, nodeIdx: squadCtx.nodeIdx, node: node,
+      units: [], state: "run", over: false, winner: null,
+      auto: false, speed: 1, active: null, pending: null, validTargets: null,
+      log: [], loop: null
+    };
+    GUARDIANS.forEach(function (g) {
+      battle.units.push(makeUnit("P", g.id, squadPick[g.id], 1, null));
+    });
+    node.foes.forEach(function (f) {
+      if (f[0] === "husk" || f[0] === "brute") battle.units.push(makeUnit("E", f[0], "base", f[1], f[0]));
+      else battle.units.push(makeUnit("E", f[0], "base", f[1], null));
+    });
+    document.getElementById("battleName").innerHTML =
+      "Chapter " + ch.n + " · <span class='acc'>" + esc(node.name) + "</span>";
+    var er = document.getElementById("enemyRow");
+    var pr = document.getElementById("playerRow");
+    er.innerHTML = ""; pr.innerHTML = "";
+    battle.units.forEach(function (u) {
+      (u.side === "E" ? er : pr).appendChild(buildUnitEl(u));
+      renderUnit(u);
+    });
+    document.getElementById("resultOverlay").classList.add("hidden");
+    document.getElementById("speedBtn").textContent = "1×";
+    document.getElementById("autoBtn").classList.remove("on");
+    clearAbilityBar();
+    logMsg("<b>Pip:</b> " + esc(node.intro));
+    show("screenBattle");
+    battle.loop = setInterval(tick, 50);
+  }
+  function stopLoop() { if (battle && battle.loop) { clearInterval(battle.loop); battle.loop = null; } }
+
+  function endBattle(won) {
+    battle.over = true;
+    battle.winner = won ? "P" : "E";
+    battle.state = "over";
+    stopLoop();
+    clearTargetMarks();
+    markActive();
+    var grants = [];
+    var stars = 0;
+    if (won) {
+      var aliveCount = livingUnits("P").length;
+      stars = aliveCount === 5 ? 3 : (aliveCount >= 3 ? 2 : 1);
+      var key = battle.chId + "-" + (battle.nodeIdx + 1);
+      if (stars > (progress.nodes[key] || 0)) progress.nodes[key] = stars;
+      saveProgress();
+      grants = checkGoldenGrants();
+    }
+    var showResults = function () {
+      var ov = document.getElementById("resultOverlay");
+      document.getElementById("resultTitle").textContent = won ? "Node Clear" : "The Squad Falls";
+      document.getElementById("resultStars").textContent = won ? starStr(stars) : "";
+      document.getElementById("resultText").textContent = won
+        ? (stars === 3 ? "Every Guardian still standing. The night noticed."
+           : stars === 2 ? "The line held — at a price. The dark remembers both."
+           : "Barely, and barely counts. The Glow keeps what you won.")
+        : "The Static takes this street tonight. Re-form the squad and take it back.";
+      var un = document.getElementById("resultUnlock");
+      if (grants.length) {
+        un.innerHTML = "★ GOLDEN VARIANT" + (grants.length > 1 ? "S" : "") + " UNLOCKED: " +
+          grants.map(function (n) { return esc(n) + " · Golden"; }).join(" · ") +
+          "<br>Field them from any squad screen — and your standing now carries them everywhere.";
+        un.classList.remove("hidden");
+      } else un.classList.add("hidden");
+      document.getElementById("resultNextBtn").textContent = "Continue";
+      ov.classList.remove("hidden");
+    };
+    if (won && window.EpisodeFrame) {
+      EpisodeFrame.stingerFromConfig(battle.node.finale ? "coords" : "silhouette", showResults);
+    } else showResults();
+  }
+
+  document.getElementById("speedBtn").addEventListener("click", function () {
+    if (!battle) return;
+    battle.speed = battle.speed === 1 ? 2 : 1;
+    this.textContent = battle.speed + "×";
+  });
+  document.getElementById("autoBtn").addEventListener("click", function () {
+    if (!battle || battle.over) return;
+    battle.auto = !battle.auto;
+    this.classList.toggle("on", battle.auto);
+    if (battle.auto && battle.state === "input" && battle.active) {
+      var u = battle.active;
+      battle.state = "anim";
+      setTimeout(function () {
+        if (!battle || battle.over || !u.alive) return;
+        var choice = aiChoose(u);
+        if (!choice.target && abilityMeta(u, choice.slot).target === "enemy") choice.target = pickFoeTarget(u);
+        if (!choice.target && abilityMeta(u, choice.slot).target === "ally") choice.target = lowestHpUnit(livingUnits(u.side));
+        executeAndContinue(u, choice.slot, choice.target);
+      }, 300);
+    }
+  });
+  document.getElementById("fleeBtn").addEventListener("click", function () {
+    if (!battle) return;
+    stopLoop();
+    battle.over = true;
+    battle = null;
+    renderChapter();
+    show("screenChapter");
+  });
+  document.getElementById("resultNextBtn").addEventListener("click", function () {
+    document.getElementById("resultOverlay").classList.add("hidden");
+    battle = null;
+    renderChapter();
+    show("screenChapter");
+  });
+  document.getElementById("resultRetryBtn").addEventListener("click", function () {
+    document.getElementById("resultOverlay").classList.add("hidden");
+    var ctx = squadCtx;
+    battle = null;
+    openSquad(ctx.chId, ctx.nodeIdx);
+  });
+
+  /* Test/debug handle (staging prototype): read-only battle state
+     for automated play-tests. */
+  window.__squad = {
+    get state() { return battle ? battle.state : "menu"; },
+    get over() { return battle ? battle.over : false; },
+    get winner() { return battle ? battle.winner : null; },
+    get activeSide() { return battle && battle.active ? battle.active.side : null; }
+  };
+
+  renderHome();
+})();
+</script>
+
+<script>
+/* Play-time metric (Dan, Dec 9, 2026): the site's engaged-time beacon,
+   carried into the game so /play time lands in the same engagement
+   pipeline as every other page. Only VISIBLE time counts; heartbeat
+   every 15s plus a flush on hide/close. Cap is 4 hours per load
+   (games run longer than articles); the server clamps each beacon. */
+(function () {
+  var PATH = location.pathname;
+  var HEARTBEAT = 15, CAP = 14400;
+  var PVID = (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24);
+  var pending = 0, sentTotal = 0, visibleSince = null, timer = null;
+  function bank(){ if (visibleSince !== null){ pending += (Date.now() - visibleSince) / 1000; visibleSince = null; } }
+  function total(){ return pending + (visibleSince !== null ? (Date.now() - visibleSince) / 1000 : 0); }
+  function send(secs){ try {
+    var payload = JSON.stringify({ event: 'engaged', seconds: secs, path: PATH, pvid: PVID });
+    if (navigator.sendBeacon){ var blob = new Blob([payload], { type: 'text/plain' }); if (navigator.sendBeacon('/api/track', blob)) return; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: payload, keepalive: true }).catch(function () {});
+  } catch (e) {} }
+  function consume(whole){ var t = total() - whole; bank(); pending = t; sentTotal += whole; if (document.visibilityState === 'visible') visibleSince = Date.now(); if (sentTotal >= CAP) stopClock(); }
+  function heartbeat(){ var whole = Math.floor(total()); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= HEARTBEAT){ consume(whole); send(whole); } }
+  function flush(){ bank(); var whole = Math.floor(pending); var room = CAP - sentTotal; if (whole > room) whole = room; if (whole >= 1){ pending -= whole; sentTotal += whole; send(whole); } }
+  function startClock(){ if (sentTotal >= CAP) return; if (visibleSince === null) visibleSince = Date.now(); if (timer === null) timer = setInterval(heartbeat, 5000); }
+  function stopClock(){ bank(); if (timer !== null){ clearInterval(timer); timer = null; } }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') startClock(); else { stopClock(); flush(); } });
+  window.addEventListener('pagehide', flush);
+  if (document.visibilityState === 'visible') startClock();
+})();
+</script>
+</body>
+</html>
