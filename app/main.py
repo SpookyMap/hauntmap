@@ -1870,10 +1870,17 @@ def _warm_hot_caches() -> None:
     request after a restart reads snapshots instead of paying a cold
     build. A failure here must never break boot — the cold-start
     fallback in _ttl_cached covers anything left unbuilt."""
+    # Pin the pin-page snapshot set against idle eviction: quest
+    # ranking and detail_chain read these on every /d/ render, and a
+    # quiet gap must not re-cold them (Dec 18, 2026).
+    _HOT_PINNED.update({"rows:christmas", "rows:halloween",
+                        "views_by_id", "towninv:christmas:",
+                        "towninv:halloween:"})
     try:
         with get_conn(DB_PATH) as conn:
             _views_by_id(conn)
             _category_rows("halloween")
+            _category_rows("christmas")
             _town_inventory(conn, "halloween")
             _town_inventory(conn, "christmas")
             _tonight_pool(conn, "halloween")
@@ -24254,14 +24261,13 @@ def _quest_rank_locations(conn, pins: list) -> list:
     popularity rank means the same thing in either scope."""
     if not pins:
         return []
-    views: dict[int, int] = {}
-    paths = [f"/d/{p['id']}" for p in pins]
-    marks2 = ",".join("?" * len(paths))
-    for r in conn.execute(
-            "SELECT CAST(substr(path, 4) AS INTEGER) AS eid, "
-            f"COUNT(*) AS v FROM page_views WHERE path IN ({marks2}) "
-            "GROUP BY eid", paths):
-        views[r["eid"]] = r["v"]
+    # Detail-page view counts from the shared TTL-cached snapshot
+    # (_views_by_id) instead of a per-request page_views scan: there
+    # is no index on page_views.path, so the old IN (...) query full-
+    # scanned millions of rows on EVERY pin-page render (65-99s per
+    # /d/ page, measured Dec 18, 2026). Same counts, <=~156s stale —
+    # invisible in a ranking tie-break.
+    views = _views_by_id()
     clat = sum(p["lat"] for p in pins) / len(pins)
     clng = sum(p["lng"] for p in pins) / len(pins)
 
