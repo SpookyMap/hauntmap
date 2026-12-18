@@ -127,8 +127,9 @@
   @media (max-width: 640px) {
     .mcx-phases-in { padding: 24px 14px 28px; }
     .mcx-h2 { font-size: 22px; }
-    .mcx-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
-      padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+    .mcx-cards { display: flex; overflow-x: auto; scroll-snap-type: x proximity;
+      padding-bottom: 8px; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
     .mcx-card { flex: 0 0 62%; scroll-snap-align: start; }
     .mcx-rosterband { flex-direction: column; align-items: flex-start; gap: 12px; }
     .mcx-rb-btn { align-self: stretch; text-align: center; }
