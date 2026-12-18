@@ -12,6 +12,14 @@ body.brand-merryquest .gn-hero h1 { font-family: 'Cinzel', 'Cinzel Decorative', 
 .gn-count-label { text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; font-weight: 800; color: #ffc82c; margin: 0 0 6px; }
 .gn-count-clock { font-family: "Russo One", "Inter", sans-serif; font-size: clamp(26px, 7vw, 38px); letter-spacing: .04em; color: #fff; margin: 0; }
 .gn-count-target { opacity: .85; font-size: .9rem; margin: 6px 0 0; }
+.gn-signal { margin: 1.4rem auto 0; max-width: 640px; border: 1.5px dashed rgba(255, 200, 44, .65); border-radius: 16px; padding: 1.05rem 1.15rem 1.15rem; background: radial-gradient(90% 160% at 50% 0%, rgba(255, 200, 44, .12), transparent 60%), rgba(255,255,255,.03); text-align: center; }
+.gn-signal-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .7rem; font-weight: 800; color: #ffc82c; margin: 0 0 .35rem; }
+.gn-signal h2 { margin: 0 0 .5rem; font-size: 1.25rem; color: #fff; }
+body.brand-merryquest .gn-signal h2 { font-family: 'Cinzel', 'Cinzel Decorative', serif; }
+.gn-signal p { line-height: 1.55; opacity: .94; margin: 0 auto .6rem; max-width: 540px; }
+.gn-code { display: inline-block; font-family: "Russo One", "Inter", sans-serif; letter-spacing: .14em; color: #ffd75e; border: 1px solid rgba(255, 200, 44, .55); border-radius: 8px; padding: .1rem .55rem; background: rgba(255, 200, 44, .08); white-space: nowrap; }
+.gn-signal-sign { font-style: italic; opacity: .85; }
+.gn-signal .gn-btn { margin-top: .35rem; }
 .gn-sec-head { text-align: center; margin: 1.9rem 0 .3rem; }
 body.brand-merryquest .gn-sec-head { font-family: 'Cinzel', 'Cinzel Decorative', serif; }
 .gn-sec-sub { text-align: center; opacity: .88; max-width: 620px; margin: 0 auto 1rem; line-height: 1.5; font-size: .95rem; }
@@ -86,6 +94,24 @@ body.brand-merryquest .gn-sec-head { font-family: 'Cinzel', 'Cinzel Decorative',
   </script>
   {% endif %}
 </div>
+
+{# LUMEN-18 PLANT (Dan, Dec 17, 2026 — Golden Night #1 Decrypt
+   flash code): Pip's transmission renders ONLY inside the
+   Night #1 flash window (Dec 18, 2026, 5:00–11:59 PM ET —
+   gn_lumen18, computed server-side in app/main.py). Before and
+   after the window this block does not exist in the page. The
+   code redeems at /decrypt for the Golden Night transmission +
+   the GOLDEN NIGHT HUNTER stamp; canon-safe public lore only. #}
+{% if gn_lumen18 %}
+<div class="gn-signal">
+  <p class="gn-signal-kicker">&#x26A1; Caught on the Glow &middot; Live signal</p>
+  <h2>A note from Pip</h2>
+  <p>Operatives &mdash; Pip here, your guide on the Guardian Channel. Golden Night is lit, and the Glow is carrying more than light tonight. Riding the current, I just caught a signal &mdash; a name the Glow keeps whispering while the Golden Set walks: <span class="gn-code">LUMEN-18</span></p>
+  <p>Carry it to the Decrypt Terminal and tell it what you caught. Signals caught on the Glow don&rsquo;t keep past their night &mdash; when this one goes quiet, it&rsquo;s gone.</p>
+  <p class="gn-signal-sign">&mdash; Pip</p>
+  <a class="gn-btn ghost" href="/decrypt">Open the Decrypt Terminal &rarr;</a>
+</div>
+{% endif %}
 
 <h2 class="gn-sec-head">The Golden Set</h2>
 <p class="gn-sec-sub">Three Legendaries in their golden forms — the Golden Set. They do not come out on ordinary nights — a Golden Night is the only time they walk at all. Catch one while the window is open and it lands in your Sack as a Golden Edition, marked with the night.</p>

@@ -23103,6 +23103,25 @@ def _golden_night_state(now=None):
     return {"state": "done", "night": None, "next": None}
 
 
+# LUMEN-18 (Dan, Dec 17, 2026 — the Golden Night #1 Decrypt flash
+# code): Pip's written transmission is planted on /golden-night
+# and the code validates at /decrypt ONLY inside this window —
+# Night #1's prime window plus the redeem tail to 11:59 PM ET, so
+# a hunter who catches the signal late can still cash it. Outside
+# the window the plant never renders and the terminal answers
+# EXPIRED (the LUMEN-11 shape). The _DECRYPT_REWARDS entry carries
+# these same bounds as its starts_at / expires_at.
+_LUMEN18_START = _GOLDEN_NIGHTS[0]["start"]
+_LUMEN18_END = datetime(2026, 12, 18, 23, 59, tzinfo=_GOLDEN_NIGHT_ET)
+
+
+def _lumen18_live(now=None):
+    """True while the LUMEN-18 plant is up: Golden Night #1,
+    Dec 18, 2026, 5:00–11:59 PM ET."""
+    now = now or datetime.now(_GOLDEN_NIGHT_ET)
+    return _LUMEN18_START <= now <= _LUMEN18_END
+
+
 # Character of the Day (Dan approved Nov 18, 2026 — roadmap #1): one
 # spotlight character per US-Eastern day, the same for every visitor.
 # The reveal run starts Dec 1 (Dan, Nov 26, 2026; the whole drip
@@ -23509,12 +23528,16 @@ async def daily_grid(request: Request):
 #   "flash"    — carries an operator-set "expires_at"; after the
 #                window the redeem returns the EXPIRED state (the
 #                payload is never served) plus the entry's
-#                "next_intercept" line.
+#                "next_intercept" line. An entry may also carry a
+#                "starts_at": before that bound the redeem returns
+#                the same EXPIRED state, so a flash code validates
+#                only inside its window (LUMEN-18 is the first).
 #   "pass"     — Level-7 gated intel: without a real Plus
 #                entitlement the redeem returns only the teaser
 #                state; the payload stays server-side.
-# Server-only fields (type / expires_at / next_intercept) are
-# stripped from the payload before it leaves the endpoint.
+# Server-only fields (type / starts_at / expires_at /
+# next_intercept) are stripped from the payload before it leaves
+# the endpoint.
 _DECRYPT_REWARDS = {
     # Quiz post-result stinger -> the INTERCEPT wallpaper pack.
     "aa0478a793c17c3909d7d71d9b8b3e8a097b36f8300d2e20dbb7398d36fcabbd": {
@@ -23588,6 +23611,42 @@ _DECRYPT_REWARDS = {
         "expires_at": "2026-12-12T23:59:00-05:00",
         "next_intercept": "NEXT LIVE INTERCEPT: GOLDEN NIGHT HUNT "
                           "— FRI DEC 18, WINDOW 5–11 PM ET",
+    },
+    # FLASH code (Dan, Dec 17, 2026 — LUMEN-18, Golden Night #1):
+    # Pip's written transmission is planted on /golden-night and
+    # this code validates ONLY inside Night #1's window — the
+    # plant shows and the redeem serves from 5:00 PM to 11:59 PM
+    # ET on Dec 18, 2026 (the extra hour past the 11 PM close is
+    # the redeem tail for late hunters). Outside the window the
+    # terminal answers with the EXPIRED state, the LUMEN-11 shape;
+    # the "starts_at" bound is what keeps a pre-window redeem from
+    # serving the payload early. Reward is the transmission below
+    # plus the GOLDEN NIGHT HUNTER dossier stamp — no discount,
+    # no Plus gate. Public canon only, like every transmission.
+    "9fec091f83e990dc40beaa068b0ca12502752b09d5fd7588fe09b8d6ec0e475e": {
+        "id": "golden-night-lumen18",
+        "kind": "transmission",
+        "type": "flash",
+        "stamp": "GOLDEN NIGHT HUNTER",
+        "title": "Intercepted Transmission // Golden Night #1",
+        "line": "Caught on the Glow during Golden Night #1 and "
+                "redeemed while the window was lit.",
+        "text": (
+            "INTERCEPT // GOLDEN NIGHT #1 — PIP, GUARDIAN CHANNEL\n\n"
+            "The Glow burns brightest tonight, and the Warden "
+            "walks. Find a display. Check in within 150 feet. "
+            "Capture the Golden Krampus before the lights go out "
+            "at 11.\n\n"
+            "You caught this signal while its night was still "
+            "burning — that makes you a Golden Night Hunter. The "
+            "Sack remembers who was out there.\n\n"
+            "— Pip"
+        ),
+        "starts_at": "2026-12-18T17:00:00-05:00",
+        "expires_at": "2026-12-18T23:59:00-05:00",
+        "next_intercept": "NEXT LIVE INTERCEPT: GOLDEN NIGHT #2 "
+                          "— CHRISTMAS EVE, THU DEC 24, WINDOW "
+                          "5–11 PM ET",
     },
     # PASS-GATED intel code (v2): without Plus the redeem returns
     # only the teaser state — this payload never leaves the server.
@@ -23677,15 +23736,20 @@ async def api_decrypt_redeem(request: Request):
     # payload is built.
     etype = entry.get("type", "standard")
     if etype == "flash":
-        when = None
-        try:
-            when = datetime.fromisoformat(
-                str(entry.get("expires_at")).replace("Z", "+00:00"))
-            if when.tzinfo is None:
-                when = when.replace(tzinfo=timezone.utc)
-        except (TypeError, ValueError):
-            when = None
-        if when is not None and datetime.now(timezone.utc) > when:
+        def _flash_bound(key):
+            try:
+                bound = datetime.fromisoformat(
+                    str(entry.get(key)).replace("Z", "+00:00"))
+                if bound.tzinfo is None:
+                    bound = bound.replace(tzinfo=timezone.utc)
+                return bound
+            except (TypeError, ValueError):
+                return None
+        _now_utc = datetime.now(timezone.utc)
+        _starts = _flash_bound("starts_at")
+        _ends = _flash_bound("expires_at")
+        if ((_starts is not None and _now_utc < _starts)
+                or (_ends is not None and _now_utc > _ends)):
             return JSONResponse(
                 {"ok": False, "state": "expired",
                  "error": "SIGNAL EXPIRED (LIVE OPERATION WINDOW "
@@ -23700,7 +23764,8 @@ async def api_decrypt_redeem(request: Request):
                           "REQUIRED TO EXTRACT"})
     # Strip the server-only fields before the payload goes out.
     reward = {k: v for k, v in entry.items()
-              if k not in ("type", "expires_at", "next_intercept")}
+              if k not in ("type", "starts_at", "expires_at",
+                           "next_intercept")}
     return JSONResponse({"ok": True, "reward": reward})
 
 
@@ -23837,7 +23902,10 @@ def golden_night_page(request: Request):
          "gn_next": state["next"], "gn_nights": nights,
          "gn_members": members,
          "gn_target_iso": target.isoformat() if target else "",
-         "gn_target_label": target_label})
+         "gn_target_label": target_label,
+         # LUMEN-18 plant (Dan, Dec 17, 2026): Pip's transmission
+         # renders only inside the Night #1 flash window.
+         "gn_lumen18": _lumen18_live(now)})
 
 
 @app.get("/golden-nights", response_class=HTMLResponse)
