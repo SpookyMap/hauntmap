@@ -8504,9 +8504,20 @@ def watch_page(request: Request):
             " ORDER BY e.is_handpicked DESC, e.created_at DESC, e.id DESC "
             "LIMIT 240").fetchall()
     if _watch_brand == "merryquest":
-        rows = [r for r in _watch_rows
-                if r["category"] == "christmas"
-                or _is_dark_christmas(r)][:60]
+        _mq_rows = [r for r in _watch_rows
+                    if r["category"] == "christmas"
+                    or _is_dark_christmas(r)]
+        # Aurora feed order (Dan, Dec 18, 2026): true Christmas
+        # footage leads the feed. The dual-brand dark-Christmas
+        # slice — non-Christmas-category pins that qualify through
+        # _is_dark_christmas (Halloween Nightmare Before Christmas
+        # yards and the like) — rides below every Christmas pin
+        # instead of topping the feed on handpicked seniority.
+        # Stable partition: the handpicked-then-newest server
+        # order is preserved inside each group, then the cap.
+        rows = ([r for r in _mq_rows if r["category"] == "christmas"]
+                + [r for r in _mq_rows
+                   if r["category"] != "christmas"])[:60]
     else:
         rows = [r for r in _watch_rows
                 if r["category"] != "christmas"
@@ -18579,13 +18590,13 @@ SITE_ANNOUNCEMENTS = [
              "of the Glow in the light by Dec 14. Meet them in the "
              "Universe, then go find them in the lights. 🎄",
      "href": "/#mqx-universe"},
-    {"date": "2026-12-03", "emoji": "🌟", "brand": "merryquest",
-     "title": "Friday night is a Golden Night",
-     "body": "Tomorrow night — Friday, Dec 4 — a Legendary hides "
-             "at the best display in every town, out for one night "
-             "only. Pick your town and be out there when it "
-             "glows. ✨",
-     "href": "/quest"},
+    {"date": "2026-12-18", "emoji": "🌟", "brand": "merryquest",
+     "title": "Tonight is a Golden Night",
+     "body": "Tonight — Friday, Dec 18 — a golden Luminary hides "
+             "at displays across the map, out for one night only, "
+             "5 to 11 PM Eastern. Pick your town and be out there "
+             "when it glows. ✨",
+     "href": "/golden-night"},
     {"date": "2026-12-02", "emoji": "🗺️", "brand": "merryquest",
      "title": "New towns join the map",
      "body": "Fresh towns are lighting up on the map — new "
