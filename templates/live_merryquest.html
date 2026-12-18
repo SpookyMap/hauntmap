@@ -20,12 +20,13 @@
     <h2 class="mqx-h2">Live right now</h2>
     <p class="mqx-live-sub">Creators streaming the season as it happens &mdash; tree lightings, walk-throughs and holiday nights out, live on TikTok. Tap a room to open it and watch live.</p>
   </div>
+  {% include "_mq_creator_lives.html" %}
   {% if live_rooms %}
   <div class="mqx-live-list">
     {% for room in live_rooms %}{% include "_mq_live_card.html" %}{% endfor %}
   </div>
   {% else %}
-  <p class="mqx-live-empty">No rooms are live right now &mdash; check back tonight, when the lights come on.</p>
+  <p class="mqx-live-empty">No live rooms on the map right now &mdash; check back tonight, when the lights come on.</p>
   {% endif %}
 </div>
 {% endblock %}

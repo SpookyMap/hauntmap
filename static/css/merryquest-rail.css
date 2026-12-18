@@ -3954,6 +3954,43 @@ body.brand-merryquest .vt-frame-note {
   margin-top: 22px; }
 .mqx-live-empty { color: #cfdccf; font-size: 16px; margin-top: 22px; }
 
+/* Creator LIVE cards on /live (Dan, Dec 17, 2026): link-out
+   cards for creators streaming on TikTok right now (TikTok has
+   no in-page LIVE player) — monogram avatar, name + handle, a
+   pulsing LIVE badge reusing the live dot, gold Watch pill. */
+.mqx-creator-lives { margin-top: 30px; }
+.mqx-creator-h { font-family: 'Anton', sans-serif; font-size: 24px;
+  letter-spacing: 0.02em; color: #fff; margin: 0 0 4px; }
+.mqx-creator-sub { color: #cfdccf; font-size: 15px; line-height: 1.5;
+  max-width: 62ch; margin: 0; }
+.mqx-creator-list { display: flex; flex-direction: column; gap: 14px;
+  margin-top: 18px; }
+.mqx-creator-card { display: flex; align-items: center; gap: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px; padding: 14px 16px; text-decoration: none; }
+.mqx-creator-avatar { flex: 0 0 auto; width: 52px; height: 52px;
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-family: 'Anton', sans-serif;
+  font-size: 24px; color: #0b1526;
+  background: linear-gradient(135deg, #7ef0c1, #38b6ff 55%, #b388ff); }
+.mqx-creator-body { display: flex; flex-direction: column; gap: 2px;
+  min-width: 0; margin-right: auto; }
+.mqx-creator-name { color: #fff; font-weight: 700; font-size: 17px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mqx-creator-handle { color: #FFC82C; font-weight: 600; font-size: 13.5px; }
+.mqx-creator-badge { flex: 0 0 auto; display: inline-flex;
+  align-items: center; gap: 6px; background: #e02424; color: #fff;
+  font-weight: 800; font-size: 12px; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 5px 10px; border-radius: 999px; }
+.mqx-creator-watch { flex: 0 0 auto; background: #FFC82C; color: #191204;
+  font-weight: 800; font-size: 13.5px; padding: 9px 14px;
+  border-radius: 999px; }
+@media (max-width: 640px) {
+  .mqx-creator-watch { display: none; }
+  .mqx-creator-name { font-size: 16px; }
+}
+
 /* ---------- Lower-page polish (Dan, Dec 3, 2026) ----------
    Three fixes from Dan's mobile review of the page below the hero:
    1) Branded card-media fallback: a card with no thumbnail (or a
