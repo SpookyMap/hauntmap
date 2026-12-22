@@ -1,7 +1,7 @@
 {# Mission Control — PHASES (chapter navigation) + ROSTER BAND
    (Dan's design directive #1, Dec 16, 2026; STAGED for preview).
    The story framed as Phases: each chapter card carries its status
-   (LIVE / NOW SHOWING / COMING SOON / CLASSIFIED) so a new visitor sees
+   (LIVE / PREVIEW LIVE / COMING SOON / CLASSIFIED) so a new visitor sees
    where the story started, what is live now, and what is next.
    Chapter pages exist only on Aurora Bitfrost (/chapter-1,
    /chapter-2); on HauntMap the live cards link across to the Aurora
@@ -32,7 +32,7 @@
         <span class="mcx-card-body">
           <span class="mcx-card-ch">Chapter 2 &middot; Krampus</span>
           <span class="mcx-card-title">The Wrong List</span>
-          <span class="mcx-chip mcx-chip-now">Now Showing</span>
+          <span class="mcx-chip mcx-chip-now">Preview Live</span>
         </span>
       </a>
       <div class="mcx-card mcx-card-soon">
@@ -99,13 +99,19 @@
   .mcx-card-ch { font-size: 10.5px; font-weight: 800; letter-spacing: .16em;
     text-transform: uppercase; color: #93a4c4; }
   .mcx-card-title { font-size: 16.5px; font-weight: 900; color: #fff; line-height: 1.2; }
-  .mcx-chip { align-self: flex-start; margin-top: 6px; font-size: 10px; font-weight: 900;
-    letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
-    white-space: nowrap; }
-  .mcx-chip-live { background: rgba(57,217,138,.16); color: #39d98a; border: 1px solid rgba(57,217,138,.5); }
-  .mcx-chip-now { background: rgba(245,197,66,.16); color: #f5c542; border: 1px solid rgba(245,197,66,.55); }
-  .mcx-chip-soon { background: rgba(147,164,196,.12); color: #93a4c4; border: 1px solid rgba(147,164,196,.4); }
-  .mcx-chip-sealed { background: rgba(255,90,90,.12); color: #ff8a8a; border: 1px solid rgba(255,90,90,.45); }
+  /* Unified status pill (Dan, Dec 21): ONE component for all five chapter
+     statuses — identical height, padding, border width, radius and font;
+     ONLY the color coding differs, and every variant carries the same .14
+     background tint so no pill reads heavier or more filled than another. */
+  .mcx-chip { display: inline-flex; align-items: center; justify-content: center;
+    align-self: flex-start; margin-top: 6px; height: 22px; padding: 0 10px;
+    box-sizing: border-box; border: 1.5px solid; border-radius: 999px;
+    font-size: 10px; font-weight: 900; letter-spacing: .14em; line-height: 1;
+    text-transform: uppercase; white-space: nowrap; }
+  .mcx-chip-live { color: #39d98a; border-color: rgba(57,217,138,.55); background: rgba(57,217,138,.14); }
+  .mcx-chip-now { color: #f5c542; border-color: rgba(245,197,66,.6); background: rgba(245,197,66,.14); }
+  .mcx-chip-soon { color: #93a4c4; border-color: rgba(147,164,196,.45); background: rgba(147,164,196,.14); }
+  .mcx-chip-sealed { color: #ff8a8a; border-color: rgba(255,90,90,.5); background: rgba(255,90,90,.14); }
   .mcx-card-now { border-color: rgba(245,197,66,.6); box-shadow: 0 0 24px rgba(245,197,66,.12); }
   .mcx-card-sealed .mcx-card-title { color: #f5c542; }
   .mcx-rosterband { margin-top: 22px; display: flex; align-items: center; gap: 18px;
