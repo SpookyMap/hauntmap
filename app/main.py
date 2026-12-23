@@ -11072,9 +11072,42 @@ def leaderboard_hunters(request: Request, town: str = "", q: str = ""):
         # most displays in play, so the board renders its (unclaimed)
         # crown instead of nothing.
         sel = town or (cities[0]["town"] if cities else "")
-        if q:
-            cities = [r for r in cities
-                      if q.lower() in r["town"].lower()]
+        # Layered cities (Dan, Dec 23, 2026 — "too many cities
+        # listed"): the flat all-towns list becomes three layers over
+        # the SAME ranked rows — no city dropped, no ranking changed.
+        # (1) The visitor's own city pinned first, from the same
+        # _visitor_geo signal near-me uses: exact city match, else
+        # the top-ranked city in the visitor's state, else no pin.
+        # (2) The top tier: the first TOP_TIER_N towns in the ranking
+        # above. (3) Every remaining town in an A–Z expander, sorted
+        # by name, with a live filter — the old server-side ?q= cut
+        # is replaced by that filter (q still rides through so the
+        # template can prefill it and open the expander).
+        TOP_TIER_N = 15
+        top_cities = cities[:TOP_TIER_N]
+        tail_cities = sorted(cities[TOP_TIER_N:],
+                             key=lambda r: r["town"].lower())
+        q_found = (not q) or any(q.lower() in r["town"].lower()
+                                 for r in cities)
+        your_city = None
+        your_city_scope = ""
+        try:
+            geo = _visitor_geo(request)
+        except Exception:
+            geo = None
+        if geo and cities:
+            gcity = (geo.get("city") or "").strip().lower()
+            gstate = (geo.get("state") or "").strip().upper()
+            if gcity:
+                for r in cities:
+                    if extract_city(r["town"]).lower() == gcity:
+                        your_city, your_city_scope = r, "city"
+                        break
+            if your_city is None and gstate:
+                for r in cities:
+                    if extract_state(r["town"]) == gstate:
+                        your_city, your_city_scope = r, "state"
+                        break
         town_board = []
         sel_available = 0
         sel_clearers = []
@@ -11107,7 +11140,10 @@ def leaderboard_hunters(request: Request, town: str = "", q: str = ""):
             honor_roll = _quest_honor_roll(conn)
     return templates.TemplateResponse(request, "hunters_leaderboard.html",
         {"request": request, "top_hunters": top_hunters,
-         "cities": cities, "q": q, "sel_town": sel,
+         "cities": cities, "top_cities": top_cities,
+         "tail_cities": tail_cities, "your_city": your_city,
+         "your_city_scope": your_city_scope, "q": q,
+         "q_found": q_found, "sel_town": sel,
          "town_board": town_board, "sel_available": sel_available,
          "sel_clearers": sel_clearers,
          "champion": town_board[0] if town_board else None,

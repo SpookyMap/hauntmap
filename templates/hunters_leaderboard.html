@@ -35,22 +35,63 @@ Towns compete town against town, and every town crowns a Champion.</p>
 <p class="muted">No captures yet — the hunt is on and the boards are live. First hunter on the board takes the crown.</p>
 {% endif %}
 
-<h2>Cities competing</h2>
-<form method="get" action="/leaderboard/hunters">
-  <input type="search" name="q" value="{{ q }}" placeholder="Search your city or town…" aria-label="Search your city or town">
-  <button type="submit" class="btn">Search</button>
-</form>
-{% if cities %}
-<div class="admin-list">
-  {% for c in cities %}
-  <div class="admin-row">
+{% macro city_row(c) %}
+  <div class="admin-row hb-city-row" data-town="{{ c.town | lower }}">
     <strong><a href="/leaderboard/hunters?town={{ c.town | urlencode }}">{{ c.town }}</a></strong>
     <span class="meta">{{ c.displays }} display{{ 's' if c.displays != 1 }} in play · {{ c.hunters }} hunter{{ 's' if c.hunters != 1 }} · {{ c.chars_found }} characters found · {{ c.captures }} captures{% if c.clearers %} · {{ c.clearers }} cleared tonight's set{% endif %}{% if c.all32 %} · {{ c.all32 }} holding all 32{% endif %}</span>
   </div>
-  {% endfor %}
+{% endmacro %}
+<style>
+  .hb-pin { background: rgba(245, 197, 66, .08); border-left: 3px solid #f5c542; padding-left: .6rem; }
+  .hb-az { margin-top: 1.2rem; }
+  .hb-az > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: .5rem 0; }
+  #hb-filter { width: 100%; max-width: 430px; margin: .3rem 0 .8rem; display: block; }
+</style>
+<h2>Cities competing</h2>
+{% if cities %}
+<p class="muted">{{ cities | length }} towns on the board — the busiest races up top, every town below.</p>
+{% if your_city %}
+<h3>&#x1F4CD; {% if your_city_scope == 'city' %}Your city{% else %}Your state&rsquo;s top city{% endif %}</h3>
+<div class="admin-list"><div class="hb-pin">{{ city_row(your_city) }}</div></div>
+{% endif %}
+<h3>Top cities</h3>
+<div class="admin-list">
+  {% for c in top_cities %}{{ city_row(c) }}{% endfor %}
 </div>
-{% elif q %}
-<p class="muted">No hunters from “{{ q }}” yet — be the first and put your town on the board.</p>
+{% if tail_cities %}
+<details class="hb-az" id="hb-az"{% if q %} open{% endif %}>
+  <summary>All cities A&ndash;Z &mdash; {{ tail_cities | length }} more towns</summary>
+  <input type="search" id="hb-filter" value="{{ q }}" placeholder="Find your city or town&hellip;" aria-label="Find your city or town">
+  <div class="admin-list" id="hb-tail">
+    {% for c in tail_cities %}{{ city_row(c) }}{% endfor %}
+  </div>
+  <p class="muted" id="hb-noresults" hidden>No towns match that search &mdash; try another spelling.</p>
+</details>
+<script>
+(function () {
+  var input = document.getElementById('hb-filter');
+  var box = document.getElementById('hb-tail');
+  if (!input || !box) return;
+  var rows = box.querySelectorAll('.hb-city-row');
+  var none = document.getElementById('hb-noresults');
+  var panel = document.getElementById('hb-az');
+  function apply() {
+    var v = input.value.trim().toLowerCase(), shown = 0;
+    rows.forEach(function (r) {
+      var hit = !v || r.getAttribute('data-town').indexOf(v) !== -1;
+      r.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+  input.addEventListener('input', apply);
+  if (input.value) { panel.open = true; apply(); }
+})();
+</script>
+{% endif %}
+{% if q and not q_found %}
+<p class="muted">No hunters from &ldquo;{{ q }}&rdquo; yet — be the first and put your town on the board.</p>
+{% endif %}
 {% else %}
 <p class="muted">No towns on the board yet — every town with displays in the hunt takes its place here.</p>
 {% endif %}
