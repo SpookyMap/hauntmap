@@ -161,7 +161,7 @@ two.parentNode.insertBefore(twenty, two);
         </span>
       </span>
       <span class="mqx-drop" data-dropdown>
-        <button type="button" class="mqx-drop-trigger{% if _p == '/play' or _p.startswith('/games') or _p == '/sack' or _p.startswith('/characters') or _p.startswith('/chapter') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">The Quest <span class="mqx-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="mqx-drop-trigger{% if _p == '/play' or _p.startswith('/games') or _p == '/sack' or _p.startswith('/characters') or _p.startswith('/chapter') or _p == '/decrypt' %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">The Quest <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
           <a href="/#how-to-play" role="menuitem"><strong>How to Play &amp; Rules</strong><span>Check in, capture, and collect</span></a>
           {% if quest_enabled %}<a href="/sack" role="menuitem"><strong>Santa's Sack</strong><span>Your captured cards, stories &amp; seals</span></a>{% endif %}
@@ -169,6 +169,7 @@ two.parentNode.insertBefore(twenty, two);
           <a href="/characters/pip-the-star-pin" role="menuitem"><strong>Meet Pip the Star Pin</strong><span>Your official guide to the hunt</span></a>
           <a href="/games" role="menuitem"><strong>Mini-Games</strong><span>Holiday challenges between stops</span></a>
           <a href="/play" role="menuitem"><strong>Play the Capture Game</strong><span>Find a Luminary and throw true</span></a>
+          <a href="/decrypt" role="menuitem"><strong>Decrypt Terminal</strong><span>Enter a code from an episode stinger</span></a>
         </span>
       </span>
       <span class="mqx-drop" data-dropdown>
