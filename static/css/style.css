@@ -8000,3 +8000,89 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
 .detail-media .tt-player-frame, .watch-slide .tt-player-frame { width: 100%; max-width: 340px; height: auto; aspect-ratio: 325 / 578; }
 .more-videos .tt-player-frame { width: 100%; height: auto; aspect-ratio: 325 / 578; }
 .tt-scalebox .tt-player-frame { margin: 0; }
+
+/* Hover-grow preview (Dan, Dec 23, 2026): "as the view hovers over
+   displays everywhere on the page, the hover increases the size to
+   get a larger preview — including Top 10 lists and Top 100 lists."
+   ONE shared mechanism, transform-only so neighbours never reflow:
+   the hovered item scales up over the page on a raised z-index with
+   a soft shadow, 220–250ms ease. The PHOTO is the star — grid cards
+   grow as whole cards (photo scales with them), and the slim ranked
+   rows lift a hair while their thumbnail pops to 1.6x above the row.
+   Gated to hover-capable fine pointers: touch devices never match,
+   so phones/tablets keep exactly the old behaviour. Cards inside
+   horizontal .rail scrollers grow gently (1.12) — the rail clips
+   vertical overflow, so the full grid grow would crop there. */
+/* Rail headroom for the grow below: the extra top padding gives a
+   hovered rail card room to expand into before the scroller clips
+   it; the matching negative margin pulls the rail up by the same
+   amount, so at rest every card sits exactly where it always did
+   (layout-neutral — only the clip headroom changes). */
+.rail { padding-top: 0.55rem; margin-top: -0.55rem; }
+@media (hover: hover) and (pointer: fine) {
+  /* Grid display cards: .dcard (homepage feeds, Aurora sections,
+     /nearby, family-fun) and a.card (pin cards in grids, town-page
+     cards, event cards). a.card only — div.card game/UI cards are
+     not displays and never grow. */
+  a.card { transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease; }
+  .dcard:hover, body.brand-merryquest .dcard:hover,
+  a.card:hover {
+    transform: scale(1.4);
+    position: relative; z-index: 9;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  }
+  /* Rail cards (detail-page loop, Watch rails, trending rails):
+     same pop, sized for the scroller's clip. */
+  .rail a.card:hover { transform: scale(1.12); }
+  /* Ranked rows — Top 100, Top 10 by State, Top Haunts
+     (.leader-list): the row lifts modestly, the thumbnail pops. */
+  .leader-list li a { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+  .leader-list li a:hover {
+    transform: scale(1.03);
+    position: relative; z-index: 9;
+    border-color: var(--accent);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  }
+  .leader-list li a img, .leader-list li a video { transition: transform 0.25s ease; }
+  .leader-list li a:hover img, .leader-list li a:hover video {
+    /* The pop leans LEFT (into the row's padding / list margin):
+       scaled about its left edge it would otherwise swallow the
+       first ~38px of the row's title — on a ranked list the rank
+       and name must stay readable. The leftward shift keeps the
+       grown thumbnail's right edge inside the flex gap. */
+
+    transform: scale(1.6) translateX(-2.9rem); transform-origin: left center;
+    position: relative; z-index: 10;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+  /* Homepage Top 10 (HauntMap): text rows, no thumbnail — the row
+     itself is the preview, so it just lifts. */
+  .top10-home-list a { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+  .top10-home-list a:hover {
+    transform: scale(1.035);
+    position: relative; z-index: 9;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+  }
+  /* Homepage Top 10 (Aurora): rows carry a 64px thumbnail — row
+     lifts modestly (the list is a scroll window), thumbnail pops. */
+  .mqx-top10-list a { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+  .mqx-top10-list a:hover {
+    transform: scale(1.03);
+    position: relative; z-index: 9;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  }
+  .mqx-t10-thumb { transition: transform 0.25s ease; }
+  .mqx-top10-list a:hover .mqx-t10-thumb {
+    /* Same left-lean as the .leader-list pop: the grown thumb's
+       right edge stays inside the flex gap, title untouched. */
+    transform: scale(1.6) translateX(-1.25rem); transform-origin: left center;
+    position: relative; z-index: 10;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dcard:hover, a.card:hover, .leader-list li a:hover,
+  .leader-list li a:hover img, .leader-list li a:hover video,
+  .top10-home-list a:hover, .mqx-top10-list a:hover,
+  .mqx-top10-list a:hover .mqx-t10-thumb { transform: none; }
+}
