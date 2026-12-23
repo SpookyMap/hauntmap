@@ -2,16 +2,101 @@
 {% block title %}Top 100 nationwide &middot; {{ site_name }}{% endblock %}
 {% block content %}
 <div class="t100">
+{# Top-100 layout fix (Dan, Dec 23, 2026 — the audited leaderboard
+   paste, built our way): the page breaks out of the 720px .wrap
+   column to 1120px (the .hero-split breakout pattern), the header
+   (title + brand switchers + Text Alerts jump) sits on ONE row, the
+   Get Text Alerts form becomes a slim strip at the top of the list
+   (the shared _text_alerts.html partial, restyled page-locally —
+   its presence on the page also suppresses the mid-browse capture
+   sheet via retention2.js's no-duplication rule, so the floating
+   center card no longer lands on the rows), and the December Pass
+   becomes a single-line inline pill under row #3 instead of the
+   fixed bottom-right toast (the sticky bar excludes this path —
+   see _sticky_pass_bar.html). All styles are scoped to .t100 so
+   the shared boards (Top Haunts, Top 10 by State) are untouched. #}
+<style>
+  @media (min-width: 761px) {
+    .t100 { width: min(1120px, calc(100vw - 2rem)); position: relative; left: 50%; transform: translateX(-50%); }
+  }
+  /* Header on one row */
+  .t100-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-bottom: 0.55rem; }
+  .t100-head h1 { margin: 0; font-size: 1.65rem; line-height: 1.15; }
+  .t100 .t100-head .cat-tabs { margin: 0; justify-content: flex-start; }
+  .t100 .t100-head .cat-tabs a { flex: 0 0 auto; font-size: 0.95rem; padding: 0.45rem 0.85rem; }
+  .t100 .ta-jump { margin-left: auto; padding: 0.45rem 0.85rem; border-radius: 12px; background: var(--bg2); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.95rem; border: 1px solid #274860; white-space: nowrap; }
+  .t100 .ta-jump:hover { border-color: var(--accent); }
+  @media (max-width: 760px) { .t100 .ta-jump { margin-left: 0; } }
+  /* Text-alerts strip: the shared partial restyled slim, top of list.
+     Same form, same fields, same POST /text-alerts contract — only
+     the layout changes. The consent line stays fully visible, set
+     small under the form row (never aria-only, never dropped). */
+  .t100 .text-alerts { max-width: none; margin: 0 0 1.1rem; padding: 0.6rem 0.8rem; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; }
+  .t100 .text-alerts h3 { margin: 0; font-size: 1rem; text-align: left; white-space: nowrap; }
+  .t100 .text-alerts > p { margin: 0; font-size: 0.82rem; text-align: left; }
+  @media (min-width: 761px) { .t100 .text-alerts > p.ta-sub { display: none; } }
+  .t100 .text-alerts-form { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-top: 0; flex: 1 1 480px; }
+  .t100 .text-alerts-form input[type="tel"] { flex: 1 1 150px; width: auto; }
+  .t100 .text-alerts-form input[name="zip"] { flex: 0 1 92px; width: auto; }
+  .t100 .text-alerts-form input[name="town"] { flex: 1 1 140px; width: auto; }
+  .t100 .text-alerts-form .ta-radius { flex-direction: row; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .t100 .text-alerts-form .btn { grid-column: auto; flex: 0 0 auto; white-space: nowrap; }
+  .t100 .text-alerts .ta-consent { flex: 1 1 100%; margin-top: 0.3rem; font-size: 0.68rem; line-height: 1.35; text-align: left; }
+  .t100 .text-alerts .form-error { flex: 1 1 100%; text-align: left; }
+  /* Sample badges pin to their own row: .sample-badge is absolute
+     (top/left 8px, built for positioned card links); the Aurora row
+     link was never positioned, so badges stacked at the page's
+     top-left corner. HauntMap rows already position the link. */
+  .t100 .leader-list li a { position: relative; }
+  /* Grid blowout guard: the pill row's single-line text would
+     otherwise size the implicit grid column to its max-content and
+     push every row past the phone viewport. */
+  .t100 .leader-list { grid-template-columns: minmax(0, 1fr); }
+  .t100 .leader-list > li { min-width: 0; }
+  .lb-pass-pill { max-width: 100%; }
+  /* Compact rows (Dan, Dec 23, later): at 1120px each row was a long
+     bar around a small thumb + short text. The ranked list (and the
+     states CTA under it) now sit in a centered 860px column and the
+     rows are slimmer — tighter padding, tighter row gap. The header
+     row, subtitle and alerts strip keep the full 1120px: the strip's
+     form needs the width to stay on one line, and the header is a
+     toolbar, not a content row. The pass pill is a list item, so it
+     follows the list width on its own. Phone is untouched (the page
+     is full-width there already). */
+  @media (min-width: 761px) {
+    .t100 .leader-list, .t100 .states-cta { max-width: 860px; margin-left: auto; margin-right: auto; }
+  }
+  @media (min-width: 900px) {
+    .t100 .leader-list { gap: 0.6rem; }
+    .t100 .leader-list li a { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  }
+  /* December Pass micro-pill, inline under row #3 (Aurora only —
+     the markup itself is brand-guarded below). Single line, ~40px. */
+  .lb-pass-li { list-style: none; }
+  .lb-pass-pill { display: flex; align-items: center; gap: 0.6rem; min-height: 40px; box-sizing: border-box; background: linear-gradient(165deg, #0a3524 0%, #06231a 58%, #04170f 100%); border: 1px solid rgba(94,234,178,.45); border-radius: 999px; padding: 0.35rem 0.5rem 0.35rem 0.95rem; color: #eafff5; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+  .lb-pass-dot { font-family: Cinzel, serif; font-weight: 700; font-size: 0.62rem; letter-spacing: 0.14em; color: #5eeab2; white-space: nowrap; }
+  .lb-pass-line { flex: 1 1 auto; min-width: 0; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-pass-line strong { color: #34d399; white-space: nowrap; }
+  .lb-pass-btn { flex: none; background: linear-gradient(90deg, #128a63, #2fbf8f); color: #06231a; font-weight: 800; font-size: 0.85rem; border: none; border-radius: 999px; padding: 0.42rem 0.9rem; white-space: nowrap; cursor: pointer; }
+  .lb-pass-x { flex: none; background: none; border: none; color: #c9f5e4; opacity: .85; font-size: 1.25rem; line-height: 1; padding: 0.2rem 0.35rem; cursor: pointer; }
+  .lb-pass-x:hover { opacity: 1; }
+  @media (max-width: 760px) { .lb-pass-dot { display: none; } .lb-pass-line { font-size: 0.82rem; } }
+</style>
 {# Brand toggle = cross-site switch (Dan, Nov 26, 2026): since the
    Christmas transfer there is no christmas board on the HauntMap host
    (the route coerces ?cat=christmas back to halloween), so each
    brand's button links to the OTHER site's own Top 100 page. #}
+<div class="t100-head">
+<h1>&#x1F3C6; Top 100 nationwide</h1>
 <div class="cat-tabs">
   {% if brand | default('haunt') == 'merryquest' %}<a href="https://gethauntmap.com/leaderboard/top-100?cat=halloween" target="_blank" rel="noopener"><img class="tab-logo tab-logo-hm" src="/static/img/hauntmap_logo_lockup.webp" alt="" width="24" height="24"> Haunt Map</a>{% else %}<a href="/leaderboard/top-100?cat=halloween" class="{% if cat == 'halloween' %}active{% endif %}"><img class="tab-logo tab-logo-hm" src="/static/img/hauntmap_logo_lockup.webp" alt="" width="24" height="24"> Haunt Map</a>{% endif %}
   {% if brand | default('haunt') == 'merryquest' %}<a href="/leaderboard/top-100?cat=christmas" class="{% if cat == 'christmas' %}active{% endif %}"><img class="tab-logo" src="/static/img/aurorabitfrost-icon.webp" alt="" width="24" height="24"> Aurora Bitfrost</a>{% else %}<a href="https://gomerryquest.com/leaderboard/top-100?cat=christmas" target="_blank" rel="noopener"><img class="tab-logo" src="/static/img/aurorabitfrost-icon.webp" alt="" width="24" height="24"> Aurora Bitfrost</a>{% endif %}
 </div>
-<h1>&#x1F3C6; Top 100 nationwide</h1>
-<p class="muted">The most-viewed {{ cat_labels[cat]|lower }} displays in the country, ranked by visits to each display's page &mdash; the same ranking as <a href="/leaderboard?cat={{ cat }}">{% if brand | default('haunt') == 'merryquest' %}Top Displays{% else %}Top Haunts{% endif %}</a>. &#x2B50; <strong>Featured</strong> marks one of the {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %} team's hand-picked displays.</p>
+<a class="ta-jump" href="#text-alerts">&#x1F4F1; Text Alerts</a>
+</div>
+<p class="muted">The most-viewed {{ cat_labels[cat]|lower }} displays nationwide, ranked by visits to each display's page &mdash; the same ranking as <a href="/leaderboard?cat={{ cat }}">{% if brand | default('haunt') == 'merryquest' %}Top Displays{% else %}Top Haunts{% endif %}</a>. &#x2B50; <strong>Featured</strong> marks a {% if brand | default('haunt') == 'merryquest' %}Aurora Bitfrost{% else %}HauntMap{% endif %} team hand-pick.</p>
+
+{% with sms_source = "leaderboard-top100" %}{% include "_text_alerts.html" %}{% endwith %}
 
 {% if top %}
 <ol class="leader-list">
@@ -35,8 +120,49 @@
       </span>
     </a>
   </li>
+  {% if loop.index == 3 and top|length > 3 and brand | default('haunt') == 'merryquest' %}
+  <li class="lb-pass-li" id="lb-pass-li" hidden>
+    <div class="lb-pass-pill">
+      <span class="lb-pass-dot">December Pass</span>
+      <span class="lb-pass-line">Route optimization + offline town packs, all December &mdash; <strong>$3.99</strong></span>
+      <button type="button" class="lb-pass-btn" id="lb-pass-open">Unlock &rarr;</button>
+      <button type="button" class="lb-pass-x" id="lb-pass-x" aria-label="Dismiss December Pass">&times;</button>
+    </div>
+  </li>
+  {% endif %}
   {% endfor %}
 </ol>
+{% if brand | default('haunt') == 'merryquest' %}
+<script>
+(function () {
+  // Inline December Pass pill: mirrors the sticky bar's behavior —
+  // Plus members never see it (same /api/plus/status answer), a tap
+  // on the x dismisses it for the session under the SAME
+  // sessionStorage key the bar uses (dismissing either surface
+  // dismisses both), and Unlock opens the shared gate modal with
+  // /plus as the fallback, exactly like the bar.
+  var li = document.getElementById('lb-pass-li');
+  if (!li) return;
+  try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
+  document.getElementById('lb-pass-x').addEventListener('click', function () {
+    li.hidden = true;
+    try { sessionStorage.setItem('spb_dismissed', '1'); } catch (e) {}
+  });
+  document.getElementById('lb-pass-open').addEventListener('click', function () {
+    if (window.hmPlusGate) window.hmPlusGate.show('route');
+    else location.href = '/plus';
+  });
+  if (window.hmPlusGate && window.hmPlusGate.status) {
+    window.hmPlusGate.status().then(function (s) { if (!s || !s.active) li.hidden = false; });
+  } else {
+    fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+      .then(function (r) { return r.json(); })
+      .then(function (s) { if (!s || !s.active) li.hidden = false; })
+      .catch(function () { li.hidden = false; });
+  }
+})();
+</script>
+{% endif %}
 <div class="states-cta">
   <a href="/leaderboard/states?cat={{ cat }}">&#x1F5FA;&#xFE0F; <strong>Top 10 by state</strong> &mdash; the best {{ cat_labels[cat]|lower }} {% if brand | default('haunt') == 'merryquest' %}displays{% else %}haunts{% endif %} in every state &rarr;</a>
 </div>

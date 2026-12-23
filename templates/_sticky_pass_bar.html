@@ -25,7 +25,10 @@
    - Excluded paths: /map (its own gate triggers live there — the Pro
      Filter pills and + Tour buttons — and a fixed bar would cover the
      map's locate button / attribution), /plus* (already the buy
-     surface) and /admin*.
+     surface), /admin*, and /leaderboard/top-100 (Dec 23, 2026: that
+     page carries an inline December Pass micro-pill under row #3 in
+     leaderboard_top100.html instead of this toast; the pill shares
+     this bar's sessionStorage dismissal key and status check).
    Stacking follows the site's existing fixed-bar convention: the tour
    bar (#hm-tourbar, ~60px, z 56) owns bottom:0, the detail page's
    next-haunt bar (mobile only, z 55) stacks at 61px above it, and this
@@ -133,9 +136,11 @@
   if (!bar) return;
   var path = location.pathname;
   // Excluded surfaces: the map (native gate triggers + map controls),
-  // the Plus pages themselves, and admin.
+  // the Plus pages themselves, admin, and /leaderboard/top-100 —
+  // that page carries its own inline December Pass micro-pill under
+  // row #3 (Dec 23, 2026), so the fixed toast never stacks there.
   if (path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
-      path.indexOf('/admin') === 0) return;
+      path.indexOf('/admin') === 0 || path === '/leaderboard/top-100') return;
   try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
   function measure() {
     // Publish the bar's real height (the line wraps on narrow phones,

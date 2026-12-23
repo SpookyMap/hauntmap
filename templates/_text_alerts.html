@@ -26,7 +26,7 @@
   <p class="newsletter-success">&#x1F389; You're on the list — we'll text a confirmation when alerts launch.</p>
   {% else %}
   <h3>{% if sms_heading %}{{ sms_heading }}{% else %}Get text alerts &#x1F4F1;{% endif %}</h3>
-  <p>{% if sms_sub %}{{ sms_sub }}{% elif brand | default('haunt') == 'merryquest' %}New displays &amp; Christmas events near you — texted as they land on the map.{% else %}New haunts &amp; Halloween events near you — texted as they land on the map.{% endif %}</p>
+  <p class="ta-sub">{% if sms_sub %}{{ sms_sub }}{% elif brand | default('haunt') == 'merryquest' %}New displays &amp; Christmas events near you — texted as they land on the map.{% else %}New haunts &amp; Halloween events near you — texted as they land on the map.{% endif %}</p>
   {% if request.query_params.get('sms_error') == 'phone' %}
   <p class="form-error">Please enter a valid 10-digit US mobile number.</p>
   {% elif request.query_params.get('sms_error') == 'zip' %}
