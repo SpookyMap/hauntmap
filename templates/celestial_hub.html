@@ -1,0 +1,527 @@
+{% extends "base.html" %}
+{% block title %}The Celestial Hub — Mission Control | {{ site_name | default('Aurora Bitfrost') }}{% endblock %}
+{% block meta_description %}The Celestial Hub: every chapter of the Aurora Bitfrost story on one star-map — what is live, what is previewing, and what is still classified.{% endblock %}
+{% block content %}
+{# THE CELESTIAL HUB (Dan, Dec 22, 2026 — STAGED PREVIEW, not
+   shipped). One page, five movements, each from Dan's design
+   sheet: (1) the celestial quest map — five chapter nodes on a
+   glowing route across an aurora sky; (2) the chapters as
+   cinematic gaming-dashboard cards with the unified status pill;
+   (3) the Guardians of the Glow unlock roster row; (4) Mission
+   Control's faction meter, included as-is; (5) the reading
+   section restyled as Nordic grimoire cards; (6) the Golden
+   Night Social box. REVEAL DISCIPLINE IS HARD LAW: only the five
+   revealed Guardians appear; Chapter 5 and slot 33 are "???"
+   silhouettes — never named, never depicted. Pip appears once,
+   as guide and host — never a sixth Guardian, never a dossier.
+   Chapter states match the live site exactly (Ch.1 LIVE,
+   Ch.2 PREVIEW LIVE, Ch.3/4 COMING SOON, Ch.5 CLASSIFIED).
+   Self-contained CSS (hub- prefix). #}
+<div class="hub-wrap">
+
+  <header class="hub-head">
+    <p class="hub-eyebrow">Mission Control &middot; The Celestial Hub</p>
+    <h1 class="hub-h1">The Celestial Hub</h1>
+    <p class="hub-sub">Every chapter of the story, charted on one sky. Follow the route from the first
+      fallen light to the gate itself &mdash; what is live, what is previewing, and what is still classified.</p>
+    <p class="hub-stats"><span class="hub-stat"><strong>1,100+</strong> Locations</span>
+      <span class="hub-stat"><strong>150 ft</strong> Check-In</span>
+      <span class="hub-stat"><strong>32</strong> Guardians of the Glow</span></p>
+  </header>
+
+  {# ============ 1 · CELESTIAL QUEST MAP ============ #}
+  <section class="hub-map" aria-label="Celestial quest map — the five chapters">
+    {# Painted terrain (Dec 22, 2026 — Dan approved the painterly
+       map): a generated celestial landscape — aurora curtains over
+       snowy ridges, an icy river winding through the valley, pine
+       forest edges. Clean plate: no text, no nodes, no labels are
+       baked in; every marker, the route, the ribbon and the
+       progress strip stay live HTML/SVG on top of it. #}
+    <img class="hub-bgimg" src="/static/img/celestial-map-bg.webp" alt="" aria-hidden="true">
+    <div class="hub-map-shade" aria-hidden="true"></div>
+    <svg class="hub-route" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+      <path class="hub-route-glow" d="M170,213 C340,148 620,142 790,196 C700,282 585,296 480,314 C385,332 295,378 200,420 C390,462 650,462 810,420" />
+      <path class="hub-route-line" d="M170,213 C340,148 620,142 790,196 C700,282 585,296 480,314 C385,332 295,378 200,420 C390,462 650,462 810,420" />
+      <g fill="#ffe9a8">
+        <path transform="translate(475,162)" d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2 Z" />
+        <path transform="translate(648,256)" d="M0,-7 L1.8,-1.8 L7,0 L1.8,1.8 L0,7 L-1.8,1.8 L-7,0 L-1.8,-1.8 Z" />
+        <path transform="translate(338,398)" d="M0,-7 L1.8,-1.8 L7,0 L1.8,1.8 L0,7 L-1.8,1.8 L-7,0 L-1.8,-1.8 Z" />
+        <path transform="translate(585,456)" d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2 Z" />
+      </g>
+    </svg>
+    <svg class="hub-compass" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="55" fill="rgba(5,8,15,.38)" stroke="#d9a83f" stroke-width="1.6" />
+      <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(217,168,63,.55)" stroke-width="3" stroke-dasharray="2 7" />
+      <path id="hub-spike" d="M60,6 L65.5,54 L60,60 L54.5,54 Z" fill="#f5c542" />
+      <path id="hub-spike-s" d="M60,27 L63.5,56 L60,60 L56.5,56 Z" fill="#7f93b5" />
+      <use href="#hub-spike" transform="rotate(90 60 60)" />
+      <use href="#hub-spike" transform="rotate(180 60 60)" fill="#c8891b" />
+      <use href="#hub-spike" transform="rotate(270 60 60)" />
+      <use href="#hub-spike-s" transform="rotate(45 60 60)" />
+      <use href="#hub-spike-s" transform="rotate(135 60 60)" />
+      <use href="#hub-spike-s" transform="rotate(225 60 60)" />
+      <use href="#hub-spike-s" transform="rotate(315 60 60)" />
+      <circle cx="60" cy="60" r="7" fill="#f5c542" stroke="#7a5a17" stroke-width="1.5" />
+      <circle cx="60" cy="60" r="2.6" fill="#0a1120" />
+    </svg>
+    <a class="hub-ribbon" href="/map" aria-label="Start the Quest — open the map">
+      <span class="hub-ribbon-tail hub-ribbon-tail-l" aria-hidden="true"></span>
+      <span class="hub-ribbon-body">Start the Quest</span>
+      <span class="hub-ribbon-tail hub-ribbon-tail-r" aria-hidden="true"></span>
+    </a>
+
+    <div class="hub-map-tag">&#9733; Golden Night &middot; Dec 24&ndash;25 &middot; 5&ndash;11 PM ET</div>
+
+    <a class="hub-node hub-n1 hub-node-live" href="/chapter-1">
+      <span class="hub-node-ring"><img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 — Santa"></span>
+      <span class="hub-node-label"><span class="hub-node-ch">Chapter 1</span>
+        <span class="hub-node-title">Santa</span>
+        <span class="hub-node-sub">Horizon Lost</span>
+        <span class="hub-pill hub-pill-live">Live</span></span>
+    </a>
+    <a class="hub-node hub-n2 hub-node-now" href="/chapter-2">
+      <span class="hub-node-ring"><img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 — Krampus"></span>
+      <span class="hub-node-label"><span class="hub-node-ch">Chapter 2</span>
+        <span class="hub-node-title">Krampus</span>
+        <span class="hub-node-sub">The Wrong List</span>
+        <span class="hub-pill hub-pill-now">Preview Live</span></span>
+    </a>
+    <div class="hub-node hub-n3 hub-node-soon" aria-disabled="true">
+      <span class="hub-node-ring"><img src="/static/img/neon/scrooge-v2.jpg" alt="Chapter 3 — Scrooge"></span>
+      <span class="hub-node-label"><span class="hub-node-ch">Chapter 3</span>
+        <span class="hub-node-title">Scrooge</span>
+        <span class="hub-node-sub">A Door Left Open</span>
+        <span class="hub-pill hub-pill-soon">Coming Soon</span></span>
+    </div>
+    <div class="hub-node hub-n4 hub-node-soon" aria-disabled="true">
+      <span class="hub-node-ring"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Chapter 4 — Ded Moroz"></span>
+      <span class="hub-node-label"><span class="hub-node-ch">Chapter 4</span>
+        <span class="hub-node-title">Ded Moroz</span>
+        <span class="hub-node-sub">One Flake</span>
+        <span class="hub-pill hub-pill-soon">Coming Soon</span></span>
+    </div>
+    <div class="hub-node hub-n5 hub-node-sealed" aria-disabled="true">
+      <span class="hub-node-ring hub-node-qring"><span class="hub-node-q">???</span></span>
+      <span class="hub-node-label"><span class="hub-node-ch">Chapter 5</span>
+        <span class="hub-node-title">???</span>
+        <span class="hub-node-sub">Classified</span>
+        <span class="hub-pill hub-pill-sealed">Classified</span></span>
+    </div>
+
+    <div class="hub-map-foot">
+      <span class="hub-map-cap">Progress Tracking</span>
+      <p class="hub-progress" aria-label="Season progress">
+        <span class="hub-prog hub-prog-live">1 Live</span><span class="hub-prog-sep">&middot;</span>
+        <span class="hub-prog hub-prog-now">1 Preview Live</span><span class="hub-prog-sep">&middot;</span>
+        <span class="hub-prog hub-prog-soon">2 Coming Soon</span><span class="hub-prog-sep">&middot;</span>
+        <span class="hub-prog hub-prog-sealed">1 Classified</span>
+      </p>
+      <span class="hub-map-cap">Interactive Quest Markers</span>
+    </div>
+  </section>
+
+  {# ============ 2 · CHAPTERS — CINEMATIC DASHBOARD ============ #}
+  <section class="hub-sec" aria-label="The chapters">
+    <p class="hub-eyebrow">Mission Control &middot; The Story</p>
+    <h2 class="hub-h2">The Chapters</h2>
+    <div class="hub-cards">
+      <a class="hub-card" href="/chapter-1">
+        <span class="hub-card-media"><img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 — Santa" loading="lazy" decoding="async"></span>
+        <span class="hub-card-body">
+          <span class="hub-card-ch">Chapter 1 &middot; Santa</span>
+          <span class="hub-card-title">Horizon Lost</span>
+          <span class="hub-pill hub-pill-live">Live</span>
+          <span class="hub-bar"><span class="hub-bar-fill hub-bar-live" style="width:100%"></span></span>
+          <span class="hub-bar-cap">Released in full &mdash; watch it on the chapter page</span>
+        </span>
+      </a>
+      <a class="hub-card hub-card-now" href="/chapter-2">
+        <span class="hub-card-media"><img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 — Krampus" loading="lazy" decoding="async"></span>
+        <span class="hub-card-body">
+          <span class="hub-card-ch">Chapter 2 &middot; Krampus</span>
+          <span class="hub-card-title">The Wrong List</span>
+          <span class="hub-pill hub-pill-now">Preview Live</span>
+          <span class="hub-bar-cap">The written preview is live &mdash; the film awaits</span>
+        </span>
+      </a>
+      <div class="hub-card hub-card-off">
+        <span class="hub-card-media"><img src="/static/img/neon/scrooge-v2.jpg" alt="Chapter 3 — Scrooge" loading="lazy" decoding="async"></span>
+        <span class="hub-card-body">
+          <span class="hub-card-ch">Chapter 3 &middot; Scrooge</span>
+          <span class="hub-card-title">A Door Left Open</span>
+          <span class="hub-pill hub-pill-soon">Coming Soon</span>
+        </span>
+      </div>
+      <div class="hub-card hub-card-off">
+        <span class="hub-card-media"><img src="/static/img/neon/ded-moroz-v3.jpg" alt="Chapter 4 — Ded Moroz" loading="lazy" decoding="async"></span>
+        <span class="hub-card-body">
+          <span class="hub-card-ch">Chapter 4 &middot; Ded Moroz</span>
+          <span class="hub-card-title">One Flake</span>
+          <span class="hub-pill hub-pill-soon">Coming Soon</span>
+        </span>
+      </div>
+      <div class="hub-card hub-card-off hub-card-sealed">
+        <span class="hub-card-media hub-card-qmedia" aria-hidden="true"><span class="hub-card-q">???</span></span>
+        <span class="hub-card-body">
+          <span class="hub-card-ch">Chapter 5</span>
+          <span class="hub-card-title">???</span>
+          <span class="hub-pill hub-pill-sealed">Classified</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  {# ============ 3 · GUARDIANS OF THE GLOW — UNLOCK ROW ============ #}
+  <section class="hub-sec" aria-label="Guardians of the Glow — the unlock roster">
+    <p class="hub-eyebrow">Guardians of the Glow &middot; The Roster</p>
+    <h2 class="hub-h2">Unlocked So Far</h2>
+    <p class="hub-secsub">Five Guardians have stepped into the light. Pip keeps the gate list &mdash;
+      when a new Guardian is revealed, their portrait lights up here.</p>
+    <div class="hub-unlocks">
+      <a class="hub-face" href="/characters/santa-claus">
+        <img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy" decoding="async">
+        <span class="hub-face-name">Santa</span><span class="hub-face-tag hub-tag-open">Unlocked</span></a>
+      <a class="hub-face" href="/characters/krampus">
+        <img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy" decoding="async">
+        <span class="hub-face-name">Krampus</span><span class="hub-face-tag hub-tag-open">Unlocked</span></a>
+      <a class="hub-face" href="/characters/ebenezer-scrooge">
+        <img src="/static/img/neon/scrooge-v2.jpg" alt="Ebenezer Scrooge" loading="lazy" decoding="async">
+        <span class="hub-face-name">Scrooge</span><span class="hub-face-tag hub-tag-open">Unlocked</span></a>
+      <a class="hub-face" href="/characters/ded-moroz">
+        <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy" decoding="async">
+        <span class="hub-face-name">Ded Moroz</span><span class="hub-face-tag hub-tag-open">Unlocked</span></a>
+      <a class="hub-face" href="/characters/la-befana">
+        <img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana" loading="lazy" decoding="async">
+        <span class="hub-face-name">La Befana</span><span class="hub-face-tag hub-tag-open">Unlocked</span></a>
+      <span class="hub-face hub-face-guide">
+        <img src="/static/img/pip-portrait.jpg" alt="Pip" loading="lazy" decoding="async">
+        <span class="hub-face-name">Pip</span><span class="hub-face-tag hub-tag-guide">Your Guide</span></span>
+      {% for i in range(6) %}
+      <span class="hub-face hub-face-sealed" aria-hidden="true">
+        <span class="hub-face-sil"><svg class="hub-sil" viewBox="0 0 100 120"><path d="M50,6 C39,6 31,17 31,31 C31,41 35,48 40,52 C28,58 19,71 17,92 L16,114 L84,114 L83,92 C81,71 72,58 60,52 C65,48 69,41 69,31 C69,17 61,6 50,6 Z"/></svg></span>
+        <span class="hub-face-name hub-face-name-sealed">Sealed</span><span class="hub-face-tag hub-tag-sealed">Classified</span></span>
+      {% endfor %}
+      <span class="hub-face hub-face-mystery">
+        <span class="hub-face-q">???</span>
+        <span class="hub-face-name hub-face-name-q">???</span><span class="hub-face-tag hub-tag-q">Unaccounted</span></span>
+    </div>
+    <p class="hub-unlock-foot">Twenty-seven dossiers still classified &mdash; and one slot nobody can account for.
+      <a class="hub-inline-link" href="/roster">Open the full Roster &rarr;</a></p>
+  </section>
+
+  {# ============ 4 · MISSION CONTROL — FACTION METER ============ #}
+  {% include "_faction_meter.html" %}
+
+  {# ============ 5 · THE READING ROOM — GRIMOIRE CARDS ============ #}
+  <section class="hub-sec hub-reading" aria-label="The reading room">
+    <p class="hub-eyebrow hub-eyebrow-gold">From the Grimoire &middot; The Reading Room</p>
+    <h2 class="hub-h2 hub-h2-grim">Read the Story</h2>
+    <p class="hub-secsub">The chapters, written down the way they were told &mdash; open a page and begin.</p>
+    <div class="hub-grims">
+      <a class="hub-grim" href="/chapter-1">
+        <span class="hub-grim-frame">
+          <span class="hub-grim-media"><img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 — Santa" loading="lazy" decoding="async"></span>
+          <span class="hub-grim-body">
+            <span class="hub-grim-ch">Chapter 1</span>
+            <span class="hub-grim-title">Horizon Lost</span>
+            <span class="hub-grim-line">On the night the world went dark, one light fell out of the sky &mdash;
+              and Santa&rsquo;s story began on a ridge in the Catskills.</span>
+            <span class="hub-grim-link">Open the chapter &rarr;</span>
+          </span>
+        </span>
+      </a>
+      <a class="hub-grim" href="/chapter-2">
+        <span class="hub-grim-frame">
+          <span class="hub-grim-media"><img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 — Krampus" loading="lazy" decoding="async"></span>
+          <span class="hub-grim-body">
+            <span class="hub-grim-ch">Chapter 2</span>
+            <span class="hub-grim-title">The Wrong List</span>
+            <span class="hub-grim-line">The List never lies. So why did a name change? The Warden&rsquo;s story
+              begins in writing &mdash; each correction buys an answer.</span>
+            <span class="hub-grim-link">Read the Warden&rsquo;s story &rarr;</span>
+          </span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  {# ============ 6 · GOLDEN NIGHT SOCIAL BOX ============ #}
+  <section class="hub-gns" aria-label="Golden Night Social">
+    <div class="hub-gns-in">
+      <div class="hub-gns-top">
+        <span class="hub-gns-live"><span class="hub-gns-dot" aria-hidden="true"></span>Golden Nights &middot; Dec 24&ndash;25</span>
+        <span class="hub-gns-brand">Aurora Bitfrost</span>
+      </div>
+      <h2 class="hub-gns-h2">Golden Night Social</h2>
+      <p class="hub-gns-sub">The social hub of the Golden Night Hunt &mdash; creator live rooms, the night&rsquo;s
+        best displays and the whole Glow Wire in one place, while the Golden Set walks.</p>
+      <p class="hub-gns-window">Christmas Eve &amp; Christmas Day &middot; 5&ndash;11 PM ET</p>
+      <div class="hub-gns-btns">
+        <a class="hub-gns-btn hub-gns-btn-gold" href="/golden-night">Enter Golden Night &rarr;</a>
+        <a class="hub-gns-btn hub-gns-btn-ghost" href="/live">Watch the Live Rooms</a>
+      </div>
+      <p class="hub-gns-note">Out driving the route? <a href="/map">Check in nearby</a> &mdash; captures count within 150 feet of a display.</p>
+    </div>
+  </section>
+
+</div>
+<style>
+  .hub-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 16px 52px; color: #e8ecf4; }
+  .hub-head { margin-bottom: 20px; }
+  .hub-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 900; letter-spacing: .3em;
+    text-transform: uppercase; color: #39d98a; }
+  .hub-eyebrow-gold { color: #f5c542; }
+  body.brand-merryquest .hub-h1 { margin: 0; font-family: "Anton", "Inter", system-ui, sans-serif; font-size: 42px;
+    line-height: 1.05; letter-spacing: .01em; text-transform: uppercase;
+    background: linear-gradient(180deg, #ffe9a8 0%, #f5c542 55%, #c8891b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(245,197,66,.25)); }
+  .hub-sub { margin: 10px 0 0; font-size: 15.5px; line-height: 1.55; color: #b9c4da; max-width: 680px; }
+  .hub-sec { margin-top: 40px; }
+  .hub-h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.15; font-weight: 900; color: #fff; }
+  .hub-secsub { margin: -6px 0 16px; font-size: 14px; line-height: 1.55; color: #b9c4da; max-width: 640px; }
+  .hub-inline-link { color: #f5c542; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .hub-inline-link:hover { text-decoration: underline; }
+
+  /* Unified status pill — same component as the chapter rail:
+     identical box on every variant, only the color coding differs. */
+  .hub-pill { display: inline-flex; align-items: center; justify-content: center;
+    align-self: flex-start; height: 22px; padding: 0 10px; box-sizing: border-box;
+    border: 1.5px solid; border-radius: 999px; font-size: 10px; font-weight: 900;
+    letter-spacing: .14em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .hub-pill-live { color: #39d98a; border-color: rgba(57,217,138,.55); background: rgba(57,217,138,.14); }
+  .hub-pill-now { color: #f5c542; border-color: rgba(245,197,66,.6); background: rgba(245,197,66,.14); }
+  .hub-pill-soon { color: #93a4c4; border-color: rgba(147,164,196,.45); background: rgba(147,164,196,.14); }
+  .hub-pill-sealed { color: #ff8a8a; border-color: rgba(255,90,90,.5); background: rgba(255,90,90,.14); }
+
+  /* ---- 1 · Celestial map — illustrated terrain (sheet panel 1) ---- */
+  .hub-map { position: relative; border: 1px solid rgba(245,197,66,.35); border-radius: 20px;
+    overflow: hidden; background: #05080f; aspect-ratio: 1000 / 700; min-height: 560px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 0 80px rgba(10,20,40,.55); }
+  .hub-bgimg { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 38%; display: block; }
+  .hub-map-shade { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(5,8,15,.18), rgba(5,8,15,0) 26%, rgba(5,8,15,0) 68%, rgba(5,8,15,.5)); }
+  .hub-map-tag { position: absolute; top: 12px; left: 12px; z-index: 3;
+    font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase;
+    color: #f5c542; background: rgba(5,8,15,.72); border: 1px solid rgba(245,197,66,.5);
+    border-radius: 999px; padding: 5px 11px; backdrop-filter: blur(3px); }
+  .hub-compass { position: absolute; top: 12px; right: 14px; width: 92px; height: 92px; z-index: 3;
+    filter: drop-shadow(0 4px 14px rgba(0,0,0,.55)); }
+  .hub-ribbon { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); z-index: 4;
+    display: inline-flex; align-items: stretch; text-decoration: none; }
+  .hub-ribbon-body { position: relative; z-index: 1; display: inline-flex; align-items: center;
+    background: linear-gradient(180deg, #ffe08a 0%, #f5c542 52%, #d99a26 100%);
+    color: #241703; font-size: 15px; font-weight: 900; letter-spacing: .14em;
+    text-transform: uppercase; white-space: nowrap; padding: 11px 34px;
+    border: 1px solid #8a6414; box-shadow: 0 10px 26px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.55); }
+  .hub-ribbon:hover .hub-ribbon-body { background: linear-gradient(180deg, #ffecae 0%, #ffd968 52%, #e8ab33 100%); }
+  .hub-ribbon-tail { position: relative; top: 7px; width: 30px; flex: none;
+    background: linear-gradient(180deg, #c8891b, #9a6a15); }
+  .hub-ribbon-tail-l { left: 5px; clip-path: polygon(0 0, 100% 10%, 100% 90%, 0 100%, 26% 50%); }
+  .hub-ribbon-tail-r { right: 5px; clip-path: polygon(100% 0, 0 10%, 0 90%, 100% 100%, 74% 50%); }
+  .hub-route { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+  .hub-route-glow { fill: none; stroke: rgba(255,220,140,.3); stroke-width: 7; stroke-linecap: round; }
+  .hub-route-line { fill: none; stroke: #ffe9a8; stroke-width: 2.4; stroke-linecap: round;
+    stroke-dasharray: 1.5 9; opacity: .95; }
+  .hub-node { position: absolute; transform: translate(-50%, -50%); display: flex;
+    flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
+    color: inherit; width: 168px; text-align: center; z-index: 2; }
+  .hub-node::before { content: ""; position: absolute; top: -16px; left: 50%;
+    transform: translateX(-50%); width: 156px; height: 156px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,220,130,.2), rgba(255,220,130,0) 65%); z-index: -1; }
+  .hub-node-ring { width: 68px; height: 68px; border-radius: 50%; overflow: hidden; flex: none;
+    border: 3px solid #e3b34c; background: #0d1424;
+    box-shadow: 0 0 0 2px rgba(122,90,23,.9), 0 0 0 6px rgba(5,8,15,.5), 0 10px 22px rgba(0,0,0,.55); }
+  .hub-node-ring img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
+  .hub-node-live .hub-node-ring { box-shadow: 0 0 0 2px rgba(122,90,23,.9), 0 0 0 6px rgba(5,8,15,.5), 0 0 30px rgba(57,217,138,.65), 0 10px 22px rgba(0,0,0,.55); }
+  .hub-node-now .hub-node-ring { box-shadow: 0 0 0 2px rgba(122,90,23,.9), 0 0 0 6px rgba(5,8,15,.5), 0 0 32px rgba(245,197,66,.8), 0 10px 22px rgba(0,0,0,.55); }
+  .hub-node-soon .hub-node-ring { border-color: rgba(227,179,76,.5); }
+  .hub-node-soon .hub-node-ring img { filter: saturate(.55) brightness(.8); }
+  .hub-node-sealed .hub-node-ring { border-color: rgba(227,179,76,.55);
+    box-shadow: 0 0 0 2px rgba(122,90,23,.7), 0 0 0 6px rgba(5,8,15,.5), 0 0 24px rgba(255,90,90,.35), 0 10px 22px rgba(0,0,0,.55); }
+  .hub-node-qring { display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, #1c2947 0%, #070b16 74%); }
+  .hub-node-q { font-size: 25px; font-weight: 900; letter-spacing: .05em; color: #ff8a8a;
+    text-shadow: 0 0 18px rgba(255,90,90,.6); }
+  a.hub-node:hover .hub-node-ring { transform: scale(1.06); }
+  .hub-node-ring { transition: transform .18s ease; }
+  .hub-node-label { display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 2px 6px 0; text-shadow: 0 1px 8px rgba(0,0,0,.92), 0 0 3px rgba(0,0,0,.9); }
+  .hub-node-label .hub-pill { align-self: center; margin-top: 3px; text-shadow: none;
+    height: 20px; padding: 0 8px; font-size: 9px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  .hub-node-ch { font-size: 9px; font-weight: 800; letter-spacing: .15em;
+    text-transform: uppercase; color: #aebadd; white-space: nowrap; }
+  .hub-node-title { font-size: 13.5px; font-weight: 900; color: #fff; line-height: 1.15; white-space: nowrap; }
+  .hub-node-sub { font-size: 10.5px; font-weight: 700; color: #ccd6ea; line-height: 1.2; white-space: nowrap; }
+  .hub-n1 { left: 17%; top: 38%; } .hub-n2 { left: 79%; top: 35%; }
+  .hub-n3 { left: 48%; top: 56%; } .hub-n4 { left: 20%; top: 75%; }
+  .hub-n5 { left: 81%; top: 75%; }
+  @media (max-width: 1150px) {
+    .hub-map-cap { display: none; }
+    .hub-map-foot { justify-content: center; }
+    .hub-progress { justify-content: center; }
+  }
+  .hub-stats { margin: 14px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .hub-stat { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    color: #93a4c4; border: 1px solid #26314d; background: #0d1424; border-radius: 999px; padding: 6px 12px; }
+  .hub-stat strong { color: #f5c542; font-size: 12.5px; letter-spacing: .04em; }
+  .hub-node-sealed .hub-node-title { color: #ff8a8a; }
+  .hub-map-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px 18px; background: linear-gradient(180deg, rgba(5,8,15,0), rgba(5,8,15,.88) 38%); }
+  .hub-map-cap { flex: none; font-size: 9px; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase; color: #8ea0c2; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .hub-progress { margin: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    justify-content: center; font-size: 10px; font-weight: 900; letter-spacing: .08em;
+    text-transform: uppercase; }
+  .hub-prog-live { color: #39d98a; } .hub-prog-now { color: #f5c542; }
+  .hub-prog-soon { color: #93a4c4; } .hub-prog-sealed { color: #ff8a8a; }
+  .hub-prog-sep { color: #5f708f; }
+
+  /* ---- 2 · Chapter cards ---- */
+  .hub-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .hub-card { display: flex; flex-direction: column; background: #101828; border: 1px solid #26314d;
+    border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; }
+  a.hub-card:hover { border-color: #f5c542; }
+  .hub-card-now { border-color: rgba(245,197,66,.6); box-shadow: 0 0 24px rgba(245,197,66,.12); }
+  .hub-card-media { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #0d1424; }
+  .hub-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hub-card-off .hub-card-media img { filter: saturate(.55) brightness(.82); }
+  .hub-card-qmedia { display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 38%, #1c2947 0%, #0a0f1e 70%); }
+  .hub-card-q { font-size: 44px; font-weight: 900; letter-spacing: .08em; color: #ff8a8a;
+    text-shadow: 0 0 22px rgba(255,90,90,.5); }
+  .hub-card-body { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 13px; }
+  .hub-card-ch { font-size: 10.5px; font-weight: 800; letter-spacing: .16em;
+    text-transform: uppercase; color: #93a4c4; }
+  .hub-card-title { font-size: 16.5px; font-weight: 900; color: #fff; line-height: 1.2; }
+  .hub-card-body .hub-pill { margin-top: 6px; }
+  .hub-card-sealed .hub-card-title { color: #ff8a8a; }
+  .hub-bar { display: block; height: 6px; border-radius: 999px; background: #1b2742;
+    overflow: hidden; margin-top: 9px; }
+  .hub-bar-fill { display: block; height: 100%; border-radius: 999px; }
+  .hub-bar-live { background: linear-gradient(90deg, #1f9d63, #39d98a);
+    box-shadow: 0 0 10px rgba(57,217,138,.55); }
+  .hub-bar-cap { font-size: 11px; color: #93a4c4; line-height: 1.4; margin-top: 5px; }
+
+  /* ---- 3 · Unlock roster row ---- */
+  .hub-unlocks { display: flex; gap: 14px; overflow-x: auto; padding: 6px 2px 12px;
+    -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+  .hub-face { flex: 0 0 92px; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; text-align: center; text-decoration: none; color: inherit; }
+  .hub-face img, .hub-face-sil, .hub-face-q { width: 76px; height: 76px; border-radius: 50%;
+    object-fit: cover; object-position: 50% 12%; display: block; background: #101828; }
+  .hub-face img { border: 3px solid rgba(245,197,66,.75); box-shadow: 0 0 18px rgba(245,197,66,.28); }
+  a.hub-face:hover img { border-color: #ffd968; }
+  .hub-face-guide img { border-color: rgba(86,200,232,.8); box-shadow: 0 0 18px rgba(86,200,232,.3); }
+  .hub-face-sil { display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+    border: 3px solid #26314d; background: radial-gradient(circle at 50% 30%, #182540 0%, #0d1424 74%); }
+  .hub-sil { width: 76%; height: 86%; fill: #1b2742; stroke: #2c3c61; stroke-width: 1.4; }
+  .hub-face-q { display: flex; align-items: center; justify-content: center;
+    border: 3px dashed rgba(255,138,138,.6); color: #ff8a8a; font-size: 21px; font-weight: 900;
+    background: radial-gradient(circle at 50% 42%, #1c2947 0%, #070b16 74%);
+    text-shadow: 0 0 16px rgba(255,90,90,.55); }
+  .hub-face-name { font-size: 12.5px; font-weight: 900; color: #fff; line-height: 1.2; }
+  .hub-face-name-sealed { color: #71809e; } .hub-face-name-q { color: #ff8a8a; }
+  .hub-face-tag { font-size: 8.5px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px; border: 1px solid; }
+  .hub-tag-open { color: #39d98a; border-color: rgba(57,217,138,.45); background: rgba(57,217,138,.12); }
+  .hub-tag-guide { color: #56c8e8; border-color: rgba(86,200,232,.5); background: rgba(86,200,232,.12); }
+  .hub-tag-sealed { color: #93a4c4; border-color: rgba(147,164,196,.35); background: rgba(147,164,196,.1); }
+  .hub-tag-q { color: #ff8a8a; border-color: rgba(255,90,90,.45); background: rgba(255,90,90,.12); }
+  .hub-unlock-foot { margin: 4px 0 0; font-size: 13.5px; color: #93a4c4; }
+
+  /* ---- 5 · Grimoire reading cards ---- */
+  .hub-reading { background: linear-gradient(180deg, rgba(20,16,33,.65), rgba(20,16,33,0) 70%);
+    border-radius: 20px; padding: 26px 18px 6px; margin-left: -18px; margin-right: -18px; }
+  body.brand-merryquest .hub-h2-grim { font-family: "Cinzel", "Cinzel Decorative", serif; letter-spacing: .04em; color: #ffe9a8; }
+  .hub-grims { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hub-grim { text-decoration: none; color: inherit; border-radius: 10px;
+    background: linear-gradient(160deg, #1a1428 0%, #100d1e 60%, #0b0916 100%);
+    border: 1px solid rgba(245,197,66,.55); padding: 7px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 0 42px rgba(245,197,66,.05); }
+  .hub-grim:hover { border-color: #ffd968; }
+  .hub-grim-frame { display: flex; flex-direction: column; height: 100%; border-radius: 6px;
+    border: 1px solid rgba(245,197,66,.35); outline: 1px solid rgba(245,197,66,.18);
+    outline-offset: 3px; overflow: hidden; background: rgba(255,255,255,.015); }
+  .hub-grim-media { display: block; aspect-ratio: 16 / 8; overflow: hidden; }
+  .hub-grim-media img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block;
+    filter: sepia(.22) saturate(1.05) brightness(.92); }
+  .hub-grim-body { display: flex; flex-direction: column; gap: 5px; padding: 15px 18px 18px; }
+  .hub-grim-ch { font-size: 10.5px; font-weight: 900; letter-spacing: .3em;
+    text-transform: uppercase; color: #56c8e8; }
+  body.brand-merryquest .hub-grim-title { font-family: "Cinzel", "Cinzel Decorative", serif; font-size: 25px;
+    font-weight: 900; line-height: 1.15; color: #ffe9a8;
+    text-shadow: 0 2px 12px rgba(245,197,66,.25); }
+  .hub-grim-line { font-family: "Cormorant Garamond", Georgia, serif; font-size: 17.5px;
+    line-height: 1.5; color: #d9d2c2; }
+  .hub-grim-link { margin-top: 6px; font-size: 13px; font-weight: 900; letter-spacing: .05em;
+    color: #f5c542; text-transform: uppercase; }
+
+  /* ---- 6 · Golden Night Social box ---- */
+  .hub-gns { margin-top: 44px; border-radius: 20px; overflow: hidden;
+    border: 1.5px solid rgba(255,200,44,.6);
+    background: radial-gradient(110% 170% at 50% 0%, rgba(255,200,44,.14), rgba(13,23,16,0) 55%), #0d1710;
+    box-shadow: 0 0 30px rgba(255,170,50,.16); }
+  .hub-gns-in { max-width: 760px; margin: 0 auto; padding: 26px 22px 30px; text-align: center; }
+  .hub-gns-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hub-gns-live { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px;
+    font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #ffc82c; }
+  .hub-gns-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5a5a; flex: none;
+    box-shadow: 0 0 0 0 rgba(255,90,90,.55); animation: hubPulse 1.6s ease-out infinite; }
+  @keyframes hubPulse { 0% { box-shadow: 0 0 0 0 rgba(255,90,90,.55); }
+    70% { box-shadow: 0 0 0 9px rgba(255,90,90,0); } 100% { box-shadow: 0 0 0 0 rgba(255,90,90,0); } }
+  .hub-gns-brand { font-size: 10.5px; font-weight: 900; letter-spacing: .22em;
+    text-transform: uppercase; color: #93a4c4; }
+  body.brand-merryquest .hub-gns-h2 { margin: 12px 0 0; font-family: "Anton", "Inter", system-ui, sans-serif;
+    font-size: 34px; line-height: 1.08; text-transform: uppercase; letter-spacing: .01em;
+    background: linear-gradient(180deg, #ffe9a8 0%, #f5c542 55%, #c8891b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hub-gns-sub { margin: 10px auto 0; font-size: 14.5px; line-height: 1.55; color: #d7e0cf; max-width: 560px; }
+  .hub-gns-window { display: inline-block; margin: 14px 0 0; padding: .34rem .85rem; border-radius: 999px;
+    border: 1.5px solid #ffc82c; color: #ffc82c; font-weight: 800; font-size: .85rem; letter-spacing: .04em; }
+  .hub-gns-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+  .hub-gns-btn { display: inline-block; padding: .74rem 1.35rem; border-radius: 999px; font-weight: 900;
+    letter-spacing: .05em; text-decoration: none; font-size: 14.5px; }
+  .hub-gns-btn-gold { background: linear-gradient(92deg, #ffc82c, #eb7a2c 55%, #d32f2f); color: #131313; }
+  .hub-gns-btn-ghost { background: transparent; border: 1.5px solid #ffc82c; color: #ffc82c; }
+  .hub-gns-note { margin: 16px 0 0; font-size: 13px; color: #b9c4da; }
+  .hub-gns-note a { color: #f5c542; font-weight: 800; }
+
+  @media (max-width: 900px) { .hub-cards { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) {
+    .hub-wrap { padding: 22px 13px 44px; }
+    .hub-h1 { font-size: 32px; }
+    .hub-h2 { font-size: 22px; }
+    .hub-map { aspect-ratio: auto; min-height: 520px; }
+    .hub-compass { width: 62px; height: 62px; top: 48px; right: 10px; }
+    .hub-ribbon { top: 12.5%; }
+    .hub-ribbon-body { font-size: 12.5px; padding: 9px 20px; }
+    .hub-ribbon-tail { width: 22px; top: 5px; }
+    .hub-node { width: 118px; }
+    .hub-node::before { width: 110px; height: 110px; top: -12px; }
+    .hub-node-ring { width: 54px; height: 54px; border-width: 2px; }
+    .hub-node-q { font-size: 18px; }
+    .hub-node-title { font-size: 12px; white-space: normal; }
+    .hub-node-sub { font-size: 9.5px; white-space: normal; }
+    .hub-n1 { left: 19%; top: 40%; } .hub-n2 { left: 79%; top: 36%; }
+    .hub-n3 { left: 49%; top: 58%; } .hub-n4 { left: 21%; top: 74%; }
+    .hub-n5 { left: 80%; top: 74%; }
+    .hub-node-ch { font-size: 8px; white-space: normal; }
+    .hub-node-label { padding: 1px 4px 0; }
+    .hub-map-foot { flex-direction: column; align-items: stretch; text-align: center; gap: 6px; }
+    .hub-map-cap { display: none; }
+    .hub-progress { justify-content: center; }
+    .hub-cards { display: flex; overflow-x: auto; scroll-snap-type: x proximity;
+      padding-bottom: 8px; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y; overscroll-behavior-x: contain; }
+    .hub-card { flex: 0 0 62%; scroll-snap-align: start; }
+    .hub-grims { grid-template-columns: 1fr; }
+    .hub-reading { margin-left: -13px; margin-right: -13px; padding: 22px 13px 2px; }
+    .hub-gns-h2 { font-size: 27px; }
+    .hub-gns-btn { flex: 1 1 100%; text-align: center; }
+  }
+</style>
+{% endblock %}

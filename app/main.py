@@ -24020,6 +24020,22 @@ async def merryquest_chapter2(request: Request):
     })
 
 
+@app.get("/celestial-hub")
+async def celestial_hub(request: Request):
+    # The Celestial Hub (Dan, Dec 22, 2026; STAGED for preview, not
+    # shipped): one Mission Control page charting the whole story —
+    # the celestial quest map (five chapter nodes on a glowing
+    # route), the chapters as cinematic dashboard cards, the
+    # Guardians unlock row, the faction meter, the grimoire reading
+    # room, and the Golden Night Social box. Aurora-only, like the
+    # chapter pages: 404 on HauntMap.
+    if _brand_of(request) != "merryquest":
+        raise HTTPException(status_code=404)
+    return templates.TemplateResponse(request, "celestial_hub.html", {
+        "site_name": SITE_NAME,
+    })
+
+
 @app.get("/roster", response_class=HTMLResponse)
 async def guardians_roster(request: Request):
     # The Roster (Dan's design directive #1, Dec 16, 2026; STAGED):
