@@ -8079,6 +8079,16 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
     position: relative; z-index: 10;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
   }
+  /* Coverage-audit fix (Dec 23): merryquest-rail.css frames this
+     thumb in .mqx-t10-thumbwrap { overflow: hidden }, which clipped
+     the pop to a 54px in-frame zoom — the thumb never actually grew
+     past its frame (the .leader-list thumbs have no such wrap, so
+     theirs pop free). Un-clip the wrap on hover so the thumb pops
+     out like the Top 100's; the rank badge rides inside the wrap
+     above the img, so it stays visible. Radius matches the pop on
+     .leader-list thumbs so the escaped corners aren't square. */
+  .mqx-top10-list a:hover .mqx-t10-thumbwrap { overflow: visible; }
+  .mqx-top10-list a:hover .mqx-t10-thumb { border-radius: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dcard:hover, a.card:hover, .leader-list li a:hover,
