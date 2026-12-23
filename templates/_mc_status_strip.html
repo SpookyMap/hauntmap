@@ -6,20 +6,30 @@
    next Golden Night on the right (Golden Nights: Dec 18, Christmas
    Eve, Christmas Day — 5 PM to 11 PM ET, Dan's Dec 14 ruling).
    Self-contained CSS/JS (mcx- prefix) so it drops into either
-   homepage template without touching shared stylesheets. #}
+   homepage template without touching shared stylesheets.
+   STATE LINKS (Dan, Dec 23, 2026): whatever the ticker is showing
+   sends the visitor to the page that state is about —
+     GRID STATUS alert        -> /decrypt (both brands)
+     CHAPTER 2 alert          -> /chapter-2 (Aurora only; the page
+                                 404s on HauntMap, so the alert stays
+                                 plain text there)
+     Golden Night countdown / LIVE NOW / ALL NIGHTS COMPLETE
+                              -> /golden-night (Aurora) /
+                                 /golden-nights (HauntMap) #}
+{% set _mq = brand | default('haunt') == 'merryquest' %}
 <div class="mcx-strip" role="region" aria-label="Live status">
   <div class="mcx-strip-in">
     <div class="mcx-alert">
       <span class="mcx-dot" aria-hidden="true"></span>
       <span class="mcx-alert-slot">
-        <span class="mcx-msg mcx-on">GRID STATUS: COMPROMISED &mdash; THE GLOW IS FAILING</span>
-        <span class="mcx-msg">CHAPTER 2 &middot; THE WRONG LIST &mdash; PREVIEW LIVE</span>
+        <a class="mcx-msg mcx-on" href="/decrypt">GRID STATUS: COMPROMISED &mdash; THE GLOW IS FAILING <span class="mcx-go" aria-hidden="true">&rsaquo;</span></a>
+        {% if _mq %}<a class="mcx-msg" href="/chapter-2">CHAPTER 2 &middot; THE WRONG LIST &mdash; PREVIEW LIVE <span class="mcx-go" aria-hidden="true">&rsaquo;</span></a>{% else %}<span class="mcx-msg">CHAPTER 2 &middot; THE WRONG LIST &mdash; PREVIEW LIVE</span>{% endif %}
       </span>
     </div>
-    <div class="mcx-count">
+    <a class="mcx-count" href="{% if _mq %}/golden-night{% else %}/golden-nights{% endif %}">
       <span class="mcx-count-label" id="mcx-count-label">GOLDEN NIGHT #1</span>
       <span class="mcx-count-digits" id="mcx-count-digits">FRI DEC 18 &middot; 5:00 PM ET</span>
-    </div>
+    </a>
   </div>
 </div>
 <style>
@@ -37,6 +47,10 @@
   .mcx-msg { opacity: 0; transition: opacity .6s ease; white-space: nowrap; }
   .mcx-msg.mcx-on { opacity: 1; }
   .mcx-msg + .mcx-msg { position: absolute; left: 0; top: 0; }
+  a.mcx-msg { color: inherit; text-decoration: none; }
+  .mcx-go { opacity: .45; font-weight: 400; }
+  a.mcx-count { color: inherit; text-decoration: none; }
+  a.mcx-msg:hover, a.mcx-count:hover { filter: brightness(1.3); }
   .mcx-count { flex: none; display: flex; align-items: baseline; gap: 9px;
     font-size: 12px; letter-spacing: .12em; white-space: nowrap; }
   .mcx-count-label { color: #f5c542; font-weight: 900; }
