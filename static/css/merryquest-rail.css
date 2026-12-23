@@ -2152,7 +2152,10 @@ body.brand-merryquest .mqx-top10-title{margin:0;font-size:clamp(20px,2.6vw,28px)
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);
   border-radius:10px;padding:.45rem .6rem}
 .mqx-top10-list a:hover{border-color:rgba(255,200,44,.55)}
-.mqx-t10-thumb{width:64px;height:48px;object-fit:cover;border-radius:8px;
+/* Unified thumbnail standard (Dan, Dec 23, 2026): 4 / 3 frame +
+   object-fit: cover, same as the .dcard-media grid cards — height
+   comes from the ratio, never a fixed box or the source image. */
+.mqx-t10-thumb{width:64px;height:auto;aspect-ratio:4 / 3;object-fit:cover;border-radius:8px;
   flex:0 0 auto;background:#0d1710}
 .mqx-t10-thumb--empty{display:flex;align-items:center;justify-content:center;font-size:22px}
 .mqx-t10-rank{font-weight:800;color:#ffc82c;flex:0 0 auto}
@@ -2227,7 +2230,7 @@ body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
   .mqx-top10-menu{left:.6rem;right:.6rem;width:auto;max-height:46vh;transform:none}
 }
 @media (max-width:520px){
-  .mqx-t10-thumb{width:52px;height:40px}
+  .mqx-t10-thumb{width:52px;height:auto}
   /* Phone: the nowrap town+views meta would squeeze the title to a
      stub beside the thumbnail — wrap it to a second line, indented
      under the title, so both stay fully readable. */
@@ -2311,8 +2314,14 @@ body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
   .mqx-top10-list a{background:none;border:0;border-radius:0;
     padding:0;gap:12px;flex-wrap:nowrap}
   .mqx-top10-list a:hover{border-color:transparent}
+  /* Unified thumbnail standard (Dan, Dec 23, 2026): the framed wrap
+     was a 68x68 square (1:1) while the unframed thumb is 4 / 3 — the
+     wrap now carries the same 4 / 3 ratio (68x51) so the Top 10 thumb
+     is the same shape at every width. The hover un-clip in style.css
+     (.mqx-top10-list a:hover .mqx-t10-thumbwrap) is untouched: at
+     rest the frame still clips, on hover the thumb still pops free. */
   .mqx-t10-thumbwrap{display:block;position:relative;flex:0 0 auto;
-    width:68px;height:68px;border-radius:12px;overflow:hidden;
+    width:68px;height:auto;aspect-ratio:4 / 3;border-radius:12px;overflow:hidden;
     border:1px solid rgba(255,255,255,.15);background:#151122}
   .mqx-t10-thumb{width:100%;height:100%;border-radius:0}
   .mqx-t10-thumb--empty{width:100%;height:100%}
@@ -2390,7 +2399,7 @@ body.brand-merryquest .mqx-top10--cormorant .mqx-top10-title{
 body.brand-merryquest .t100 .leader-list{gap:.7rem}
 body.brand-merryquest .t100 .leader-list li a{padding:.6rem;gap:.8rem}
 body.brand-merryquest .t100 .leader-list img,
-body.brand-merryquest .t100 .leader-list video{width:84px;height:64px}
+body.brand-merryquest .t100 .leader-list video{width:84px;height:auto;aspect-ratio:4 / 3}
 body.brand-merryquest .t100 .leader-info{gap:.1rem}
 body.brand-merryquest .t100 .leader-info strong{font-size:.98rem;line-height:normal}
 body.brand-merryquest .t100 .leader-list .meta{font-size:.85rem;line-height:normal}
@@ -4342,7 +4351,7 @@ body.brand-merryquest .dcard-meta-ev { color: #9db4c6; }
     padding:0;gap:12px;flex-wrap:nowrap}
   .mqx-top10-list a:hover{border-color:transparent}
   .mqx-t10-thumbwrap{display:block;position:relative;flex:0 0 auto;
-    width:68px;height:68px;border-radius:12px;overflow:hidden;
+    width:68px;height:auto;aspect-ratio:4 / 3;border-radius:12px;overflow:hidden;
     border:1px solid rgba(255,255,255,.15);background:#151122}
   .mqx-t10-thumb{width:100%;height:100%;border-radius:0}
   .mqx-t10-thumb--empty{width:100%;height:100%}

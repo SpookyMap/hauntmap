@@ -641,7 +641,12 @@ a { color: var(--accent); }
   border: 1px solid #274860; border-radius: var(--radius); padding: 0.6rem;
   text-decoration: none; color: var(--ink);
 }
-.leader-list img, .leader-list video { width: 84px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #05080a; }
+/* Unified thumbnail standard (Dan, Dec 23, 2026): EVERY display-card
+   thumbnail on the site lives in a 4 / 3 frame with object-fit: cover
+   — the .dcard-media / .card-media grid frame. Ranked-row thumbs join
+   the standard here: width stays 84px, height now comes from the
+   ratio (84x63) instead of the old fixed 84x64 box. */
+.leader-list img, .leader-list video { width: 84px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #05080a; }
 .leader-info { display: flex; flex-direction: column; gap: 0.1rem; }
 .leader-info strong { font-size: 0.98rem; }
 
@@ -677,7 +682,7 @@ body.brand-haunt .leader-list li a .tour-add-btn {
   .t100 .cat-tabs a { font-size: 1.26rem; padding: 0.75rem 0.5rem; flex-basis: 210px; }
   .t100 .leader-list { gap: 0.9rem; }
   .t100 .leader-list li a { padding: 0.9rem; gap: 1rem; }
-  .t100 .leader-list img, .t100 .leader-list video { width: 120px; height: 92px; }
+  .t100 .leader-list img, .t100 .leader-list video { width: 120px; height: auto; aspect-ratio: 4 / 3; }
   .t100 .leader-info { gap: 0.28rem; }
   .t100 .leader-info strong { font-size: 1.3rem; line-height: 1.32; }
   .t100 .leader-list .meta { font-size: 1.1rem; line-height: 1.5; }
