@@ -3674,20 +3674,45 @@ body.hm-returning .hm-slimbar { display: flex; }
      … haunts in every state →") keeps UI type, like the personalized
      variant's "See the full Top 10…" line.
    - /leaderboard/states page title: h1.states-title. The per-state
-     section h2s on that page are untouched. */
-.top10-home h2 {
+     section h2s on that page are untouched.
+   z243 (Dec 23, 2026): the three rules below are now scoped to
+   body.brand-haunt. As written in z105 they were brand-blind, and
+   leaderboard_states.html is a SHARED template — so the Aurora
+   render's "Top 10 by state" title (h1.states-title) wore HauntMap's
+   Creepster too (Dan: "Top Ten by state still has the HauntMap
+   font"). HauntMap keeps Creepster exactly; the .top10-home rules
+   only ever render on the HauntMap homepage anyway (Aurora's home
+   uses the .mqx-top10 twin), and Aurora's states title gets the
+   Anton stack in the z243 block right after this one. */
+body.brand-haunt .top10-home h2 {
   font-family: "Creepster", cursive;
   font-weight: 400;
   letter-spacing: 0.03em;
 }
-.top10-home .states-cta a strong {
+body.brand-haunt .top10-home .states-cta a strong {
   font-family: "Creepster", cursive;
   font-weight: 400;
   letter-spacing: 0.03em;
   font-size: 1.15em;
 }
-.states-title {
+body.brand-haunt .states-title {
   font-family: "Creepster", cursive;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+/* ============ z243: TOP 10 BY STATE TITLE — AURORA FONT ON AURORA (Dan, Dec 23, 2026) ====
+   Companion to the z105 brand-scoping above: on the Aurora render
+   the shared /leaderboard/states title takes the site's Aurora
+   display stack ("Anton", "Inter", system-ui — the same stack the
+   hub headings and bento cards name today; whether the Anton bytes
+   load is the separate self-hosted webfont ship's business, the
+   stack is the system either way). merryquest-rail.css's
+   main > h1 rule (Anton, uppercase) already aims at this h1 but
+   loses to the old class rule on specificity — this scoped rule
+   outranks both. Only .states-title: it is the one z105 heading
+   that renders on Aurora. */
+body.brand-merryquest .states-title {
+  font-family: "Anton", "Inter", system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: 0.03em;
 }
@@ -4114,6 +4139,24 @@ hr { border-color: rgba(143, 216, 255, 0.40); box-shadow: 0 0 10px rgba(143, 216
    primary-action prominence, label and icon treatment, plus a blue
    glow to match the theme. */
 .vt-tv-strip .vt-btn { background: linear-gradient(180deg, #8FD8FF, #57A8FF); box-shadow: 0 0 18px rgba(87, 168, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+
+/* ============ ANTON — HOUSE DISPLAY FACE, SELF-HOSTED (Dec 22, 2026) ============
+   Anton is the house gold-title face: named by the Celestial Hub's
+   gold-gradient titles (.hub-h1, .hub-gns-h2), the merryquest-rail
+   display stack (--mqx-display and the .quest-panel-name / .hunt-title /
+   .mqx-cotd-name / .mqx-dotd-name / .mqx-live-title rules) and the
+   generic merryquest main > h1. Until now it was never loaded as a
+   webfont (the homepage alone pulled it from Google Fonts), so every
+   one of those titles fell back to a heavy sans. SELF-HOSTED woff2,
+   latin subset — same pattern as Russo One / Bebas Neue / Luckiest
+   Guy in merryquest-rail.css. Site standard: no hotlinking. */
+@font-face {
+  font-family: "Anton";
+  src: url("/static/fonts/anton-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* ============ DRIP HEADINGS — BLUE NOSIFER (Dan, Oct 24) ============
    ALL /advertise package card headings (business + homeowner ladders)
