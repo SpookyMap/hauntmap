@@ -9403,7 +9403,10 @@ def shared_tour_page(request: Request, slug: str):
 # address, no upload. A street address = house number + street name; a
 # town or ZIP alone is not an address. The number may carry a unit letter
 # ("123A"); the street part must contain a letter (so "123 4" fails).
-_STREET_ADDRESS_RE = re.compile(r"^\d{1,6}(?:-\d{1,5})?[A-Za-z]?\s+\S+.*[A-Za-z]", re.DOTALL)
+# Grid-style house numbers (Kane County, IL — Dec 23: "34W002 Cherry Ln",
+# Santa's Rock N Lights, Geneva) embed a letter mid-number: digits +
+# letter + digits. Allow that shape too.
+_STREET_ADDRESS_RE = re.compile(r"^\d{1,6}(?:-\d{1,5})?(?:[A-Za-z]\d{0,5})?[A-Za-z]?\s+\S+.*[A-Za-z]", re.DOTALL)
 
 # UK addresses (Oct 27 — first UK pin: Ffear Fforest, Zip World
 # Betws-y-Coed): rural UK venues routinely have NO house number; their
