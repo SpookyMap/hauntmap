@@ -413,7 +413,7 @@ a { color: var(--accent); }
   display: block; background: var(--card); border: 1px solid #274860;
   border-radius: 16px; overflow: hidden; text-decoration: none; color: var(--ink);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 .dcard:hover, .dcard:focus-visible {
   transform: translateY(-3px); border-color: var(--accent);
@@ -8036,11 +8036,25 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
    the hovered item scales up over the page on a raised z-index with
    a soft shadow, 220–250ms ease. The PHOTO is the star — grid cards
    grow as whole cards (photo scales with them), and the slim ranked
-   rows lift a hair while their thumbnail pops to 1.6x above the row.
+   rows lift a hair while their thumbnail pops to 1.12x above the row.
    Gated to hover-capable fine pointers: touch devices never match,
    so phones/tablets keep exactly the old behaviour. Cards inside
-   horizontal .rail scrollers grow gently (1.12) — the rail clips
-   vertical overflow, so the full grid grow would crop there. */
+   horizontal .rail scrollers grow gently (1.03) — the rail clips
+   vertical overflow, so the full grid grow would crop there.
+   Dec 23 evening: Dan cut EVERY tier's enlargement twice ("all the
+   hovers are just too large", then "hover still seems too large",
+   then "make it 60% smaller even" off the 1.2x preview). Final
+   scales: display cards 1.4->1.08, rail cards 1.12->1.03, thumbnail
+   pops 1.6->1.12; the ranked-row lifts (1.03->1.015, HauntMap Top 10
+   rows 1.035->1.018) were left at the first cut — at ~1.5% they are
+   a lift, not a visible zoom. The emphasis sits on the futuristic
+   treatment instead of size: an aurora glow ring + layered outer
+   glow, a small translateY lift, and a one-pass sheen sweep across
+   display cards (rows and thumb pops get the subtler glow + lift
+   only — a sheen layer would fight the slim row layout). Timing is
+   a springy ease-out (cubic-bezier(0.2, 0.9, 0.25, 1)) with NO
+   overshoot, and only transform/opacity/box-shadow animate.
+   prefers-reduced-motion disables the motion AND the sheen. */
 /* Rail headroom for the grow below: the extra top padding gives a
    hovered rail card room to expand into before the scroller clips
    it; the matching negative margin pulls the rail up by the same
@@ -8052,26 +8066,43 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
      /nearby, family-fun) and a.card (pin cards in grids, town-page
      cards, event cards). a.card only — div.card game/UI cards are
      not displays and never grow. */
-  a.card { transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease; }
+  a.card { transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.28s ease, border-color 0.28s ease; }
   .dcard:hover, body.brand-merryquest .dcard:hover,
   a.card:hover {
-    transform: scale(1.4);
+    transform: translateY(-4px) scale(1.08);
     position: relative; z-index: 9;
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    border-color: rgba(94, 234, 212, 0.75);
+    box-shadow: 0 0 0 1.5px rgba(94, 234, 212, 0.45), 0 0 28px rgba(64, 200, 255, 0.35), 0 24px 48px rgba(0, 0, 0, 0.55);
   }
+  /* Sheen sweep (display cards): a soft aurora light band crosses
+     the card once on hover entry. Both card types are overflow:hidden
+     with a radius, so the layer clips to the card's own corners; it
+     sits above the photo and text but never takes clicks. */
+  .dcard::after, a.card::after {
+    content: ""; position: absolute; inset: 0; z-index: 3;
+    border-radius: inherit; pointer-events: none; opacity: 0;
+    background: linear-gradient(115deg, transparent 32%, rgba(190, 245, 255, 0.16) 47%, rgba(120, 230, 210, 0.10) 53%, transparent 68%);
+    background-size: 260% 100%; background-position: 130% 0;
+    transition: background-position 0.95s ease, opacity 0.3s ease;
+  }
+  .dcard:hover::after, a.card:hover::after { opacity: 1; background-position: -30% 0; }
   /* Rail cards (detail-page loop, Watch rails, trending rails):
-     same pop, sized for the scroller's clip. */
-  .rail a.card:hover { transform: scale(1.12); }
+     same treatment, sized for the scroller's clip — the glow ring
+     and sheen (via a.card above) still read inside the frame. */
+  .rail a.card:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 0 0 1.5px rgba(94, 234, 212, 0.4), 0 0 20px rgba(64, 200, 255, 0.3), 0 16px 32px rgba(0, 0, 0, 0.5);
+  }
   /* Ranked rows — Top 100, Top 10 by State, Top Haunts
      (.leader-list): the row lifts modestly, the thumbnail pops. */
-  .leader-list li a { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+  .leader-list li a { transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.26s ease, border-color 0.26s ease; }
   .leader-list li a:hover {
-    transform: scale(1.03);
+    transform: translateY(-2px) scale(1.015);
     position: relative; z-index: 9;
     border-color: var(--accent);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.35), 0 0 18px rgba(64, 200, 255, 0.28), 0 14px 30px rgba(0, 0, 0, 0.5);
   }
-  .leader-list li a img, .leader-list li a video { transition: transform 0.25s ease; }
+  .leader-list li a img, .leader-list li a video { transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1); }
   .leader-list li a:hover img, .leader-list li a:hover video {
     /* The pop leans LEFT (into the row's padding / list margin):
        scaled about its left edge it would otherwise swallow the
@@ -8079,33 +8110,33 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
        and name must stay readable. The leftward shift keeps the
        grown thumbnail's right edge inside the flex gap. */
 
-    transform: scale(1.6) translateX(-2.9rem); transform-origin: left center;
+    transform: scale(1.12) translateX(-2.9rem); transform-origin: left center;
     position: relative; z-index: 10;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 16px rgba(64, 200, 255, 0.4), 0 10px 24px rgba(0, 0, 0, 0.55);
   }
   /* Homepage Top 10 (HauntMap): text rows, no thumbnail — the row
      itself is the preview, so it just lifts. */
-  .top10-home-list a { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+  .top10-home-list a { transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.26s ease, border-color 0.26s ease; }
   .top10-home-list a:hover {
-    transform: scale(1.035);
+    transform: translateY(-2px) scale(1.018);
     position: relative; z-index: 9;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.3), 0 0 16px rgba(64, 200, 255, 0.25), 0 12px 26px rgba(0, 0, 0, 0.5);
   }
   /* Homepage Top 10 (Aurora): rows carry a 64px thumbnail — row
      lifts modestly (the list is a scroll window), thumbnail pops. */
-  .mqx-top10-list a { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
+  .mqx-top10-list a { transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.26s ease, border-color 0.26s ease; }
   .mqx-top10-list a:hover {
-    transform: scale(1.03);
+    transform: translateY(-2px) scale(1.015);
     position: relative; z-index: 9;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.35), 0 0 18px rgba(64, 200, 255, 0.28), 0 12px 26px rgba(0, 0, 0, 0.55);
   }
-  .mqx-t10-thumb { transition: transform 0.25s ease; }
+  .mqx-t10-thumb { transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1); }
   .mqx-top10-list a:hover .mqx-t10-thumb {
     /* Same left-lean as the .leader-list pop: the grown thumb's
        right edge stays inside the flex gap, title untouched. */
-    transform: scale(1.6) translateX(-1.25rem); transform-origin: left center;
+    transform: scale(1.12) translateX(-1.25rem); transform-origin: left center;
     position: relative; z-index: 10;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 16px rgba(64, 200, 255, 0.4), 0 10px 24px rgba(0, 0, 0, 0.55);
   }
   /* Coverage-audit fix (Dec 23): merryquest-rail.css frames this
      thumb in .mqx-t10-thumbwrap { overflow: hidden }, which clipped
@@ -8123,4 +8154,7 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
   .leader-list li a:hover img, .leader-list li a:hover video,
   .top10-home-list a:hover, .mqx-top10-list a:hover,
   .mqx-top10-list a:hover .mqx-t10-thumb { transform: none; }
+  /* Reduced motion also kills the sheen sweep outright. */
+  .dcard::after, a.card::after { transition: none; }
+  .dcard:hover::after, a.card:hover::after { opacity: 0; background-position: 130% 0; }
 }
