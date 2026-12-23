@@ -2736,6 +2736,21 @@ body.brand-merryquest .state-top10 .leader-list .tour-add-btn{
    HauntMap's chip is untouched. */
 body.brand-merryquest .mq-ticker .nt-chip { background: #0E7EC2; color: #fff; }
 
+/* Ticker one-line lock (Dan, Dec 23, 2026): the announcement ticker
+   at the top of the Aurora homepage stays exactly ONE fixed line —
+   the shared .news-ticker box is already 32px/overflow hidden, but
+   inherited line-height could let a second line of item text peek
+   under the bar's edge. Pin the bar's height and every text row
+   inside it to a single line: no wrap anywhere in the chip, track,
+   groups or items, and line-height 1 so nothing descends below the
+   one line. MQ-only (this stylesheet loads for the Aurora brand
+   only); HauntMap's ticker is untouched. */
+body.brand-merryquest .mq-ticker { height: 32px; max-height: 32px; overflow: hidden; }
+body.brand-merryquest .mq-ticker .nt-chip { line-height: 1; white-space: nowrap; }
+body.brand-merryquest .mq-ticker .nt-track,
+body.brand-merryquest .mq-ticker .nt-group { flex-wrap: nowrap; }
+body.brand-merryquest .mq-ticker .nt-item { line-height: 1; white-space: nowrap; }
+
 /* ---------- Header nav: BIGGER + SPREAD (Dan, Nov 26, 2026) ----------
    Dan's screenshot: the nav links read small and clustered, and
    "Santa's Sack" wrapped onto two lines. Fix, desktop first: links go
