@@ -22,9 +22,11 @@
        block" — on HauntMap the bento above already carries the five
        chapters, so the chapter-cards block below it no longer
        renders there. Aurora (merryquest) has no bento and keeps the
-       cards exactly as before. The roster band under the cards
-       still renders on BOTH brands — it was not part of the block
-       Dan pointed at; removing it too is a separate call. #}
+       cards exactly as before.
+       Dan, Dec 23, 2026 (13:54 ET): the roster band now comes off
+       HauntMap too — the unit above carries the only roster card on
+       that page — so the band is Aurora-only, under the same _mq
+       guard as the chapter cards. #}
     {% if _mq %}
     <div class="mcx-cards">
       <a class="mcx-card" href="{{ _ch1 }}">
@@ -70,6 +72,7 @@
     </div>
     {% endif %}
 
+    {% if _mq %}
     <div class="mcx-rosterband">
       <div class="mcx-rb-faces" aria-hidden="true">
         <img src="/static/img/neon/santa.jpg" alt="" loading="lazy" decoding="async">
@@ -85,6 +88,7 @@
       </div>
       <a class="mcx-rb-btn" href="/roster">Open the Roster &rarr;</a>
     </div>
+    {% endif %}
   </div>
 </section>
 <style>

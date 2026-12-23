@@ -142,7 +142,11 @@ function hmFullHomepage() {
    the banner holds the hero-split grid's top row on desktop, so the
    promo sits directly under the hero panel, before the split. #}
 {% include "_mc_chapters.html" %}
-{% include "_faction_meter.html" %}
+{# Dan, Dec 23, 2026: the large "Who Holds the Gate?" faction section no
+   longer renders on the HauntMap homepage — the cross-promo unit above
+   (in _mc_chapters.html) now carries the only faction card on this page.
+   The include stays live on Aurora (index_merryquest.html) and the
+   Celestial Hub, which still use _faction_meter.html. #}
 {% include "_mq_app_promo.html" %}
 
 <div class="hero-split">
