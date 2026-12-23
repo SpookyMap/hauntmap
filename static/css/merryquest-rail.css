@@ -3972,8 +3972,14 @@ body.brand-merryquest .vt-frame-note {
 .mqx-creator-avatar { flex: 0 0 auto; width: 52px; height: 52px;
   border-radius: 50%; display: flex; align-items: center;
   justify-content: center; font-family: 'Anton', sans-serif;
-  font-size: 24px; color: #0b1526;
+  font-size: 24px; color: #0b1526; position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, #7ef0c1, #38b6ff 55%, #b388ff); }
+/* Real profile pics over the monogram (Dan, Dec 23, 2026): the img
+   covers the circle; if it fails to load it removes itself and the
+   letter monogram underneath shows through. */
+.mqx-creator-avatar img { position: absolute; inset: 0; width: 100%;
+  height: 100%; object-fit: cover; border-radius: 50%; }
 .mqx-creator-body { display: flex; flex-direction: column; gap: 2px;
   min-width: 0; margin-right: auto; }
 .mqx-creator-name { color: #fff; font-weight: 700; font-size: 17px;
