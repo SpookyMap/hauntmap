@@ -71,15 +71,9 @@
             A strange signal pulses from the neighborhood lights. The first Luminary awakens.
           </p>
 
-          <a
-            href="https://www.youtube.com/@AuroraBitFrost"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="abf-yt-chapter-btn"
-          >
-            <span>Watch Chapter Trailer on YouTube</span>
-            <span class="abf-yt-chip" aria-hidden="true">▶</span>
-          </a>
+          <span class="abf-yt-chapter-btn abf-yt-soon" aria-disabled="true">
+            <span>Trailer on YouTube Coming Soon</span>
+          </span>
         </div>
       </article>
 
@@ -100,15 +94,9 @@
             The countdown begins to restore the glow before the season’s last night falls.
           </p>
 
-          <a
-            href="https://www.youtube.com/@AuroraBitFrost"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="abf-yt-chapter-btn"
-          >
-            <span>Watch Chapter Trailer on YouTube</span>
-            <span class="abf-yt-chip" aria-hidden="true">▶</span>
-          </a>
+          <span class="abf-yt-chapter-btn abf-yt-soon" aria-disabled="true">
+            <span>Trailer on YouTube Coming Soon</span>
+          </span>
         </div>
       </article>
 
@@ -316,6 +304,18 @@
   .abf-yt-chapter-btn:hover {
     background: rgba(244, 63, 94, 0.18);
     border-color: var(--crimson-rose);
+  }
+
+  /* Coming-soon state (Ch. II + III, Dan Dec 23): same shell,
+     not a link — dimmed, no pointer, hover stays put. */
+  .abf-yt-chapter-btn.abf-yt-soon {
+    cursor: default;
+    opacity: 0.72;
+  }
+
+  .abf-yt-chapter-btn.abf-yt-soon:hover {
+    background: rgba(4, 18, 17, 0.85);
+    border-color: rgba(255, 255, 255, 0.16);
   }
 
   .abf-yt-chip {
