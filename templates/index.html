@@ -157,8 +157,10 @@ function hmFullHomepage() {
    the homepage's quick-exit problem is a cold TikTok tap-in meeting a
    search form before a single haunt. Two additions inside the hero
    panel, above the find block: (1) .fd-prop — one plain line that
-   says what this place is, no jargon; the 5,000+ floor is the
-   verified sponsor-copy floor (5,515 entries in the Oct 26 backup).
+   says what this place is, no jargon; the count was the 5,000+
+   sponsor-copy floor from Oct 26 (5,515 entries then) — since
+   Dec 23, 2026 it renders the LIVE all-category total
+   (hm_display_total, floor-to-10 + "+") so it never goes stale.
    (2) .fd-rail — PHONE ONLY (CSS hides it >=761px; its desktop
    twin .fd-rail-desk sits directly under the hero — z173,
    Oct 26): a compact snap-rail of real haunt cards — Tonight's
@@ -167,7 +169,7 @@ function hmFullHomepage() {
    exactly like the hero/below-band module pairs). Value first,
    form second; search stays put right under the rail. No new
    permission asks, nothing autoplays. #}
-<p class="fd-prop">{% if brand | default('haunt') == 'merryquest' %}&#x1F384; 5,000+ displays, real addresses &mdash; let the quest begin!{% else %}&#x1F383; 5,000+ displays, real addresses &mdash; let the haunt begin!{% endif %}</p>
+<p class="fd-prop">{% if brand | default('haunt') == 'merryquest' %}&#x1F384; 5,000+ displays, real addresses &mdash; let the quest begin!{% else %}&#x1F383; {{ '{:,}'.format((hm_display_total // 10) * 10) }}+ displays, real addresses &mdash; let the haunt begin!{% endif %}</p>
 {% if tonight or trending %}
 <div class="fd-rail" aria-label="Start here: tonight's pick and trending haunts">
   <p class="fd-rail-head">&#x1F525; Trending now</p>

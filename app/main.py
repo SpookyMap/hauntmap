@@ -4943,6 +4943,14 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          # never a hard-coded "450+" in the template.
          "mq_town_total": _mk_geo_christmas().get("town_count", 0)
          if _brand_of(request) == "merryquest" else 0,
+         # HauntMap hero line (Dec 23, 2026): the fd-prop count is
+         # the LIVE all-category total — the same sum of the
+         # TTL-cached _category_counts() the media kit quotes as
+         # total_pins — never a hard-coded floor in the template
+         # again (it sat at "5,000+" from Oct 26 while the map
+         # grew past 9,000).
+         "hm_display_total": sum(_category_counts().values())
+         if _brand_of(request) == "haunt" else 0,
          "bottom_tabs": _place_tabs(cat, state, region, sort, scare, tag,
                                     "1" if video.strip() == "1" else ""),
          "tier_labels": {"featured": "Featured Sponsor", "premium": "Premium Sponsor", "title": "Title Sponsor"}},
