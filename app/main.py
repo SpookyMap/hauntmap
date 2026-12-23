@@ -4292,6 +4292,17 @@ def _category_counts() -> dict:
     return dict(_ttl_cached("catcounts", build))
 
 
+def _mq_display_total_live() -> int:
+    """Live christmas displays total for sitewide Aurora chrome
+    (the base.html nav) — the same TTL-cached _category_counts
+    figure the homepage bands quote as mq_display_total, so the
+    nav never carries a hard-coded count again (Dec 23, 2026)."""
+    return _category_counts().get("christmas", 0)
+
+
+templates.env.globals["mq_display_total_live"] = _mq_display_total_live
+
+
 # Region term lists for the homepage feed filters (boston/dc-area metros,
 # NYC boroughs, Long Island). Shared by the home() filter branches and the
 # bottom place-tabs counter so the two can never drift apart.
@@ -4925,6 +4936,12 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          # TTL-cached category counts the media kit quotes —
          # never a hardcoded figure in the template.
          "mq_display_total": _category_counts().get("christmas", 0)
+         if _brand_of(request) == "merryquest" else 0,
+         # Same live treatment for the below-band stats strips
+         # (Dec 23, 2026): the christmas towns figure is the media
+         # kit's own _mk_geo_christmas town_count — TTL-cached —
+         # never a hard-coded "450+" in the template.
+         "mq_town_total": _mk_geo_christmas().get("town_count", 0)
          if _brand_of(request) == "merryquest" else 0,
          "bottom_tabs": _place_tabs(cat, state, region, sort, scare, tag,
                                     "1" if video.strip() == "1" else ""),

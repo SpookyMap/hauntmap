@@ -503,8 +503,8 @@
 
   <div class="abf-steps-band">
   <div class="mqx-stats">
-    <div><b>990+</b><span>Christmas displays</span></div>
-    <div><b>450+</b><span>Towns</span></div>
+    <div><b>{{ '{:,}'.format((mq_display_total // 10) * 10) }}+</b><span>Christmas displays</span></div>
+    <div><b>{{ '{:,}'.format((mq_town_total // 10) * 10) }}+</b><span>Towns</span></div>
     <div><b>32</b><span>Characters to capture</span></div>
     <div><b>150 ft</b><span>Check-in radius</span></div>
   </div>
@@ -1208,7 +1208,7 @@
       <span class="mqx-qs-arrow" aria-hidden="true">&rarr;</span>
       <p class="mqx-qs-step"><b>3</b>Capture the Luminary</p>
     </div>
-    <p class="mqx-qs-stats"><b>990+</b> displays &middot; <b>450+</b> towns &middot; <b>43</b> states</p>
+    <p class="mqx-qs-stats"><b>{{ '{:,}'.format((mq_display_total // 10) * 10) }}+</b> displays &middot; <b>{{ '{:,}'.format((mq_town_total // 10) * 10) }}+</b> towns &middot; <b>43</b> states</p>
     <p class="mqx-qs-golden">Golden Nights: December Fridays, Christmas Eve and Christmas Day</p>
     <a class="mqx-qs-cta" href="/quest">Start the Quest</a>
   </section>

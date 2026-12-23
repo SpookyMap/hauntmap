@@ -142,7 +142,7 @@ two.parentNode.insertBefore(twenty, two);
       <span class="mqx-drop" data-dropdown>
         <button type="button" class="mqx-drop-trigger{% if _p.startswith('/map') or _p == '/nearby' or _p.startswith('/d/') or _p.startswith('/leaderboard') or _p.startswith('/towns') or _p.startswith('/events') or _p.startswith('/family-fun') %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">Explore <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
-          <a href="/map" role="menuitem"><strong>Interactive Lights Map</strong><span>Browse all 990+ displays nationwide</span></a>
+          <a href="/map" role="menuitem"><strong>Interactive Lights Map</strong><span>Browse all {{ '{:,}'.format((mq_display_total_live() // 10) * 10) }}+ displays nationwide</span></a>
           <a href="/nearby" role="menuitem"><strong>Near Me Search</strong><span>Find glowing displays in your state</span></a>
           <a href="/leaderboard/top-100" role="menuitem"><strong>Top 100 Displays</strong><span>Highest-rated across the country</span></a>
           <a href="/leaderboard/states" role="menuitem"><strong>State Rankings</strong><span>See how your state stacks up</span></a>
