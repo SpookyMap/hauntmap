@@ -4920,6 +4920,12 @@ def home(request: Request, sort: str = "new", town: str = "", town_search: str =
          # the newest MQ-visible displays for _mq_new_on_map_rail.html.
          "mq_newmap": _mq_newmap_rail()
          if _brand_of(request) == "merryquest" else [],
+         # 3-band homepage (Dec 23, 2026): the bands' displays
+         # count is the LIVE christmas total from the same
+         # TTL-cached category counts the media kit quotes —
+         # never a hardcoded figure in the template.
+         "mq_display_total": _category_counts().get("christmas", 0)
+         if _brand_of(request) == "merryquest" else 0,
          "bottom_tabs": _place_tabs(cat, state, region, sort, scare, tag,
                                     "1" if video.strip() == "1" else ""),
          "tier_labels": {"featured": "Featured Sponsor", "premium": "Premium Sponsor", "title": "Title Sponsor"}},

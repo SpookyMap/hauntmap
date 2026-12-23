@@ -19,38 +19,40 @@
 
   <div class="mqx-intro" id="mqx-intro" aria-hidden="true"><span class="mqx-loadbtn">▶ Loading</span><img class="mqx-intro-logo" src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="" width="882" height="418"></div>
   {% include "_mc_status_strip.html" %}
-  <section class="mqx-hero mqx-bleed mqx-cta-gold">
-    <div class="mqx-hero-bg mqx-hero-clouds" aria-hidden="true"><video class="mqx-hero-video" autoplay muted loop playsinline preload="auto" poster="/static/img/mq-sleigh-future-v4.jpg"><source src="/static/video/mq-hero-future-v4.mp4" type="video/mp4"></video></div>
-    <div class="mqx-hero-in">
-      {# Logo artwork (Dan, Nov 25, 2026): the lockup art is the
-         hero title — it carries the whole composition (Aurora Bitfrost /
-         Follow the Lights / Capture the Magic / An Epic Mobile
-         Adventure / Explore, Capture, Discover). v3 design
-         (ice-chrome wordmark, Aurora Core gem divider, bigger
-         epic line): the -clear WebP is luma-keyed from Dan's
-         finished art and content-centered in its canvas, so the
-         lockup floats on the hero video with no panel, halo, or
-         mask — see merryquest-rail.css .mqx-epic-art. (Dan's
-         screen-blend CSS experiment for the baked art was staged
-         and reverted the same day in favor of this keyed build.) #}
-      {# Quest status badge (Dan, Dec 3, 2026 — hero elevation
-         staging): the arcade done-lines ("The quest has begun!" /
-         "Chapter 1 is here!") leave the headline stack; this one
-         calm pill above the logo carries the state, rendered from
-         the same server countdown flags (cd_santa.done = Chapter 1
-         live; cd_launch.done = the quest has begun). Calm copy —
-         no exclamation points in the hero. #}
+  {# 3-BAND GLASS HOMEPAGE (Dan's tap, Dec 23, 2026 — "Adopt the
+     3-band direction — build staged with the fixes"): the Santa
+     background video becomes a fixed full-bleed backdrop under a
+     dark scrim, and the hero stack + Mission Control stack are
+     re-seated into three frosted-glass bands in a
+     min(1400px, 95vw) shell. Audit fixes baked in (see
+     ~/workspace/proactivity/homepage-3band-paste-2026-12-23/):
+     displays count is the LIVE christmas total (mq_display_total
+     from _category_counts(), never the paste's "990+"); the
+     faction meter is the real one (the MC strip's live wiring);
+     the December Pass is a single-line pill with the pass's real
+     benefit wording; the trailer card carries the real Chapter 1
+     trailer (facade id = CHAPTER1_TRAILER_URL default) and its
+     real 3:03 runtime; the Glow Wire and everything below the
+     bands keep their seats further down the page. #}
+  <div class="ab3-bg" aria-hidden="true">
+    <video class="mqx-hero-video ab3-bg-video" autoplay muted loop playsinline preload="auto" poster="/static/img/mq-sleigh-future-v4.jpg"><source src="/static/video/mq-hero-future-v4.mp4" type="video/mp4"></video>
+    <div class="ab3-scrim"></div>
+  </div>
+
+  <div class="ab3-shell">
+
+    {# BAND 1 — hero + quick play: logo/search left (the hero's
+       own lockup, H1, search and CTAs, verbatim), trailer card +
+       compact Play strip right (the HUD card's content, condensed:
+       its trailer half lives in the facade card, its play half in
+       the strip). The server-rendered countdown boxes ride along
+       hidden in their done state, as they did in the hero. #}
+    <section class="ab3-band ab3-band1 ab-glass">
+      <div class="ab3-b1-left">
       <div class="mqx-epic-art">
         <img src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
       </div>
       <h1 class="mqx-h1">Discover the Best Holiday Lights <span class="mqx-grad">Near You</span></h1>
-      {# Countdown digits are SERVER-RENDERED (Dan, Nov 26, 2026):
-         the cells used to ship "--" and rely on the JS tick to fill
-         every unit, so a client that failed to fill or paint one
-         cell showed a blank unit (the blank HOURS cell Dan flagged
-         twice). The handler passes cd_launch / cd_santa from
-         _countdown_parts(); the JS below only updates the digits,
-         and the done flags render the zero state directly. #}
       <div class="mqx-bigcd" role="timer" aria-label="Countdown to the Chapter 1 premiere"{% if cd_launch.done %} hidden{% endif %}>
         <div class="mqx-bigcd-cell"><span id="mqx-cd-d">{{ cd_launch.d | default('00', true) }}</span><label>Days</label></div>
         <div class="mqx-bigcd-cell"><span id="mqx-cd-h">{{ cd_launch.h | default('00', true) }}</span><label>Hours</label></div>
@@ -83,76 +85,9 @@
         <a class="mqx-cta" href="/nearby?choose=town">Explore the Lights Map</a>
         <a class="mqx-ghost-btn" href="/tour">Build a Tour</a>
       </div>
-      {# Game feature v2 (Dan, Dec 7, 2026): design-review pass —
-         gameplay art, aurora gradient frame + CTA, story-hook copy,
-         character strip, browser-play badge. Links out to the
-         hosted game, so the hero pays no game bandwidth. #}
-      <section class="abf-hud-wrapper" aria-labelledby="abf-hud-heading">
-  <div class="abf-hud-card">
-    <div class="abf-hud-media">
-      <img src="/static/img/play-key-art-hd.jpg" alt="A glowing Luminary hovering above a holiday light display" class="abf-hud-art" loading="lazy" />
-      <span class="abf-hud-detect">◎ LUMINARY DETECTED</span>
-      <div class="abf-hud-artbar">
-        <div class="abf-hud-faces">
-          <img src="/static/img/neon/santa.jpg" alt="Santa" loading="lazy" />
-          <img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy" />
-          <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy" />
-          <img src="/static/img/neon/scrooge-v2.jpg" alt="Scrooge" loading="lazy" />
-          <img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana" loading="lazy" />
-          <span class="abf-hud-plus">+32</span>
-        </div>
-        <span class="abf-hud-more">+32 more hiding in the lights</span>
-        <a class="abf-hud-watch" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch Trailer <span aria-hidden="true">▶</span></a>
+            <p class="mqx-trust">📍 {{ "{:,}".format(mq_display_total) }} verified displays · ✨ Updated nightly · ❄️ Open to browse</p>
       </div>
-    </div>
-    <div class="abf-hud-content">
-      <div class="abf-hud-live"><span class="abf-hud-dot"></span><span>CHAPTER 1 IS LIVE</span></div>
-      <h2 id="abf-hud-heading" class="abf-hud-title">Play Aurora Bitfrost</h2>
-      <p class="abf-hud-desc">Santa went down with the grid. Team up with Pip to bring the Glow back.</p>
-      <div class="abf-hud-steps"><span>1. Find a Display 📍</span><i>·</i><span>2. Throw the Ornament ☄️</span><i>·</i><span>3. Catch All 32 🏆</span></div>
-      <a href="/play" class="abf-hud-cta"><span>PLAY NOW: BRING BACK THE GLOW</span><span aria-hidden="true">→</span></a>
-      <p class="abf-hud-sub">Plays instantly in your browser · No download</p>
-    </div>
-  </div>
-</section>
-
-<style>
-  .abf-hud-wrapper { position: relative; left: 50%; transform: translateX(-50%); width: min(1040px, 96vw); margin: 26px 0 4px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-  .abf-hud-card { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; padding: 18px; border-radius: 16px; background: linear-gradient(145deg, rgba(10, 17, 32, 0.92) 0%, rgba(14, 20, 40, 0.95) 100%); box-shadow: 0 20px 50px rgba(0,0,0,.65), 0 0 30px rgba(56,229,255,.13); border: 1px solid rgba(94,234,212,.35); overflow: hidden; }
-  .abf-hud-card::before { content: ""; position: absolute; inset: 0; border-radius: 16px; padding: 1.5px; background: linear-gradient(110deg, #38e5ff 0%, #818cf8 50%, #c084fc 100%); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
-  .abf-hud-media { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56,229,255,.25); min-height: 240px; }
-  .abf-hud-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-  .abf-hud-detect { position: absolute; top: 10px; left: 10px; background: linear-gradient(90deg, #f5c451, #eab308); color: #231a04; font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 5px 12px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
-  .abf-hud-artbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 22px 12px 10px; background: linear-gradient(to top, rgba(5,8,16,.88) 55%, transparent); }
-  .abf-hud-faces { display: flex; align-items: center; flex: none; }
-  .abf-hud-faces img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #16233c; background: #0f172a; }
-  .abf-hud-faces img + img { margin-left: -9px; }
-  .abf-hud-plus { margin-left: -9px; width: 30px; height: 30px; border-radius: 50%; background: #1e293b; border: 2px solid #16233c; color: #e2e8f0; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-  .abf-hud-more { color: #e2e8f0; font-size: 12.5px; font-weight: 600; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
-  .abf-hud-watch { margin-left: auto; flex: none; background: rgba(10,16,30,.85); color: #fff; border: 1px solid rgba(148,163,184,.45); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; text-decoration: none; }
-  .abf-hud-content { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 4px 6px; }
-  .abf-hud-live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px; background: rgba(167,139,250,.14); border: 1px solid rgba(167,139,250,.45); color: #c4b5fd; font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 10px; }
-  .abf-hud-dot { width: 7px; height: 7px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 8px #a78bfa; animation: abf-pulse 2s infinite; }
-  .abf-hud-title { margin: 0 0 6px; font-size: 27px; font-weight: 800; color: #fff; letter-spacing: -0.02em; line-height: 1.15; }
-  .abf-hud-desc { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #cbd5e1; text-wrap: balance; }
-  .abf-hud-steps { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; background: rgba(15,23,42,.85); border: 1px solid rgba(100,116,139,.35); border-radius: 10px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 16px; }
-  .abf-hud-steps i { color: #64748b; font-style: normal; }
-  .abf-hud-cta { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 14px 20px; border-radius: 999px; background: linear-gradient(90deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%); color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .03em; text-decoration: none; box-shadow: 0 6px 22px rgba(99,102,241,.45); box-sizing: border-box; transition: transform .2s ease, filter .2s ease; }
-  @media (min-width: 701px) { .abf-hud-cta { display: flex; width: fit-content; margin-left: auto; margin-right: auto; padding: 12px 26px; font-size: 14px; } }
-  .abf-hud-cta:hover { transform: translateY(-1px); filter: brightness(1.07); }
-  .abf-hud-sub { margin: 10px 0 12px; font-size: 12px; color: #94a3b8; }
-  @media (max-width: 760px) { .abf-hud-card { grid-template-columns: 1fr; padding: 14px; gap: 16px; } .abf-hud-media { min-height: 210px; } .abf-hud-title { font-size: 23px; } .abf-hud-more { display: none; } }
-</style>
-
-      {# Hero trailer feature (Dan, Dec 4, 2026): the Chapter 1
-         trailer featured in the free space at the foot of the hero
-         stack, under the trust line. Click-to-play facade in the
-         site's yt-facade pattern — the poster (the same thumbnail
-         art the HauntMap promo band carries) renders with the page
-         and the youtube-nocookie iframe only loads on tap, so the
-         hero pays no third-party cost until a visitor presses
-         play. The video id matches the CHAPTER1_TRAILER_URL code
-         default in app/main.py. #}
+      <div class="ab3-b1-right">
       <div class="mqx-hero-trailer abf-tv">
         <p class="abf-tv-eyebrow"><span class="abf-tv-dot"></span>CHAPTER I: HORIZON LOST &bull; OFFICIAL TRAILER</p>
         <p class="abf-tv-title">Santa Went Down With the Grid</p>
@@ -160,17 +95,35 @@
         <button type="button" class="mqx-trailer-facade abf-tv-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
           <img src="/static/img/trailer-facade-mock.jpg" alt="Santa in the sleigh cockpit as the grid fails" loading="lazy" width="628" height="366">
         </button>
+        <p class="ab3-trailer-meta">OFFICIAL TRAILER &middot; 3:03 &middot; HD</p>
         <p class="abf-tv-half">That&rsquo;s only half the story. The rest unlocks inside the game once you find the Luminaries.</p>
         <p class="abf-tv-cta-row"><a href="/play" class="abf-tv-cta">🧭 Find Your First Luminary ✨</a></p>
-        <p class="abf-tv-gold-row"><span class="abf-tv-gold">Next Golden Night: Friday, Dec 18</span></p>
       </div>
-      <div class="abf-feature-wrap">
+        <div class="ab3-playstrip">
+          <img class="ab3-playstrip-art" src="/static/img/play-key-art-hd.jpg" alt="A glowing Luminary hovering above a holiday light display" loading="lazy">
+          <div class="ab3-playstrip-copy">
+            <span class="ab3-playstrip-live"><span class="ab3-dot"></span>CHAPTER 1 IS LIVE</span>
+            <strong class="ab3-playstrip-title">Play Aurora Bitfrost</strong>
+            <span class="ab3-playstrip-sub">Santa went down with the grid. Team up with Pip to bring the Glow back.</span>
+          </div>
+          <a class="ab3-playstrip-cta" href="/play">PLAY NOW &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    {# BAND 2 — Live Pulse + Notify: the hero's Double Aurora
+       Drops card and Luminaries Near You card, re-skinned glass,
+       with the homepage's existing app-launch signup (POST
+       /subscribe, App Waitlist tag — the exact current mechanism)
+       as the third cell instead of stacking under the hero. #}
+    <section class="ab3-band ab3-band2">
+      <div class="ab-glass ab3-b2-cell">
       <article class="abf-aurora-feature-card">
-        <div class="abf-feature-tab"><span class="abf-feature-dot"></span><span id="abfFeatureTabText">COMING FRIDAY</span></div>
+        <div class="abf-feature-tab"><span class="abf-feature-dot"></span><span id="abfFeatureTabText">COMING CHRISTMAS EVE</span></div>
         <img class="abf-feature-art" src="/static/img/feature-scene.jpg?v=20261209z1" alt="Santa in his sleigh cockpit, reindeer team ahead under the aurora" loading="lazy">
         <div class="abf-feature-body">
-          <span class="abf-feature-kicker">GOLDEN NIGHT &bull; DEC 18</span>
-          <h3 class="abf-feature-heading">Double Aurora Drops Across All 990+ Displays</h3>
+          <span class="abf-feature-kicker">GOLDEN NIGHT &bull; DEC 24 &amp; 25</span>
+          <h3 class="abf-feature-heading">Double Aurora Drops Across All {{ "{:,}".format(mq_display_total) }} Displays</h3>
           <p class="abf-feature-sub">Check in at any glowing display on Golden Night to boost your odds of catching rare Aurora Edition legends.</p>
         </div>
         <div class="abf-feature-footer">
@@ -181,6 +134,8 @@
           <a href="/map" class="abf-feature-pill-btn">Explore Map &rarr;</a>
         </div>
       </article>
+      </div>
+      <div class="ab-glass ab3-b2-cell">
       <aside class="abf-live-card">
         <div class="abf-live-tab"><span class="abf-live-dot"></span>LIVE TRACKING</div>
         <h4 class="abf-live-title">Luminaries Detected Near You</h4>
@@ -191,6 +146,24 @@
         <a href="/play" class="abf-live-btn">Catch Them Now &rarr;</a>
       </aside>
       </div>
+      <div class="ab-glass ab3-b2-cell ab3-alerts">
+        <h3 class="ab3-alerts-h">Get Launch Alerts</h3>
+      {% if request.query_params.get('subscribed') %}
+      <p class="mqx-appnotify-done">You are on the list — one email when the app launches.</p>
+      {% else %}
+      <form class="mqx-appnotify" method="post" action="/subscribe">
+        <label class="mqx-appnotify-label" for="mqx-app-email">Want it on your home screen? Get notified when the app launches.</label>
+        {% if request.query_params.get('sub_error') %}<p class="mqx-appnotify-err">That email did not take — check it and try once more.</p>{% endif %}
+        <span class="mqx-appnotify-row">
+          <input id="mqx-app-email" type="email" name="email" placeholder="you@email.com" required>
+          <input type="hidden" name="location" value="App Waitlist">
+          <input type="hidden" name="interest" value="Christmas">
+          <button type="submit" class="abf-notify-btn">Notify Me</button>
+        </span>
+      </form>
+      {% endif %}
+      </div>
+    </section>
       <script>
         // Golden Night tab (Dan, Dec 9, 2026): the tab may only
         // say HAPPENING NOW on the night itself. December Fridays
@@ -238,28 +211,6 @@
         .abf-live-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
         @media (max-width: 860px) { .abf-feature-wrap { flex-direction: column; } .abf-live-card { flex: none; } .abf-feature-art { height: 168px; } .abf-feature-heading { font-size: 23px; } }
       </style>
-      {# App-launch capture (Dan, Dec 3, 2026 — hero elevation
-         staging): replaces the two dashed app pills ("App Coming
-         soon" / "iOS · Android"). Posts to the existing /subscribe
-         list with the App Waitlist tag — the same mechanism the
-         shop notify page uses (location carries the tag, interest
-         Christmas); no second list. /subscribe redirects back with
-         ?subscribed=1 / ?sub_error=1. #}
-      {% if request.query_params.get('subscribed') %}
-      <p class="mqx-appnotify-done">You are on the list — one email when the app launches.</p>
-      {% else %}
-      <form class="mqx-appnotify" method="post" action="/subscribe">
-        <label class="mqx-appnotify-label" for="mqx-app-email">Want it on your home screen? Get notified when the app launches.</label>
-        {% if request.query_params.get('sub_error') %}<p class="mqx-appnotify-err">That email did not take — check it and try once more.</p>{% endif %}
-        <span class="mqx-appnotify-row">
-          <input id="mqx-app-email" type="email" name="email" placeholder="you@email.com" required>
-          <input type="hidden" name="location" value="App Waitlist">
-          <input type="hidden" name="interest" value="Christmas">
-          <button type="submit" class="abf-notify-btn">Notify Me</button>
-        </span>
-      </form>
-      {% endif %}
-      
 <style>
   .abf-tv { text-align: center; }
   .abf-tv-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(90deg, rgba(120,84,20,.55), rgba(146,104,26,.55)); border: 1px solid rgba(245,197,81,.65); color: #f5cf7d; font-family: "Cinzel", Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; padding: 7px 18px; border-radius: 999px; margin: 0 0 14px; }
@@ -276,13 +227,177 @@
   .mqx-appnotify-label { font-size: 14px; color: #e2e8f0; margin-bottom: 10px; }
   .abf-notify-btn { background: linear-gradient(90deg, #22d3ee, #818cf8 55%, #c084fc) !important; color: #fff !important; font-weight: 800 !important; border: none !important; }
 </style>
-      <p class="mqx-trust">📍 990+ verified displays · ✨ Updated nightly · ❄️ Open to browse</p>
+
+    {# BAND 3 — Mission Control bento: the staged MC strip build
+       (real faction wiring, roster, chapter cards) re-skinned
+       into the glass band via the .ab3-band3 overrides in the
+       style block below. It replaces the _mc_chapters.html +
+       _faction_meter.html stack that used to sit here. #}
+    <section class="ab3-band ab3-band3 ab-glass" id="ab3-band3">
+      {% include "_mc_strip.html" %}
+    </section>
+
+    {# December Pass — single-line pill (audit fix): replaces the
+       sticky bottom-right bar ON THIS PAGE ONLY (the bar's own
+       script excludes "/"; every other Aurora page keeps it).
+       Same gate, same dismissal key, same member suppression as
+       the bar; the copy is the pass's real benefit wording. #}
+    <div class="ab3-passrow">
+      <div class="ab3-pass-pill" id="ab3-pass-pill" hidden>
+        <span class="ab3-pass-kicker">DECEMBER PASS</span>
+        <span class="ab3-pass-line">Route optimization + offline town packs, all December — <strong>$3.99</strong></span>
+        <button type="button" class="ab3-pass-btn" id="ab3-pass-open">Unlock &rarr;</button>
+        <button type="button" class="ab3-pass-x" id="ab3-pass-x" aria-label="Dismiss December Pass">&times;</button>
+      </div>
     </div>
+    <script>
+    (function () {
+      var pill = document.getElementById('ab3-pass-pill');
+      if (!pill) return;
+      try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
+      function show() { pill.hidden = false; }
+      document.getElementById('ab3-pass-x').addEventListener('click', function () {
+        pill.hidden = true;
+        try { sessionStorage.setItem('spb_dismissed', '1'); } catch (e) {}
+      });
+      document.getElementById('ab3-pass-open').addEventListener('click', function () {
+        if (window.hmPlusGate) window.hmPlusGate.show('route');
+        else location.href = '/plus';
+      });
+      if (window.hmPlusGate && window.hmPlusGate.status) {
+        window.hmPlusGate.status().then(function (s) { if (!s || !s.active) show(); });
+      } else {
+        fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+          .then(function (r) { return r.json(); })
+          .then(function (s) { if (!s || !s.active) show(); })
+          .catch(function () { show(); });
+      }
+    })();
+    </script>
+  </div>
 
-</section>
+  <style>
+    /* ===== 3-band glass homepage (Dec 23, 2026) ===== */
+    .ab3-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #04070d; }
+    .ab3-bg-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ab3-scrim { position: absolute; inset: 0; background:
+      radial-gradient(circle at 50% 25%, rgba(10, 18, 36, 0.58) 0%, rgba(5, 9, 18, 0.86) 100%),
+      linear-gradient(rgba(6, 11, 22, 0.45), rgba(6, 11, 22, 0.45)); }
+    .ab3-shell { width: min(1400px, 95vw); margin: 18px 0 0;
+      margin-left: calc(50% - min(700px, 47.5vw));
+      display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+    .ab-glass { background: rgba(11, 19, 36, 0.68);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); box-sizing: border-box; }
+    /* Band 1 */
+    .ab3-band1 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px;
+      padding: 24px; align-items: start; }
+    .ab3-band1 > div { min-width: 0; }
+    .ab3-band1 .mqx-search input { min-width: 0; flex: 1 1 auto; }
+    .ab3-band1 .mqx-search button { flex: none; }
+    /* The hero's own search hierarchy, mirrored (it is scoped to
+       .mqx-hero in merryquest-rail.css): Search is the only
+       solid-gold button; Near Me is a ghost pill; on phones the
+       pill wraps and Near Me drops to a text-link row. */
+    .ab3-band1 .mqx-search button { background: linear-gradient(94deg, #ffe9b0 0%, #f5b942 55%, #e79b1e 100%); color: #0b1220; box-shadow: none; }
+    .ab3-band1 .mqx-search .mqx-nearme { background: rgba(10, 17, 32, 0.45); box-shadow: none; border: 1px solid rgba(245, 185, 66, 0.5); color: #f5cf7d; padding: 8px 14px; }
+    @media (max-width: 760px) {
+      .ab3-band1 .mqx-search { flex-wrap: wrap; border-radius: 24px; row-gap: 0; }
+      .ab3-band1 .mqx-search input { flex: 1 1 auto; }
+      .ab3-band1 .mqx-search .mqx-nearme { order: 3; flex: 1 1 100%; text-align: left; background: none; box-shadow: none; border: none; font-size: 12.5px; font-weight: 500; color: #8fa3b8; padding: 5px 10px 7px 16px; margin-top: 2px; border-top: 1px solid rgba(186, 230, 255, 0.14); }
+    }
+    .ab3-band1 .mqx-epic-art { width: min(330px, 82%); margin: 0 0 12px; }
+    .ab3-band1 .mqx-epic-art img { width: 100%; height: auto; display: block; }
+    .ab3-band1 .mqx-h1 { text-align: left; margin: 0 0 10px; }
+    .ab3-band1 .mqx-sub { color: #c9d8e8; font-size: 16.5px; line-height: 1.55;
+      max-width: 54ch; margin: 6px 0 18px; text-align: left; }
+    .ab3-band1 .mqx-search { margin: 0 0 16px; max-width: 560px; }
+    .ab3-band1 .mqx-hero-ctas { justify-content: flex-start; margin: 0 0 14px; }
+    .ab3-band1 .mqx-trust { text-align: left; margin: 0; }
+    .ab3-band1 .mqx-hero-trailer { margin: 0; }
+    .ab3-trailer-meta { margin: 10px 0 0; font-size: 11px; font-weight: 800;
+      letter-spacing: .14em; color: #9fb4c8; text-align: center; }
+    .ab3-playstrip { margin-top: 16px; display: flex; align-items: center; gap: 14px;
+      background: rgba(9, 15, 28, 0.72); border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 14px; padding: 12px 14px; }
+    .ab3-playstrip-art { width: 86px; height: 64px; object-fit: cover;
+      border-radius: 10px; flex: none; }
+    .ab3-playstrip-copy { display: flex; flex-direction: column; gap: 2px;
+      min-width: 0; flex: 1; text-align: left; }
+    .ab3-playstrip-live { display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: #c4b5fd; }
+    .ab3-dot { width: 7px; height: 7px; border-radius: 50%; background: #a78bfa;
+      box-shadow: 0 0 8px #a78bfa; }
+    .ab3-playstrip-title { font-size: 19px; font-weight: 800; color: #fff; line-height: 1.15; }
+    .ab3-playstrip-sub { font-size: 12.5px; line-height: 1.45; color: #cbd5e1; }
+    .ab3-playstrip-cta { flex: none; padding: 12px 20px; border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%);
+      color: #fff; font-size: 13.5px; font-weight: 800; letter-spacing: .03em;
+      text-decoration: none; box-shadow: 0 6px 22px rgba(99, 102, 241, .45); }
+    /* Band 2 */
+    .ab3-band2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr); gap: 14px;
+      align-items: stretch; }
+    .ab3-b2-cell { padding: 0; overflow: hidden; display: flex; min-width: 0; }
+    .ab3-b2-cell > article, .ab3-b2-cell > aside { flex: 1 1 auto; width: 100%; }
+    .ab3-band2 .abf-aurora-feature-card { background: rgba(11, 19, 36, 0.42);
+      border: none; border-radius: 0; box-shadow: none; }
+    .ab3-band2 .abf-live-card { background: rgba(11, 19, 36, 0.42);
+      border: none; border-radius: 0; box-shadow: none; flex: 1 1 auto; }
+    .ab3-alerts { padding: 18px; flex-direction: column; }
+    .ab3-alerts-h { margin: 0 0 10px; font-size: 13px; font-weight: 800;
+      letter-spacing: .1em; text-transform: uppercase; color: #f5c542; text-align: left; }
+    .ab3-alerts .mqx-appnotify { background: transparent; border: none;
+      padding: 0; max-width: none; margin: 0; }
+    .ab3-alerts .mqx-appnotify-done { color: #d7f5e3; font-size: 14px; text-align: left; }
+    /* Band 3 — MC strip re-skin: the strip keeps its own markup/JS;
+       inside the band it sheds its breakout width and opaque panels,
+       and the >=1240px flank reorder/sticky is neutralized so the
+       band keeps the mockup's chapters | roster | faction order. */
+    .ab3-band3 { padding: 14px; }
+    .ab3-band3 .mc-strip-wrap { width: 100%; margin: 0; }
+    .ab3-band3 .mc-panel { background: rgba(11, 19, 36, 0.55);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border-color: rgba(255, 255, 255, 0.11); }
+    /* The band's chapters column is narrower than the strip's
+       full-bleed seat, so the status pills shrink a step to stay
+       inside their cards. */
+    .ab3-band3 .mc-pill { font-size: 8.5px; padding: 3px 6px; letter-spacing: .05em; }
+    @media (min-width: 1240px) {
+      .ab3-band3 .mc-strip-grid { grid-template-columns: 1.55fr 0.85fr 1.1fr;
+        gap: 14px; align-items: stretch; }
+      .ab3-band3 .mc-chapters-panel { order: 1; }
+      .ab3-band3 .mc-roster-panel { order: 2; position: static; }
+      .ab3-band3 .mc-faction-panel { order: 3; position: static; }
+      .ab3-band3 .mc-ch-card img, .ab3-band3 .mc-mystery-thumb { aspect-ratio: 4 / 5; }
+    }
+    /* Pass pill */
+    .ab3-passrow { display: flex; justify-content: flex-start; }
+    .ab3-pass-pill { display: inline-flex; align-items: center; gap: 10px;
+      max-width: 100%; padding: 7px 8px 7px 14px; border-radius: 999px;
+      background: rgba(10, 40, 29, 0.82);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 1px solid rgba(72, 214, 162, 0.45); color: #e8fff6;
+      font-size: 0.82rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+    .ab3-pass-pill[hidden] { display: none; }
+    .ab3-pass-kicker { font-family: Cinzel, serif; font-weight: 700;
+      font-size: 0.66rem; letter-spacing: 0.14em; color: #5eeab2; white-space: nowrap; }
+    .ab3-pass-line strong { color: #34d399; white-space: nowrap; }
+    .ab3-pass-btn { flex: none; padding: 5px 12px; border: none; cursor: pointer;
+      border-radius: 999px; background: linear-gradient(90deg, #128a63, #2fbf8f);
+      color: #06231a; font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
+    .ab3-pass-x { flex: none; background: none; border: 0; cursor: pointer;
+      color: rgba(255, 255, 255, 0.65); font-size: 1rem; line-height: 1; padding: 0 4px; }
+    @media (max-width: 1100px) {
+      .ab3-band1, .ab3-band2 { grid-template-columns: minmax(0, 1fr); }
+      .ab3-band1 .mqx-epic-art { margin: 0 auto 12px; }
+      .ab3-band1 .mqx-h1, .ab3-band1 .mqx-sub, .ab3-band1 .mqx-trust { text-align: center; }
+      .ab3-band1 .mqx-search { margin-left: auto; margin-right: auto; }
+      .ab3-band1 .mqx-hero-ctas { justify-content: center; }
+      .ab3-playstrip { flex-wrap: wrap; }
+    }
+  </style>
 
-  {% include "_mc_chapters.html" %}
-  {% include "_faction_meter.html" %}
 
   {# Top 100 pill (Dan, Dec 10, 2026): relocated from the
      bottom strip to directly under the hero on this homepage;
@@ -308,6 +423,7 @@
      raw text. Headlines and
      decks state only what the linked video itself shows/says,
      with the creator credited on each dispatch. #}
+
   <section class="mqx-section mqx-haunted mqx-bleed">
     <div class="mqx-spirit-field" aria-hidden="true"><img class="mqx-spirit s-right" style="--tilt:2deg; top:6%" src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async"></div>
     <div class="mqx-mosaic-head">

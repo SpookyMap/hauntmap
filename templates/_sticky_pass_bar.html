@@ -139,7 +139,13 @@
   // the Plus pages themselves, admin, and /leaderboard/top-100 —
   // that page carries its own inline December Pass micro-pill under
   // row #3 (Dec 23, 2026), so the fixed toast never stacks there.
-  if (path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
+  // The Aurora homepage ("/") is also excluded as of the 3-band build
+  // (Dec 23, 2026): it carries its own single-line December Pass pill
+  // in the band shell, with the same gate, dismissal key and member
+  // suppression — this bar still owns every other Aurora page. (The
+  // partial renders only on the merryquest brand, so HauntMap's "/"
+  // is unaffected.)
+  if (path === '/' || path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
       path.indexOf('/admin') === 0 || path === '/leaderboard/top-100') return;
   try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
   function measure() {
