@@ -1,39 +1,49 @@
 {# Aurora Bitfrost cross-promo on the HauntMap homepage (Dan, Nov 19, 2026;
-   renamed from MerryQuest Nov 28, 2026). Dec 3, 2026: the band now leads
-   with the TRAILER PREMIERE — Chapter 1: Horizon Lost is live on the Aurora
+   renamed from MerryQuest Nov 28, 2026). Dec 3, 2026: the band leads with
+   the TRAILER PREMIERE — Chapter 1: Horizon Lost is live on the Aurora
    Bitfrost YouTube channel. The art (the trailer's own thumbnail) and the
-   button link OUT to the video; the quest link goes to aurorabitfrost.com. #}
-<section class="xmq-band" aria-label="Aurora Bitfrost — the Christmas adventure from the creators of HauntMap: watch the Chapter 1 trailer">
-  <div class="xmq-in">
-    <span class="xmq-eyebrow">From the creators of HauntMap</span>
-    <div class="xmq-copy">
-      <img class="xmq-logo" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
-      <p class="xmq-body">The official trailer is here. <strong>Chapter 1: Horizon Lost</strong> — the night the Glow went out, Santa went down with the grid, and the only lights left burning are the Christmas displays in your town. Watch the premiere, then step into the quest: check in at real displays, capture the Luminaries hiding in the lights, and climb your town&rsquo;s leaderboard.</p>
-      <div class="xmq-cta-row">
-        <span class="xmq-note">Now playing &middot; The official trailer</span>
+   button link OUT to the video; the quest link goes to aurorabitfrost.com.
+   Dec 23, 2026 (Dan): the block is rebuilt to his pasted .ab-trailer-*
+   spec — compact banner (padding 20px 28px, no forced height), header
+   row (FROM THE CREATORS OF HAUNTMAP / NOW PLAYING · OFFICIAL TRAILER),
+   0.95fr/1.15fr centered grid, 250px logo, one-line blurb ("The Glow went
+   out—check in at real displays & capture Luminaries."), PLAY NOW +
+   Watch the Trailer on ONE actions row, and the trailer thumbnail
+   filling its column at 16:9. Same links, same PLAY NOW button art,
+   same play chip and Explore the Quest line as before. #}
+<section class="ab-trailer-banner" aria-label="Aurora Bitfrost — the Christmas adventure from the creators of HauntMap: watch the Chapter 1 trailer">
+  <div class="ab-trailer-head">
+    <span class="ab-trailer-head-l">From the creators of HauntMap</span>
+    <span class="ab-trailer-head-r">Now playing &middot; Official trailer</span>
+  </div>
+  <div class="ab-trailer-inner">
+    <div class="ab-trailer-copy">
+      <img class="ab-trailer-logo" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
+      <p class="ab-trailer-text">The Glow went out&mdash;check in at real displays &amp; capture Luminaries.</p>
+      <div class="ab-trailer-actions">
+        <a class="ab-trailer-play-btn" href="https://aurorabitfrost.com/play" target="_blank" rel="noopener" aria-label="Play Aurora Bitfrost now">
+          <svg viewBox="0 0 460 112" role="img" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="xmqPbFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#c9f7ff"/>
+                <stop offset="0.45" stop-color="#6fe9fb"/>
+                <stop offset="1" stop-color="#19b8dd"/>
+              </linearGradient>
+            </defs>
+            <polygon points="34,7 438,7 453,24 453,88 438,105 34,105 7,80 7,32" fill="rgba(14,60,86,0.55)" stroke="#a5f3fc" stroke-width="2.5"/>
+            <polygon points="37,16 435,16 444,27 444,85 435,96 37,96 16,76 16,36" fill="url(#xmqPbFill)" stroke="#e0fbff" stroke-width="2"/>
+            <text x="238" y="70" text-anchor="middle" font-family="Orbitron, 'Arial Black', 'Segoe UI', sans-serif" font-size="33" font-weight="900" letter-spacing="5" fill="#063048">PLAY NOW</text>
+          </svg>
+        </a>
+        <a class="ab-trailer-watch" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch the Trailer &rarr;</a>
       </div>
-      <a class="xmq-play-btn" href="https://aurorabitfrost.com/play" target="_blank" rel="noopener" aria-label="Play Aurora Bitfrost now">
-        <svg viewBox="0 0 460 112" role="img" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="xmqPbFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#c9f7ff"/>
-              <stop offset="0.45" stop-color="#6fe9fb"/>
-              <stop offset="1" stop-color="#19b8dd"/>
-            </linearGradient>
-          </defs>
-          <polygon points="34,7 438,7 453,24 453,88 438,105 34,105 7,80 7,32" fill="rgba(14,60,86,0.55)" stroke="#a5f3fc" stroke-width="2.5"/>
-          <polygon points="37,16 435,16 444,27 444,85 435,96 37,96 16,76 16,36" fill="url(#xmqPbFill)" stroke="#e0fbff" stroke-width="2"/>
-          <text x="238" y="70" text-anchor="middle" font-family="Orbitron, 'Arial Black', 'Segoe UI', sans-serif" font-size="33" font-weight="900" letter-spacing="5" fill="#063048">PLAY NOW</text>
-        </svg>
-      </a>
     </div>
-    <div class="xmq-side">
-      <a class="xmq-art" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener" aria-label="Watch the Aurora Bitfrost Chapter 1: Horizon Lost trailer on YouTube">
+    <div class="ab-trailer-side">
+      <a class="ab-trailer-video" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener" aria-label="Watch the Aurora Bitfrost Chapter 1: Horizon Lost trailer on YouTube">
         <img src="/static/img/aurora-trailer-thumb.jpg" alt="Santa at the sleigh console as the grid fails — Aurora Bitfrost, Chapter 1: Horizon Lost" width="1280" height="720" loading="lazy">
-        <span class="xmq-play" aria-hidden="true">&#x25B6;</span>
+        <span class="ab-trailer-chip" aria-hidden="true">&#x25B6;</span>
       </a>
-      <a class="xmq-btn" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch the Trailer &rarr;</a>
-      <a class="xmq-side-link" href="https://aurorabitfrost.com" target="_blank" rel="noopener">Explore the Quest at aurorabitfrost.com</a>
+      <a class="ab-trailer-quest" href="https://aurorabitfrost.com" target="_blank" rel="noopener">Explore the Quest at aurorabitfrost.com</a>
     </div>
   </div>
 </section>
