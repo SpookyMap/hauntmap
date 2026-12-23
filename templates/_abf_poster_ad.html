@@ -1,44 +1,719 @@
-{# Aurora Bitfrost poster ad — HauntMap homepage, directly ABOVE the
-   Chapter 1 card in the Mission Control phases section (Dan, Dec 16,
-   2026; STAGED for preview). Dan's evergreen poster (no Golden Night
-   date banner, so it never expires). Run as a cross-promo on the
-   HauntMap skin only: the story (and Chapter 1) lives on Aurora
-   Bitfrost, so the whole unit links across to
-   https://aurorabitfrost.com — the URL printed on the poster itself.
-   Never renders on the Aurora skin. Responsive creative (Dan, Dec
-   16): wide viewports (>= 900px) get the LANDSCAPE cut — the same
-   evergreen art in 16:9 with the "Featured on gethauntmap.com"
-   badge — in a contained wide block (max 760px); phone/narrow
-   viewports keep the PORTRAIT cut (max 340px, 300px under 640px).
-   Both creatives show full and uncropped, never edge-to-edge.
-   Self-contained CSS (abfad- prefix). #}
+{# Aurora Bitfrost BENTO cross-promo — HauntMap homepage funnel slot,
+   inside the Mission Control phases section (included from
+   _mc_chapters.html). Dan approved the build Dec 23, 2026, 11:12 ET
+   ("Build the bento with those fixes"), from his pasted bento design
+   (design of record:
+   ~/workspace/proactivity/bento-paste-2026-12-23/paste-of-record.html).
+   Supersedes the staged funnel v5 (hauntmap-funnel worktree, left
+   untouched as fallback) and the Dec 16 evergreen poster unit that
+   previously occupied this file.
+
+   Dan's rulings + audit fixes applied to the paste:
+   - Hero tagline reads "Follow the Lights" ONLY — the paste's
+     invented magical-winter-quest line is deleted (and the
+     evergreen poster art, which carries that line baked in, is NOT
+     used; the hero art is the Celestial Hub's unlettered painted
+     terrain, /static/img/celestial-map-bg.webp).
+   - Status badges use the site's unified pill system (commit
+     01ffafc): LIVE #39d98a, PREVIEW LIVE #f5c542 (paste said
+     PREVIEW), COMING SOON #93a4c4 (paste said SOON), CLASSIFIED
+     #ff8a8a — one component geometry, color coding only.
+   - Gold buttons carry Dan's approved CTA spec: gradient
+     #ffd46a -> #f0aa35, ink #161820, .96rem/800 uppercase,
+     padding 13px 28px, radius 999px (the roster button is the same
+     family scaled down).
+   - NO chapter titles anywhere (Dan's explicit ruling) — character
+     labels only, exactly as pasted. Real chapter art, the same
+     assets the hub / chapter rail use. Ch. 1 and Ch. 2 cards link
+     to their Aurora chapter pages with the funnel UTM set; Ch. 3–5
+     have no pages yet and stay non-links (no dead ends). Links are
+     same-tab, the funnel family's pattern (v5 / _mc_chapters).
+   - Roster card: the five revealed Guardians' real portraits (the
+     hub/roster neon set) + the ??? slot; copy verbatim from the
+     paste (it is the hub's settled roster line).
+   - Faction War card: wired to the REAL faction system — the same
+     GET /api/faction/meter + POST /api/faction/declare flow and
+     GuardianStanding device record the homepage's own
+     _faction_meter.html uses (both brands are one origin/app, so
+     the flow runs natively on the HauntMap homepage; no new
+     endpoint). Neutral 50/50 + "NO DECLARATIONS YET — THE GATE
+     STANDS OPEN" is the true zero state, replaced by live counts
+     the moment the meter answers. Faction copy verbatim.
+   - Fonts: the site stack — Anton for the two display headings
+     (the hub's stack), Inter for body. NOT system-ui.
+   HauntMap skin only — the story lives on Aurora Bitfrost.
+   REVISION (Dan, Dec 23, 2026, 11:48 ET): (1) this card's Ch. 5
+   mystery box now carries the rail's Chapter 5 treatment — the big
+   glowing yellow ??? on the radial mystery backdrop, swapped in
+   for the paste's plain dark box; (2) the mcx chapter-cards block
+   that rendered directly below this unit in _mc_chapters.html no
+   longer renders on HauntMap ("Don't see a need for the bottom
+   block") — the Aurora homepage keeps it, and the section's
+   roster band still renders on both brands. The full faction
+   meter section below that (index.html) remains untouched. #}
 {% if brand | default('haunt') != 'merryquest' %}
-<div class="abfad">
-  <p class="abfad-tag">Ad &middot; From Aurora Bitfrost</p>
-  <a class="abfad-link" href="https://aurorabitfrost.com" target="_blank" rel="noopener"
-     aria-label="Aurora Bitfrost — Capture the Magic. Play at aurorabitfrost.com">
-    <picture>
-      <source media="(min-width: 900px)"
-              srcset="/static/img/aurora-poster-evergreen-wide.webp"
-              width="1170" height="658">
-      <img src="/static/img/aurora-poster-evergreen.webp"
-           alt="Aurora Bitfrost — Capture the Magic. Collect the Luminaries. Play now at aurorabitfrost.com"
-           width="756" height="1344" loading="lazy" decoding="async">
-    </picture>
-  </a>
-</div>
+{% set _utm = '?utm_source=hauntmap&utm_medium=house_banner&utm_campaign=mission_control' %}
+{% set _ab_signed_in = 1 if request.state.member else 0 %}
+<section class="ab-bento-wrapper" aria-label="Aurora Bitfrost Feature">
+  <div class="ab-bento-grid">
+
+    <!-- LEFT COLUMN: Hero Banner + 5 Chapters -->
+    <div class="ab-card ab-hero-col">
+      <div class="ab-eyebrow">
+        <span class="ab-green">MISSION CONTROL &middot; THE STORY</span>
+        <span class="ab-ad-tag">AD &middot; FROM AURORA BITFROST</span>
+      </div>
+
+      <div class="ab-hero-banner">
+        <img src="/static/img/celestial-map-bg.webp" alt="Aurora Bitfrost: Follow the Lights" loading="lazy" decoding="async">
+        <div class="ab-hero-overlay">
+          <h2>AURORA BITFROST</h2>
+          <p>Follow the Lights</p>
+          <a href="https://aurorabitfrost.com/{{ _utm }}" class="ab-btn-gold">
+            PLAY NOW
+          </a>
+        </div>
+      </div>
+
+      <!-- Compact 5-Chapter Row -->
+      <div class="ab-chapters-row">
+        <a href="https://aurorabitfrost.com/chapter-1{{ _utm }}" class="ab-chapter">
+          <img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 Santa" loading="lazy" decoding="async">
+          <span class="ab-ch-title">Ch 1 &middot; Santa</span>
+          <span class="ab-badge live">Live</span>
+        </a>
+        <a href="https://aurorabitfrost.com/chapter-2{{ _utm }}" class="ab-chapter">
+          <img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 Krampus" loading="lazy" decoding="async">
+          <span class="ab-ch-title">Ch 2 &middot; Krampus</span>
+          <span class="ab-badge preview">Preview Live</span>
+        </a>
+        <div class="ab-chapter">
+          <img src="/static/img/neon/scrooge-v2.jpg" alt="Chapter 3 Scrooge" loading="lazy" decoding="async">
+          <span class="ab-ch-title">Ch 3 &middot; Scrooge</span>
+          <span class="ab-badge soon">Coming Soon</span>
+        </div>
+        <div class="ab-chapter">
+          <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Chapter 4 Ded Moroz" loading="lazy" decoding="async">
+          <span class="ab-ch-title">Ch 4 &middot; Ded Moroz</span>
+          <span class="ab-badge soon">Coming Soon</span>
+        </div>
+        <div class="ab-chapter mystery">
+          <div class="ab-mystery-box" aria-hidden="true"><span class="ab-mystery-q">???</span></div>
+          <span class="ab-ch-title">Ch 5 &middot; ???</span>
+          <span class="ab-badge classified">Classified</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Roster Card + Faction War -->
+    <div class="ab-side-col">
+
+      <!-- Guardians of the Glow Roster -->
+      <div class="ab-card ab-roster-card">
+        <div class="ab-roster-avatars">
+          <img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy" decoding="async">
+          <img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy" decoding="async">
+          <img src="/static/img/neon/scrooge-v2.jpg" alt="Ebenezer Scrooge" loading="lazy" decoding="async">
+          <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy" decoding="async">
+          <img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana" loading="lazy" decoding="async">
+          <span class="ab-avatar-more">???</span>
+        </div>
+        <div class="ab-roster-text">
+          <div class="ab-eyebrow">
+            <span class="ab-green">GUARDIANS OF THE GLOW &middot; THE ROSTER</span>
+          </div>
+          <p>32 Guardians. Five revealed. Twenty-seven still classified — and one slot nobody can account for.</p>
+        </div>
+        <a href="https://aurorabitfrost.com/roster{{ _utm }}" class="ab-btn-gold sm">
+          Open the Roster &rarr;
+        </a>
+      </div>
+
+      <!-- Who Holds the Gate? Faction War -->
+      <div class="ab-card ab-faction-card" data-abfx-signed-in="{{ _ab_signed_in }}">
+        <div class="ab-eyebrow center">
+          <span class="ab-green">MISSION CONTROL &middot; THE FACTION WAR</span>
+          <span class="ab-live-dot">&bull; LIVE</span>
+        </div>
+        <h3 class="ab-faction-title">WHO HOLDS THE GATE?</h3>
+        <p class="ab-faction-copy">
+          The Warden carries the List — he does not write it. The Arbiter keeps the Threshold and the Ledger, and every crossing is earned. Declare, and the gate tips.
+        </p>
+
+        <div class="ab-meter-bar" role="progressbar" aria-label="Faction balance at the gate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-abfx-bar>
+          <div class="ab-meter-left" style="width: 50%;" data-abfx-fillw></div>
+          <div class="ab-meter-right" style="width: 50%;" data-abfx-filla></div>
+        </div>
+
+        <div class="ab-faction-status" data-abfx-status>NO DECLARATIONS YET — THE GATE STANDS OPEN</div>
+
+        <div class="ab-factions-split">
+          <div class="ab-faction">
+            <img src="/static/img/neon/krampus-v2.jpg" alt="The Warden — Krampus" loading="lazy" decoding="async">
+            <strong>The Warden</strong>
+            <span class="ab-faction-sub">KRAMPUS &middot; KEEPER OF THE LIST</span>
+            <span class="ab-pct" data-abfx-wpct>50%</span>
+            <button type="button" class="ab-btn-outline" data-abfx-declare="warden">Declare for the Warden</button>
+          </div>
+          <div class="ab-faction">
+            <img src="/static/img/neon/la-befana-v2.jpg" alt="The Arbiter — La Befana" loading="lazy" decoding="async">
+            <strong>The Arbiter</strong>
+            <span class="ab-faction-sub">LA BEFANA &middot; KEEPER OF THE LEDGER</span>
+            <span class="ab-pct" data-abfx-apct>50%</span>
+            <button type="button" class="ab-btn-outline" data-abfx-declare="arbiter">Declare for the Arbiter</button>
+          </div>
+        </div>
+        <p class="ab-faction-note" data-abfx-note role="status" aria-live="polite"></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <style>
-  .abfad { margin: 0 auto 20px; max-width: 340px; background: #0d1424;
-    border: 1px solid rgba(245,197,66,.55); border-radius: 16px;
-    padding: 12px 12px 14px; box-shadow: 0 0 24px rgba(245,197,66,.10); }
-  .abfad-tag { margin: 0 0 9px; font-size: 10px; font-weight: 900;
-    letter-spacing: .22em; text-transform: uppercase; color: #93a4c4;
-    text-align: center; }
-  .abfad-link { display: block; border-radius: 10px; overflow: hidden;
-    text-decoration: none; }
-  .abfad-link img { display: block; width: 100%; height: auto; }
-  .abfad-link:hover { outline: 2px solid #f5c542; outline-offset: 2px; }
-  @media (max-width: 640px) { .abfad { max-width: 300px; margin-bottom: 16px; } }
-  @media (min-width: 900px) { .abfad { max-width: 760px; margin-bottom: 24px; } }
+/* Wrapper uses the reclaimed horizontal space (side padding comes
+   from the .mcx-phases-in container this unit sits inside) */
+.ab-bento-wrapper {
+  max-width: 1280px;
+  margin: 0 auto 24px;
+  padding: 0;
+  color: #f4f7fb;
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.ab-bento-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.ab-card {
+  background: rgba(13, 21, 38, 0.92);
+  border: 1px solid rgba(120, 170, 255, 0.22);
+  border-radius: 14px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.ab-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.ab-eyebrow.center {
+  justify-content: center;
+  gap: 8px;
+}
+
+.ab-green { color: #36e28b; }
+.ab-ad-tag { color: #8fa3bf; font-weight: 600; }
+.ab-live-dot { color: #ff5b5b; }
+
+/* LEFT: Hero Banner */
+.ab-hero-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ab-hero-banner {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 16 / 7; /* Keeps height compact on desktop */
+  background: #081226;
+}
+
+.ab-hero-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ab-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6, 12, 24, 0.88) 10%, rgba(6, 12, 24, 0.15) 75%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding: 16px;
+}
+
+.ab-hero-overlay h2 {
+  margin: 0;
+  font-family: "Anton", "Inter", system-ui, sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 12px rgba(56, 224, 255, 0.55);
+}
+
+.ab-hero-overlay p {
+  margin: 4px 0 10px;
+  font-size: 0.85rem;
+  color: #cfe6ff;
+}
+
+/* Chapters Row */
+.ab-chapters-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ab-chapter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-decoration: none;
+  color: #e6eefc;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.ab-chapter img,
+.ab-mystery-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.ab-mystery-box {
+  /* Dan, Dec 23, 2026: the rail's Chapter 5 treatment — the big
+     glowing yellow ??? on the radial mystery backdrop, lifted from
+     _mc_chapters.html (.mcx-card-mystery / .mcx-q) and reproduced
+     at this card's smaller size in place of the paste's plain dark
+     box with small orange ???. */
+  background: radial-gradient(circle at 50% 38%, #1c2947 0%, #0a0f1e 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ab-mystery-q {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  color: #f5c542;
+  text-shadow: 0 0 22px rgba(245,197,66,.55);
+}
+
+.ab-ch-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.ab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1.5px solid;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ab-badge.live { color: #39d98a; border-color: rgba(57,217,138,.55); background: rgba(57,217,138,.14); }
+.ab-badge.preview { color: #f5c542; border-color: rgba(245,197,66,.6); background: rgba(245,197,66,.14); }
+.ab-badge.soon { color: #93a4c4; border-color: rgba(147,164,196,.45); background: rgba(147,164,196,.14); }
+.ab-badge.classified { color: #ff8a8a; border-color: rgba(255,90,90,.5); background: rgba(255,90,90,.14); }
+
+/* RIGHT: Side Stack */
+.ab-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ab-roster-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ab-roster-avatars {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.ab-roster-avatars img,
+.ab-avatar-more {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border: 2px solid #0d1526;
+  margin-left: -10px;
+}
+.ab-roster-avatars :first-child { margin-left: 0; }
+.ab-avatar-more {
+  background: #1a2944;
+  color: #ffae34;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ab-roster-text {
+  flex: 1;
+  min-width: 0;
+}
+.ab-roster-text h3 {
+  margin: 0 0 2px;
+  font-size: 0.95rem;
+}
+.ab-roster-text p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #a9bbd6;
+}
+
+/* Faction War */
+.ab-faction-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ab-faction-title {
+  text-align: center;
+  margin: 0 0 10px;
+  font-family: "Anton", "Inter", system-ui, sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+
+.ab-meter-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #1e2d48;
+  margin-bottom: 12px;
+}
+.ab-meter-left { background: #ff6a2b; transition: width .9s cubic-bezier(.22,.9,.28,1); }
+.ab-meter-right { background: #2ad8a3; transition: width .9s cubic-bezier(.22,.9,.28,1); }
+
+.ab-factions-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ab-faction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.ab-faction img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+}
+
+.ab-pct {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #ffae34;
+}
+
+/* Buttons — gold is Dan's approved CTA spec (gradient family) */
+.ab-btn-gold {
+  display: inline-block;
+  background: linear-gradient(135deg, #ffd46a 0%, #f0aa35 100%);
+  color: #161820;
+  font-weight: 800;
+  font-size: .96rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 13px 28px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(245,193,86,.42);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.ab-btn-gold:hover { transform: scale(1.03);
+  box-shadow: 0 10px 28px rgba(245,193,86,.58); }
+.ab-btn-gold.sm {
+  font-size: .8rem;
+  padding: 10px 18px;
+}
+
+.ab-btn-outline {
+  background: transparent;
+  color: #dce8fc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+.ab-btn-outline:hover {
+  border-color: #f5b935;
+  color: #f5b935;
+}
+.ab-btn-outline[disabled] { opacity: .55; cursor: wait; }
+.ab-btn-outline.ab-held-w { background: rgba(255,106,43,.85); color: #180b02; border-color: transparent; }
+.ab-btn-outline.ab-held-a { background: rgba(42,216,163,.85); color: #04140b; border-color: transparent; }
+
+.ab-faction-copy {
+  margin: 0 0 10px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #b7c8e2;
+  text-align: center;
+}
+
+.ab-faction-status {
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9cb2d1;
+  margin-bottom: 10px;
+}
+
+.ab-faction-note {
+  margin: 10px auto 0;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #a9bbd6;
+  min-height: 1.2em;
+}
+.ab-faction-note a { color: #f5c542; font-weight: 800; }
+
+.ab-faction-sub {
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: #8fa3bf;
+  text-transform: uppercase;
+}
+
+/* Desktop breakout: the funnel slot's column is ~656px wide, so
+   past the stacking breakpoint the wrapper reclaims its designed
+   1280px measure with the homepage's own breakout move (the
+   .hero-split / .tonight-band pattern in style.css). */
+@media (min-width: 981px) {
+  .ab-bento-wrapper {
+    width: min(1280px, calc(100vw - 2rem));
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* Tablet & Mobile Stack */
+@media (max-width: 980px) {
+  .ab-bento-grid {
+    grid-template-columns: 1fr;
+  }
+  .ab-roster-card {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The unified pills are wider than the paste's micro-badges
+     ("PREVIEW LIVE" at pill geometry), so the 3-across phone row
+     tightens its gaps/padding to fit the funnel slot's column. */
+  .ab-chapters-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ab-chapter { padding: 4px; }
+  .ab-badge { padding: 0 6px; font-size: 9px; letter-spacing: .1em; }
+}
 </style>
+<script>
+/* Bento Faction War — the SAME live flow as the homepage faction
+   meter (_faction_meter.html): GET /api/faction/meter renders the
+   bar, the Declare buttons record through POST /api/faction/declare
+   for signed-in members and through the GuardianStanding device
+   record (static/js/episode_frame.js) for signed-out visitors,
+   whose declarations are never counted in the public bar. A
+   signed-in member whose device record already holds a side syncs
+   it to the gate once on load — the same continuity merge. */
+(function () {
+  "use strict";
+  var root = document.querySelector(".ab-faction-card");
+  if (!root || root.dataset.abfxInit) return;
+  root.dataset.abfxInit = "1";
+
+  var signedIn = root.getAttribute("data-abfx-signed-in") === "1";
+  var bar = root.querySelector("[data-abfx-bar]"),
+      fillW = root.querySelector("[data-abfx-fillw]"),
+      fillA = root.querySelector("[data-abfx-filla]"),
+      wpct = root.querySelector("[data-abfx-wpct]"),
+      apct = root.querySelector("[data-abfx-apct]"),
+      statusEl = root.querySelector("[data-abfx-status]"),
+      note = root.querySelector("[data-abfx-note]"),
+      btns = Array.prototype.slice.call(root.querySelectorAll("[data-abfx-declare]"));
+
+  function standing() {
+    return (window.GuardianStanding && window.GuardianStanding.get)
+      ? window.GuardianStanding.get() : null;
+  }
+  function mySide(serverMine) {
+    if (serverMine) return serverMine;
+    var s = standing();
+    return s ? s.allegiance : null;
+  }
+
+  function render(d, mine) {
+    if (!d) return;
+    fillW.style.width = d.warden_pct + "%";
+    fillA.style.width = d.arbiter_pct + "%";
+    bar.setAttribute("aria-valuenow", d.warden_pct);
+    wpct.textContent = d.total ? d.warden_pct + "%" : "50%";
+    apct.textContent = d.total ? d.arbiter_pct + "%" : "50%";
+    statusEl.textContent = d.total
+      ? d.total + (d.total === 1 ? " declaration on the gate" : " declarations on the gate")
+      : "No declarations yet \u2014 the gate stands open";
+    btns.forEach(function (b) {
+      var side = b.getAttribute("data-abfx-declare");
+      b.classList.toggle("ab-held-w", mine === "warden" && side === "warden");
+      b.classList.toggle("ab-held-a", mine === "arbiter" && side === "arbiter");
+    });
+    if (mine && !note.dataset.abfxTouched) {
+      note.innerHTML = mine === "warden"
+        ? "You hold with <strong>the Warden</strong>. Your standing follows you into every game."
+        : "You hold with <strong>the Arbiter</strong>. Your standing follows you into every game.";
+    }
+  }
+
+  function fetchMeter() {
+    return fetch("/api/faction/meter", { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  function postDeclare(side) {
+    return fetch("/api/faction/declare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ side: side })
+    }).then(function (r) {
+      return r.json().then(function (d) { return { status: r.status, data: d }; });
+    });
+  }
+
+  var synced = false;
+  function refresh() {
+    return fetchMeter().then(function (d) {
+      if (!d) { statusEl.textContent = "The gate is quiet \u2014 counts unavailable"; return; }
+      /* Signed-in + a device-side declaration the gate has never
+         recorded: sync it once (the episode-frame continuity merge).
+         This posts the member's OWN earlier declaration — nothing is
+         counted that the member did not declare. */
+      var s = standing();
+      if (!synced && signedIn && s && s.allegiance && d.mine !== s.allegiance) {
+        synced = true;
+        postDeclare(s.allegiance).then(function (res) {
+          if (res.status === 200) render(res.data, res.data.mine);
+          else render(d, mySide(d.mine));
+        });
+        return;
+      }
+      render(d, mySide(d.mine));
+    });
+  }
+
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var side = b.getAttribute("data-abfx-declare");
+      note.dataset.abfxTouched = "1";
+      if (window.GuardianStanding && window.GuardianStanding.setAllegiance) {
+        window.GuardianStanding.setAllegiance(side);
+      }
+      if (!signedIn) {
+        note.innerHTML = "Declared for " + (side === "warden" ? "the Warden" : "the Arbiter") +
+          " on this device. <a href=\"/login\">Sign in</a> to make it count on the gate.";
+        btns.forEach(function (x) {
+          var xs = x.getAttribute("data-abfx-declare");
+          x.classList.toggle("ab-held-w", side === "warden" && xs === "warden");
+          x.classList.toggle("ab-held-a", side === "arbiter" && xs === "arbiter");
+        });
+        return;
+      }
+      btns.forEach(function (x) { x.disabled = true; });
+      postDeclare(side).then(function (res) {
+        btns.forEach(function (x) { x.disabled = false; });
+        if (res.status === 200) {
+          delete note.dataset.abfxTouched;
+          render(res.data, res.data.mine);
+          note.innerHTML = side === "warden"
+            ? "Your declaration stands on the gate \u2014 <strong>the Warden</strong> holds your name."
+            : "Your declaration stands on the gate \u2014 <strong>the Arbiter</strong> has weighed it in.";
+          note.dataset.abfxTouched = "1";
+        } else if (res.status === 401) {
+          note.innerHTML = "Declared on this device. <a href=\"/login\">Sign in</a> to make it count on the gate.";
+        } else {
+          note.textContent = (res.data && res.data.error) || "The gate did not answer \u2014 try again.";
+        }
+      }).catch(function () {
+        btns.forEach(function (x) { x.disabled = false; });
+        note.textContent = "The gate did not answer \u2014 try again.";
+      });
+    });
+  });
+
+  function init() {
+    /* episode_frame.js (the GuardianStanding record) is loaded by
+       the homepage's own faction meter just below this unit; if it
+       is somehow absent, pull it in before the first refresh so the
+       device-side flow works the same way. */
+    if (window.GuardianStanding) { refresh(); return; }
+    var s = document.createElement("script");
+    s.src = "/static/js/episode_frame.js";
+    s.onload = function () { refresh(); };
+    s.onerror = function () { refresh(); };
+    document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+  setInterval(refresh, 30000);
+})();
+</script>
 {% endif %}

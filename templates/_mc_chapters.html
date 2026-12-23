@@ -18,6 +18,14 @@
     <p class="mcx-eyebrow">Mission Control &middot; The Story</p>
     <h2 class="mcx-h2">One story. Phase by phase.</h2>
     {% include "_abf_poster_ad.html" %}
+    {# Dan, Dec 23, 2026 (11:48 ET): "Don't see a need for the bottom
+       block" — on HauntMap the bento above already carries the five
+       chapters, so the chapter-cards block below it no longer
+       renders there. Aurora (merryquest) has no bento and keeps the
+       cards exactly as before. The roster band under the cards
+       still renders on BOTH brands — it was not part of the block
+       Dan pointed at; removing it too is a separate call. #}
+    {% if _mq %}
     <div class="mcx-cards">
       <a class="mcx-card" href="{{ _ch1 }}">
         <span class="mcx-card-media"><img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 — Santa" loading="lazy" decoding="async"></span>
@@ -60,6 +68,7 @@
         </span>
       </div>
     </div>
+    {% endif %}
 
     <div class="mcx-rosterband">
       <div class="mcx-rb-faces" aria-hidden="true">
