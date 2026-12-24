@@ -1216,6 +1216,33 @@
     .abf-wire-rail .abf-wire-grid { display: flex; gap: 20px; flex: 0 0 auto; }
     .abf-wire-rail .abf-wire-card { flex: 0 0 330px; scroll-snap-align: start; }
   }
+  /* Desktop compaction (Dan, Dec 23, 2026: the laptop Wire "should
+     be half the size"): at >=961px the section halves its footprint.
+     Lead player 540 -> 270 tall (frame 304 -> 152 wide, 9:16 kept);
+     dispatch cards ride the rail horizontally — player left, body
+     right, the lead card's own layout — at 250 tall so the copy
+     stops stacking the rail to full-screen height; type steps down
+     to match and the section padding trims. <=960px is untouched:
+     the phone layout stays exactly as it was. */
+  @media (min-width: 961px) {
+    .abf-wire-section { padding: 30px 20px 38px; }
+    .abf-wire-header { margin-bottom: 20px; }
+    .abf-wire-section .abf-wire-title { font-size: clamp(23px, 2.4vw, 27px); }
+    .abf-wire-subtitle { font-size: 13px; }
+    .abf-wire-rail { gap: 16px; }
+    .abf-wire-rail .abf-lead-card { flex-basis: 540px; grid-template-columns: auto minmax(0, 1fr); gap: 22px; padding: 16px; }
+    .abf-lead-embed { height: 270px; }
+    .abf-lead-embed .abf-embed-frame { width: 152px !important; }
+    .abf-lead-headline { font-size: clamp(20px, 1.9vw, 24px); margin-bottom: 10px; }
+    .abf-lead-copy { font-size: 13.5px; line-height: 1.5; margin-bottom: 0; }
+    .abf-wire-rail .abf-wire-grid { gap: 16px; }
+    .abf-wire-rail .abf-wire-card { flex-basis: 470px; flex-direction: row; gap: 14px; padding: 12px; }
+    .abf-card-embed { height: 250px; flex: 0 0 auto; align-self: center; }
+    .abf-card-embed .abf-embed-frame { width: 141px !important; }
+    .abf-card-body { padding: 2px 2px 0 0; justify-content: center; min-width: 0; }
+    .abf-card-headline { font-size: 15px; line-height: 1.25; }
+    .abf-card-copy { font-size: 12.5px; line-height: 1.45; }
+  }
 </style>
 
   {# Quest strip (Dan, Dec 3, 2026 — hero elevation staging): the
