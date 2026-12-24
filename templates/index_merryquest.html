@@ -411,6 +411,16 @@
       .ab3-band1 .mqx-hero-ctas { justify-content: center; }
       .ab3-playstrip { flex-wrap: wrap; }
     }
+    /* Play strip phone stack (Dec 24, 2026): the single flex row
+       squeezed the copy column to ~90px on phones (text wrapped one
+       word per line between the fixed art and CTA) — stack it:
+       full-width art banner, centered copy, full-width button. */
+    @media (max-width: 760px) {
+      .ab3-playstrip { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+      .ab3-playstrip-art { width: 100%; height: 150px; }
+      .ab3-playstrip-copy { text-align: center; align-items: center; }
+      .ab3-playstrip-cta { text-align: center; padding: 14px 20px; }
+    }
   </style>
 
 
