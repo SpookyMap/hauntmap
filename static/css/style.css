@@ -8054,7 +8054,18 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
    only — a sheen layer would fight the slim row layout). Timing is
    a springy ease-out (cubic-bezier(0.2, 0.9, 0.25, 1)) with NO
    overshoot, and only transform/opacity/box-shadow animate.
-   prefers-reduced-motion disables the motion AND the sheen. */
+   prefers-reduced-motion disables the motion AND the sheen.
+   Dec 23 night, later: Dan — "the hover of the display can match
+   the hover of the characters hover." DISPLAY CARDS now mirror the
+   character cards (.mqx-fig, merryquest-rail.css) exactly:
+   translateY(-16px) scale(1.17) from a bottom-center origin on the
+   characters' 0.38s spring (cubic-bezier(0.2, 0.9, 0.25, 1.25) —
+   the overshoot is the characters' own), the gold ring + cyan halo
+   + deep drop shadow stack from .mqx-fig:hover img carried on the
+   card itself, and the characters' holo scanline overlay INSTEAD
+   of the sheen sweep (the character hover has no sheen — matching
+   means matching). Rail cards, ranked rows and thumb pops keep
+   the trimmed tiers above, sheen included. */
 /* Rail headroom for the grow below: the extra top padding gives a
    hovered rail card room to expand into before the scroller clips
    it; the matching negative margin pulls the rail up by the same
@@ -8066,29 +8077,47 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
      /nearby, family-fun) and a.card (pin cards in grids, town-page
      cards, event cards). a.card only — div.card game/UI cards are
      not displays and never grow. */
-  a.card { transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.28s ease, border-color 0.28s ease; }
-  .dcard:hover, body.brand-merryquest .dcard:hover,
+  .dcard, a.card { transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.25), box-shadow 0.38s ease, border-color 0.38s ease; transform-origin: 50% 100%; }
+  /* Rail cards keep tonight's trimmed timing (their tier below is
+     unchanged) — restore the pre-match transition for them. */
+  .rail a.card { transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.28s ease, border-color 0.28s ease; transform-origin: 50% 50%; }
+  /* The html-prefixed brand selector out-specifies the Aurora
+     brand sheet's older purple .dcard:hover shadow in
+     merryquest-rail.css (that sheet loads AFTER this one and tied
+     at (0,3,1), so the gold stack below would otherwise lose on
+     Aurora — the character cards' home brand). */
+  .dcard:hover, html body.brand-merryquest .dcard:hover,
   a.card:hover {
-    transform: translateY(-4px) scale(1.08);
-    position: relative; z-index: 9;
-    border-color: rgba(94, 234, 212, 0.75);
-    box-shadow: 0 0 0 1.5px rgba(94, 234, 212, 0.45), 0 0 28px rgba(64, 200, 255, 0.35), 0 24px 48px rgba(0, 0, 0, 0.55);
+    transform: translateY(-16px) scale(1.17);
+    position: relative; z-index: 5;
+    border-color: rgba(255, 200, 44, 0.6);
+    box-shadow: 0 26px 54px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 200, 44, 0.8), 0 0 46px rgba(64, 200, 255, 0.6);
   }
-  /* Sheen sweep (display cards): a soft aurora light band crosses
-     the card once on hover entry. Both card types are overflow:hidden
-     with a radius, so the layer clips to the card's own corners; it
+  /* Holo scanlines (display cards): the character cards' ::before
+     overlay (repeating-linear-gradient hairlines fading in over
+     the art), adopted in place of the sheen sweep — the character
+     hover has no sheen. Both card types are overflow:hidden with
+     a radius, so the layer clips to the card's own corners; it
      sits above the photo and text but never takes clicks. */
   .dcard::after, a.card::after {
     content: ""; position: absolute; inset: 0; z-index: 3;
     border-radius: inherit; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(140, 230, 255, 0.07) 0 2px, transparent 2px 5px);
+    transition: opacity 0.3s ease;
+  }
+  .dcard:hover::after, a.card:hover::after { opacity: 1; }
+  /* Rail cards keep the sheen sweep (their tier is untouched by
+     the character match): re-declared scoped to the rail, where it
+     out-specifies the scanline overlay above. */
+  .rail a.card::after {
     background: linear-gradient(115deg, transparent 32%, rgba(190, 245, 255, 0.16) 47%, rgba(120, 230, 210, 0.10) 53%, transparent 68%);
     background-size: 260% 100%; background-position: 130% 0;
     transition: background-position 0.95s ease, opacity 0.3s ease;
   }
-  .dcard:hover::after, a.card:hover::after { opacity: 1; background-position: -30% 0; }
+  .rail a.card:hover::after { opacity: 1; background-position: -30% 0; }
   /* Rail cards (detail-page loop, Watch rails, trending rails):
      same treatment, sized for the scroller's clip — the glow ring
-     and sheen (via a.card above) still read inside the frame. */
+     and sheen (scoped above) still read inside the frame. */
   .rail a.card:hover {
     transform: translateY(-3px) scale(1.03);
     box-shadow: 0 0 0 1.5px rgba(94, 234, 212, 0.4), 0 0 20px rgba(64, 200, 255, 0.3), 0 16px 32px rgba(0, 0, 0, 0.5);
@@ -8154,7 +8183,11 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
   .leader-list li a:hover img, .leader-list li a:hover video,
   .top10-home-list a:hover, .mqx-top10-list a:hover,
   .mqx-top10-list a:hover .mqx-t10-thumb { transform: none; }
-  /* Reduced motion also kills the sheen sweep outright. */
+  /* Reduced motion also kills the overlays outright: the display
+     cards' scanlines stay off, and the rail sheen (now declared at
+     rail specificity) gets its own kill lines. */
   .dcard::after, a.card::after { transition: none; }
   .dcard:hover::after, a.card:hover::after { opacity: 0; background-position: 130% 0; }
+  .rail a.card::after { transition: none; }
+  .rail a.card:hover::after { opacity: 0; background-position: 130% 0; }
 }
