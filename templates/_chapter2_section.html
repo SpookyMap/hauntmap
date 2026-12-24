@@ -548,6 +548,25 @@
     display: none;
   }
 
+  /* ELENA never wraps (Dan, Dec 24): her name — source, settled,
+     and the FLIP traveller — stays on ONE line at phone widths,
+     stepping down a touch on small screens so it fits its slot
+     clear of the divider and the stamp. */
+  .ch2x .ch2v .ledger-elena-name,
+  .ch2x .ch2v .ledger-elena-dest,
+  .ch2x .ch2v .ledger-flip {
+    white-space: nowrap;
+  }
+  @media (max-width: 480px) {
+    .ch2x .ch2v .ledger-elena-name,
+    .ch2x .ch2v .ledger-elena-dest,
+    .ch2x .ch2v .ledger-flip {
+      font-size: 1.02rem;
+      letter-spacing: 1px;
+      padding: 0.1rem 0.3rem;
+    }
+  }
+
   /* The verdict stamp — hidden from screen readers until revealed */
   .ch2x .ch2v .ledger-stamp {
     position: absolute;
