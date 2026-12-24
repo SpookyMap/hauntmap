@@ -856,6 +856,22 @@
     background: #fff2b2;
   }
 
+  /* Phone overlap fix (Dec 24): with the beat label wrapped to
+     its own line, the absolutely-positioned control bar outgrows
+     the stage's 3.4rem bottom clearance and sits on the lead-in
+     copy. On narrow screens the bar leaves the overlay and takes
+     its own row under the stage — in flow it can never overlap.
+     Placed after the base .art-controls rule so it wins the
+     cascade at equal specificity. */
+  @media (max-width: 560px) {
+    .ch2x .ch2v .art-stage {
+      padding-bottom: 1.5rem;
+    }
+    .ch2x .ch2v .art-controls {
+      position: static;
+    }
+  }
+
   @media (max-width: 820px) {
     .ch2x .ch2v .masthead {
       grid-template-columns: 1fr;
