@@ -19,28 +19,6 @@
    (CHAPTER1_TRAILER_URL env var in app/main.py — the single swap
    point); until the public YouTube premiere exists it renders as
    Dan's "Trailer Premiers Dec 3" ghost placeholder, no href. #}
-<style>
-  /* Next-chapter card (Dec 23, 2026) — page-scoped, .ch1x vars. */
-  .ch1x .ch1x-next {
-    background: var(--ch1x-surface); border: 1px solid var(--ch1x-border);
-    border-radius: 16px; padding: 28px;
-  }
-  .ch1x .ch1x-next-eyebrow {
-    color: var(--ch1x-teal); font-weight: 700; font-size: .8rem;
-    letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px;
-  }
-  .ch1x .ch1x-next .ch1x-h2 { margin-bottom: 10px; }
-  .ch1x .ch1x-next-line {
-    color: var(--ch1x-muted); margin: 0;
-    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
-  }
-  .ch1x .ch1x-next-pill {
-    background: #f5c542; color: #1a1200; border-radius: 999px;
-    padding: 4px 11px; font-size: .72rem; font-weight: 800;
-    letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
-  }
-  .ch1x .ch1x-next .ch1x-cta { margin-top: 22px; }
-</style>
 <section class="mqx-chapter1 ch1x">
   {# Cyberpunk comic hero (Dan, Dec 23, 2026): Dan supplied the
      full aurora_cyberpunk HTML/CSS/JS and directed it as the
@@ -631,62 +609,535 @@
     </script>
   </div>
 
-  <div class="ch1x-main">
-    <article class="ch1x-story">
-      <p class="ch1x-lead">Chapter 1 is live. The trailer premieres December 3. Watch the two-minute trailer and pip the Star will send you to a real Christmas display in your town. Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it’s yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
-      <p>On Christmas Eve, the Static Night rose and the grid failed from horizon to horizon. The Glow, the light that connects every window, rooftop and Christmas tree, lost its magical glow. Santa's sleigh disappeared into the night's sky and descended into darkness.</p>
-      <p class="ch1x-scatter">Santa needs your help. Follow The Lights - They will lead you to The Guardians of the Glow hidden in your town.</p>
-      <p>Every Christmas display still burning in the real world is a light the blackout could not take. Hidden inside them are The Luminaries, The Guardians of The Glow, your legends of the season. Santa is out there. So are the others. They're on your street, in your town, behind real lights you can visit. Capture them all.</p>
-      <p>Pip the Star Pin is your guide. Roll up to a glowing display and she marks your arrival, springs the encounter, and tucks every capture safely into Santa’s Sack.</p>
-      <p class="ch1x-pull">The story doesn't end at home. Watch the two-minute trailer, and it sends you to a real display in your town.</p>
-      <div class="ch1x-cta">
-        {% if quest_enabled %}<a class="ch1x-btn ch1x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch1x-btn ch1x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
-        {% if chapter1_trailer_url %}<a class="ch1x-btn ch1x-btn-ghost" href="{{ chapter1_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch1x-btn ch1x-btn-ghost" role="note">Trailer Premiers Dec 3</span>{% endif %}
+  {# BR2049 HUD story body (Dan, Dec 24, 2026 — STAGED, awaiting
+     Dan's preview): Dan's pasted "Decrypted Story Log — BR2049 HUD"
+     design replaces the Dec 2 story body below the cyber hero (the
+     hero above is untouched). Every rule is scoped under .ch1h in
+     the <style> below; no global styles change. Copy corrections
+     applied over the paste, per Dan's rulings: no "premieres Dec 3"
+     (Chapter 1 is live; the trailer is 3:03, never "two-minute");
+     Pip is "Pip", never "Pip the Star"; the counts line is wired
+     to the live mq_display_total_live() global with the verified
+     Dec 24 floor of 1,140 (towns/states are the verified floors —
+     no live global exists for them); Golden Nights are the three
+     real windows (Dec 18 Krampus / Christmas Eve Santa / Christmas
+     Day Ded Moroz, Golden Editions, 5–11 PM ET) — no Dec 1 tab, no
+     Fridays, no invented seal mechanics; the cast card reflects
+     the completed full-cast reveal (Tomte stays out — secret "???"
+     only); Santa's card keeps "Patriarch of the North. The legend
+     of Chapter 1." verbatim (confirmed canon); the fair-play line
+     reads exactly "No purchase, no prizes to win."; the paste's
+     utility bar (scanline toggle, Copy CSS Tokens) is stripped —
+     the scanlines stay as a fixed design layer, no toggle; every
+     button is a real link (Join the Quest → /play, Watch the
+     Trailer → the hero's #videoContainer player, Preview Chapter 2
+     → /chapter-2) — no toast-only buttons. The closing mantra
+     stays in the .ch1x-foot below, verbatim, not duplicated here.
+     Share Tech Mono is not self-hosted on this site; the mono
+     stack falls back to ui-monospace/Consolas (Orbitron, Rajdhani
+     and Inter resolve to the hero's self-hosted @font-face). #}
+  <style>
+    /* BR2049 HUD story body — page-scoped under .ch1h (Dan's
+       paste, tokens and chamfers faithful; selectors renamed). */
+    .ch1h {
+      --ch1h-bg-void: #080604;
+      --ch1h-bg-obsidian: #0f0a06;
+      --ch1h-orange: #ff6d00;
+      --ch1h-orange-deep: #c44a00;
+      --ch1h-amber: #ffb300;
+      --ch1h-amber-glow: #ffca28;
+      --ch1h-copper-line: rgba(245, 124, 0, 0.35);
+      --ch1h-copper-strong: rgba(255, 145, 0, 0.65);
+      --ch1h-text: #f3e8dc;
+      --ch1h-muted: rgba(243, 232, 220, 0.72);
+      --ch1h-hud: #ff9d3b;
+      --ch1h-font-display: 'Orbitron', sans-serif;
+      --ch1h-font-sub: 'Rajdhani', sans-serif;
+      --ch1h-font-mono: 'Share Tech Mono', ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      --ch1h-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ch1h-chamfer-lg: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+      --ch1h-chamfer-md: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+      --ch1h-chamfer-sm: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+      position: relative;
+      background-color: var(--ch1h-bg-void);
+      background-image:
+        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(255, 109, 0, 0.16) 0%, transparent 70%),
+        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(196, 74, 0, 0.12) 0%, transparent 70%),
+        linear-gradient(rgba(255, 124, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 124, 0, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      color: var(--ch1h-text);
+      font-family: var(--ch1h-font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      padding: 28px 14px 48px;
+      overflow: hidden;
+    }
+    .ch1h, .ch1h *, .ch1h *::before, .ch1h *::after { box-sizing: border-box; }
+    .ch1h p, .ch1h h1, .ch1h h2, .ch1h h3 { margin: 0; padding: 0; }
+    @media (min-width: 640px) { .ch1h { padding: 40px 20px 56px; } }
+
+    /* Fixed subtle CRT scanline layer (the paste's toggle is
+       stripped — design layer only, no control). */
+    .ch1h .ch1h-scan {
+      position: absolute; inset: 0; pointer-events: none; z-index: 60;
+      background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0px, rgba(0, 0, 0, 0.16) 1px, transparent 1px, transparent 3px);
+      opacity: 0.45;
+    }
+    .ch1h .ch1h-container {
+      width: 100%; max-width: 440px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 20px;
+      position: relative; z-index: 2;
+    }
+    @media (min-width: 640px) { .ch1h .ch1h-container { max-width: 520px; gap: 24px; } }
+
+    .ch1h .ch1h-frame {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 145, 0, 0.55), rgba(138, 61, 0, 0.28) 45%, rgba(255, 109, 0, 0.5));
+      padding: 1.5px;
+      clip-path: var(--ch1h-chamfer-lg);
+      box-shadow: 0 0 28px rgba(255, 109, 0, 0.12), inset 0 0 14px rgba(255, 109, 0, 0.1);
+    }
+    .ch1h .ch1h-panel {
+      background: linear-gradient(180deg, rgba(22, 14, 8, 0.96) 0%, rgba(12, 8, 5, 0.97) 100%);
+      clip-path: var(--ch1h-chamfer-lg);
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ch1h .ch1h-panel::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--ch1h-amber), transparent);
+      opacity: 0.65;
+    }
+    .ch1h .ch1h-ticks {
+      position: absolute; right: 7px; top: 76px;
+      display: flex; flex-direction: column; gap: 4px;
+      opacity: 0.45; pointer-events: none;
+    }
+    .ch1h .ch1h-ticks span { display: block; width: 6px; height: 1px; background: var(--ch1h-orange); }
+    .ch1h .ch1h-ticks span:nth-child(3n) { width: 10px; background: var(--ch1h-amber); }
+
+    .ch1h .ch1h-telemetry {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--ch1h-font-mono); font-size: 0.64rem; letter-spacing: 0.08em;
+      color: var(--ch1h-hud); text-transform: uppercase;
+      border-bottom: 1px solid rgba(255, 124, 0, 0.25);
+      padding-bottom: 8px; margin-bottom: 14px;
+    }
+    .ch1h .ch1h-dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ch1h-amber); box-shadow: 0 0 8px var(--ch1h-amber);
+      margin-right: 5px; animation: ch1h-pulse 1.8s infinite ease-in-out;
+    }
+    @keyframes ch1h-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+    @media (prefers-reduced-motion: reduce) { .ch1h .ch1h-dot { animation: none; } }
+
+    .ch1h .ch1h-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .ch1h .ch1h-title {
+      font-family: var(--ch1h-font-display); font-size: 1.2rem; line-height: 1.2;
+      font-weight: 700; letter-spacing: 0.04em; color: #ffd699;
+      text-shadow: 0 0 14px rgba(255, 145, 0, 0.35); text-transform: uppercase;
+    }
+    .ch1h .ch1h-chevrons { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; flex-shrink: 0; }
+    .ch1h .ch1h-chevrons i {
+      width: 10px; height: 10px;
+      border-right: 2px solid var(--ch1h-orange); border-bottom: 2px solid var(--ch1h-orange);
+      transform: rotate(45deg); opacity: 0.85;
+    }
+    .ch1h .ch1h-chevrons i:nth-child(2) { opacity: 0.55; }
+    .ch1h .ch1h-chevrons i:nth-child(3) { opacity: 0.3; }
+
+    .ch1h .ch1h-pill {
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-family: var(--ch1h-font-mono); font-size: 0.68rem; letter-spacing: 0.06em;
+      color: #ffca80; background: rgba(255, 109, 0, 0.14);
+      border: 1px solid rgba(255, 145, 0, 0.45);
+      padding: 5px 10px; border-radius: 3px; margin-bottom: 16px; text-transform: uppercase;
+    }
+    .ch1h .ch1h-copy { font-size: 0.92rem; line-height: 1.62; color: var(--ch1h-text); }
+    .ch1h .ch1h-lead {
+      font-family: var(--ch1h-font-sub); font-size: 1.02rem; font-weight: 600;
+      letter-spacing: 0.03em; color: #ffe0b2; text-transform: uppercase;
+      display: block; margin-bottom: 6px;
+    }
+    .ch1h .ch1h-divider { display: flex; align-items: center; gap: 8px; margin: 18px 0; }
+    .ch1h .ch1h-hazard {
+      flex: 1; height: 8px;
+      background: repeating-linear-gradient(-55deg, var(--ch1h-orange), var(--ch1h-orange) 6px, rgba(255, 109, 0, 0.12) 6px, rgba(255, 109, 0, 0.12) 12px);
+      opacity: 0.78;
+    }
+    .ch1h .ch1h-divider-code {
+      font-family: var(--ch1h-font-mono); font-size: 0.6rem;
+      color: rgba(255, 179, 0, 0.7); letter-spacing: 0.08em; white-space: nowrap;
+    }
+    .ch1h .ch1h-alert-frame {
+      margin-top: 18px;
+      background: linear-gradient(135deg, var(--ch1h-amber), var(--ch1h-orange-deep));
+      padding: 1.25px; clip-path: var(--ch1h-chamfer-md);
+      box-shadow: 0 0 18px rgba(255, 109, 0, 0.22);
+    }
+    .ch1h .ch1h-alert {
+      background: linear-gradient(135deg, rgba(46, 22, 5, 0.96), rgba(20, 11, 5, 0.98));
+      clip-path: var(--ch1h-chamfer-md); padding: 14px 15px;
+    }
+    .ch1h .ch1h-alert-label {
+      font-family: var(--ch1h-font-display); font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.06em; color: var(--ch1h-amber-glow); text-transform: uppercase;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+    }
+    .ch1h .ch1h-alert p { font-size: 0.9rem; color: #fff3e0; line-height: 1.5; }
+
+    .ch1h .ch1h-panel-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; padding-top: 10px;
+      border-top: 1px solid rgba(255, 124, 0, 0.22);
+      font-family: var(--ch1h-font-mono); font-size: 0.62rem;
+      color: var(--ch1h-hud); letter-spacing: 0.08em;
+    }
+    .ch1h .ch1h-progress {
+      width: 96px; height: 5px;
+      background: rgba(255, 109, 0, 0.16); border: 1px solid rgba(255, 145, 0, 0.35);
+      overflow: hidden;
+    }
+    .ch1h .ch1h-progress i {
+      display: block; width: 68%; height: 100%;
+      background: linear-gradient(90deg, var(--ch1h-orange-deep), var(--ch1h-amber));
+      box-shadow: 0 0 8px var(--ch1h-amber);
+      animation: ch1h-scan 3.2s infinite ease-in-out alternate;
+    }
+    @keyframes ch1h-scan { from { width: 42%; } to { width: 88%; } }
+    @media (prefers-reduced-motion: reduce) { .ch1h .ch1h-progress i { animation: none; } }
+
+    .ch1h .ch1h-cta-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+    @media (min-width: 420px) { .ch1h .ch1h-cta-row { grid-template-columns: 1fr 1fr; } }
+    .ch1h .ch1h-btn {
+      font-family: var(--ch1h-font-display); font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 13px 14px; border: none; cursor: pointer;
+      clip-path: var(--ch1h-chamfer-sm);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; text-align: center;
+    }
+    .ch1h .ch1h-btn:active { transform: scale(0.97); }
+    .ch1h .ch1h-btn-primary {
+      background: linear-gradient(135deg, var(--ch1h-amber) 0%, var(--ch1h-orange) 100%);
+      color: #140a02; box-shadow: 0 0 18px rgba(255, 145, 0, 0.35);
+    }
+    .ch1h .ch1h-btn-primary:hover {
+      background: linear-gradient(135deg, #ffd54f 0%, #ff8f00 100%);
+      box-shadow: 0 0 24px rgba(255, 179, 0, 0.55);
+    }
+    .ch1h .ch1h-btn-outline-wrap {
+      background: rgba(255, 145, 0, 0.65); padding: 1.25px;
+      clip-path: var(--ch1h-chamfer-sm); display: flex;
+    }
+    .ch1h .ch1h-btn-outline { width: 100%; background: rgba(18, 11, 6, 0.96); color: #ffd699; }
+    .ch1h .ch1h-btn-outline:hover { background: rgba(255, 109, 0, 0.18); color: #ffffff; }
+
+    .ch1h .ch1h-eyebrow {
+      font-family: var(--ch1h-font-mono); font-size: 0.64rem; letter-spacing: 0.12em;
+      color: var(--ch1h-orange); text-transform: uppercase; margin-bottom: 4px;
+    }
+    .ch1h .ch1h-heading {
+      font-family: var(--ch1h-font-display); font-size: 1.08rem; font-weight: 700;
+      letter-spacing: 0.05em; color: #ffe0b2; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .ch1h .ch1h-steps { display: flex; flex-direction: column; gap: 10px; }
+    .ch1h .ch1h-step {
+      display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start;
+      background: rgba(255, 109, 0, 0.06);
+      border: 1px solid var(--ch1h-copper-line); border-left: 3px solid var(--ch1h-orange);
+      padding: 12px; border-radius: 2px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .ch1h .ch1h-step:hover { background: rgba(255, 109, 0, 0.12); border-color: var(--ch1h-copper-strong); }
+    .ch1h .ch1h-step-num {
+      font-family: var(--ch1h-font-display); font-size: 1.15rem; font-weight: 800;
+      color: var(--ch1h-amber); line-height: 1; text-shadow: 0 0 10px rgba(255, 179, 0, 0.3);
+    }
+    .ch1h .ch1h-step-title {
+      font-family: var(--ch1h-font-sub); font-size: 1rem; font-weight: 700;
+      color: #fff3e0; letter-spacing: 0.02em; margin-bottom: 2px;
+    }
+    .ch1h .ch1h-step-desc { font-size: 0.84rem; color: var(--ch1h-muted); line-height: 1.45; }
+    .ch1h .ch1h-safety {
+      margin-top: 12px; font-family: var(--ch1h-font-mono); font-size: 0.72rem; line-height: 1.5;
+      color: rgba(255, 204, 128, 0.78); background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(255, 145, 0, 0.32); padding: 10px 12px;
+    }
+
+    .ch1h .ch1h-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .ch1h .ch1h-tab {
+      font-family: var(--ch1h-font-mono); font-size: 0.7rem; letter-spacing: 0.04em;
+      color: #ffcc80; background: rgba(255, 109, 0, 0.08);
+      border: 1px solid rgba(255, 145, 0, 0.32);
+      padding: 7px 11px; cursor: pointer; clip-path: var(--ch1h-chamfer-sm);
+      transition: all 0.2s ease;
+    }
+    .ch1h .ch1h-tab:hover { background: rgba(255, 109, 0, 0.2); color: #fff; }
+    .ch1h .ch1h-tab.active {
+      background: linear-gradient(135deg, var(--ch1h-amber), var(--ch1h-orange));
+      color: #140a02; font-weight: 700; border-color: var(--ch1h-amber-glow);
+      box-shadow: 0 0 14px rgba(255, 145, 0, 0.4);
+    }
+    .ch1h .ch1h-tab-display {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--ch1h-copper-line); border-left: 3px solid var(--ch1h-amber);
+      padding: 13px 14px; font-size: 0.86rem; color: var(--ch1h-text);
+      min-height: 76px; transition: opacity 0.2s ease;
+    }
+    .ch1h .ch1h-tab-title {
+      font-family: var(--ch1h-font-sub); font-size: 0.96rem; font-weight: 700;
+      color: var(--ch1h-amber-glow); text-transform: uppercase; letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .ch1h .ch1h-cards { display: flex; flex-direction: column; gap: 12px; }
+    .ch1h .ch1h-lore {
+      background: rgba(255, 109, 0, 0.06); border: 1px solid var(--ch1h-copper-line);
+      padding: 15px 16px; clip-path: var(--ch1h-chamfer-md); position: relative;
+    }
+    .ch1h .ch1h-lore-title {
+      font-family: var(--ch1h-font-display); font-size: 0.95rem; font-weight: 700;
+      color: var(--ch1h-amber-glow); letter-spacing: 0.04em; margin-bottom: 4px;
+    }
+    .ch1h .ch1h-lore-text { font-size: 0.86rem; color: var(--ch1h-muted); line-height: 1.5; }
+    .ch1h .ch1h-ch2 {
+      background: linear-gradient(145deg, rgba(40, 20, 6, 0.94), rgba(16, 10, 5, 0.98));
+      border: 1px solid var(--ch1h-copper-strong);
+      padding: 18px 16px; clip-path: var(--ch1h-chamfer-md);
+      box-shadow: 0 0 22px rgba(255, 109, 0, 0.16);
+    }
+    .ch1h .ch1h-badge-live {
+      display: inline-block; font-family: var(--ch1h-font-mono); font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.08em; color: #140a02; background: var(--ch1h-amber);
+      padding: 3px 8px; margin-left: 6px; vertical-align: middle; text-transform: uppercase;
+    }
+  </style>
+  <div class="ch1h">
+    <div class="ch1h-scan" aria-hidden="true"></div>
+    <div class="ch1h-container">
+
+      <div class="ch1h-frame">
+        <section class="ch1h-panel" aria-label="Decrypted Story Log">
+          <div class="ch1h-ticks" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+
+          <div class="ch1h-telemetry">
+            <span><span class="ch1h-dot"></span>TRANSMISSION // DECRYPTED STORY LOG // SYS.01</span>
+            <span>SECTOR: HORIZON LOST</span>
+          </div>
+
+          <div class="ch1h-title-row">
+            <h1 class="ch1h-title">Chapter 1 is live // Horizon Lost</h1>
+            <div class="ch1h-chevrons" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="ch1h-pill">
+            <span>TARGET // 32 LUMINARIES</span>
+            <span>•</span>
+            <span>SYSTEM_STATUS: ONLINE</span>
+          </div>
+
+          <p class="ch1h-copy">
+            Watch the official trailer (3:03) and Pip will send you to a real Christmas display in your town. Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it’s yours, with its story and seal, safe in your Sack. Just follow the lights.
+          </p>
+
+          <div class="ch1h-divider" aria-hidden="true">
+            <div class="ch1h-hazard"></div>
+            <span class="ch1h-divider-code">SIG // 1224.2026</span>
+            <div class="ch1h-hazard" style="max-width: 56px;"></div>
+          </div>
+
+          <p class="ch1h-copy">
+            <span class="ch1h-lead">On Christmas Eve, the Static Night rose and the grid failed from horizon to horizon.</span>
+            The Glow, the light that connects every window, rooftop and Christmas tree, lost its magical glow. Santa’s sleigh disappeared into the night’s sky and descended into darkness.
+          </p>
+
+          <div class="ch1h-alert-frame">
+            <div class="ch1h-alert">
+              <div class="ch1h-alert-label">
+                <span>▲</span> Mission Alert: Santa Needs Your Help.
+              </div>
+              <p>
+                Follow The Lights - They will lead you to The Guardians of the Glow hidden in your town.
+              </p>
+            </div>
+          </div>
+
+          <div class="ch1h-cta-row">
+            <a class="ch1h-btn ch1h-btn-primary" href="/play">Join the Quest</a>
+            <div class="ch1h-btn-outline-wrap">
+              <a class="ch1h-btn ch1h-btn-outline ch1h-trailer-link" href="#videoContainer">Watch the Trailer</a>
+            </div>
+          </div>
+
+          <div class="ch1h-panel-foot">
+            <span>LOC: LOCAL GRID // DISPATCH 01-A</span>
+            <div class="ch1h-progress" aria-hidden="true"><i></i></div>
+          </div>
+        </section>
       </div>
-    </article>
 
-    <section class="ch1x-sec">
-      <h3 class="ch1x-h2">The quest, in three steps</h3>
-      <ol class="ch1x-steps">
-        <li><b class="ch1x-n">1</b><div><strong>Watch the chapter.</strong><span>A quick film that points you to a real display near you.</span></div></li>
-        <li><b class="ch1x-n">2</b><div><strong>Drive to the display it points at.</strong><span>990+ real Christmas displays across 450+ towns, in 43 states.</span></div></li>
-        <li><b class="ch1x-n">3</b><div><strong>Check in within 150 ft.</strong><span>The legend, its story and its seal land in your Sack.</span></div></li>
-      </ol>
-      <p class="ch1x-note">Driver? Park first. Checking in is for passengers and parked cars. Nothing to buy, nothing to win, just the hunt.</p>
-    </section>
+      <div class="ch1h-frame">
+        <section class="ch1h-panel" aria-label="The Quest in Three Steps">
+          <div class="ch1h-eyebrow">// FIELD PROTOCOL</div>
+          <h2 class="ch1h-heading">The Quest, in Three Steps</h2>
 
-    <section class="ch1x-sec">
-      <h3 class="ch1x-h2">Golden nights</h3>
-      <p>A Legendary hides at the best display in every town, for one night only.</p>
-      <ul class="ch1x-nights">
-        <li class="ch1x-big">Dec 1</li><li>Every Friday in December</li><li>Christmas Eve</li><li>Christmas Day</li><li>Epiphany, Jan 6</li>
-      </ul>
-    </section>
+          <div class="ch1h-steps">
+            <article class="ch1h-step">
+              <div class="ch1h-step-num">01</div>
+              <div>
+                <h3 class="ch1h-step-title">Watch the chapter.</h3>
+                <p class="ch1h-step-desc">A quick film that points you to a real display near you.</p>
+              </div>
+            </article>
 
-    <section class="ch1x-sec">
-      <h3 class="ch1x-h2">Guardians of the Glow</h3>
-      <p>Thirty-two legends are hiding in the lights. Capture one and it’s yours to keep.</p>
-      <div class="ch1x-lumi">
-        <div class="ch1x-santa"><h4 class="ch1x-h3">Santa Claus</h4><p>Patriarch of the North. The legend of Chapter 1.</p></div>
-        <div><h4 class="ch1x-h3">The rest of the cast</h4><p>New legends are revealed in batches every day through Dec 14 — all 32 Guardians of the Glow in the light by Dec 14.</p></div>
+            <article class="ch1h-step">
+              <div class="ch1h-step-num">02</div>
+              <div>
+                <h3 class="ch1h-step-title">Drive to the display it points at.</h3>
+                <p class="ch1h-step-desc">{{ '{:,}'.format([1140, (mq_display_total_live() // 10) * 10] | max) }}+ real Christmas displays across 550+ towns, in 49 states + DC.</p>
+              </div>
+            </article>
+
+            <article class="ch1h-step">
+              <div class="ch1h-step-num">03</div>
+              <div>
+                <h3 class="ch1h-step-title">Check in within 150 ft.</h3>
+                <p class="ch1h-step-desc">The legend, its story and its seal land in your Sack.</p>
+              </div>
+            </article>
+          </div>
+
+          <p class="ch1h-safety">
+            Driver? Park first. Checking in is for passengers and parked cars. No purchase, no prizes to win, just the hunt.
+          </p>
+        </section>
       </div>
-    </section>
 
-    {# Next-chapter block (Dan, Dec 23, 2026): the Chapter 1 page
-       ended with no way onward — this card closes the page by
-       pointing at Chapter 2's preview. Page-scoped styles below,
-       built on the .ch1x variables so it sits in Dan's own theme;
-       the PREVIEW LIVE pill matches the chapter pill system
-       (gold #f5c542, as on the chapter cards). #}
-    <section class="ch1x-sec ch1x-next">
-      <p class="ch1x-next-eyebrow">Next Chapter</p>
-      <h3 class="ch1x-h2">Chapter 2: The Wrong List</h3>
-      <p class="ch1x-next-line">The film awaits. <span class="ch1x-next-pill">Preview Live</span></p>
-      <div class="ch1x-cta">
-        <a class="ch1x-btn ch1x-btn-primary" href="/chapter-2">Preview Chapter 2 &rsaquo;</a>
+      <div class="ch1h-frame">
+        <section class="ch1h-panel" aria-label="Golden Nights Schedule">
+          <div class="ch1h-eyebrow">// RARE SIGNAL WINDOWS</div>
+          <h2 class="ch1h-heading">Golden Nights</h2>
+          <p class="ch1h-copy" style="margin-bottom: 12px; font-size: 0.86rem; color: var(--ch1h-muted);">
+            Golden Editions of the three Legendaries — Krampus, Santa and Ded Moroz — are capturable only on the Golden Nights, from 5 to 11 PM ET.
+          </p>
+
+          <div class="ch1h-tabs" role="tablist">
+            <button class="ch1h-tab" role="tab" aria-selected="false" data-ch1h-night="dec18">Dec 18 — Krampus</button>
+            <button class="ch1h-tab active" role="tab" aria-selected="true" data-ch1h-night="eve">Christmas Eve — Santa</button>
+            <button class="ch1h-tab" role="tab" aria-selected="false" data-ch1h-night="day">Christmas Day — Ded Moroz</button>
+          </div>
+
+          <div class="ch1h-tab-display" aria-live="polite">
+            <div class="ch1h-tab-title">Golden Night 02 // Christmas Eve — Santa</div>
+            <p>Tonight, 5–11 PM ET. Santa’s Golden Edition hides at glowing displays across the map. Check in within 150 ft while the window is open to capture it.</p>
+          </div>
+        </section>
       </div>
-    </section>
+
+      <div class="ch1h-frame">
+        <section class="ch1h-panel" aria-label="Guardians of the Glow">
+          <div class="ch1h-eyebrow">// ARCHIVE: 32 LEGENDS</div>
+          <h2 class="ch1h-heading">Guardians of the Glow</h2>
+          <p class="ch1h-copy" style="margin-bottom: 14px; font-size: 0.86rem; color: var(--ch1h-muted);">
+            Thirty-two legends are hiding in the lights. Capture one and it’s yours to keep.
+          </p>
+
+          <div class="ch1h-cards">
+            <article class="ch1h-lore">
+              <h3 class="ch1h-lore-title">Santa Claus</h3>
+              <p class="ch1h-lore-text">Patriarch of the North. The legend of Chapter 1.</p>
+            </article>
+
+            <article class="ch1h-lore">
+              <h3 class="ch1h-lore-title" style="color: #ffe0b2;">The Rest of the Cast</h3>
+              <p class="ch1h-lore-text">All 32 Guardians of the Glow are revealed — every legend in the light, hiding in real displays across the map.</p>
+            </article>
+
+            <article class="ch1h-ch2">
+              <div class="ch1h-eyebrow" style="margin-bottom: 6px;">
+                NEXT CHAPTER <span class="ch1h-badge-live">Preview Live</span>
+              </div>
+              <h3 class="ch1h-lore-title" style="font-size: 1.12rem; margin-bottom: 6px;">
+                Chapter 2: The Wrong List
+              </h3>
+              <p class="ch1h-lore-text" style="margin-bottom: 14px;">The film awaits.</p>
+              <a class="ch1h-btn ch1h-btn-primary" style="width: 100%;" href="/chapter-2">
+                Preview Chapter 2 &rsaquo;
+              </a>
+            </article>
+          </div>
+        </section>
+      </div>
+
+    </div>
   </div>
+  <script>
+    // BR2049 HUD body wiring (Dec 24, 2026): Golden Nights tab
+    // switcher, scoped to .ch1h, plus the Watch the Trailer link —
+    // it anchors to the hero's #videoContainer and starts Dan's
+    // click-to-play embed. No toast-only buttons anywhere.
+    (function () {
+      var nights = {
+        dec18: {
+          title: "Golden Night 01 // Dec 18 — Krampus",
+          text: "The first Golden Night is complete. Krampus’s Golden Edition was capturable at glowing displays, 5–11 PM ET, for one night only."
+        },
+        eve: {
+          title: "Golden Night 02 // Christmas Eve — Santa",
+          text: "Tonight, 5–11 PM ET. Santa’s Golden Edition hides at glowing displays across the map. Check in within 150 ft while the window is open to capture it."
+        },
+        day: {
+          title: "Golden Night 03 // Christmas Day — Ded Moroz",
+          text: "The final Golden Night. Ded Moroz’s Golden Edition is capturable at glowing displays on Christmas Day, 5–11 PM ET — one night only."
+        }
+      };
+      var tabs = document.querySelectorAll('.ch1h-tab');
+      var display = document.querySelector('.ch1h-tab-display');
+      if (tabs.length && display) {
+        tabs.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            tabs.forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            var info = nights[btn.getAttribute('data-ch1h-night')];
+            if (!info) return;
+            display.style.opacity = '0';
+            setTimeout(function () {
+              display.innerHTML = '';
+              var t = document.createElement('div');
+              t.className = 'ch1h-tab-title';
+              t.textContent = info.title;
+              var p = document.createElement('p');
+              p.textContent = info.text;
+              display.appendChild(t);
+              display.appendChild(p);
+              display.style.opacity = '1';
+            }, 120);
+          });
+        });
+      }
+      var trailerLink = document.querySelector('.ch1h-trailer-link');
+      if (trailerLink) {
+        trailerLink.addEventListener('click', function () {
+          var playBtn = document.getElementById('playTrailerBtn');
+          if (playBtn) {
+            setTimeout(function () { playBtn.click(); }, 400);
+          }
+        });
+      }
+    })();
+  </script>
 
   <div class="ch1x-foot">Follow the Lights. Save Christmas. Capture the Magic.</div>
 </section>
