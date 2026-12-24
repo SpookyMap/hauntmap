@@ -2587,6 +2587,22 @@ def _mkdate(year: int, month: int, day: int):
         return None
 
 
+def _mc_story_variant():
+    """Mission Control story-block copy phase (Dan, Dec 24, 2026):
+    the Christmas Eve cut ("After tonight, ...") runs through
+    Dec 25 America/New_York; from Dec 26 ET the evergreen cut takes
+    over on its own — no second deploy. Registered as a Jinja global
+    (the live_ops_badge pattern) so templates call it per render."""
+    try:
+        return "tonight" if _today_et() <= _mkdate(2026, 12, 25) \
+            else "evergreen"
+    except Exception:
+        return "evergreen"
+
+
+templates.env.globals["mc_story_variant"] = _mc_story_variant
+
+
 def _event_month_num(name: str) -> int:
     return _EVENT_MONTHS[name.lower().rstrip(".")]
 

@@ -50,11 +50,32 @@
    longer renders on HauntMap ("Don't see a need for the bottom
    block") — the Aurora homepage keeps it, and the section's
    roster band still renders on both brands. The full faction
-   meter section below that (index.html) remains untouched. #}
+   meter section below that (index.html) remains untouched.
+   REVISION (Dan, Dec 24, 2026): his production snippet for this
+   block is integrated — the five chapter cards carry their
+   primary/secondary micro-actions with the Analytics Event
+   Matrix data attributes and dataLayer pushes, the radio-duck
+   CustomEvent on the three video actions, and the staged-inert
+   Beehiiv Notify payload. Audit fixes over the snippet: his
+   evergreen copy (not the snippet's post_drop texts), real routes
+   for every snippet href (chapter pages / Aurora map home /
+   /decrypt / Celestial Hub — no /watch, /lore or /assets paths),
+   the block's existing card art, and the server-side date-aware
+   mode (the snippet's manual JS toggle is not used). #}
 {% if brand | default('haunt') != 'merryquest' %}
 {% set _utm = '?utm_source=hauntmap&utm_medium=house_banner&utm_campaign=mission_control' %}
+{# Dan, Dec 24, 2026: the hero hook line is date-aware live text
+   (mc_story_variant()) — "After tonight, ..." through Dec 25 ET,
+   the evergreen line from Dec 26 ET. It stays HTML over the art,
+   never baked into the image, so the swap is a one-line edit.
+   Button resolved by Dan's follow-up doc (Dec 24, 10:50 ET): the
+   hub hero pairs with the active chapter's intent — story/video
+   viewers get START CHAPTER 1 — so the button now reads
+   "▶ START CHAPTER 1" and links to the Chapter 1 page (it pointed
+   at the Aurora homepage root before this change). #}
+{% set _mcv = mc_story_variant() %}
 {% set _ab_signed_in = 1 if request.state.member else 0 %}
-<section class="ab-bento-wrapper" aria-label="Aurora Bitfrost Feature">
+<section class="ab-bento-wrapper" aria-label="Aurora Bitfrost Feature" data-mode="{{ 'eve' if _mcv == 'tonight' else 'post_drop' }}">
   <div class="ab-bento-grid">
 
     <!-- LEFT COLUMN: Hero Banner + 5 Chapters -->
@@ -68,39 +89,89 @@
         <img src="/static/img/celestial-map-bg.webp" alt="Aurora Bitfrost: Follow the Lights" loading="lazy" decoding="async">
         <div class="ab-hero-overlay">
           <h2>AURORA BITFROST</h2>
-          <p>Follow the Lights</p>
-          <a href="https://aurorabitfrost.com/{{ _utm }}" class="ab-btn-gold">
-            PLAY NOW
+          <p>{{ 'After tonight, Christmas will never be the same.' if _mcv == 'tonight' else 'Christmas will never be the same.' }}</p>
+          <a href="https://aurorabitfrost.com/chapter-1{{ _utm }}" class="ab-btn-gold"
+             data-event="mc_hero_click" data-chapter="ch1"
+             data-action="start_chapter_1" data-launches-video="true">
+            &#9654; START CHAPTER 1
           </a>
         </div>
       </div>
 
-      <!-- Compact 5-Chapter Row -->
+      <!-- Compact 5-Chapter Row. Dec 24, 2026: Dan's production
+           snippet integrated — each card gains its primary +
+           secondary micro-actions with the Analytics Event Matrix
+           data attributes (mc_card_primary / mc_card_secondary,
+           data-launches-video only on the three video actions).
+           Snippet routes were plumbing and are mapped to the site's
+           real destinations (chapter pages, the Aurora map home,
+           /decrypt, the Celestial Hub); the card art is the block's
+           existing art. Notify Me (Ch 3/4) reveals the site's own
+           /subscribe newsletter form in place — the direct Beehiiv
+           payload (see the tracker script) is built to Dan's spec
+           but stays inert until his API key + publication ID land. -->
       <div class="ab-chapters-row">
-        <a href="https://aurorabitfrost.com/chapter-1{{ _utm }}" class="ab-chapter">
+        <div class="ab-chapter" data-chapter="ch1" data-state="live">
           <img src="/static/img/chapter1-santa-horizon.webp" alt="Chapter 1 Santa" loading="lazy" decoding="async">
           <span class="ab-ch-title">Ch 1 &middot; Santa</span>
           <span class="ab-badge live">Live</span>
-        </a>
-        <a href="https://aurorabitfrost.com/chapter-2{{ _utm }}" class="ab-chapter">
+          <a href="https://aurorabitfrost.com/chapter-1{{ _utm }}" class="ab-act ab-act--primary"
+             data-event="mc_card_primary" data-chapter="ch1"
+             data-action="watch_chapter_1" data-launches-video="true">Watch Chapter 1</a>
+          <a href="https://aurorabitfrost.com/{{ _utm }}" class="ab-act-link"
+             data-event="mc_card_secondary" data-chapter="ch1"
+             data-action="map_pins">Map Pins</a>
+        </div>
+        <div class="ab-chapter" data-chapter="ch2" data-state="preview_live">
           <img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 Krampus" loading="lazy" decoding="async">
           <span class="ab-ch-title">Ch 2 &middot; Krampus</span>
           <span class="ab-badge preview">Preview Live</span>
-        </a>
-        <div class="ab-chapter">
+          <a href="https://aurorabitfrost.com/chapter-2{{ _utm }}" class="ab-act ab-act--preview"
+             data-event="mc_card_primary" data-chapter="ch2"
+             data-action="watch_teaser" data-launches-video="true">Watch Teaser</a>
+          <a href="https://aurorabitfrost.com/decrypt{{ _utm }}" class="ab-act-link"
+             data-event="mc_card_secondary" data-chapter="ch2"
+             data-action="scroll_clues">Scroll Clues</a>
+        </div>
+        <div class="ab-chapter" data-chapter="ch3" data-state="coming_soon">
           <img src="/static/img/neon/scrooge-v2.jpg" alt="Chapter 3 Scrooge" loading="lazy" decoding="async">
           <span class="ab-ch-title">Ch 3 &middot; Scrooge</span>
           <span class="ab-badge soon">Coming Soon</span>
+          <button type="button" class="ab-act ab-act--ghost" aria-expanded="false"
+             data-event="mc_card_primary" data-chapter="ch3"
+             data-action="notify_me" data-beehiiv-tag="abf_ch3_scrooge">Notify Me</button>
+          <form method="post" action="/subscribe" class="newsletter-form ab-notify-form" hidden>
+            <input type="email" name="email" placeholder="you@email.com" required aria-label="Email for chapter alerts">
+            <input type="hidden" name="interest" value="ch3_scrooge">
+            <button type="submit">Join</button>
+          </form>
+          <a href="https://aurorabitfrost.com/celestial-hub{{ _utm }}" class="ab-act-link"
+             data-event="mc_card_secondary" data-chapter="ch3"
+             data-action="dossier">Dossier</a>
         </div>
-        <div class="ab-chapter">
+        <div class="ab-chapter" data-chapter="ch4" data-state="coming_soon">
           <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Chapter 4 Ded Moroz" loading="lazy" decoding="async">
           <span class="ab-ch-title">Ch 4 &middot; Ded Moroz</span>
           <span class="ab-badge soon">Coming Soon</span>
+          <button type="button" class="ab-act ab-act--ghost" aria-expanded="false"
+             data-event="mc_card_primary" data-chapter="ch4"
+             data-action="notify_me" data-beehiiv-tag="abf_ch4_ded_moroz">Notify Me</button>
+          <form method="post" action="/subscribe" class="newsletter-form ab-notify-form" hidden>
+            <input type="email" name="email" placeholder="you@email.com" required aria-label="Email for chapter alerts">
+            <input type="hidden" name="interest" value="ch4_ded_moroz">
+            <button type="submit">Join</button>
+          </form>
+          <a href="https://aurorabitfrost.com/celestial-hub{{ _utm }}" class="ab-act-link"
+             data-event="mc_card_secondary" data-chapter="ch4"
+             data-action="dossier">Dossier</a>
         </div>
-        <div class="ab-chapter mystery">
+        <div class="ab-chapter mystery" data-chapter="ch5" data-state="classified">
           <div class="ab-mystery-box" aria-hidden="true"><span class="ab-mystery-q">???</span></div>
           <span class="ab-ch-title">Ch 5 &middot; ???</span>
           <span class="ab-badge classified">Classified</span>
+          <a href="https://aurorabitfrost.com/decrypt{{ _utm }}" class="ab-act ab-act--classified"
+             data-event="mc_card_primary" data-chapter="ch5"
+             data-action="decode_clue">Decode Clue</a>
         </div>
       </div>
     </div>
@@ -339,6 +410,71 @@
 .ab-badge.preview { color: #f5c542; border-color: rgba(245,197,66,.6); background: rgba(245,197,66,.14); }
 .ab-badge.soon { color: #93a4c4; border-color: rgba(147,164,196,.45); background: rgba(147,164,196,.14); }
 .ab-badge.classified { color: #ff8a8a; border-color: rgba(255,90,90,.5); background: rgba(255,90,90,.14); }
+
+/* Card micro-actions (Dan's production snippet, Dec 24, 2026 —
+   integrated into the cards above): snippet button palette and
+   geometry, sized for the row's compact cards. */
+.ab-act {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  box-sizing: border-box;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  font-family: inherit;
+}
+.ab-act--primary { background: #1e9e68; color: #ffffff; }
+.ab-act--preview { background: #d49a2a; color: #15171c; }
+.ab-act--ghost { background: #20304b; color: #dce7f7; border: 1px solid #445a7d; }
+.ab-act--classified { background: #3b1d24; color: #ffb3b3; border: 1px solid #8a3a45; }
+.ab-act-link {
+  display: block;
+  margin-top: 5px;
+  font-size: 9.5px;
+  color: #93b4e0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: center;
+}
+/* Notify Me's revealed form is the site's own /subscribe
+   newsletter form, miniaturized for the card. */
+.ab-notify-form {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ab-notify-form[hidden] { display: none; }
+.ab-notify-form input[type="email"] {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 10px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  border: 1px solid #445a7d;
+  background: #0d1526;
+  color: #e6eefc;
+  font-family: inherit;
+}
+.ab-notify-form button {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 4px;
+  border-radius: 6px;
+  border: 0;
+  background: #f5c542;
+  color: #161820;
+  cursor: pointer;
+  font-family: inherit;
+}
 
 /* Chapter-card hover = the main roster hover (Dan, Dec 23, 2026):
    the five chapter cards take the Guardians lineup's exact gesture
@@ -597,6 +733,13 @@
 }
 
 @media (max-width: 600px) {
+  /* Dec 24: the story hook line is longer than "Follow the Lights"
+     was — tighten the hero overlay type and give the banner a
+     taller measure so title + hook + button sit inside it on
+     phones (the 16/7 desktop measure clipped the title). */
+  .ab-hero-banner { aspect-ratio: 16 / 9; }
+  .ab-hero-overlay h2 { font-size: 1.25rem; }
+  .ab-hero-overlay p { font-size: 0.8rem; margin: 3px 0 8px; }
   /* The unified pills are wider than the paste's micro-badges
      ("PREVIEW LIVE" at pill geometry), so the 3-across phone row
      tightens its gaps/padding to fit the funnel slot's column. */
@@ -759,6 +902,104 @@
     init();
   }
   setInterval(refresh, 30000);
+})();
+</script>
+<script>
+/* Mission Control — Analytics Event Matrix + radio duck + Notify
+   Me (Dan's production snippet, Dec 24, 2026, integrated). One
+   delegated listener for the whole bento:
+   - Every [data-event] click pushes the matrix payload shape to
+     window.dataLayer (GA4-ready; no other fields, no extras).
+   - Clicks whose element carries data-launches-video="true" —
+     exactly start_chapter_1, watch_chapter_1 and watch_teaser per
+     the matrix — first dispatch the "hauntmap:radio-duck"
+     CustomEvent; the radio's own listener (templates/_radio.html)
+     pauses it. Nothing else in this block touches the radio.
+   - Notify Me (Ch 3/4) builds the Beehiiv subscribe payload to
+     Dan's spec (chapter_interest / entry_mode / source_card_state
+     custom fields; tags abf_story_hub + the card's chapter tag;
+     the arc UTM set) and stashes it on window.__mcBeehiivPayloads
+     + the dataLayer push. STAGED-INERT: the payload is never sent
+     from here — the direct Beehiiv call waits on Dan's API key +
+     publication ID. The button instead reveals the site's own
+     /subscribe newsletter form inside the card (the existing
+     signup path), which captures the email locally today.
+   Mode comes from the server-rendered data-mode on the wrapper
+   ("eve" through Dec 25 ET, "post_drop" from Dec 26 ET) — the
+   snippet's manual JS mode toggle is NOT used. */
+(function () {
+  "use strict";
+  var hub = document.querySelector(".ab-bento-wrapper");
+  if (!hub || hub.dataset.mcTrackInit) return;
+  hub.dataset.mcTrackInit = "1";
+
+  var CHAPTER_SLUG = { ch3: "scrooge", ch4: "ded_moroz" };
+  function beehiivPayload(target) {
+    var card = target.closest("[data-state]");
+    var ch = target.dataset.chapter || "";
+    return {
+      email: null,
+      reactivate_existing: false,
+      referring_site: "https://gethauntmap.com",
+      send_welcome_email: true,
+      tags: ["abf_story_hub", target.dataset.beehiivTag || ""],
+      custom_fields: [
+        { name: "chapter_interest",
+          value: ch + "_" + (CHAPTER_SLUG[ch] || "") },
+        { name: "entry_mode", value: hub.dataset.mode || "eve" },
+        { name: "source_card_state",
+          value: card ? card.getAttribute("data-state") : "" }
+      ],
+      utm_source: "gethauntmap",
+      utm_medium: "mission_control_rail",
+      utm_campaign: "aurora_bitfrost_arc"
+    };
+  }
+
+  hub.addEventListener("click", function (e) {
+    var target = e.target.closest("[data-event]");
+    if (!target || !hub.contains(target)) return;
+
+    var launchesVideo = target.dataset.launchesVideo === "true";
+    if (launchesVideo) {
+      window.dispatchEvent(new CustomEvent("hauntmap:radio-duck", {
+        detail: { reason: target.dataset.action,
+                  chapter: target.dataset.chapter }
+      }));
+    }
+
+    var payload = null;
+    if (target.dataset.action === "notify_me") {
+      payload = beehiivPayload(target);
+      window.__mcBeehiivPayloads = window.__mcBeehiivPayloads || [];
+      window.__mcBeehiivPayloads.push(payload);
+      var form = target.parentElement &&
+        target.parentElement.querySelector(".ab-notify-form");
+      if (form) {
+        form.hidden = !form.hidden;
+        target.setAttribute("aria-expanded", String(!form.hidden));
+        if (!form.hidden) {
+          var input = form.querySelector('input[name="email"]');
+          if (input) input.focus();
+        }
+      }
+    }
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: target.dataset.event,
+      hub: "mission_control_the_story",
+      mode: hub.dataset.mode || "eve",
+      chapter_id: target.dataset.chapter,
+      action_label: target.dataset.action,
+      beehiiv_tag: target.dataset.beehiivTag || null,
+      beehiiv_payload: payload,
+      launches_video: launchesVideo,
+      utm_source: new URLSearchParams(window.location.search)
+        .get("utm_source") || "direct",
+      timestamp: new Date().toISOString()
+    });
+  });
 })();
 </script>
 {% endif %}

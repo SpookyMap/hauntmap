@@ -366,6 +366,17 @@
   openBtn.addEventListener('click', openPanel);
   document.getElementById('hmrCollapse').addEventListener('click', collapsePanel);
   document.getElementById('hmrOff').addEventListener('click', function () { setOff(true); });
+  // Mission Control audio duck (Dan, Dec 24, 2026): a Mission
+  // Control chapter action that launches video dispatches
+  // "hauntmap:radio-duck" on window — pause the radio so the two
+  // never fight for the visitor's ears. A Spotify embed exposes no
+  // pause call, so pausing = unloading the frame; loadFrame()
+  // restores the cued station on the next open/station action. If
+  // the frame was never created, nothing is playing and there is
+  // nothing to pause. Nothing else about the player changes.
+  window.addEventListener('hauntmap:radio-duck', function () {
+    if (iframe) iframe.src = 'about:blank';
+  });
   document.getElementById('hmrOff2').addEventListener('click', function () { setOff(true); });
   tab.addEventListener('click', function () { setOff(false); });
   document.querySelectorAll('.hmr-pick').forEach(function (b) {

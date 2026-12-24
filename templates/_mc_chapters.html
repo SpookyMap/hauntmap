@@ -13,10 +13,22 @@
 {% set _mq = brand | default('haunt') == 'merryquest' %}
 {% set _ch1 = '/chapter-1' if _mq else 'https://aurorabitfrost.com/chapter-1' %}
 {% set _ch2 = '/chapter-2' if _mq else 'https://aurorabitfrost.com/chapter-2' %}
+{# Dan, Dec 24, 2026 (Christmas Eve): the headline + subheadline are
+   date-aware via mc_story_variant() — the "After tonight" cut runs
+   through Dec 25 ET, the evergreen cut takes over Dec 26 ET on its
+   own. Two-tone headline per Dan's mockup: cream lead, gold italic
+   display tail. #}
+{% set _mcv = mc_story_variant() %}
 <section class="mcx-phases" aria-label="The story so far">
   <div class="mcx-phases-in">
     <p class="mcx-eyebrow">Mission Control &middot; The Story</p>
-    <h2 class="mcx-h2">One story. Phase by phase.</h2>
+    {% if _mcv == 'tonight' %}
+    <h2 class="mcx-h2 mcx-h2-story"><span class="mcx-h2-lead">After tonight,</span> <span class="mcx-h2-gold">Christmas will never be the same.</span></h2>
+    <p class="mcx-sub">Watch the story unfold, one chapter at a time.</p>
+    {% else %}
+    <h2 class="mcx-h2 mcx-h2-story"><span class="mcx-h2-gold">Christmas will never be the same.</span></h2>
+    <p class="mcx-sub">Chapter 1 is live. Follow the story, one chapter at a time.</p>
+    {% endif %}
     {% include "_abf_poster_ad.html" %}
     {# Dan, Dec 23, 2026 (11:48 ET): "Don't see a need for the bottom
        block" — on HauntMap the bento above already carries the five
@@ -98,6 +110,20 @@
   .mcx-eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 900; letter-spacing: .3em;
     text-transform: uppercase; color: #39d98a; }
   .mcx-h2 { margin: 0 0 18px; font-size: 26px; line-height: 1.15; font-weight: 900; color: #fff; }
+  /* Dec 24 story headline (Dan's mockup): Anton display, uppercase,
+     cream lead + gold italic gradient tail; sized so the long line
+     wraps cleanly (cream line, then gold over two lines on phone). */
+  .mcx-h2-story { font-family: "Anton", "Inter", system-ui, sans-serif; font-weight: 400;
+    text-transform: uppercase; letter-spacing: .015em; line-height: 1.12;
+    font-size: clamp(27px, 4.2vw, 42px); margin-bottom: 8px; }
+  .mcx-h2-lead { color: #fdf6e0; }
+  .mcx-h2-gold { color: #f5c542; font-style: italic; }
+  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .mcx-h2-gold { background: linear-gradient(180deg, #ffedb0 0%, #f5c542 58%, #dd9a1e 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(245,197,66,.35)); }
+  }
+  .mcx-sub { margin: 0 0 20px; font-size: 15.5px; line-height: 1.45; color: #c9d4ea; }
   .mcx-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .mcx-card { display: flex; flex-direction: column; background: #101828; border: 1px solid #26314d;
     border-radius: 14px; overflow: hidden; text-decoration: none; color: inherit; }

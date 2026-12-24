@@ -51,13 +51,19 @@
    Self-contained CSS/JS (mc- / mcsfx- names), the Mission Control
    component pattern — no style.css change, no ?v= bump. #}
 {% set _mcs_signed_in = 1 if request.state.member else 0 %}
+{# Dan, Dec 24, 2026: the story panel's eyebrow carries the same
+   date-aware headline line as the HauntMap Mission Control block
+   (mc_story_variant()) so both brands tell the same story on the
+   same day — "After tonight, ..." through Dec 25 ET, evergreen
+   from Dec 26 ET. #}
+{% set _mcv = mc_story_variant() %}
 <section class="mc-strip-wrap" aria-label="Mission Control">
   <div class="mc-strip-grid">
 
     <!-- COLUMN 1: Story Phases (Character Labels Only) -->
     <div class="mc-panel mc-chapters-panel">
       <div class="mc-panel-head">
-        <span class="mc-eyebrow">One story. Phase by phase.</span>
+        <span class="mc-eyebrow">{{ 'After tonight, Christmas will never be the same.' if _mcv == 'tonight' else 'Christmas will never be the same.' }}</span>
       </div>
       <div class="mc-chapters-grid">
         <a href="/chapter-1" class="mc-ch-card live-border">
