@@ -377,7 +377,7 @@ a { color: var(--accent); }
   text-decoration: none; color: var(--ink); border: 1px solid #274860;
   display: block;
 }
-.card-media { position: relative; aspect-ratio: 4/3; background: #05080a; }
+.card-media { position: relative; aspect-ratio: 1/1; background: #05080a; }
 .card-media-empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
 .card-media img, .card-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .play-badge {
@@ -419,7 +419,7 @@ a { color: var(--accent); }
   transform: translateY(-3px); border-color: var(--accent);
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5); outline: none;
 }
-.dcard-media { position: relative; aspect-ratio: 4 / 3; background: #05080a; }
+.dcard-media { position: relative; aspect-ratio: 1 / 1; background: #05080a; }
 .dcard-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dcard-media-empty {
   height: 100%; display: flex; align-items: center; justify-content: center;
@@ -651,10 +651,12 @@ a { color: var(--accent); }
   text-decoration: none; color: var(--ink);
 }
 /* Unified thumbnail standard (Dan, Dec 23, 2026): EVERY display-card
-   thumbnail on the site lives in a 4 / 3 frame with object-fit: cover
-   — the .dcard-media / .card-media grid frame. Ranked-row thumbs join
-   the standard here: width stays 84px, height now comes from the
-   ratio (84x63) instead of the old fixed 84x64 box. */
+   thumbnail on the site lives in a SQUARE 1 / 1 frame with
+   object-fit: cover — the .dcard-media / .card-media grid frame
+   ("Squares only no rectangles", Dan, Dec 23, superseding the 4 / 3
+   standard set earlier the same day). Ranked-row thumbs below keep
+   their 4 / 3 row format for now: width stays 84px, height comes
+   from the ratio (84x63) instead of the old fixed 84x64 box. */
 .leader-list img, .leader-list video { width: 84px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #05080a; }
 .leader-info { display: flex; flex-direction: column; gap: 0.1rem; }
 .leader-info strong { font-size: 0.98rem; }
