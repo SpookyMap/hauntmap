@@ -15,33 +15,224 @@
    layer is on, /signup when off); the trailer button is a live
    "Watch the Trailer" link only when chapter2_trailer_url is
    set (CHAPTER2_TRAILER_URL env var in app/main.py); until then
-   it renders as a ghost placeholder with no href. #}
+   it renders as a ghost placeholder with no href.
+   HERO REDRESS (Dan, Dec 23, 2026, "Let's do it"): the hero zone
+   wears the approved comic-book skin from the standalone preview
+   (~/workspace/previews/comic-preview.html) — framed comic unit,
+   icy Anton masthead, slanted gold chapter bar, the written
+   teaser seated in a navy story panel, and the Chapter 1 trailer
+   in a slanted art panel. Comic CSS is page-scoped below under
+   .ch2c- (the self-contained-partial pattern, cf.
+   _mc_chapters.html); the sections under the hero are untouched. #}
+<style>
+  /* ============ Chapter 2 comic hero (Dan, Dec 23, 2026) ============
+     Design tokens lifted from the approved comic preview unit:
+     cream frame #f7f5ee, ink #071633, masthead blues, gold bar
+     gradient, Anton display face (self-hosted sitewide). Every
+     rule is scoped .ch2x .ch2c-* so nothing leaks off this page. */
+  .ch2x .ch2c-wrap { max-width: 1180px; margin: 0 auto; padding: 42px 16px 6px; }
+  .ch2x .ch2c-unit {
+    background: #f7f5ee; border: 3px solid #071633; border-radius: 16px;
+    padding: 10px 10px 12px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 6px rgba(120,190,235,.10), 0 0 60px rgba(70,170,240,.15);
+  }
+  /* ---- masthead ---- */
+  .ch2x .ch2c-masthead {
+    position: relative; overflow: hidden; text-align: center;
+    background: linear-gradient(180deg,#143f73 0%,#0b2a56 55%,#081e42 100%);
+    border: 2.5px solid #04122c; border-radius: 9px 9px 4px 4px;
+    padding: 24px 18px 30px;
+  }
+  .ch2x .ch2c-rays { position: absolute; inset: 0; pointer-events: none;
+    background: repeating-conic-gradient(from -90deg at 50% -30%, rgba(170,225,255,.08) 0deg 5deg, rgba(170,225,255,0) 5deg 11deg); }
+  .ch2x .ch2c-dots { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1.2px, rgba(255,255,255,0) 1.4px);
+    background-size: 9px 9px; }
+  .ch2x .ch2c-mast-title {
+    position: relative; font-family: "Anton", Impact, sans-serif; font-weight: 400;
+    font-size: clamp(42px, 7vw, 82px); line-height: 1; letter-spacing: .015em;
+    background: linear-gradient(180deg,#ffffff 4%,#d5f1ff 34%,#8ecdf2 58%,#4d9fd6 78%,#e9f9ff 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    -webkit-text-stroke: 2px #062a4d;
+    filter: drop-shadow(3.5px 3.5px 0 rgba(3,13,32,.85)) drop-shadow(0 0 22px rgba(110,200,255,.30));
+  }
+  .ch2x .ch2c-mast-sub { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 9px; }
+  .ch2x .ch2c-mast-sub .ch2c-rule { height: 3px; width: min(190px,24%); border-radius: 2px;
+    background: linear-gradient(90deg, rgba(191,230,255,0), #bfe6ff, rgba(191,230,255,0)); }
+  .ch2x .ch2c-mast-sub span {
+    font-family: "Anton", Impact, sans-serif; font-weight: 400; color: #ffffff;
+    font-size: clamp(14px, 2vw, 23px); letter-spacing: .16em; white-space: nowrap;
+    display: inline-block; transform: skewX(-7deg);
+    text-shadow: 2.5px 2.5px 0 rgba(3,13,32,.8);
+  }
+  /* ---- gold chapter bar ---- */
+  .ch2x .ch2c-goldbar {
+    position: relative; z-index: 6; width: min(650px, 86%);
+    margin: -15px auto -13px; transform: skewX(-11deg); text-align: center;
+    background: linear-gradient(180deg,#ffe57d 0%,#f8bc35 55%,#e99b1b 100%);
+    border: 3px solid #071633; border-radius: 6px;
+    box-shadow: 0 4px 0 #071633, 0 10px 24px rgba(0,0,0,.35);
+    padding: 8px 12px;
+  }
+  .ch2x .ch2c-goldbar span {
+    display: inline-block; transform: skewX(11deg);
+    font-family: "Anton", Impact, sans-serif; font-weight: 400;
+    color: #0a2148; font-size: clamp(13.5px, 2.05vw, 22px); letter-spacing: .07em; white-space: nowrap;
+  }
+  /* ---- panels ---- */
+  .ch2x .ch2c-panels { display: flex; gap: 10px; }
+  .ch2x .ch2c-storypanel {
+    flex: 1.3 1 0; min-width: 0; position: relative;
+    background: linear-gradient(155deg,#0e3468 0%,#081f45 70%);
+    border: 2.5px solid #04122c; border-radius: 6px;
+    padding: 34px 28px 24px; color: #eef3ff;
+  }
+  .ch2x .ch2c-storypanel .ch2c-dots { border-radius: 6px; opacity: .55; }
+  .ch2x .ch2c-headline {
+    position: relative; font-family: "Anton", Impact, sans-serif; font-weight: 400;
+    font-style: normal; text-transform: none; color: #ffffff;
+    font-size: clamp(25px, 3.1vw, 38px); line-height: 1.08;
+    transform: skewX(-5deg); text-shadow: 3px 3px 0 rgba(3,13,32,.55);
+    margin: 2px 0 20px;
+  }
+  .ch2x .ch2c-storypanel p { position: relative; }
+  .ch2x .ch2c-endrow {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap; margin-top: 26px;
+  }
+  .ch2x .ch2c-awaits {
+    font-family: "Anton", Impact, sans-serif; font-weight: 400;
+    color: #f5c542; font-size: 21px; letter-spacing: .1em; margin: 0;
+    text-shadow: 2px 2px 0 rgba(3,13,32,.7);
+  }
+  /* The page's Chapter 2 status pill — the unified chapter-pill
+     values (.mcx-chip-now in _mc_chapters.html): gold on gold tint. */
+  .ch2x .ch2c-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 22px; padding: 0 10px; box-sizing: border-box;
+    border: 1.5px solid rgba(245,197,66,.6); border-radius: 999px;
+    background: rgba(245,197,66,.14); color: #f5c542;
+    font-size: 10px; font-weight: 900; letter-spacing: .14em; line-height: 1;
+    text-transform: uppercase; white-space: nowrap;
+  }
+  /* ---- trailer panel ---- */
+  .ch2x .ch2c-trailer {
+    flex: 1 1 0; min-width: 0; position: sticky; top: 14px; align-self: flex-start;
+    display: block; height: 540px; background: #04122c; border-radius: 6px;
+    clip-path: polygon(30px 0, 100% 0, 100% 100%, 0 100%);
+    text-decoration: none;
+  }
+  .ch2x .ch2c-trailer-inner {
+    position: absolute; inset: 3px; overflow: hidden; background: #0a1f3f;
+    clip-path: polygon(27px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .ch2x .ch2c-art { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 42%; filter: saturate(1.14) contrast(1.06); }
+  .ch2x .ch2c-halftone { position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(2,10,28,.20) 1.1px, rgba(2,10,28,0) 1.3px);
+    background-size: 6px 6px; mix-blend-mode: soft-light; opacity: .9; }
+  .ch2x .ch2c-shade { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(3,12,30,.42) 0%, rgba(3,12,30,0) 30%, rgba(3,12,30,0) 68%, rgba(3,12,30,.38) 100%); }
+  .ch2x .ch2c-trailer-head {
+    position: absolute; top: 13px; left: 46px; width: 56%;
+    font-family: "Anton", Impact, sans-serif; font-weight: 400;
+    color: #ffffff; font-size: clamp(15px, 1.95vw, 22px); letter-spacing: .04em; line-height: 1.15;
+    transform: skewX(-6deg);
+    text-shadow: 2.5px 2.5px 0 rgba(3,13,32,.85), 0 0 14px rgba(0,0,0,.55);
+  }
+  .ch2x .ch2c-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 78px; height: 78px; border-radius: 50%;
+    border: 3.5px solid #ffffff; background: rgba(5,20,45,.42);
+    box-shadow: 0 8px 26px rgba(0,0,0,.5), inset 0 0 18px rgba(120,210,255,.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ch2x a.ch2c-trailer:hover .ch2c-play, .ch2x a.ch2c-trailer:focus-visible .ch2c-play {
+    background: rgba(10,42,86,.6);
+  }
+  .ch2x a.ch2c-trailer:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 3px; }
+  .ch2x .ch2c-chip {
+    position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);
+    background: rgba(4,16,36,.85); border: 2px solid rgba(255,255,255,.8); border-radius: 999px;
+    color: #ffffff; font-family: "Anton", Impact, sans-serif; font-weight: 400;
+    font-size: 14.5px; letter-spacing: .13em; padding: 6px 16px; white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  }
+  /* ---- phone: stacked (trailer first, as in the approved preview) ---- */
+  @media (max-width: 720px) {
+    .ch2x .ch2c-wrap { padding: 26px 8px 4px; }
+    .ch2x .ch2c-unit { padding: 7px 7px 9px; border-radius: 12px; }
+    .ch2x .ch2c-masthead { padding: 16px 10px 22px; }
+    .ch2x .ch2c-goldbar { width: 94%; margin-top: -12px; }
+    .ch2x .ch2c-goldbar span { font-size: 11.5px; letter-spacing: .02em; }
+    .ch2x .ch2c-panels { flex-direction: column; gap: 8px; }
+    .ch2x .ch2c-trailer { order: -1; flex: none; position: relative; top: auto;
+      height: auto; min-height: 220px;
+      clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%); }
+    .ch2x .ch2c-trailer-inner { clip-path: polygon(15px 0, 100% 0, 100% 100%, 0 100%); }
+    .ch2x .ch2c-trailer-head { left: 30px; }
+    .ch2x .ch2c-play { width: 62px; height: 62px; }
+    .ch2x .ch2c-storypanel { flex: none; padding: 28px 18px 20px; }
+  }
+</style>
 <section class="mqx-chapter2 ch2x">
-  <div class="ch2x-hero">
-    <p class="ch2x-kicker">Chapter 2 &middot; Krampus</p>
-    <h2 class="ch2x-h1">The Wrong List</h2>
-    <p class="ch2x-tag">The List never lies. So why did a name change?</p>
-    <div class="ch2x-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ch2c-wrap">
+    <div class="ch2c-unit">
+
+      <div class="ch2c-masthead">
+        <div class="ch2c-rays"></div>
+        <div class="ch2c-dots"></div>
+        <div class="ch2c-mast-title">AURORA BITFROST</div>
+        <div class="ch2c-mast-sub">
+          <div class="ch2c-rule"></div>
+          <span>CHAPTER 2: THE WRONG LIST</span>
+          <div class="ch2c-rule"></div>
+        </div>
+      </div>
+
+      <div class="ch2c-goldbar"><span>CHAPTER 1: HORIZON LOST &nbsp;&bull;&nbsp; OFFICIAL TRAILER</span></div>
+
+      <div class="ch2c-panels">
+        <article class="ch2x-story ch2c-storypanel">
+          <div class="ch2c-dots"></div>
+          <h2 class="ch2c-headline">The List never lies. So why did a name change?</h2>
+          <p class="ch2x-lead">Chapter 2 begins in writing. The film awaits, but the Warden's story starts here, with a single name.</p>
+          <p>On the night the lights went out, the grid failed from horizon to horizon, and Santa's sleigh went down on a ridge somewhere in the Catskills, exact coordinates unknown. But even in the dark, the oldest of the Patriarch's seasonal duties continued: the judgment of all names.</p>
+          <p>The List is written in Santa's own hand, every name, every deed, set down true. It has never lied. It cannot. Its keeper is not its judge: Krampus, the Warden, reads the List and guards its seal. It is not his to say who is found wanting. When the List has judged, his claw draws one line through the name, and the ink burns red, and does not fade.</p>
+          <p>Then a name moved. In Columbus, Ohio, a little girl named Elena left a candle burning in her window, and her name crossed from the kind column to the cold one. The List never lies. So why did a name change?</p>
+          <p>Krampus asked the List what it had done. It answered the way it always answers, with a price:</p>
+          <p class="ch2x-pull">&ldquo;Each correction buys an answer.&rdquo;</p>
+          <p>And when he demanded the coldest name it carries, the List gave him one. He took it for an answer.</p>
+          <p class="ch2x-pull">&ldquo;The List was always right. The List is always just.&rdquo;</p>
+          <p>What is written shall soon be a vision revealed.</p>
+          <p>Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it's yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
+          <div class="ch2x-cta">
+            {% if quest_enabled %}<a class="ch2x-btn ch2x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch2x-btn ch2x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
+            {% if chapter2_trailer_url %}<a class="ch2x-btn ch2x-btn-ghost" href="{{ chapter2_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch2x-btn ch2x-btn-ghost" role="note">The Film Is Coming</span>{% endif %}
+          </div>
+          <div class="ch2c-endrow">
+            <p class="ch2c-awaits">The film awaits.</p>
+            <span class="ch2c-pill">Preview Live</span>
+          </div>
+        </article>
+
+        {% if chapter2_trailer_url %}<a class="ch2c-trailer" href="{{ chapter2_trailer_url }}" aria-label="Watch the Chapter 1: Horizon Lost trailer">{% else %}<div class="ch2c-trailer">{% endif %}
+          <div class="ch2c-trailer-inner">
+            <img class="ch2c-art" src="/static/img/aurora-trailer-thumb.jpg" alt="Chapter 1: Horizon Lost — Santa at the console as the grid goes dark">
+            <div class="ch2c-halftone"></div>
+            <div class="ch2c-shade"></div>
+            <div class="ch2c-trailer-head">SANTA WENT DOWN WITH THE GRID</div>
+            <div class="ch2c-play"><svg width="29" height="32" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 2.5v25c0 1.8 2 2.9 3.6 2L24 16.9a2.25 2.25 0 0 0 0-3.8L5.6.5C4-.4 2 .7 2 2.5z" fill="#fff"/></svg></div>
+            <div class="ch2c-chip">3:03&nbsp; | &nbsp;WATCH TRAILER</div>
+          </div>
+        {% if chapter2_trailer_url %}</a>{% else %}</div>{% endif %}
+      </div>
+
+    </div>
   </div>
 
   <div class="ch2x-main">
-    <article class="ch2x-story">
-      <p class="ch2x-lead">Chapter 2 begins in writing. The film awaits, but the Warden's story starts here, with a single name.</p>
-      <p>On the night the lights went out, the grid failed from horizon to horizon, and Santa's sleigh went down on a ridge somewhere in the Catskills, exact coordinates unknown. But even in the dark, the oldest of the Patriarch's seasonal duties continued: the judgment of all names.</p>
-      <p>The List is written in Santa's own hand, every name, every deed, set down true. It has never lied. It cannot. Its keeper is not its judge: Krampus, the Warden, reads the List and guards its seal. It is not his to say who is found wanting. When the List has judged, his claw draws one line through the name, and the ink burns red, and does not fade.</p>
-      <p>Then a name moved. In Columbus, Ohio, a little girl named Elena left a candle burning in her window, and her name crossed from the kind column to the cold one. The List never lies. So why did a name change?</p>
-      <p>Krampus asked the List what it had done. It answered the way it always answers, with a price:</p>
-      <p class="ch2x-pull">&ldquo;Each correction buys an answer.&rdquo;</p>
-      <p>And when he demanded the coldest name it carries, the List gave him one. He took it for an answer.</p>
-      <p class="ch2x-pull">&ldquo;The List was always right. The List is always just.&rdquo;</p>
-      <p>What is written shall soon be a vision revealed.</p>
-      <p>Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it's yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
-      <div class="ch2x-cta">
-        {% if quest_enabled %}<a class="ch2x-btn ch2x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch2x-btn ch2x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
-        {% if chapter2_trailer_url %}<a class="ch2x-btn ch2x-btn-ghost" href="{{ chapter2_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch2x-btn ch2x-btn-ghost" role="note">The Film Is Coming</span>{% endif %}
-      </div>
-    </article>
-
     <section class="ch2x-sec">
       <h3 class="ch2x-h2">The quest, in three steps</h3>
       <ol class="ch2x-steps">
