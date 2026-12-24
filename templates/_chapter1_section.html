@@ -42,11 +42,593 @@
   .ch1x .ch1x-next .ch1x-cta { margin-top: 22px; }
 </style>
 <section class="mqx-chapter1 ch1x">
-  <div class="ch1x-hero">
-    <p class="ch1x-kicker">Chapter 1</p>
-    <h2 class="ch1x-h1">Horizon Lost</h2>
-    <p class="ch1x-tag">The night the lights went out.</p>
-    <div class="ch1x-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  {# Cyberpunk comic hero (Dan, Dec 23, 2026): Dan supplied the
+     full aurora_cyberpunk HTML/CSS/JS and directed it as the
+     Chapter 1 page's first block, replacing the .ch1x-hero above
+     the story (the Dec 2 story and everything below are
+     untouched). His launch rulings: the block launches directly
+     into the Blade Runner 2049 palette (data-theme="blade-runner"
+     on the .ch1cy wrapper — the other three palettes' variable
+     blocks stay dormant in the CSS), the test .theme-switcher
+     toolbar and its JS are deleted entirely, and the trailer
+     runtime reads 3:03 (his draft said 3:04 in the banner and
+     the pill). Integration, same pattern as his other blocks:
+     every rule scoped under .ch1cy (his * reset and body rules
+     contained, variables on the wrapper, the fixed sky / grid /
+     scanlines re-seated as hero-scoped absolutes), fonts
+     self-hosted, search wired to the real GET /nearby?q= form,
+     Near Me to the site's hmNearMe(), the trailer to his
+     click-to-play embed, mini-nav and Begin the Quest to their
+     real destinations. Two global leaks neutralized inline
+     below: style.css .brand-logo (the header's round logo image
+     sizing) and .btn-primary (orange glow shadow). #}
+  <style>
+    /* Dan's cyberpunk fonts, self-hosted like every other
+       display font on this site: Orbitron (variable latin file,
+       declared at his 600/800/900), Rajdhani 600/700, Inter. */
+    @font-face {
+      font-family: 'Orbitron';
+      src: url('/static/fonts/orbitron-latin.woff2') format('woff2');
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Orbitron';
+      src: url('/static/fonts/orbitron-latin.woff2') format('woff2');
+      font-weight: 800; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Orbitron';
+      src: url('/static/fonts/orbitron-latin.woff2') format('woff2');
+      font-weight: 900; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Rajdhani';
+      src: url('/static/fonts/rajdhani-600-latin.woff2') format('woff2');
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Rajdhani';
+      src: url('/static/fonts/rajdhani-700-latin.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('/static/fonts/inter-latin.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('/static/fonts/inter-latin.woff2') format('woff2');
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('/static/fonts/inter-latin.woff2') format('woff2');
+      font-weight: 800; font-style: normal; font-display: swap;
+    }
+
+    /* Dan's palettes, verbatim values, scoped to the wrapper:
+       his :root / [data-theme] roots become .ch1cy[data-theme]. */
+    .ch1cy, .ch1cy[data-theme="aurora-tron"] {
+      --bg-void: #030b0a;
+      --grid-line: rgba(61, 245, 200, 0.28);
+      --aurora-1: rgba(61, 245, 200, 0.22);
+      --aurora-2: rgba(244, 63, 94, 0.14);
+      --frame-bg: rgba(3, 12, 11, 0.62);
+      --gutter: #3df5c8;
+      --gutter-glow: rgba(61, 245, 200, 0.45);
+      --header-bg: linear-gradient(135deg, #061f1e 0%, #0d3835 100%);
+      --panel-left-bg: linear-gradient(160deg, #092a28 0%, #041514 100%);
+      --panel-right-bg: #020b0a;
+      --title-text: #3df5c8;
+      --sub-text: #a7f3d0;
+      --banner-bg: #041413;
+      --banner-text: #f43f5e;
+      --badge-bg: #3df5c8;
+      --badge-text: #041514;
+      --accent: #3df5c8;
+      --danger: #f43f5e;
+      --btn-sec-bg: rgba(13, 56, 53, 0.85);
+      --btn-sec-text: #e6fff8;
+      --body-text: #e2f5f0;
+      --muted-text: #99cfc1;
+    }
+    .ch1cy[data-theme="blade-runner"] {
+      --bg-void: #06090c;
+      --grid-line: rgba(245, 158, 11, 0.24);
+      --aurora-1: rgba(20, 184, 166, 0.18);
+      --aurora-2: rgba(234, 88, 12, 0.22);
+      --frame-bg: rgba(8, 10, 14, 0.68);
+      --gutter: #f59e0b;
+      --gutter-glow: rgba(245, 158, 11, 0.4);
+      --header-bg: linear-gradient(135deg, #0c1f24 0%, #2c1808 100%);
+      --panel-left-bg: linear-gradient(160deg, #0f1b21 0%, #070a0d 100%);
+      --panel-right-bg: #050709;
+      --title-text: #fbbf24;
+      --sub-text: #5eead4;
+      --banner-bg: #ea580c;
+      --banner-text: #ffffff;
+      --badge-bg: #f59e0b;
+      --badge-text: #0a0a0a;
+      --accent: #f59e0b;
+      --danger: #ea580c;
+      --btn-sec-bg: rgba(19, 78, 74, 0.7);
+      --btn-sec-text: #ccfbf1;
+      --body-text: #fef3c7;
+      --muted-text: #cbd5e1;
+    }
+    .ch1cy[data-theme="blackout"] {
+      --bg-void: #040405;
+      --grid-line: rgba(239, 68, 68, 0.26);
+      --aurora-1: rgba(239, 68, 68, 0.18);
+      --aurora-2: rgba(255, 255, 255, 0.08);
+      --frame-bg: rgba(5, 0, 2, 0.72);
+      --gutter: #ef4444;
+      --gutter-glow: rgba(239, 68, 68, 0.45);
+      --header-bg: linear-gradient(135deg, #160405 0%, #33080b 100%);
+      --panel-left-bg: linear-gradient(160deg, #111113 0%, #050506 100%);
+      --panel-right-bg: #030304;
+      --title-text: #ffffff;
+      --sub-text: #fca5a5;
+      --banner-bg: #ef4444;
+      --banner-text: #ffffff;
+      --badge-bg: #ffffff;
+      --badge-text: #09090b;
+      --accent: #ef4444;
+      --danger: #ef4444;
+      --btn-sec-bg: #1f1f23;
+      --btn-sec-text: #ffffff;
+      --body-text: #f4f4f5;
+      --muted-text: #a1a1aa;
+    }
+    .ch1cy[data-theme="neo-tokyo"] {
+      --bg-void: #040612;
+      --grid-line: rgba(56, 189, 248, 0.28);
+      --aurora-1: rgba(56, 189, 248, 0.22);
+      --aurora-2: rgba(236, 72, 153, 0.22);
+      --frame-bg: rgba(6, 8, 22, 0.66);
+      --gutter: #38bdf8;
+      --gutter-glow: rgba(56, 189, 248, 0.45);
+      --header-bg: linear-gradient(135deg, #0b1029 0%, #2e1065 100%);
+      --panel-left-bg: linear-gradient(160deg, #0f172a 0%, #050814 100%);
+      --panel-right-bg: #02040a;
+      --title-text: #38bdf8;
+      --sub-text: #f472b6;
+      --banner-bg: #ec4899;
+      --banner-text: #ffffff;
+      --badge-bg: #38bdf8;
+      --badge-text: #040612;
+      --accent: #38bdf8;
+      --danger: #ec4899;
+      --btn-sec-bg: #312e81;
+      --btn-sec-text: #e0f2fe;
+      --body-text: #e2e8f0;
+      --muted-text: #94a3b8;
+    }
+
+    /* His * reset and body rules, contained to the block. */
+    .ch1cy, .ch1cy *, .ch1cy *::before, .ch1cy *::after {
+      box-sizing: border-box; margin: 0; padding: 0;
+    }
+    .ch1cy {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-void);
+      color: var(--body-text);
+      position: relative;
+      overflow: hidden;
+      z-index: 0;
+      transition: background-color 0.3s ease;
+    }
+
+    /* His fixed background layers, hero-scoped absolutes. */
+    .ch1cy .aurora-sky {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 45% at 25% 15%, var(--aurora-1), transparent 70%),
+        radial-gradient(ellipse 70% 40% at 75% 25%, var(--aurora-2), transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .ch1cy .tron-grid-wrap {
+      position: absolute;
+      inset: 0;
+      perspective: 420px;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ch1cy .tron-grid {
+      position: absolute;
+      bottom: -35%;
+      left: -50%;
+      width: 200%;
+      height: 100%;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: rotateX(68deg);
+      animation: gridMove 8s linear infinite;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 78%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 78%);
+    }
+    @keyframes gridMove {
+      from { background-position: 0 0; }
+      to { background-position: 0 56px; }
+    }
+    .ch1cy .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.16) 3px
+      );
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* His wrapper values (Dan, Dec 23: padding 2rem 1.5rem,
+       frame centered in the hero now the switcher is gone). */
+    .ch1cy .page-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .ch1cy .comic-frame-outer {
+      width: min(72vw, 1000px);
+      background: var(--frame-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.82), 0 0 35px var(--gutter-glow);
+      transition: all 0.3s ease;
+    }
+    .ch1cy .comic-card {
+      background: var(--gutter);
+      padding: 3px;
+      clip-path: polygon(
+        18px 0, calc(100% - 18px) 0, 100% 18px,
+        100% calc(100% - 18px), calc(100% - 18px) 100%,
+        18px 100%, 0 calc(100% - 18px), 0 18px
+      );
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ch1cy .panel-header {
+      background: var(--header-bg);
+      padding: 1.25rem 1.5rem 0;
+      text-align: center;
+      position: relative;
+      clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%, 0 15px);
+    }
+    .ch1cy .brand-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 4.4vw, 3.2rem);
+      letter-spacing: 5px;
+      color: var(--title-text);
+      text-shadow: 0 0 18px var(--gutter-glow);
+      line-height: 1.05;
+      /* Neutralize style.css .brand-logo (the header's round
+         logo image: fixed square sizes, 50% radius, cover fit). */
+      width: auto; height: auto; max-width: none; max-height: none;
+      border-radius: 0; object-fit: initial; flex-shrink: 1;
+    }
+    .ch1cy .chapter-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--sub-text);
+      margin: 0.3rem 0 0.85rem;
+    }
+    .ch1cy .trailer-banner {
+      background: var(--banner-bg);
+      color: var(--banner-text);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      padding: 0.5rem 1rem;
+      border-top: 2px solid var(--gutter);
+      margin: 0 -1.5rem;
+    }
+    .ch1cy .panel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.18fr;
+      gap: 3px;
+      background: var(--gutter);
+    }
+    .ch1cy .panel-left {
+      background: var(--panel-left-bg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.1rem;
+    }
+    .ch1cy .badge-hud {
+      align-self: flex-start;
+      font-family: 'Orbitron', sans-serif;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 1.6px;
+      padding: 0.35rem 0.85rem;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    }
+    .ch1cy .headline {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      line-height: 1.22;
+      color: #ffffff;
+      text-shadow: 0 0 12px var(--gutter-glow);
+    }
+    .ch1cy .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .ch1cy .search-box input {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--accent);
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      outline: none;
+    }
+    .ch1cy .search-box input:focus {
+      box-shadow: 0 0 12px var(--gutter-glow);
+    }
+    .ch1cy .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    .ch1cy .btn-secondary, .ch1cy .btn-primary {
+      font-family: 'Orbitron', sans-serif;
+      padding: 0.65rem 0.75rem;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1.5px solid var(--accent);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ch1cy .btn-secondary {
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+    }
+    .ch1cy .btn-primary {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      /* Neutralize style.css .btn-primary orange glow shadow. */
+      box-shadow: none;
+    }
+    .ch1cy .btn-secondary:hover, .ch1cy .btn-primary:hover, .ch1cy .btn-quest:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 14px var(--gutter-glow);
+    }
+    .ch1cy .description {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--muted-text);
+    }
+    .ch1cy .panel-right {
+      background: var(--panel-right-bg);
+      display: flex;
+      flex-direction: column;
+    }
+    .ch1cy .panel-title-bar {
+      background: var(--accent);
+      color: #05080a;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 1.5px;
+      padding: 0.4rem 0.75rem;
+      text-align: center;
+    }
+    .ch1cy .video-preview {
+      position: relative;
+      flex: 1;
+      min-height: 270px;
+      background: #000;
+      overflow: hidden;
+    }
+    .ch1cy .video-preview iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .ch1cy .video-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.08) saturate(1.1);
+    }
+    .ch1cy .play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.78);
+      border: 2.5px solid var(--accent);
+      color: var(--accent);
+      font-size: 1.55rem;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--gutter-glow);
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .ch1cy .play-btn:hover {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: var(--accent);
+      color: #04060a;
+    }
+    .ch1cy .duration-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.85);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.25rem 0.6rem;
+    }
+    .ch1cy .panel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.55rem 0.75rem;
+      background: var(--panel-right-bg);
+      border-top: 2px solid var(--gutter);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .ch1cy .mini-nav { display: flex; gap: 0.4rem; }
+    .ch1cy .mini-nav a {
+      font-family: 'Rajdhani', sans-serif;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.2rem 0.55rem;
+    }
+    .ch1cy .btn-quest {
+      font-family: 'Orbitron', sans-serif;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1.5px solid var(--gutter);
+      font-weight: 800;
+      font-size: 0.68rem;
+      letter-spacing: 1.2px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      /* Anchor glue: his element is a <button>; ours links to /play. */
+      text-decoration: none;
+      display: inline-block;
+    }
+    @media (max-width: 820px) {
+      .ch1cy .comic-frame-outer { width: 94vw; padding: 12px; }
+      .ch1cy .panel-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <div class="ch1cy" data-theme="blade-runner">
+    <div class="aurora-sky"></div>
+    <div class="tron-grid-wrap"><div class="tron-grid"></div></div>
+    <div class="scanlines"></div>
+
+    <div class="page-wrapper">
+      <div class="comic-frame-outer">
+        <div class="comic-card">
+
+          <header class="panel-header">
+            <div class="brand-logo">AURORA BITFROST</div>
+            <div class="chapter-sub">CHAPTER 1 // HORIZON LOST</div>
+            <div class="trailer-banner">
+              SANTA WENT DOWN WITH THE GRID &bull; OFFICIAL TRAILER (3:03)
+            </div>
+          </header>
+
+          <div class="panel-grid">
+
+            <section class="panel-left">
+              <div class="badge-hud">STATIC NIGHT &bull; 2026</div>
+              <h1 class="headline">
+                DISCOVER THE BEST HOLIDAY LIGHTS NEAR YOU
+              </h1>
+              <form class="search-box" method="get" action="/nearby" role="search">
+                <input type="text" name="q" placeholder="Enter Town or ZIP..." aria-label="Town or ZIP">
+                <div class="button-row">
+                  <button type="button" class="btn-secondary" onclick="hmNearMe()">&#x1F4CD; Near Me</button>
+                  <button type="submit" class="btn-primary">Search</button>
+                </div>
+              </form>
+              <p class="description">
+                The displays still burning hide the 32 Luminaries. Locate a node near you, check in within 150 feet, and unlock the second half of the story.
+              </p>
+            </section>
+
+            <section class="panel-right">
+              <div class="panel-title-bar">TRANSMISSION // IL_9AHAE5T0</div>
+
+              <div class="video-preview" id="videoContainer" data-youtube-id="Il_9ahAe5T0">
+                <img
+                  src="https://img.youtube.com/vi/Il_9ahAe5T0/maxresdefault.jpg"
+                  alt="Santa Went Down With the Grid Trailer Thumbnail"
+                  class="video-thumb"
+                >
+                <button class="play-btn" id="playTrailerBtn" aria-label="Play Trailer">&#9654;</button>
+                <div class="duration-pill">3:03 | WATCH TRAILER</div>
+              </div>
+
+              <div class="panel-footer">
+                <nav class="mini-nav">
+                  <a href="/#how-to-play">THE QUEST</a>
+                  <a href="/tour">TOURS</a>
+                  <a href="/celestial-hub">LUMINARIES</a>
+                </nav>
+                <a class="btn-quest" href="/play">BEGIN THE QUEST</a>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Dan's click-to-play YouTube embed (his pattern, verbatim
+      // but for the null guards; the palette-switcher script from
+      // his draft is deleted per his launch ruling).
+      (function () {
+        var videoContainer = document.getElementById('videoContainer');
+        var playBtn = document.getElementById('playTrailerBtn');
+        if (!videoContainer || !playBtn) return;
+        playBtn.addEventListener('click', function () {
+          var videoId = videoContainer.getAttribute('data-youtube-id');
+          var iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0&modestbranding=1';
+          iframe.title = 'Santa Went Down With the Grid | Aurora Bitfrost Chapter 1';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          iframe.allowFullscreen = true;
+          videoContainer.innerHTML = '';
+          videoContainer.appendChild(iframe);
+        });
+      })();
+    </script>
   </div>
 
   <div class="ch1x-main">
