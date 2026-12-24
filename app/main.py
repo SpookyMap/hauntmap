@@ -5668,10 +5668,16 @@ def christmas_markets_page(request: Request):
     # Aurora's searchable markets index — search by city/name, browse
     # by state and city. Data lives in app/markets_data.py (every
     # market verified on the organizer's own site before it was
-    # added). MQ-only: 404 on HauntMap, same brand separation as the
-    # other MQ surfaces.
+    # added). MQ-only content, but the HauntMap brand no longer 404s:
+    # HauntMap placeholder (Dan, Dec 24, 2026) — HauntMap doesn't need
+    # a markets page until next Halloween season, so on the HauntMap
+    # brand this URL serves a one-line placeholder in the HauntMap
+    # skin instead. Aurora's page below is unchanged.
     if _brand_of(request) != "merryquest":
-        raise HTTPException(status_code=404)
+        return templates.TemplateResponse(
+            request, "markets_haunt_placeholder.html",
+            {"site_name": SITE_NAME},
+        )
     grouped = {}
     for m in CHRISTMAS_MARKETS:
         mm = dict(m)
@@ -5831,10 +5837,10 @@ def markets_page(request: Request, town: str = "", state: str = "",
                  near: str = "", area: str = "", lat: str = "",
                  lng: str = ""):
     # Markets moved to MerryQuest (Dan, Nov 26, 2026): "Get it off
-    # HauntMap" — HauntMap 404s /markets, and on MerryQuest /markets
-    # redirects to the Christmas Markets page above.
-    if _brand_of(request) != "merryquest":
-        raise HTTPException(status_code=404)
+    # HauntMap" — on MerryQuest /markets redirects to the Christmas
+    # Markets page above. On HauntMap it redirects to the same URL,
+    # which serves the one-line placeholder there (Dan, Dec 24,
+    # 2026) instead of the old 404.
     return RedirectResponse("/christmas-markets", status_code=301)
     # Flea Markets & Pop-Ups (Dan, Oct 23): every event pin faceted
     # ev_type='Market' on one page, soonest first. Event dates live in

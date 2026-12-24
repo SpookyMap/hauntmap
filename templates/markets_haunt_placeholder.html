@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Markets &middot; {{ site_name }}{% endblock %}
+{% block meta_description %}More markets coming next Halloween season on HauntMap.{% endblock %}
+{% block head %}<style>
+.hmkt { text-align: center; max-width: 620px; margin: 0 auto; padding: 3.2rem 1rem 2.6rem; }
+.hmkt-ghost { width: 118px; height: auto; filter: drop-shadow(0 0 22px rgba(119,223,184,.35)); }
+.hmkt-kicker { letter-spacing: .16em; text-transform: uppercase; font-size: .78rem; color: #77dfb8; margin: 1.1rem 0 .4rem; }
+.hmkt h1 { margin: .2rem 0 1.4rem; }
+.hmkt .btn { display: inline-block; margin-top: .4rem; }
+</style>{% endblock %}
+{% block content %}
+{# HauntMap Markets placeholder (Dan, Dec 24, 2026): HauntMap doesn't
+   need a markets page until next Halloween season, so its
+   /christmas-markets carries this one-line placeholder in the
+   HauntMap skin instead of a 404. No listings, no dates — the
+   markets themselves come back with the season. Aurora's
+   /christmas-markets page is a separate template and is untouched. #}
+<div class="hmkt">
+  <img class="hmkt-ghost" src="/static/img/hauntmap_ghost.webp" alt="" aria-hidden="true">
+  <p class="hmkt-kicker">HauntMap &middot; Markets</p>
+  <h1>More markets coming next Halloween season.</h1>
+  <a class="btn" href="/">Browse HauntMap &rarr;</a>
+</div>
+{% endblock %}
