@@ -1,71 +1,400 @@
 {# Aurora Bitfrost cross-promo on the HauntMap homepage (Dan, Nov 19, 2026;
    renamed from MerryQuest Nov 28, 2026). Dec 3, 2026: the band leads with
    the TRAILER PREMIERE — Chapter 1: Horizon Lost is live on the Aurora
-   Bitfrost YouTube channel. The art (the trailer's own thumbnail) and the
-   button link OUT to the video; the quest link goes to aurorabitfrost.com.
-   Dec 23, 2026 (Dan): the block is rebuilt to his pasted .ab-trailer-*
-   spec — compact banner (padding 20px 28px, no forced height), header
-   row (FROM THE CREATORS OF HAUNTMAP / NOW PLAYING · OFFICIAL TRAILER),
-   0.95fr/1.15fr centered grid, 250px logo, one-line blurb ("The Glow went
-   out—check in at real displays & capture Luminaries."), PLAY NOW +
-   Watch the Trailer on ONE actions row, and the trailer thumbnail
-   filling its column at 16:9. Same links, same PLAY NOW button art,
-   same play chip and Explore the Quest line as before.
-   Dec 23, 2026 (Dan, later): the block's original full trailer
-   paragraph is restored under the one-liner (verbatim from the
-   pre-rebuild band), the logo is centered at 288px (250px + 15%),
-   and the copy column stretches full height with its content spread
-   (flex space-between) so no void sits against the video column.
-   Dec 23, 2026 (Dan, on the preview): both text lines run the full
-   width of the copy column (the 42ch cap is off) so the paragraph
-   uses the space to its right.
-   Dec 23, 2026 (Dan, evening): COMIC-BOOK REFIT — the block is
-   redressed in the approved Aurora comic skin (the comic-preview
-   language): cream comic frame with a hard dark border, navy interior
-   with halftone dots, the logo in a rays masthead zone, a slanted
-   gold chapter bar, the trailer panel behind a slanted leading edge
-   with the halftone-treated poster art, a white-ring play button and
-   a "3:03 | WATCH TRAILER" runtime chip (real Chapter 1 runtime),
-   WATCH TRAILER / PLAY NOW as comic tab buttons, and the Explore the
-   Quest line as a white comic tab straddling the frame's bottom edge.
-   This refit supersedes the staged paragraph-restoration layout —
-   the restored paragraph itself is folded in verbatim below.
-   Links unchanged: trailer youtu.be/Il_9ahAe5T0, PLAY NOW
-   aurorabitfrost.com/play, quest aurorabitfrost.com. #}
-<section class="ab-trailer-banner" aria-label="Aurora Bitfrost — the Christmas adventure from the creators of HauntMap: watch the Chapter 1 trailer">
-  <div class="ab-trailer-panel">
-    <div class="ab-trailer-head">
-      <span class="ab-trailer-head-l">From the creators of HauntMap</span>
-      <span class="ab-trailer-head-r">Now playing &middot; Official trailer</span>
-    </div>
-    <div class="ab-trailer-mast">
-      <img class="ab-trailer-logo" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
-    </div>
-    <div class="ab-trailer-goldbar"><span>Chapter 1: Horizon Lost &nbsp;&bull;&nbsp; Official Trailer</span></div>
-    <div class="ab-trailer-panels">
-      <div class="ab-trailer-copy">
-        <p class="ab-trailer-text">The Glow went out&mdash;check in at real displays &amp; capture Luminaries.</p>
-        <p class="ab-trailer-text ab-trailer-sub">The official trailer is here. <strong>Chapter 1: Horizon Lost</strong> — the night the Glow went out, Santa went down with the grid, and the only lights left burning are the Christmas displays in your town. Watch the premiere, then step into the quest: check in at real displays, capture the Luminaries hiding in the lights, and climb your town&rsquo;s leaderboard.</p>
-        <div class="ab-trailer-actions">
-          <a class="ab-trailer-watch" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener">Watch Trailer</a>
-          <a class="ab-trailer-play" href="https://aurorabitfrost.com/play" target="_blank" rel="noopener" aria-label="Play Aurora Bitfrost now">Play Now</a>
+   Bitfrost YouTube channel.
+   Dec 23, 2026 (Dan, evening, first refit): comic skin — cream frame,
+   rays masthead, gold chapter bar, halftone trailer panel, 3:03 chip.
+   Dec 23, 2026 (Dan, 20:05 ET, THIS refit): "But also the new comic book
+   fit for Santa" — the block is rebuilt in Dan's NEW comic design, the
+   system from the HTML/CSS/JS he supplied tonight for the Aurora
+   homepage block: Bangers masthead + Inter, translucent black rounded
+   outer frame with blur, crisp white 5px comic border with 5px gutters,
+   navy gradient header panel, gold trailer banner, skewed gold
+   badge/buttons, white skewed mini-nav tabs, and his click-to-load
+   video pattern (.video-preview with data-youtube-id, thumb + play
+   facade, duration pill; his JS swaps in the YouTube iframe on click;
+   the preview reserves 44px at the bottom and the panel footer is a
+   solid 44px bar so player controls never clash). This supersedes the
+   first comic refit. Styles are page-scoped inline under .ab-sf (the
+   homepage block scopes the same system under .ab-comic), so style.css
+   and its ?v= are untouched; the old .ab-trailer-* rules there simply
+   go unused by this partial.
+   CONTENT + DESTINATIONS unchanged from live: the one-liner and the
+   full restored paragraph verbatim, the gold chapter bar, the poster
+   art halftone-treated, the pill at the real runtime "3:03 | WATCH
+   TRAILER", PLAY NOW -> aurorabitfrost.com/play, Explore the Quest ->
+   aurorabitfrost.com. The trailer now plays IN PAGE (Dan's pattern,
+   data-youtube-id Il_9ahAe5T0) instead of linking out; the WATCH
+   TRAILER button fires the same in-page player. #}
+<link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+<style>
+  /* Dan's new comic system (his values), scoped under .ab-sf. */
+  .ab-sf, .ab-sf *, .ab-sf *::before, .ab-sf *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  .ab-sf {
+    font-family: 'Inter', sans-serif;
+    color: #ffffff;
+    padding: 2rem 1rem;
+  }
+  /* Translucent Rounded Black Outer Frame (blur over the page) */
+  .ab-sf .comic-frame-outer {
+    width: min(96%, 980px);
+    margin: 0 auto;
+    background: rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 18px;
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+  }
+  /* Crisp White Comic Book Border */
+  .ab-sf .comic-card {
+    background: #ffffff;
+    border: 5px solid #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 5px; /* White comic gutter between header & grid */
+  }
+  /* Top Header Panel */
+  .ab-sf .panel-header {
+    background: linear-gradient(135deg, #0d2233 0%, #193b52 100%);
+    padding: 1.25rem 1.5rem 0;
+    text-align: center;
+    position: relative;
+  }
+  .ab-sf .brand-logo {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    letter-spacing: 3px;
+    color: #e6f4ff;
+    text-shadow: 3px 3px 0 #09131c;
+    line-height: 1;
+    /* The site's global .brand-logo is the header logo IMG (fixed
+       square, round, object-fit) — neutralize every leak so Dan's
+       masthead text lays out as designed. */
+    width: auto; height: auto;
+    max-width: none; max-height: none;
+    border-radius: 0; object-fit: initial; flex-shrink: 1;
+  }
+  .ab-sf .chapter-sub {
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #9bd6ff;
+    margin: 0.35rem 0 0.85rem;
+  }
+  .ab-sf .trailer-banner {
+    background: #112233;
+    color: #f6c95e;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    padding: 0.45rem 1rem;
+    border-top: 2px solid #ffffff;
+    margin: 0 -1.5rem;
+  }
+  /* Two-Column Comic Grid */
+  .ab-sf .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 5px; /* White comic gutter between left & right panels */
+    background: #ffffff;
+  }
+  /* Left Panel */
+  .ab-sf .panel-left {
+    background: linear-gradient(160deg, #163046 0%, #0d1d2b 100%);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .ab-sf .badge-yellow {
+    align-self: flex-start;
+    background: #f6c95e;
+    color: #111;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 3px;
+    transform: skew(-8deg);
+  }
+  .ab-sf .headline {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+    line-height: 1.15;
+    text-shadow: 2px 2px 0 #08111a;
+    /* The site's global h2 rule would otherwise paint this gold,
+       game-font and all-caps; Dan's system wants it Inter white,
+       and the one-liner keeps its written case. */
+    color: #ffffff;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .ab-sf .description {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #cfe3f2;
+  }
+  .ab-sf .description strong { color: #f6c95e; }
+  .ab-sf .button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .ab-sf .btn-secondary,
+  .ab-sf .btn-primary {
+    padding: 0.65rem 1rem;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    transition: transform 0.15s ease;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    /* The site's global .btn-primary carries an orange glow shadow —
+       keep it out of this block. */
+    box-shadow: none;
+  }
+  .ab-sf .btn-secondary {
+    background: #274863;
+    color: #ffffff;
+  }
+  .ab-sf .btn-primary {
+    background: #f6c95e;
+    color: #111111;
+  }
+  .ab-sf .btn-secondary:hover,
+  .ab-sf .btn-primary:hover,
+  .ab-sf .btn-quest:hover {
+    transform: translateY(-2px);
+  }
+  /* Right Panel */
+  .ab-sf .panel-right {
+    position: relative;
+    background: #0a141d;
+    display: flex;
+    flex-direction: column;
+  }
+  .ab-sf .panel-title-bar {
+    background: #ffffff;
+    color: #111111;
+    font-weight: 800;
+    font-style: italic;
+    font-size: 0.82rem;
+    letter-spacing: 0.5px;
+    padding: 0.35rem 0.75rem;
+    text-align: center;
+  }
+  /* Dan's video pattern: facade first, iframe on click; the bottom
+     44px stays clear for the solid footer bar. */
+  .ab-sf .video-preview {
+    position: relative;
+    flex: 1;
+    min-height: 280px;
+    background: #000000;
+    overflow: hidden;
+    padding-bottom: 44px;
+  }
+  .ab-sf .video-preview iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 44px);
+    border: 0;
+  }
+  .ab-sf .video-preview img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 44px);
+    object-fit: cover;
+    object-position: 50% 42%;
+    display: block;
+    filter: saturate(1.14) contrast(1.06);
+  }
+  .ab-sf .video-halftone {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(2, 10, 28, 0.20) 1.1px, rgba(2, 10, 28, 0) 1.3px);
+    background-size: 6px 6px;
+    mix-blend-mode: soft-light; opacity: 0.9;
+  }
+  .ab-sf .play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(15, 25, 35, 0.75);
+    border: 3px solid #ffffff;
+    color: #ffffff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+    z-index: 2;
+  }
+  .ab-sf .play-btn:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    background: #f6c95e;
+    color: #111111;
+  }
+  .ab-sf .duration-pill {
+    position: absolute;
+    bottom: 56px;
+    left: 12px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #f6c95e;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    z-index: 2;
+  }
+  /* Bottom Navigation Strip inside Right Panel — solid 44px bar */
+  .ab-sf .panel-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.6rem;
+    height: 44px;
+    background: #0a141d;
+    border-top: 2px solid #ffffff;
+    gap: 0.5rem;
+  }
+  .ab-sf .mini-nav {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .ab-sf .mini-nav a {
+    background: #ffffff;
+    color: #111111;
+    text-decoration: none;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.25rem 0.5rem;
+    transform: skew(-8deg);
+    border: 1.5px solid #111;
+    display: inline-block;
+  }
+  .ab-sf .btn-quest {
+    background: #f6c95e;
+    color: #111111;
+    border: 2px solid #111111;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    transform: skew(-8deg);
+    white-space: nowrap;
+    transition: transform 0.15s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+  /* Responsive Stacking for Mobile */
+  @media (max-width: 780px) {
+    .ab-sf { padding: 1.25rem 0.5rem; }
+    .ab-sf .comic-frame-outer {
+      width: 94vw;
+      padding: 12px;
+    }
+    .ab-sf .panel-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+<section class="ab-sf" aria-label="Aurora Bitfrost — the Christmas adventure from the creators of HauntMap: watch the Chapter 1 trailer">
+  <!-- Translucent Rounded Black Margin Frame -->
+  <div class="comic-frame-outer">
+    <!-- Crisp White Comic Border Container -->
+    <div class="comic-card">
+      <!-- Top Header Panel -->
+      <header class="panel-header">
+        <div class="brand-logo">AURORA BITFROST</div>
+        <div class="chapter-sub">
+          <span>FROM THE CREATORS OF HAUNTMAP</span>
         </div>
+        <div class="trailer-banner">
+          CHAPTER 1: HORIZON LOST &bull; OFFICIAL TRAILER
+        </div>
+      </header>
+      <!-- Two-Column Split Grid -->
+      <div class="panel-grid">
+        <!-- Left Panel: Story & Actions -->
+        <section class="panel-left">
+          <div class="badge-yellow">NOW PLAYING &middot; OFFICIAL TRAILER</div>
+          <h2 class="headline">The Glow went out&mdash;check in at real displays &amp; capture Luminaries.</h2>
+          <p class="description">The official trailer is here. <strong>Chapter 1: Horizon Lost</strong> — the night the Glow went out, Santa went down with the grid, and the only lights left burning are the Christmas displays in your town. Watch the premiere, then step into the quest: check in at real displays, capture the Luminaries hiding in the lights, and climb your town&rsquo;s leaderboard.</p>
+          <div class="button-row">
+            <button type="button" class="btn-primary" id="sfWatchBtn">Watch Trailer</button>
+            <a class="btn-secondary" href="https://aurorabitfrost.com/play" target="_blank" rel="noopener" aria-label="Play Aurora Bitfrost now">Play Now</a>
+          </div>
+        </section>
+        <!-- Right Panel: Video Preview & Action -->
+        <section class="panel-right">
+          <div class="panel-title-bar">SANTA WENT DOWN WITH THE GRID</div>
+          <div class="video-preview" id="sfVideoContainer" data-youtube-id="Il_9ahAe5T0">
+            <img class="video-thumb" src="/static/img/aurora-trailer-thumb.jpg" alt="Santa at the sleigh console as the grid fails — Aurora Bitfrost, Chapter 1: Horizon Lost" width="1280" height="720" loading="lazy">
+            <span class="video-halftone" aria-hidden="true"></span>
+            <button type="button" class="play-btn" id="sfPlayTrailerBtn" aria-label="Play Trailer">&#9654;</button>
+            <div class="duration-pill" id="sfDurationPill">3:03 | WATCH TRAILER</div>
+          </div>
+          <div class="panel-footer">
+            <nav class="mini-nav">
+              <a href="https://aurorabitfrost.com" target="_blank" rel="noopener">EXPLORE THE QUEST</a>
+            </nav>
+            <a class="btn-quest" href="https://aurorabitfrost.com/play" target="_blank" rel="noopener">PLAY NOW</a>
+          </div>
+        </section>
       </div>
-      <div class="ab-trailer-side">
-        <a class="ab-trailer-video" href="https://youtu.be/Il_9ahAe5T0" target="_blank" rel="noopener" aria-label="Watch the Aurora Bitfrost Chapter 1: Horizon Lost trailer on YouTube">
-          <span class="ab-trailer-video-inner">
-            <img src="/static/img/aurora-trailer-thumb.jpg" alt="Santa at the sleigh console as the grid fails — Aurora Bitfrost, Chapter 1: Horizon Lost" width="1280" height="720" loading="lazy">
-            <span class="ab-trailer-halftone" aria-hidden="true"></span>
-            <span class="ab-trailer-shade" aria-hidden="true"></span>
-            <span class="ab-trailer-strip" aria-hidden="true">Santa went down with the grid</span>
-            <span class="ab-trailer-playbtn" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 26 30" focusable="false"><path d="M2 2.5v25c0 1.8 2 2.9 3.6 2L24 16.4c1.5-1 1.5-3 0-4L5.6.5C4-.4 2 .7 2 2.5z" fill="#fff"/></svg></span>
-            <span class="ab-trailer-chip" aria-hidden="true">3:03 | Watch Trailer</span>
-          </span>
-        </a>
-      </div>
-    </div>
-    <div class="ab-trailer-tabs">
-      <a class="ab-trailer-quest" href="https://aurorabitfrost.com" target="_blank" rel="noopener">Explore the Quest at aurorabitfrost.com</a>
     </div>
   </div>
 </section>
+<script>
+  // Dan's embed loader (of record, Dec 23, 20:02 ET), ids scoped to
+  // this block: on play click, read the trailer id off the container,
+  // build the YouTube embed (autoplay on the click), clear the facade
+  // and drop the iframe in its place. The WATCH TRAILER button in the
+  // copy panel fires the same player.
+  (function () {
+    var videoContainer = document.getElementById('sfVideoContainer');
+    var playBtn = document.getElementById('sfPlayTrailerBtn');
+    var watchBtn = document.getElementById('sfWatchBtn');
+    if (!videoContainer || !playBtn) return;
+    function sfPlayTrailer() {
+      var videoId = videoContainer.getAttribute('data-youtube-id');
+      var iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0&modestbranding=1';
+      iframe.title = 'Aurora Bitfrost Official Trailer';
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.setAttribute('allowFullscreen', '');
+      videoContainer.innerHTML = '';
+      videoContainer.appendChild(iframe);
+    }
+    playBtn.addEventListener('click', sfPlayTrailer);
+    if (watchBtn) watchBtn.addEventListener('click', function () {
+      videoContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      sfPlayTrailer();
+    });
+  })();
+</script>
