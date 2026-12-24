@@ -15751,10 +15751,17 @@ def _stats_brand(request) -> str:
 
 
 def _stats_host_sql(brand: str) -> str:
-    """SQL predicate on page_views.host selecting one brand's rows."""
+    """SQL predicate on page_views.host selecting one brand's rows.
+    The MerryQuest brand serves on the aurorabitfrost hosts as well
+    as the legacy merryquest ones (Dec 23, 2026): before this, the
+    predicate matched only '%merryquest%', so most current Aurora
+    traffic fell into the haunt view (which takes everything NOT
+    merryquest) and the Aurora stats silently undercounted."""
     if brand == "merryquest":
-        return "host LIKE '%merryquest%'"
-    return "(host IS NULL OR host NOT LIKE '%merryquest%')"
+        return ("(host LIKE '%merryquest%' "
+                "OR host LIKE '%aurorabitfrost%')")
+    return ("(host IS NULL OR (host NOT LIKE '%merryquest%' "
+            "AND host NOT LIKE '%aurorabitfrost%'))")
 
 
 def _stats_eng_sql(brand: str, alias: str = "engagement_events") -> str:
@@ -16548,7 +16555,10 @@ def _engagement_growth(brand: str = "haunt") -> list:
 # snapshot the route serves. Defaults are each build's own empty
 # shape (the inline duration default is the build's no-visits
 # return verbatim), so a first load before any snapshot exists
-# still renders the complete page, zeroed, instead of timing out.
+# still renders the complete page instead of timing out — and the
+# engagement/duration defaults carry "warming": True so their
+# panels label themselves as warming up rather than showing the
+# placeholder zeros as data (Dec 23, 2026).
 
 def _admin_inline_default() -> dict:
     return {"total": 0, "today": 0, "week": 0, "by_day": [],
@@ -16556,14 +16566,23 @@ def _admin_inline_default() -> dict:
             "geo": {"countries": [], "cities": []},
             "duration": {"visits": 0, "avg": "—", "median": "—",
                          "engaged_avg": "—", "bounce": 0,
-                         "avg_pages": 0, "buckets": []},
+                         "avg_pages": 0, "buckets": [],
+                         "warming": True},
             "pin_views_week": 0}
 
 
 def _admin_engagement_default() -> dict:
+    # "warming" marks this as the not-yet-built placeholder (served
+    # only while no snapshot exists — see _admin_snapshot): the
+    # template renders an explicit warming-up state for it instead
+    # of presenting these zeros as real counts (Dec 23, 2026 — a
+    # cold load right after the evening's deploys showed Dan an
+    # all-zeros engagement panel on a site with 138k events).
+    # Built snapshots never carry the key.
     return {"counts": [(ev, 0) for ev in ENGAGEMENT_EVENTS_ALL],
             "rail_sources": [], "total": 0, "with_pin": 0,
-            "pin_views": 0, "ratio": 0, "top_pins": []}
+            "pin_views": 0, "ratio": 0, "top_pins": [],
+            "warming": True}
 
 
 def _admin_tracker_default() -> dict:
