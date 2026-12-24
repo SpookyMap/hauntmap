@@ -34,6 +34,16 @@
     --glow: rgba(61, 245, 200, .16);
     --cardbg: #0a2e2b;
     --term: #04100e;
+    /* Tron / Blade Runner relay reskin tokens (Dan, Dec 24 12:04 ET) */
+    --abf-bg: #060b0e;
+    --abf-surface: rgba(8, 17, 22, .92);
+    --abf-border: rgba(94, 242, 208, .28);
+    --abf-cyan: #5ef2d0;
+    --abf-cyan-solid: #38e2bc;
+    --abf-amber: #f5a623;
+    --abf-text: #e6f4f1;
+    --abf-muted: #7ea39e;
+    --abf-cut: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { min-height: 100%; }
@@ -82,6 +92,13 @@
   .decryptbtn:active { transform: scale(.97); }
   .decryptbtn[disabled] { opacity: .55; cursor: wait; }
   .hint { margin-top: 12px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  /* relay status line: feedback messages live here (the prompt above
+     stays put); fixed min-height so state changes never shift layout */
+  .relay-status { min-height: 20px; margin-top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; letter-spacing: .03em; color: var(--acc2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .relay-status.bad { color: #ff7a7a; }
+  .relay-status.good { color: var(--gold); }
+  .relay-warning { color: var(--gold); }
+  .relay-telemetry { display: none; }
 
   /* reward + intercepts */
   .reward { display: none; }
@@ -115,7 +132,130 @@
     .entryrow input { padding: 14px 12px; }
     .entryrow input::placeholder { letter-spacing: .1em; }
   }
+
+  /* ================================================================
+     AURORA RESKIN — Tron / Blade Runner relay (Dan, Dec 24 12:04 ET).
+     His drop-in values, plumbed onto this template's real structure:
+     .panel/.console = relay cards, .alertbar = relay header,
+     .readout = relay prompt, .cursor = relay cursor, the cipher
+     input = .btn-code (ghost), .decryptbtn = .btn-decrypt (slab).
+     Aurora scope only (html.mq); the HauntMap ember skin is
+     untouched. Lighter clip-path corner treatment per Dan's ruling
+     (no nested-div glowing diagonals). Copy is NOT touched here.
+     ================================================================ */
+  @keyframes abf-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+  /* shell: near-black base + faint 20px micro-grid; scanlines ride a
+     fixed overlay so the text layer itself stays unblurred/crisp */
+  html.mq body {
+    background:
+      radial-gradient(1200px 700px at 50% -10%, rgba(94, 242, 208, .07) 0%, rgba(0, 0, 0, 0) 60%),
+      linear-gradient(rgba(94, 242, 208, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(94, 242, 208, .035) 1px, transparent 1px),
+      linear-gradient(180deg, var(--abf-bg) 0%, var(--abf-bg) 100%);
+    background-size: auto, 20px 20px, 20px 20px, auto;
+    background-color: var(--abf-bg);
+    color: var(--abf-text);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+  }
+  html.mq body::after {
+    content: ""; position: fixed; inset: 0; z-index: 80; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0, rgba(255, 255, 255, .018) 1px, transparent 1px, transparent 3px);
+  }
+
+  /* framing: chamfered cards (14px cuts, top-left + bottom-right),
+     4px radius fallback, 1px hairline border, no outer bloom */
+  html.mq .panel, html.mq .console {
+    background: var(--abf-surface);
+    border: 1px solid var(--abf-border);
+    border-radius: 4px;
+    clip-path: polygon(var(--abf-cut) 0, 100% 0, 100% calc(100% - var(--abf-cut)), calc(100% - var(--abf-cut)) 100%, 0 100%, 0 var(--abf-cut));
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, .35);
+  }
+  html.mq .console { position: relative; }
+  /* L-shaped corner ticks on the two uncut corners (top-right,
+     bottom-left) of Pip's container and the relay box */
+  html.mq .panel::before, html.mq .console::before {
+    content: ""; position: absolute; top: 0; right: 0; width: 16px; height: 16px;
+    border-top: 2px solid var(--abf-cyan); border-right: 2px solid var(--abf-cyan);
+    opacity: .85; pointer-events: none;
+  }
+  html.mq .panel::after, html.mq .console::after {
+    content: ""; position: absolute; bottom: 0; left: 0; width: 16px; height: 16px;
+    border-bottom: 2px solid var(--abf-cyan); border-left: 2px solid var(--abf-cyan);
+    opacity: .85; pointer-events: none;
+  }
+  html.mq .pip .bubble {
+    background: rgba(6, 11, 14, .55); border: 1px solid var(--abf-border); border-radius: 4px;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  html.mq .pip img { border-color: var(--abf-border); }
+  html.mq .txlog, html.mq .intercept-card { border-color: var(--abf-border); border-radius: 4px; }
+
+  /* readout chrome: telemetry strip + relay header */
+  html.mq .relay-telemetry {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--abf-muted); border-bottom: 1px solid var(--abf-border);
+    padding-bottom: 8px; margin-bottom: 12px; white-space: nowrap;
+  }
+  html.mq .relay-telemetry .link { display: inline-flex; align-items: center; gap: 6px; color: var(--abf-cyan); }
+  html.mq .relay-telemetry .linkdot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--abf-cyan);
+    animation: abf-blink 1.6s steps(1) infinite; flex: none;
+  }
+  html.mq .alertbar {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--abf-cyan);
+  }
+  html.mq .alertbar .dot {
+    width: 6px; height: 6px; background: var(--abf-cyan);
+    animation: abf-blink 1.6s steps(1) infinite;
+  }
+
+  /* prompt + status: ice-cyan prompt, amber warning + status */
+  html.mq .readout { font-size: 13.5px; line-height: 1.48; color: var(--abf-cyan); }
+  html.mq .relay-warning { color: var(--abf-amber); }
+  html.mq .cursor { width: 8px; background: var(--abf-cyan); animation: abf-blink 1.1s steps(1) infinite; }
+  html.mq .relay-status { font-size: 12px; color: var(--abf-amber); }
+  html.mq .relay-status.bad { color: var(--abf-amber); }
+  html.mq .relay-status.good { color: var(--abf-cyan); }
+
+  /* CTAs: one flex row, 46px, 8px chamfers, no bloom.
+     ENTER CODE = ghost outline; DECRYPT = solid slab, inner border */
+  html.mq .entryrow { gap: 12px; }
+  html.mq .entryrow input, html.mq .decryptbtn {
+    height: 46px; border-radius: 0;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    font-size: 13px; font-weight: 700; letter-spacing: .12em;
+  }
+  html.mq .entryrow input {
+    flex: 1 1 0; min-width: 0; padding: 0 14px;
+    background: rgba(6, 11, 14, .85); border: 1px solid var(--abf-border); color: var(--abf-text);
+  }
+  html.mq .entryrow input::placeholder { font-size: 13px; letter-spacing: .12em; color: var(--abf-muted); }
+  html.mq .entryrow input:focus { outline: 2px solid var(--abf-cyan); outline-offset: 1px; }
+  html.mq .decryptbtn {
+    flex: 1 1 0; min-width: 0; white-space: nowrap; padding: 0 14px;
+    background: var(--abf-cyan-solid); color: #04100d; border: none;
+    box-shadow: inset 0 0 0 1px rgba(4, 16, 13, .25);
+  }
+  html.mq .decryptbtn:active { transform: none; opacity: .88; }
+
+  /* brand accents stay Aurora cyan; quiet text goes slate-muted */
+  html.mq .wordmark, html.mq h1.title .acc { color: var(--abf-cyan); }
+  html.mq .hint, html.mq .foot, html.mq .empty-note { color: var(--abf-muted); }
+
   @media (prefers-reduced-motion: reduce) { .alertbar .dot, .cursor { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    html.mq .alertbar .dot, html.mq .cursor, html.mq .relay-telemetry .linkdot { animation: none !important; }
+  }
+  @media (max-width: 480px) {
+    /* Telemetry strip stays on ONE line on phones: tighten the
+       mono tracking before anything wraps (spacing first). */
+    html.mq .relay-telemetry { font-size: 10px; letter-spacing: .08em; gap: 8px; }
+  }
 </style>
 <script>
   /* Brand skin (both-brand page): Aurora hosts and ?brand=merryquest
@@ -153,6 +293,7 @@
     </div>
 
     <div class="console" style="margin-top:14px;">
+      <div class="relay-telemetry" aria-hidden="true"><span>SEC-07 // Relay</span><span>PKT 0417 · Sync</span><span class="link"><span class="linkdot"></span>Link</span></div>
       <div class="alertbar"><span class="dot"></span> Signal Intercept · Channel Open</div>
       <div class="readout" id="readout">Establishing secure relay&hellip;<span class="cursor"></span></div>
       <form class="entryrow" id="redeemForm" autocomplete="off">
@@ -160,6 +301,7 @@
                autocomplete="off" spellcheck="false" maxlength="24" placeholder="ENTER CODE" aria-label="Signal code">
         <button class="decryptbtn" id="btnDecrypt" type="submit">Decrypt</button>
       </form>
+      <div class="relay-status" id="relayStatus" aria-live="polite"></div>
     </div>
     <p class="hint">Signals hide in the stingers — and sometimes inside the story. New signals drop with new episodes.</p>
   </section>
@@ -194,6 +336,7 @@
   var input = document.getElementById("codeInput");
   var btn = document.getElementById("btnDecrypt");
   var readout = document.getElementById("readout");
+  var statusEl = document.getElementById("relayStatus");
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -209,9 +352,23 @@
   function saveCache(c) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
   }
+  /* Feedback goes to the status line; the prompt in the readout
+     stays put (relay reskin structure: prompt + status are separate
+     lines, so a state change never wipes the cipher prompt). */
   function say(text, cls) {
-    readout.className = "readout" + (cls ? " " + cls : "");
-    readout.textContent = text;
+    statusEl.className = "relay-status" + (cls ? " " + cls : "");
+    statusEl.textContent = text;
+  }
+  function prompt() {
+    var relay = window.__MQ ? "AURORABITFROST" : "HAUNTMAP";
+    readout.textContent = "";
+    readout.appendChild(document.createTextNode("> " + relay + " SECURE RELAY v1.4\n> "));
+    var warn = document.createElement("span");
+    warn.className = "relay-warning";
+    warn.textContent = "WARNING: UNAUTHORIZED ACCESS LOGGED.";
+    readout.appendChild(warn);
+    readout.appendChild(document.createTextNode(
+      "\n> ENTER INTERCEPTED CIPHER FROM EPISODE STINGERS, STORY FRAMES, OR LIVE TRANSMISSIONS:"));
     var cur = document.createElement("span");
     cur.className = "cursor";
     readout.appendChild(cur);
@@ -330,10 +487,8 @@
   /* Terminal idle screen (v2): the secure-relay register. The
      relay name follows the brand skin, like the wordmark. */
   function idle() {
-    var relay = window.__MQ ? "AURORABITFROST" : "HAUNTMAP";
-    say("> " + relay + " SECURE RELAY v1.4\n" +
-        "> WARNING: UNAUTHORIZED ACCESS LOGGED.\n" +
-        "> ENTER INTERCEPTED CIPHER FROM EPISODE STINGERS, STORY FRAMES, OR LIVE TRANSMISSIONS:", "");
+    prompt();
+    say("", "");
   }
 
   idle();
