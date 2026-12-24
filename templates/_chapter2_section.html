@@ -36,7 +36,20 @@
    .ch2c- panel styles it needs are retained after the
    vintage styles below); the old hero's masthead, gold bar
    and Chapter 1 trailer panel are retired with it. The
-   sections under the story panel are untouched. #}
+   sections under the story panel are untouched.
+   KRAMPUS BACKDROP (Dan, Dec 23, 2026, late): at Dan's
+   direction, the vintage cover art he supplied
+   (static/img/aurora_ch2_krampus.jpg — Krampus unrolling
+   the ELENA scroll) now backs the page twice over, both in
+   his exact CSS: the .art-stage rule (his dark gradient,
+   Krampus looming behind the parchment scroll) and the
+   ambient body layer re-seated on .ch2v (the same art
+   filling the margins around the frame, darkened
+   0.78 -> 0.88, fixed). His .scroll-wrapper also gained
+   his float framing (420px, 0.96-alpha parchment, deep
+   offset shadow) so the scroll pops over the busy art.
+   His CSS is verbatim but for the image URL resolving to
+   the repo's static path and the rules' page scoping. #}
 <style>
   /* ============ Chapter 2 vintage-comic hero (Dan, Dec 23, 2026) ============
      Dan's old-school comic design, verbatim values: aged paper,
@@ -110,10 +123,12 @@
     display: flex;
     justify-content: center;
     padding: 2rem 1.25rem;
-    background-color: #0e1417;
-    background-image:
-      radial-gradient(circle at 20% 20%, rgba(42, 82, 74, 0.35), transparent 55%),
-      radial-gradient(circle at 80% 80%, rgba(20, 25, 29, 0.9), transparent 60%);
+    /* Dan's ambient layer (Dec 23, 2026): his body rule,
+       re-seated on the wrapper — the cover art fills the
+       margins around the frame, darkened 0.78 -> 0.88. */
+    background:
+      linear-gradient(180deg, rgba(10, 15, 18, 0.78) 0%, rgba(10, 15, 18, 0.88) 100%),
+      url('/static/img/aurora_ch2_krampus.jpg') center / cover no-repeat fixed;
     font-family: 'Comic Neue', cursive, sans-serif;
     color: var(--ink-black);
   }
@@ -371,21 +386,21 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem 1.25rem 3.2rem;
+    padding: 1.5rem 1.25rem 3.4rem;
+    /* Krampus comic cover as the background */
     background:
-      radial-gradient(ellipse 90% 50% at 60% 10%, rgba(110, 231, 183, 0.22), transparent 65%),
-      radial-gradient(circle at 20% 80%, rgba(226, 184, 66, 0.14), transparent 55%),
-      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 8px);
+      linear-gradient(180deg, rgba(13, 25, 32, 0.25) 0%, rgba(13, 25, 32, 0.78) 100%),
+      url('/static/img/aurora_ch2_krampus.jpg') center 35% / cover no-repeat;
   }
 
   /* The Ancient Contract Scroll */
   .ch2x .ch2v .scroll-wrapper {
     position: relative;
-    width: min(440px, 100%);
-    background: linear-gradient(180deg, var(--parchment-scroll) 0%, var(--parchment-dark) 100%);
+    width: min(420px, 100%);
+    background: linear-gradient(180deg, rgba(231, 209, 163, 0.96) 0%, rgba(201, 171, 114, 0.96) 100%);
     border: 4px solid var(--ink-black);
-    box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.55);
-    padding: 1.35rem 1.25rem 1.5rem;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 6px 6px 0 var(--ink-black);
+    padding: 1.25rem 1.15rem 1.4rem;
   }
   .ch2x .ch2v .scroll-wrapper::before,
   .ch2x .ch2v .scroll-wrapper::after {
