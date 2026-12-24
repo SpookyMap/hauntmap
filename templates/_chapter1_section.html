@@ -19,6 +19,28 @@
    (CHAPTER1_TRAILER_URL env var in app/main.py — the single swap
    point); until the public YouTube premiere exists it renders as
    Dan's "Trailer Premiers Dec 3" ghost placeholder, no href. #}
+<style>
+  /* Next-chapter card (Dec 23, 2026) — page-scoped, .ch1x vars. */
+  .ch1x .ch1x-next {
+    background: var(--ch1x-surface); border: 1px solid var(--ch1x-border);
+    border-radius: 16px; padding: 28px;
+  }
+  .ch1x .ch1x-next-eyebrow {
+    color: var(--ch1x-teal); font-weight: 700; font-size: .8rem;
+    letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px;
+  }
+  .ch1x .ch1x-next .ch1x-h2 { margin-bottom: 10px; }
+  .ch1x .ch1x-next-line {
+    color: var(--ch1x-muted); margin: 0;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .ch1x .ch1x-next-pill {
+    background: #f5c542; color: #1a1200; border-radius: 999px;
+    padding: 4px 11px; font-size: .72rem; font-weight: 800;
+    letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  }
+  .ch1x .ch1x-next .ch1x-cta { margin-top: 22px; }
+</style>
 <section class="mqx-chapter1 ch1x">
   <div class="ch1x-hero">
     <p class="ch1x-kicker">Chapter 1</p>
@@ -65,6 +87,21 @@
       <div class="ch1x-lumi">
         <div class="ch1x-santa"><h4 class="ch1x-h3">Santa Claus</h4><p>Patriarch of the North. The legend of Chapter 1.</p></div>
         <div><h4 class="ch1x-h3">The rest of the cast</h4><p>New legends are revealed in batches every day through Dec 14 — all 32 Guardians of the Glow in the light by Dec 14.</p></div>
+      </div>
+    </section>
+
+    {# Next-chapter block (Dan, Dec 23, 2026): the Chapter 1 page
+       ended with no way onward — this card closes the page by
+       pointing at Chapter 2's preview. Page-scoped styles below,
+       built on the .ch1x variables so it sits in Dan's own theme;
+       the PREVIEW LIVE pill matches the chapter pill system
+       (gold #f5c542, as on the chapter cards). #}
+    <section class="ch1x-sec ch1x-next">
+      <p class="ch1x-next-eyebrow">Next Chapter</p>
+      <h3 class="ch1x-h2">Chapter 2: The Wrong List</h3>
+      <p class="ch1x-next-line">The film awaits. <span class="ch1x-next-pill">Preview Live</span></p>
+      <div class="ch1x-cta">
+        <a class="ch1x-btn ch1x-btn-primary" href="/chapter-2">Preview Chapter 2 &rsaquo;</a>
       </div>
     </section>
   </div>
