@@ -340,6 +340,49 @@
 .ab-badge.soon { color: #93a4c4; border-color: rgba(147,164,196,.45); background: rgba(147,164,196,.14); }
 .ab-badge.classified { color: #ff8a8a; border-color: rgba(255,90,90,.5); background: rgba(255,90,90,.14); }
 
+/* Chapter-card hover = the main roster hover (Dan, Dec 23, 2026):
+   the five chapter cards take the Guardians lineup's exact gesture
+   (.mqx-fig in merryquest-rail.css) — surge from the bottom edge on
+   the roster's spring, gold ring + cyan halo shadow stack, art
+   filter, holo scanlines. DOM adaptation: the roster carries its
+   shadow on the img (its card IS the portrait); here the whole
+   card is the surging unit, so the shadow stack sits on the card,
+   the filter on the art (img / mystery box), and the scanlines
+   overlay the whole card (the .dcard hover-match pattern).
+   Supersedes the retired cyan-ring chapter-hover staging.
+   No ancestor of the row clips (checked .ab-card / .ab-hero-col /
+   .mcx-phases-in — no overflow), so the surge paints over the hero
+   banner's lower edge on z-index 5, exactly like the roster's. */
+@media (hover: hover) and (pointer: fine) {
+  .ab-chapter {
+    position: relative;
+    transform-origin: 50% 100%;
+    transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.25), box-shadow 0.38s ease;
+  }
+  .ab-chapter img,
+  .ab-mystery-box { transition: filter 0.38s ease; }
+  .ab-chapter::after {
+    content: ""; position: absolute; inset: 0; z-index: 3;
+    border-radius: inherit; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(140, 230, 255, 0.07) 0 2px, transparent 2px 5px);
+    transition: opacity 0.3s ease;
+  }
+  .ab-chapter:hover {
+    transform: translateY(-16px) scale(1.17);
+    z-index: 5;
+    box-shadow: 0 26px 54px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 200, 44, 0.8), 0 0 46px rgba(64, 200, 255, 0.6);
+  }
+  .ab-chapter:hover::after { opacity: 1; }
+  .ab-chapter:hover img,
+  .ab-chapter:hover .ab-mystery-box {
+    filter: saturate(1.15) brightness(1.1) drop-shadow(0 0 20px rgba(255, 200, 44, 0.45));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-chapter, .ab-chapter img, .ab-mystery-box { transition: none; }
+  .ab-chapter:hover { transform: none; }
+}
+
 /* RIGHT: Side Stack */
 .ab-side-col {
   display: flex;

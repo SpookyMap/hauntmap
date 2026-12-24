@@ -274,6 +274,46 @@
 .mc-pill.soon { color: #93a4c4; border-color: rgba(147,164,196,.45); background: rgba(147,164,196,.14); }
 .mc-pill.classified { color: #ff8a8a; border-color: rgba(255,90,90,.5); background: rgba(255,90,90,.14); }
 
+/* Chapter-card hover = the main roster hover (Dan, Dec 23, 2026):
+   the same gesture the bento chapter cards take, identical to the
+   Guardians lineup (.mqx-fig in merryquest-rail.css) — surge from
+   the bottom edge on the roster's spring, gold ring + cyan halo
+   shadow stack on the card, art filter on the img / mystery thumb,
+   holo scanlines over the card. DOM adaptation as in the bento:
+   the roster's shadow lives on its img; here the whole card is
+   the surging unit, so the stack sits on the card (the .dcard
+   hover-match pattern). No clipping ancestor (.mc-panel /
+   .mc-strip-wrap carry no overflow). */
+@media (hover: hover) and (pointer: fine) {
+  .mc-ch-card {
+    position: relative;
+    transform-origin: 50% 100%;
+    transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.25), box-shadow 0.38s ease;
+  }
+  .mc-ch-card img,
+  .mc-mystery-thumb { transition: filter 0.38s ease; }
+  .mc-ch-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 3;
+    border-radius: inherit; pointer-events: none; opacity: 0;
+    background: repeating-linear-gradient(0deg, rgba(140, 230, 255, 0.07) 0 2px, transparent 2px 5px);
+    transition: opacity 0.3s ease;
+  }
+  .mc-ch-card:hover {
+    transform: translateY(-16px) scale(1.17);
+    z-index: 5;
+    box-shadow: 0 26px 54px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 200, 44, 0.8), 0 0 46px rgba(64, 200, 255, 0.6);
+  }
+  .mc-ch-card:hover::after { opacity: 1; }
+  .mc-ch-card:hover img,
+  .mc-ch-card:hover .mc-mystery-thumb {
+    filter: saturate(1.15) brightness(1.1) drop-shadow(0 0 20px rgba(255, 200, 44, 0.45));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-ch-card, .mc-ch-card img, .mc-mystery-thumb { transition: none; }
+  .mc-ch-card:hover { transform: none; }
+}
+
 /* Column 2: Roster */
 .mc-roster-panel {
   align-items: center;
