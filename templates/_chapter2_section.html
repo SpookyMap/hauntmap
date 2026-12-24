@@ -67,7 +67,26 @@
    lead-in lines. The Krampus backdrop stays as shipped —
    the art-stage gradient is dimmed only slightly for ledger
    legibility and the parchment gains an inner vignette.
-   The coldest name is named nowhere on this page. #}
+   The coldest name is named nowhere on this page.
+   STORY CARD RESTYLE (Dan, Dec 24, 2026): the story panel
+   below the ledger leaves the blue dot-grid system and is
+   restyled to Dan's supplied vintage-ledger design — dark
+   teal-charcoal card, cream comic double border, yellow
+   "CHAPTER 2 • STORY PREVIEW" caption box, the Krampus
+   cover art faded behind the text under a dark radial
+   vignette, and an archive footer stamp. His CSS is
+   implemented faithfully; plumbing only: the art points
+   at the real cover asset, every rule is scoped under
+   .ch2x, the headline sets in the page's self-hosted
+   Cinzel Decorative (no webfont import), the body falls
+   through his Inter stack to the system sans (Inter is
+   not loaded on this page), and the scroll-parallax his
+   CSS hinted at is skipped — the background is static.
+   ALL live copy is preserved word-for-word: headline,
+   every paragraph, both pull quotes, the buttons, the
+   "The film awaits." end row and the Preview Live pill.
+   (Dan's paste carried a shorter draft of the body text;
+   it was NOT adopted — the live text governs.) #}
 <style>
   /* ============ Chapter 2 vintage-comic hero (Dan, Dec 23, 2026) ============
      Dan's old-school comic design, verbatim values: aged paper,
@@ -885,38 +904,145 @@
     }
   }
 
-  /* ============ Preserved written-teaser story panel ============
-     The .ch2c- story panel from the Dec 23 comic hero, kept
-     verbatim below the vintage block; only the rules it uses
-     are retained (masthead / gold bar / trailer rules retired
-     with the old hero). */
+  /* ============ Story preview card — vintage ledger restyle ============
+     Dan's supplied design (Dec 24, 2026), implemented faithfully:
+     the blue dot-grid card joins the vintage comic / parchment
+     ledger system above it. Dark teal-charcoal card, cream comic
+     double border, yellow narration caption box, the Krampus
+     cover art faded behind the text under a dark radial
+     vignette, archive footer stamp. Plumbing only: the art
+     points at the real cover asset; the headline sets in the
+     page's self-hosted 'Cinzel Decorative' (his 'Cinzel' — no
+     webfont import); the body keeps his Inter stack, which
+     falls through to the system sans on this page (Inter is
+     not loaded here); the scroll-parallax his CSS hinted at
+     is skipped, so the background is static (no will-change /
+     transform transition). Every rule is scoped .ch2x. */
   .ch2x .ch2c-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 6px; }
-  .ch2x .ch2c-dots { position: absolute; inset: 0; pointer-events: none; opacity: .5;
-    background-image: radial-gradient(rgba(255,255,255,.07) 1.2px, rgba(255,255,255,0) 1.4px);
-    background-size: 9px 9px; }
-  .ch2x .ch2c-storypanel {
+  .ch2x .ch2-ledger-card {
     position: relative;
-    background: linear-gradient(155deg,#0e3468 0%,#081f45 70%);
-    border: 2.5px solid #04122c; border-radius: 6px;
-    padding: 34px 28px 24px; color: #eef3ff;
+    max-width: 720px;
+    margin: 2rem auto;
+    background-color: #102127; /* Deep teal-charcoal matching title banner */
+    border: 6px solid #ede3c8; /* Aged cream outer comic border */
+    outline: 2px solid #0b1418;
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 2px #0b1418;
+    overflow: hidden;
+    border-radius: 2px;
+    color: #eae2d0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
-  .ch2x .ch2c-storypanel .ch2c-dots { border-radius: 6px; opacity: .55; }
-  .ch2x .ch2c-headline {
-    position: relative; font-family: "Anton", Impact, sans-serif; font-weight: 400;
-    font-style: normal; text-transform: none; color: #ffffff;
-    font-size: clamp(25px, 3.1vw, 38px); line-height: 1.08;
-    transform: skewX(-5deg); text-shadow: 3px 3px 0 rgba(3,13,32,.55);
-    margin: 2px 0 20px;
+  /* Faded Krampus artwork behind paragraph text */
+  .ch2x .ch2-krampus-bg {
+    position: absolute;
+    inset: -24px; /* Extra bleed (his parallax margin; static here) */
+    background-image: url('/static/img/aurora_ch2_krampus.jpg');
+    background-size: cover;
+    background-position: center 22%;
+    opacity: 0.14; /* His sweet spot: horns & scroll visible, text untouched */
+    mix-blend-mode: luminosity;
+    filter: contrast(1.15) sepia(0.25);
+    pointer-events: none;
+    z-index: 0;
   }
-  .ch2x .ch2c-storypanel p { position: relative; }
+  /* Dark vignette behind the center text column */
+  .ch2x .ch2-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(16, 33, 39, 0.86) 0%,
+      rgba(16, 33, 39, 0.72) 55%,
+      rgba(10, 20, 24, 0.90) 100%
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* Inner border frame matching the ledger panels above */
+  .ch2x .ch2-inner-frame {
+    position: relative;
+    z-index: 2;
+    margin: 12px;
+    padding: 2rem 1.75rem 1.5rem;
+    border: 2px solid rgba(237, 227, 200, 0.55);
+  }
+  /* Yellow narration box matching "DEEP IN THE FROZEN RIDGE..." */
+  .ch2x .ch2-caption-box {
+    display: inline-block;
+    background-color: #f2ca52;
+    color: #11181c;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.75rem;
+    border: 2px solid #0b1418;
+    box-shadow: 3px 3px 0 #0b1418;
+    margin-bottom: 1.25rem;
+  }
+  .ch2x .ch2-headline {
+    font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    line-height: 1.2;
+    font-weight: 700;
+    color: #f5efe0;
+    margin: 0 0 1.25rem;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  }
+  .ch2x .ch2-headline .ch2-gold {
+    color: #f2ca52;
+  }
+  .ch2x .ch2-body p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #eae2d0;
+    margin: 0 0 1.15rem;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  }
+  .ch2x .ch2-body p:last-child {
+    margin-bottom: 0;
+  }
+  /* The teaser's two pull quotes, seated in the ledger system:
+     Cinzel gold, centered — they were unstyled in the blue card. */
+  .ch2x .ch2-body .ch2x-pull {
+    font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    line-height: 1.45;
+    text-align: center;
+    color: #f2ca52;
+    margin: 1.5rem 0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  }
+  /* The live CTA row, restyled to the card's chrome: gold
+     primary (his caption-box treatment), cream-outline ghost. */
+  .ch2x .ch2x-cta {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-top: 1.6rem;
+  }
+  .ch2x .ch2x-btn {
+    display: inline-block; text-decoration: none;
+    font-size: 0.82rem; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.7rem 1.15rem; border: 2px solid #0b1418;
+  }
+  .ch2x .ch2x-btn-primary {
+    background-color: #f2ca52; color: #11181c;
+    box-shadow: 3px 3px 0 #0b1418;
+  }
+  .ch2x .ch2x-btn-ghost {
+    background: transparent; color: #f5efe0;
+    border-color: rgba(237, 227, 200, 0.55);
+  }
   .ch2x .ch2c-endrow {
     position: relative; display: flex; align-items: center; gap: 14px;
-    flex-wrap: wrap; margin-top: 26px;
+    flex-wrap: wrap; margin-top: 1.6rem;
   }
   .ch2x .ch2c-awaits {
-    font-family: "Anton", Impact, sans-serif; font-weight: 400;
-    color: #f5c542; font-size: 21px; letter-spacing: .1em; margin: 0;
-    text-shadow: 2px 2px 0 rgba(3,13,32,.7);
+    font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif; font-weight: 700;
+    color: #f2ca52; font-size: 1.15rem; letter-spacing: .08em; margin: 0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
   }
   /* The page's Chapter 2 status pill — the unified chapter-pill
      values (.mcx-chip-now in _mc_chapters.html): gold on gold tint. */
@@ -928,9 +1054,32 @@
     font-size: 10px; font-weight: 900; letter-spacing: .14em; line-height: 1;
     text-transform: uppercase; white-space: nowrap;
   }
+  /* His archive footer stamp, over a gold hairline */
+  .ch2x .ch2-ledger-stamp {
+    margin-top: 1.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(242, 202, 82, 0.35);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: rgba(237, 227, 200, 0.7);
+    text-transform: uppercase;
+  }
+  /* Mobile tightening (his) */
   @media (max-width: 720px) {
     .ch2x .ch2c-wrap { padding: 14px 8px 4px; }
-    .ch2x .ch2c-storypanel { padding: 28px 18px 20px; }
+  }
+  @media (max-width: 520px) {
+    .ch2x .ch2-inner-frame {
+      padding: 1.4rem 1.1rem 1.2rem;
+      margin: 8px;
+    }
+    .ch2x .ch2-krampus-bg {
+      opacity: 0.12;
+    }
   }
 </style>
 <section class="mqx-chapter2 ch2x">
@@ -1265,30 +1414,57 @@
     </script>
   </div>
 
-  {# The written teaser, preserved verbatim from the Dec 23
-     comic hero's story panel, seated directly below the
-     vintage block. #}
+  {# The written teaser, seated directly below the vintage
+     block. Dec 24, 2026: the card is restyled to Dan's
+     vintage-ledger design (dark teal-charcoal, cream comic
+     border, faded Krampus art under a vignette, archive
+     footer stamp) — the copy below is the LIVE teaser text,
+     preserved word-for-word. Dan's paste carried a shorter
+     draft body; it was not adopted. #}
   <div class="ch2c-wrap">
-    <article class="ch2x-story ch2c-storypanel">
-      <div class="ch2c-dots"></div>
-      <h2 class="ch2c-headline">The List never lies. So why did a name change?</h2>
-      <p class="ch2x-lead">Chapter 2 begins in writing. The film awaits, but the Warden's story starts here, with a single name.</p>
-      <p>On the night the lights went out, the grid failed from horizon to horizon, and Santa's sleigh went down on a ridge somewhere in the Catskills, exact coordinates unknown. But even in the dark, the oldest of the Patriarch's seasonal duties continued: the judgment of all names.</p>
-      <p>The List is written in Santa's own hand, every name, every deed, set down true. It has never lied. It cannot. Its keeper is not its judge: Krampus, the Warden, reads the List and guards its seal. It is not his to say who is found wanting. When the List has judged, his claw draws one line through the name, and the ink burns red, and does not fade.</p>
-      <p>Then a name moved. In Columbus, Ohio, a little girl named Elena left a candle burning in her window, and her name crossed from the kind column to the cold one. The List never lies. So why did a name change?</p>
-      <p>Krampus asked the List what it had done. It answered the way it always answers, with a price:</p>
-      <p class="ch2x-pull">&ldquo;Each correction buys an answer.&rdquo;</p>
-      <p>And when he demanded the coldest name it carries, the List gave him one. He took it for an answer.</p>
-      <p class="ch2x-pull">&ldquo;The List was always right. The List is always just.&rdquo;</p>
-      <p>What is written shall soon be a vision revealed.</p>
-      <p>Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it's yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
-      <div class="ch2x-cta">
-        {% if quest_enabled %}<a class="ch2x-btn ch2x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch2x-btn ch2x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
-        {% if chapter2_trailer_url %}<a class="ch2x-btn ch2x-btn-ghost" href="{{ chapter2_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch2x-btn ch2x-btn-ghost" role="note">The Film Is Coming</span>{% endif %}
-      </div>
-      <div class="ch2c-endrow">
-        <p class="ch2c-awaits">The film awaits.</p>
-        <span class="ch2c-pill">Preview Live</span>
+    <article class="ch2x-story ch2-ledger-card" id="ch2StoryPreview">
+      <!-- Background Krampus artwork layer -->
+      <div class="ch2-krampus-bg" aria-hidden="true"></div>
+      <!-- Dark radial vignette for text readability -->
+      <div class="ch2-vignette" aria-hidden="true"></div>
+
+      <div class="ch2-inner-frame">
+        <!-- Yellow comic narration box, matching the ledger above -->
+        <div class="ch2-caption-box">
+          CHAPTER 2 &bull; STORY PREVIEW
+        </div>
+
+        <h2 class="ch2-headline">
+          <span class="ch2-gold">The List never lies.</span> So why did a name change?
+        </h2>
+
+        <div class="ch2-body">
+          <p class="ch2x-lead">Chapter 2 begins in writing. The film awaits, but the Warden's story starts here, with a single name.</p>
+          <p>On the night the lights went out, the grid failed from horizon to horizon, and Santa's sleigh went down on a ridge somewhere in the Catskills, exact coordinates unknown. But even in the dark, the oldest of the Patriarch's seasonal duties continued: the judgment of all names.</p>
+          <p>The List is written in Santa's own hand, every name, every deed, set down true. It has never lied. It cannot. Its keeper is not its judge: Krampus, the Warden, reads the List and guards its seal. It is not his to say who is found wanting. When the List has judged, his claw draws one line through the name, and the ink burns red, and does not fade.</p>
+          <p>Then a name moved. In Columbus, Ohio, a little girl named Elena left a candle burning in her window, and her name crossed from the kind column to the cold one. The List never lies. So why did a name change?</p>
+          <p>Krampus asked the List what it had done. It answered the way it always answers, with a price:</p>
+          <p class="ch2x-pull">&ldquo;Each correction buys an answer.&rdquo;</p>
+          <p>And when he demanded the coldest name it carries, the List gave him one. He took it for an answer.</p>
+          <p class="ch2x-pull">&ldquo;The List was always right. The List is always just.&rdquo;</p>
+          <p>What is written shall soon be a vision revealed.</p>
+          <p>Thirty-two Luminaries are hiding in the lights. Check in at a display to capture one and it's yours, with its story and seal, safe in your Sack. Just follow the lights.</p>
+        </div>
+
+        <div class="ch2x-cta">
+          {% if quest_enabled %}<a class="ch2x-btn ch2x-btn-primary" href="/sack">Join the Quest</a>{% else %}<a class="ch2x-btn ch2x-btn-primary" href="/signup">Join the Quest</a>{% endif %}
+          {% if chapter2_trailer_url %}<a class="ch2x-btn ch2x-btn-ghost" href="{{ chapter2_trailer_url }}">Watch the Trailer</a>{% else %}<span class="ch2x-btn ch2x-btn-ghost" role="note">The Film Is Coming</span>{% endif %}
+        </div>
+        <div class="ch2c-endrow">
+          <p class="ch2c-awaits">The film awaits.</p>
+          <span class="ch2c-pill">Preview Live</span>
+        </div>
+
+        <!-- Archive footer stamp (new chrome, Dan's design) -->
+        <div class="ch2-ledger-stamp">
+          <span>ARCHIVE FILE // NO. 2</span>
+          <span>STATIC NIGHT SPECIAL</span>
+        </div>
       </div>
     </article>
   </div>
