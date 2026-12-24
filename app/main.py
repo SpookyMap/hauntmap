@@ -23838,12 +23838,34 @@ _DECRYPT_ATTEMPT_LIMIT = 10
 _DECRYPT_ATTEMPT_WINDOW = 300  # seconds
 
 
+def _decrypt_aurora_redirect(request: Request):
+    """Decrypt Terminal is AURORA-ONLY (Dan, Dec 24, 2026): the
+    Dec 23 nav link shipped Aurora-only, but the route itself never
+    got a host guard, so gethauntmap.com/decrypt served the terminal
+    in a full HauntMap skin. On any non-Aurora brand, the page and
+    its redeem endpoint 301 to the Aurora domain — same path and
+    query, the cross-domain shape _appdoor_guard uses. The brand
+    resolves through _brand_of, the same mechanism every other
+    guard uses, so the gomerryquest legacy hosts count as Aurora
+    and keep serving the terminal exactly as before."""
+    if _brand_of(request) == "merryquest":
+        return None
+    target = "https://aurorabitfrost.com" + request.url.path
+    if request.url.query:
+        target += "?" + request.url.query
+    return RedirectResponse(target, status_code=301)
+
+
 @app.get("/decrypt")
 async def decrypt_terminal(request: Request):
     # Decrypt Terminal (Dan, Dec 16, 2026): Pip's signal-intercept
-    # console, served on BOTH brands as a self-contained page (the
-    # file carries both skins, like the quiz). One input, server-side
-    # validation, rewards rendered from the player's own record.
+    # console. AURORA-ONLY since Dec 24, 2026 (see the guard above):
+    # HauntMap hosts 301 to aurorabitfrost.com/decrypt. One input,
+    # server-side validation, rewards rendered from the player's
+    # own record.
+    redir = _decrypt_aurora_redirect(request)
+    if redir is not None:
+        return redir
     return FileResponse(
         BASE_DIR / "templates" / "decrypt_terminal.html",
         media_type="text/html",
@@ -23855,7 +23877,13 @@ async def api_decrypt_redeem(request: Request):
     """Redeem a planted signal code. Body {code}. The code is hashed
     and looked up in _DECRYPT_REWARDS; the plaintext never leaves the
     client and is never stored. Wrong code -> an in-world refusal;
-    too many attempts -> the channel goes quiet for a while."""
+    too many attempts -> the channel goes quiet for a while.
+    Aurora-only like the terminal page (Dan, Dec 24, 2026): a
+    submission that arrives on a HauntMap host is 301'd to the
+    Aurora domain before it is counted or answered."""
+    redir = _decrypt_aurora_redirect(request)
+    if redir is not None:
+        return redir
     ip = request.client.host if request.client else "unknown"
     now = time.time()
     attempts = [t for t in _DECRYPT_ATTEMPTS.get(ip, [])
