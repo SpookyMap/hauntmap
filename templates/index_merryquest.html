@@ -41,75 +41,461 @@
 
   <div class="ab3-shell">
 
-    {# BAND 1 — hero + quick play: logo/search left (the hero's
-       own lockup, H1, search and CTAs, verbatim), trailer card +
-       compact Play strip right (the HUD card's content, condensed:
-       its trailer half lives in the facade card, its play half in
-       the strip). The server-rendered countdown boxes ride along
-       hidden in their done state, as they did in the hero. #}
-    <section class="ab3-band ab3-band1 ab-glass">
-      <div class="ab3-b1-left">
-      <div class="mqx-epic-art">
-        <img src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1170" height="653">
-      </div>
-      <h1 class="mqx-h1">Discover the Best Holiday Lights <span class="mqx-grad">Near You</span></h1>
-      <div class="mqx-bigcd" role="timer" aria-label="Countdown to the Chapter 1 premiere"{% if cd_launch.done %} hidden{% endif %}>
-        <div class="mqx-bigcd-cell"><span id="mqx-cd-d">{{ cd_launch.d | default('00', true) }}</span><label>Days</label></div>
-        <div class="mqx-bigcd-cell"><span id="mqx-cd-h">{{ cd_launch.h | default('00', true) }}</span><label>Hours</label></div>
-        <div class="mqx-bigcd-cell"><span id="mqx-cd-m">{{ cd_launch.m | default('00', true) }}</span><label>Minutes</label></div>
-        <div class="mqx-bigcd-cell"><span id="mqx-cd-s">{{ cd_launch.s | default('00', true) }}</span><label>Seconds</label></div>
-      </div>
-      {# The launch done-line ("The quest has begun!") is gone from
-         the stack — the badge above the logo carries that state now.
-         The countdown scripts below null-guard #mqx-cd-done, so the
-         app-status logic is unchanged. #}
-      <div class="mqx-santacd">
-        <p class="mqx-santacd-label" id="mqx-santa-label"{% if cd_santa.done %} hidden{% endif %}>Chapter 1 premieres in</p>
-        <div class="mqx-bigcd mqx-bigcd-mini" role="timer" aria-label="Countdown to Chapter 1 premiere on December 1"{% if cd_santa.done %} hidden{% endif %}>
-          <div class="mqx-bigcd-cell"><span id="mqx-sc-d">{{ cd_santa.d | default('00', true) }}</span><label>Days</label></div>
-          <div class="mqx-bigcd-cell"><span id="mqx-sc-h">{{ cd_santa.h | default('00', true) }}</span><label>Hours</label></div>
-          <div class="mqx-bigcd-cell"><span id="mqx-sc-m">{{ cd_santa.m | default('00', true) }}</span><label>Minutes</label></div>
-          <div class="mqx-bigcd-cell"><span id="mqx-sc-s">{{ cd_santa.s | default('00', true) }}</span><label>Seconds</label></div>
-        </div>
-        {# The chapter done-line ("Chapter 1 is here!") likewise
-           moved to the badge above the logo; #mqx-santa-done is
-           null-guarded in the script below. #}
-      </div>
-      <p class="mqx-sub">Your interactive holiday lights map &amp; tour planner. Explore verified displays and build custom routes.</p>
-      <form class="mqx-search" method="get" action="/nearby" role="search">
-        <input type="text" name="q" placeholder="Town or ZIP" autocomplete="off">
-        <button type="button" class="mqx-nearme" onclick="hmNearMe()">📍 Near Me</button>
-        <button type="submit">Search</button>
-      </form>
-      <div class="mqx-hero-ctas">
-        <a class="mqx-cta" href="/nearby?choose=town">Explore the Lights Map</a>
-        <a class="mqx-ghost-btn" href="/tour">Build a Tour</a>
-      </div>
-            <p class="mqx-trust">📍 {{ "{:,}".format(mq_display_total) }} verified displays · ✨ Updated nightly · ❄️ Open to browse</p>
-      </div>
-      <div class="ab3-b1-right">
-      <div class="mqx-hero-trailer abf-tv">
-        <p class="abf-tv-eyebrow"><span class="abf-tv-dot"></span>CHAPTER I: HORIZON LOST &bull; OFFICIAL TRAILER</p>
-        <p class="abf-tv-title">Santa Went Down With the Grid</p>
-        <p class="abf-tv-sub">Watch the 3-minute trailer, then travel to a real Christmas display to begin the quest.</p>
-        <button type="button" class="mqx-trailer-facade abf-tv-facade" data-yt="Il_9ahAe5T0" aria-label="Play the Chapter 1: Horizon Lost official trailer">
-          <img src="/static/img/trailer-facade-mock.jpg" alt="Santa in the sleigh cockpit as the grid fails" loading="lazy" width="628" height="366">
-        </button>
-        <p class="ab3-trailer-meta">OFFICIAL TRAILER &middot; 3:03 &middot; HD</p>
-        <p class="abf-tv-half">That&rsquo;s only half the story. The rest unlocks inside the game once you find the Luminaries.</p>
-        <p class="abf-tv-cta-row"><a href="/play" class="abf-tv-cta">🧭 Find Your First Luminary ✨</a></p>
-      </div>
-        <div class="ab3-playstrip">
-          <img class="ab3-playstrip-art" src="/static/img/play-key-art-hd.jpg" alt="A glowing Luminary hovering above a holiday light display" loading="lazy">
-          <div class="ab3-playstrip-copy">
-            <span class="ab3-playstrip-live"><span class="ab3-dot"></span>CHAPTER 1 IS LIVE</span>
-            <strong class="ab3-playstrip-title">Play Aurora Bitfrost</strong>
-            <span class="ab3-playstrip-sub">Santa went down with the grid. Team up with Pip to bring the Glow back.</span>
+    {# COMIC FIRST BLOCK — Dan's exact HTML/CSS (pasted Dec 23, 19:55
+       and 19:56 ET: "I want the first block to be the comic book block
+       but I want it looking exactly like this"). It replaces the
+       3-band Band 1 hero. Integration, per the staging brief: his CSS
+       is scoped under .ab-comic in the style block below (his global
+       * reset and body rules do not leak site-wide); the background
+       video is hero-scoped (absolute inside this block, not fixed);
+       the search form (GET /nearby?q=), Near Me (the site's global
+       hmNearMe()), and the mini-nav / Begin the Quest destinations
+       are the site's real ones; the trailer panel is Dan's own embed
+       pattern (his #videoContainer / #playTrailerBtn markup, his
+       companion CSS, and his loader script — Dec 23, 20:02 ET:
+       tap-to-play in place, nothing loads before the tap, no link
+       out); the duration pill
+       reads the trailer's real runtime, 3:03 (his HTML said 3:12 —
+       the one factual fix). Band 1 elements his design has no slot
+       for (logo lockup, both countdowns, the hero CTAs, the
+       live-count trust line, the trailer card copy, the Play strip)
+       are listed in the staging report for Dan's call — the
+       countdown scripts at the foot of this file null-guard their
+       missing elements, so nothing below breaks. #}
+    <style>
+      /* His design's fonts, self-hosted like every other display
+         font on this site (Anton, Russo One, Bebas Neue): Bangers
+         for the brand, Inter 500/700/800 for the block's text. */
+      @font-face {
+        font-family: 'Bangers';
+        src: url('/static/fonts/bangers-latin.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('/static/fonts/inter-latin.woff2') format('woff2');
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('/static/fonts/inter-latin.woff2') format('woff2');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('/static/fonts/inter-latin.woff2') format('woff2');
+        font-weight: 800;
+        font-style: normal;
+        font-display: swap;
+      }
+      /* Dan's styles.css, verbatim values, scoped under .ab-comic. */
+      .ab-comic, .ab-comic *, .ab-comic *::before, .ab-comic *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      .ab-comic {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        border-radius: 16px;
+        font-family: 'Inter', sans-serif;
+        background-color: #0b111a;
+        color: #ffffff;
+      }
+      /* Background Video Setup — hero-scoped: absolute, not fixed. */
+      .ab-comic .bg-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: -2;
+      }
+      .ab-comic .bg-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(5, 10, 18, 0.35);
+        z-index: -1;
+      }
+      /* Centers the card and leaves ~30% of the background visible around it */
+      .ab-comic .page-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+      /* Translucent Rounded Black Outer Frame */
+      .ab-comic .comic-frame-outer {
+        width: min(74vw, 980px);
+        background: rgba(0, 0, 0, 0.48);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        padding: 18px;
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+      }
+      /* Crisp White Comic Book Border */
+      .ab-comic .comic-card {
+        background: #ffffff;
+        border: 5px solid #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 5px; /* Creates the white comic gutter between header & grid */
+      }
+      /* Top Header Panel */
+      .ab-comic .panel-header {
+        background: linear-gradient(135deg, #0d2233 0%, #193b52 100%);
+        padding: 1.25rem 1.5rem 0;
+        text-align: center;
+        position: relative;
+      }
+      .ab-comic .brand-logo {
+        font-family: 'Bangers', cursive;
+        font-size: clamp(2.4rem, 5vw, 3.6rem);
+        letter-spacing: 3px;
+        color: #e6f4ff;
+        text-shadow: 3px 3px 0 #09131c;
+        line-height: 1;
+        /* Integration glue: the site's global .brand-logo is the
+           header's round logo image (fixed square sizes in
+           style.css) — neutralized so his text wordmark lays out as
+           the plain block his design intends. */
+        width: auto;
+        height: auto;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        object-fit: initial;
+        flex-shrink: 1;
+      }
+      .ab-comic .chapter-sub {
+        font-size: 0.9rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #9bd6ff;
+        margin: 0.35rem 0 0.85rem;
+      }
+      .ab-comic .trailer-banner {
+        background: #112233;
+        color: #f6c95e;
+        font-size: 0.85rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        padding: 0.45rem 1rem;
+        border-top: 2px solid #ffffff;
+        margin: 0 -1.5rem;
+      }
+      /* Two-Column Comic Grid */
+      .ab-comic .panel-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: 5px; /* White comic gutter between left & right panels */
+        background: #ffffff;
+      }
+      /* Left Panel */
+      .ab-comic .panel-left {
+        background: linear-gradient(160deg, #163046 0%, #0d1d2b 100%);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .ab-comic .badge-yellow {
+        align-self: flex-start;
+        background: #f6c95e;
+        color: #111;
+        font-weight: 800;
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 3px;
+        transform: skew(-8deg);
+      }
+      .ab-comic .headline {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        font-style: italic;
+        font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+        line-height: 1.15;
+        text-shadow: 2px 2px 0 #08111a;
+      }
+      .ab-comic .search-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .ab-comic .search-box input {
+        width: 100%;
+        padding: 0.7rem 0.9rem;
+        border-radius: 6px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        background: rgba(10, 22, 34, 0.85);
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+      }
+      .ab-comic .search-box input:focus {
+        border-color: #f6c95e;
+      }
+      .ab-comic .button-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+      }
+      .ab-comic .btn-secondary,
+      .ab-comic .btn-primary {
+        padding: 0.65rem 1rem;
+        border-radius: 6px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        cursor: pointer;
+        border: 2px solid #ffffff;
+        transition: transform 0.15s ease;
+        /* Integration glue: the site's global .btn-primary carries
+           an orange glow shadow (style.css) — his buttons have none. */
+        box-shadow: none;
+      }
+      .ab-comic .btn-secondary {
+        background: #274863;
+        color: #ffffff;
+      }
+      .ab-comic .btn-primary {
+        background: #f6c95e;
+        color: #111111;
+      }
+      .ab-comic .btn-secondary:hover,
+      .ab-comic .btn-primary:hover,
+      .ab-comic .btn-quest:hover {
+        transform: translateY(-2px);
+        box-shadow: none;
+      }
+      .ab-comic .description {
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: #cfe3f2;
+      }
+      /* Right Panel */
+      .ab-comic .panel-right {
+        position: relative;
+        background: #0a141d;
+        display: flex;
+        flex-direction: column;
+      }
+      .ab-comic .panel-title-bar {
+        background: #ffffff;
+        color: #111111;
+        font-weight: 800;
+        font-style: italic;
+        font-size: 0.82rem;
+        letter-spacing: 0.5px;
+        padding: 0.35rem 0.75rem;
+        text-align: center;
+      }
+      .ab-comic .video-preview {
+        position: relative;
+        flex: 1;
+        min-height: 280px;
+        background: #000;
+        overflow: hidden;
+        padding-bottom: 44px;
+      }
+      .ab-comic .video-preview iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: calc(100% - 44px);
+        border: 0;
+      }
+      .ab-comic .video-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .ab-comic .play-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: rgba(15, 25, 35, 0.75);
+        border: 3px solid #ffffff;
+        color: #ffffff;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .ab-comic .play-btn:hover {
+        transform: translate(-50%, -50%) scale(1.08);
+        background: #f6c95e;
+        color: #111111;
+      }
+      .ab-comic .duration-pill {
+        position: absolute;
+        bottom: 36px;
+        left: 12px;
+        background: rgba(0, 0, 0, 0.78);
+        color: #f6c95e;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 0.25rem 0.55rem;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      /* Bottom Navigation Strip inside Right Panel */
+      .ab-comic .panel-footer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0.6rem;
+        height: 44px;
+        background: #0a141d;
+        border-top: 2px solid #fff;
+        gap: 0.5rem;
+      }
+      .ab-comic .mini-nav {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .ab-comic .mini-nav a {
+        background: #ffffff;
+        color: #111111;
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 800;
+        padding: 0.25rem 0.5rem;
+        transform: skew(-8deg);
+        border: 1.5px solid #111;
+      }
+      .ab-comic .btn-quest {
+        background: #f6c95e;
+        color: #111111;
+        border: 2px solid #111111;
+        font-weight: 800;
+        font-size: 0.78rem;
+        padding: 0.4rem 0.8rem;
+        cursor: pointer;
+        transform: skew(-8deg);
+        white-space: nowrap;
+        transition: transform 0.15s ease;
+        /* Integration glue: his Begin the Quest is a <button>; ours
+           is an <a href="/play">, so it drops the underline. */
+        text-decoration: none;
+      }
+      /* Responsive Stacking for Mobile */
+      @media (max-width: 780px) {
+        .ab-comic .comic-frame-outer {
+          width: 94vw;
+          padding: 12px;
+        }
+        .ab-comic .panel-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <section class="ab-comic">
+      <!-- 100% Full-Screen Background Video (hero-scoped to this block) -->
+      <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/static/img/aurora-trailer-thumb.jpg">
+        <source src="/static/video/mq-hero-sleigh.mp4" type="video/mp4">
+      </video>
+      <!-- Subtle dark overlay so the video isn't too distracting -->
+      <div class="bg-overlay"></div>
+      <!-- Main Viewport Container -->
+      <div class="page-wrapper">
+        <!-- Translucent Rounded Black Margin Frame (takes ~70-75% of screen) -->
+        <div class="comic-frame-outer">
+          <!-- Crisp White Comic Border Container -->
+          <div class="comic-card">
+            <!-- Top Header Panel -->
+            <header class="panel-header">
+              <div class="brand-logo">AURORA BITFROST</div>
+              <div class="chapter-sub">
+                <span>CHAPTER 2: THE WRONG LIST</span>
+              </div>
+              <div class="trailer-banner">
+                CHAPTER 1: HORIZON LOST &bull; OFFICIAL TRAILER
+              </div>
+            </header>
+            <!-- Two-Column Split Grid -->
+            <div class="panel-grid">
+              <!-- Left Panel: Search & Info -->
+              <section class="panel-left">
+                <div class="badge-yellow">GOLDEN NIGHT #2</div>
+                <h1 class="headline">
+                  DISCOVER THE BEST HOLIDAY LIGHTS NEAR YOU
+                </h1>
+                <form class="search-box" method="get" action="/nearby" role="search">
+                  <input type="text" name="q" placeholder="Town or ZIP" aria-label="Town or ZIP" autocomplete="off">
+                  <div class="button-row">
+                    <button type="button" class="btn-secondary" onclick="hmNearMe()">
+                      <span>&#x1F4CD;</span> Near Me
+                    </button>
+                    <button type="submit" class="btn-primary">Search</button>
+                  </div>
+                </form>
+                <p class="description">
+                  Your interactive holiday lights map &amp; tour planner. Explore verified displays and build custom routes.
+                </p>
+              </section>
+              <!-- Right Panel: Video Preview & Action -->
+              <section class="panel-right">
+                <div class="panel-title-bar">SANTA WENT DOWN WITH THE GRID</div>
+                <div class="video-preview" id="videoContainer" data-youtube-id="Il_9ahAe5T0">
+                  <img class="video-thumb" src="/static/img/aurora-trailer-thumb.jpg" alt="Santa Went Down With The Grid">
+                  <button type="button" class="play-btn" id="playTrailerBtn" aria-label="Play Trailer">&#9654;</button>
+                  <div class="duration-pill" id="durationPill">3:03 | WATCH TRAILER</div>
+                </div>
+                <div class="panel-footer">
+                  <nav class="mini-nav">
+                    <a href="/#how-to-play">THE QUEST</a>
+                    <a href="/tour">TOURS</a>
+                    <a href="/chat">COMMUNITY</a>
+                  </nav>
+                  <a class="btn-quest" href="/play">BEGIN THE QUEST</a>
+                </div>
+              </section>
+            </div>
           </div>
-          <a class="ab3-playstrip-cta" href="/play">PLAY NOW &rarr;</a>
         </div>
       </div>
     </section>
+    <script>
+      // Dan's embed loader (of record, Dec 23, 20:02 ET): on play
+      // click, read the trailer id off #videoContainer, build the
+      // YouTube embed (autoplay on the click), clear the facade and
+      // drop the iframe in its place.
+      document.getElementById('playTrailerBtn').addEventListener('click', function () {
+        var videoContainer = document.getElementById('videoContainer');
+        var videoId = videoContainer.getAttribute('data-youtube-id');
+        var iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+        iframe.title = 'Aurora Bitfrost Official Trailer';
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+        iframe.setAttribute('allowFullscreen', '');
+        videoContainer.innerHTML = '';
+        videoContainer.appendChild(iframe);
+      });
+    </script>
 
     {# BAND 2 — Live Pulse + Notify: the hero's Double Aurora
        Drops card and Luminaries Near You card, re-skinned glass,
