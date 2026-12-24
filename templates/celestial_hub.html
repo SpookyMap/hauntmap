@@ -380,6 +380,24 @@
   .hub-prog-soon { color: #93a4c4; } .hub-prog-sealed { color: #ff8a8a; }
   .hub-prog-sep { color: #5f708f; }
 
+  /* Wide-map breakout (Dan, Dec 23, 2026): on desktop the quest map
+     used to size itself off its 560px min-height via the aspect
+     ratio, landing at 800px wide and overflowing the 720px content
+     column to the right — its centerline sat ~72px right of the
+     chapter-cards column below. Now the map (and the header block
+     above it, so the two read as one unit) breaks out to 90% of the
+     viewport width (capped at 1500px so the painted plate stays
+     crisp), centered on the page centerline — the same centerline
+     as the column below. The panel keeps its 1000/700 aspect, so
+     the painted artwork, the route and the %-positioned chapter
+     nodes all scale proportionally and stay registered. Below
+     901px nothing changes: the phone panel stays full-column-width
+     and centered, as before. */
+  @media (min-width: 901px) {
+    .hub-head, .hub-map { width: min(90vw, 1500px);
+      margin-left: 50%; transform: translateX(-50%); }
+  }
+
   /* ---- 2 · Chapter cards ---- */
   .hub-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .hub-card { display: flex; flex-direction: column; background: #101828; border: 1px solid #26314d;
