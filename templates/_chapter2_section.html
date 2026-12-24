@@ -49,7 +49,25 @@
    his float framing (420px, 0.96-alpha parchment, deep
    offset shadow) so the scroll pops over the busy art.
    His CSS is verbatim but for the image URL resolving to
-   the repo's static path and the rules' page scoping. #}
+   the repo's static path and the rules' page scoping.
+   WIDGET UPGRADE (Dan, Dec 24, 2026): the scroll reveal is
+   rebuilt on Dan's ledger pattern — fixed-row ledger grid,
+   the outgoing name struck + faded only at reveal, and the
+   verdict as a crimson ink stamp over the struck name
+   (borderless, -2deg, visibility-gated so screen readers
+   don't spoil it) replacing the boxed caption. ELENA now
+   FLIP-glides Column I -> Column II; a beat scrubber
+   (PRE-SHIFT / STAMP / HOLD) tracks the 3s sequence along
+   the ledger's bottom edge; tapping the settled ELENA opens
+   a one-line record note; a Ledger Receipt control snapshots
+   the columns as they stand (chapter tag, no timecode);
+   prefers-reduced-motion swaps the glide for a crossfade
+   with an aria-live announcement. The button is Dan's copy:
+   "Correct the List", then "Show me again.", under his
+   lead-in lines. The Krampus backdrop stays as shipped —
+   the art-stage gradient is dimmed only slightly for ledger
+   legibility and the parchment gains an inner vignette.
+   The coldest name is named nowhere on this page. #}
 <style>
   /* ============ Chapter 2 vintage-comic hero (Dan, Dec 23, 2026) ============
      Dan's old-school comic design, verbatim values: aged paper,
@@ -387,9 +405,10 @@
     align-items: center;
     justify-content: center;
     padding: 1.5rem 1.25rem 3.4rem;
-    /* Krampus comic cover as the background */
+    /* Krampus comic cover as the background (dimmed a touch
+       Dec 24 for ledger legibility — he still looms) */
     background:
-      linear-gradient(180deg, rgba(13, 25, 32, 0.25) 0%, rgba(13, 25, 32, 0.78) 100%),
+      linear-gradient(180deg, rgba(13, 25, 32, 0.40) 0%, rgba(13, 25, 32, 0.84) 100%),
       url('/static/img/aurora_ch2_krampus.jpg') center 35% / cover no-repeat;
   }
 
@@ -399,7 +418,7 @@
     width: min(420px, 100%);
     background: linear-gradient(180deg, rgba(231, 209, 163, 0.96) 0%, rgba(201, 171, 114, 0.96) 100%);
     border: 4px solid var(--ink-black);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 6px 6px 0 var(--ink-black);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 6px 6px 0 var(--ink-black), inset 0 0 34px rgba(120, 86, 38, 0.38);
     padding: 1.25rem 1.15rem 1.4rem;
   }
   .ch2x .ch2v .scroll-wrapper::before,
@@ -431,20 +450,41 @@
     color: var(--ink-black);
   }
 
-  .ch2x .ch2v .scroll-columns {
+  /* Dan, Dec 24: the folklore mapping rides under each
+     header as a small muted micro-label */
+  .ch2x .ch2v .scroll-header .col-sub {
+    display: block;
+    margin-top: 0.18rem;
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: none;
+    color: rgba(20, 25, 29, 0.5);
+  }
+
+  /* =========================================
+     THE LEDGER (widget upgrade, Dec 24, 2026)
+     Dan's ledger pattern verbatim (scoped): fixed
+     rows, the outgoing strike scoped to the reveal,
+     the crimson stamp visibility-gated until it lands.
+     ========================================= */
+  .ch2x .ch2v .ledger-wrap {
     position: relative;
+  }
+
+  .ch2x .ch2v .ledger-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+    position: relative;
     font-family: 'Cinzel Decorative', serif;
     font-size: 0.85rem;
     font-weight: 700;
     color: rgba(20, 25, 29, 0.72);
-    line-height: 2.15;
   }
 
   /* Faint ruled column divider so the viewer witnesses the crossing */
-  .ch2x .ch2v .scroll-columns::before {
+  .ch2x .ch2v .ledger-grid::before {
     content: "";
     position: absolute;
     top: 0;
@@ -455,21 +495,29 @@
     transform: translateX(-50%);
   }
 
-  .ch2x .ch2v .name-slot {
-    padding: 0 0.5rem;
+  .ch2x .ch2v .ledger-slot {
+    position: relative;
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
     text-align: center;
   }
-  .ch2x .ch2v .name-slot.empty {
-    visibility: hidden;
+
+  .ch2x .ch2v .ledger-name {
+    overflow-wrap: anywhere;
+    transition: opacity 220ms ease;
   }
 
-  /* Hero Name: ELENA (animated in v5) */
-  .ch2x .ch2v .hero-elena {
-    position: absolute;
-    top: 40%;
-    left: 25%;
-    transform: translate(-50%, -50%);
-    font-family: 'Cinzel Decorative', serif;
+  /* Only fade & strike once revealed */
+  .ch2x .ch2v .ledger-slot[data-revealed="true"] .ledger-name--outgoing {
+    opacity: 0.18;
+    text-decoration: line-through;
+  }
+
+  /* ELENA's name in the hero treatment, Column I */
+  .ch2x .ch2v .ledger-elena-name {
     font-weight: 900;
     font-size: 1.35rem;
     letter-spacing: 2px;
@@ -477,41 +525,283 @@
     background: rgba(231, 209, 163, 0.9);
     padding: 0.1rem 0.45rem;
     border: 1.5px dashed rgba(143, 29, 29, 0.45);
-    transition: none;
-    z-index: 4;
+  }
+  .ch2x .ch2v .ledger-elena-name.is-gone {
+    visibility: hidden;
   }
 
-  /* v5 3-second sequence classes */
-  .ch2x .ch2v .hero-elena.sliding {
-    left: 75%;
-    transition: left 1.25s cubic-bezier(0.42, 0, 0.2, 1);
-  }
-  .ch2x .ch2v .hero-elena.settled {
-    left: 75%;
+  /* ELENA settled in Column II — the tap target for the record */
+  .ch2x .ch2v .ledger-elena-dest {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 1.35rem;
+    letter-spacing: 2px;
     color: #5a0b0b;
-    border-style: solid;
-    border-color: var(--ink-black);
+    background: rgba(231, 209, 163, 0.96);
+    padding: 0.1rem 0.45rem;
+    border: 1.5px solid var(--ink-black);
     box-shadow: 0 0 0 2px rgba(245, 216, 110, 0.65);
+    cursor: pointer;
+    transition: opacity 300ms ease;
+  }
+  .ch2x .ch2v .ledger-elena-dest[hidden] {
+    display: none;
   }
 
-  /* Final Verdict Caption */
-  .ch2x .ch2v .verdict-caption {
-    margin-top: 1.25rem;
-    background: var(--caption-yellow);
+  /* The verdict stamp — hidden from screen readers until revealed */
+  .ch2x .ch2v .ledger-stamp {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    visibility: hidden;
+    opacity: 0;
+    transform: rotate(-2deg) scale(1.12);
+    transition:
+      transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1),
+      opacity 180ms ease,
+      visibility 0s linear 260ms;
+    pointer-events: none;
+    font-family: 'Bangers', cursive;
+    font-size: 1.05rem;
+    letter-spacing: 1.5px;
+    color: #be123c;
+    white-space: nowrap;
+    z-index: 5;
+  }
+
+  .ch2x .ch2v .ledger-slot[data-revealed="true"] .ledger-stamp {
+    visibility: visible;
+    opacity: 1;
+    transform: rotate(-2deg) scale(1);
+    transition:
+      transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1),
+      opacity 180ms ease,
+      visibility 0s linear 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ch2x .ch2v .ledger-name,
+    .ch2x .ch2v .ledger-stamp,
+    .ch2x .ch2v .ledger-slot[data-revealed="true"] .ledger-stamp {
+      transition: none;
+      transform: rotate(-2deg) scale(1);
+    }
+  }
+
+  /* The FLIP traveller: ELENA's name gliding across the divider */
+  .ch2x .ch2v .ledger-flip {
+    position: absolute;
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    font-size: 1.35rem;
+    letter-spacing: 2px;
+    color: var(--crimson-ink);
+    background: rgba(231, 209, 163, 0.95);
+    padding: 0.1rem 0.45rem;
+    border: 1.5px dashed rgba(143, 29, 29, 0.45);
+    z-index: 6;
+    pointer-events: none;
+    transition: transform 1.25s cubic-bezier(0.42, 0, 0.2, 1);
+  }
+
+  /* Beat scrubber along the ledger's bottom edge */
+  .ch2x .ch2v .ledger-scrub {
+    margin-top: 0.9rem;
+  }
+  .ch2x .ch2v .ledger-scr-track {
+    position: relative;
+    height: 4px;
+    background: rgba(20, 25, 29, 0.22);
+  }
+  .ch2x .ch2v .ledger-scr-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: var(--crimson-ink);
+  }
+  .ch2x .ch2v .ledger-scr-tick {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 10px;
+    background: rgba(20, 25, 29, 0.55);
+    transform: translateX(-50%);
+  }
+  .ch2x .ch2v .ledger-scr-labels {
+    position: relative;
+    height: 0.85rem;
+    margin-top: 0.3rem;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: rgba(20, 25, 29, 0.6);
+  }
+  .ch2x .ch2v .ledger-scr-labels span {
+    position: absolute;
+    white-space: nowrap;
+  }
+  .ch2x .ch2v .ledger-scr-labels .lbl-stamp {
+    left: 75%;
+    transform: translateX(-50%);
+  }
+  .ch2x .ch2v .ledger-scr-labels .lbl-hold {
+    right: 0;
+  }
+
+  /* The one-line record, opened by tapping the settled ELENA */
+  .ch2x .ch2v .ledger-note {
+    width: min(420px, 100%);
+    margin-top: 0.9rem;
+    background: var(--parchment-dark);
     border: 3px solid var(--ink-black);
     box-shadow: 3px 3px 0 var(--ink-black);
-    padding: 0.35rem 1rem;
-    font-family: 'Bangers', cursive;
-    font-size: 1.45rem;
-    letter-spacing: 2px;
+    padding: 0.45rem 0.9rem;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 1px;
     color: var(--ink-black);
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    text-align: center;
   }
-  .ch2x .ch2v .verdict-caption.visible {
-    opacity: 1;
-    transform: translateY(0);
+  .ch2x .ch2v .ledger-note[hidden] {
+    display: none;
+  }
+
+  /* Dan's lead-in lines, above the button */
+  .ch2x .ch2v .lead-in {
+    margin-top: 1.15rem;
+    text-align: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    line-height: 1.55;
+    color: var(--paper-cream);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  }
+  .ch2x .ch2v .lead-in .lead-in-2 {
+    color: var(--caption-yellow);
+  }
+
+  /* Ledger Receipt: the columns as they stand, no timecode */
+  .ch2x .ch2v .receipt-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(6, 10, 12, 0.74);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .ch2x .ch2v .receipt-veil[hidden] {
+    display: none;
+  }
+  .ch2x .ch2v .receipt-card {
+    width: min(330px, 92%);
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(180deg, #e7d1a3 0%, #c9ab72 100%);
+    border: 4px solid var(--ink-black);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8), inset 0 0 34px rgba(120, 86, 38, 0.38);
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink-black);
+    overflow: hidden;
+  }
+  .ch2x .ch2v .receipt-tag {
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+  .ch2x .ch2v .receipt-sub {
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    text-align: center;
+    border-bottom: 2px solid rgba(20, 25, 29, 0.45);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .ch2x .ch2v .receipt-card .ledger-grid {
+    font-size: 0.72rem;
+  }
+  .ch2x .ch2v .receipt-card .ledger-slot {
+    min-height: 2.3rem;
+  }
+  .ch2x .ch2v .receipt-card .ledger-elena-name,
+  .ch2x .ch2v .receipt-card .ledger-elena-dest {
+    font-size: 1.02rem;
+  }
+  .ch2x .ch2v .receipt-card .ledger-stamp {
+    font-size: 0.82rem;
+  }
+  .ch2x .ch2v .receipt-foot {
+    margin-top: 0.6rem;
+    text-align: center;
+    font-family: 'Oswald', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(20, 25, 29, 0.65);
+  }
+  .ch2x .ch2v .receipt-close {
+    margin-top: auto;
+    align-self: center;
+    background: var(--ink-black);
+    color: var(--caption-yellow);
+    border: 2px solid var(--ink-black);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.35rem 1rem;
+    cursor: pointer;
+  }
+
+  /* Ghost variant of the control-bar button (Ledger Receipt) */
+  .ch2x .ch2v .play-v5-btn-ghost {
+    background: transparent;
+    color: var(--paper-cream);
+  }
+  .ch2x .ch2v .play-v5-btn-ghost:hover {
+    background: rgba(244, 235, 212, 0.16);
+  }
+
+  /* Screen-reader-only live region */
+  .ch2x .ch2v .ch2v-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Phone: the beat label gets its own line, controls pair up */
+  @media (max-width: 560px) {
+    .ch2x .ch2v .art-controls {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .ch2x .ch2v .art-controls .beat-label {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+    .ch2x .ch2v .art-controls .play-v5-btn {
+      flex: 1 1 40%;
+    }
+    .ch2x .ch2v .lead-in {
+      font-size: 0.8rem;
+    }
   }
 
   /* Bottom Control Bar inside Right Panel */
@@ -678,39 +968,71 @@
 
             <div class="scroll-wrapper">
               <div class="scroll-header">
-                <span>Column I &bull; Cleared</span>
-                <span>Column II &bull; Claimed</span>
+                <span class="col-head">Cleared<small class="col-sub">Nice</small></span>
+                <span class="col-head">Claimed<small class="col-sub">Naughty</small></span>
               </div>
 
-              <div class="scroll-columns">
-                <!-- Column I -->
-                <div class="name-slot">Arthur M.</div>
-                <!-- Column II -->
-                <div class="name-slot">Clara V.</div>
+              <div class="ledger-wrap" id="ch2vLedgerWrap">
+                <div class="ledger-grid" id="ch2vLedger">
+                  <!-- Column I -->
+                  <div class="ledger-slot"><span class="ledger-name">Arthur M.</span></div>
+                  <!-- Column II -->
+                  <div class="ledger-slot"><span class="ledger-name">Clara V.</span></div>
 
-                <div class="name-slot">Thomas R.</div>
-                <div class="name-slot">Nora K.</div>
+                  <div class="ledger-slot"><span class="ledger-name">Thomas R.</span></div>
+                  <div class="ledger-slot"><span class="ledger-name">Nora K.</span></div>
 
-                <div class="name-slot empty">Elena</div>
-                <div class="name-slot empty">Target</div>
+                  <div class="ledger-slot" id="ch2vElenaSrcSlot">
+                    <span class="ledger-name ledger-name--outgoing ledger-elena-name" id="ch2vElenaSrc">ELENA</span>
+                    <span class="ledger-stamp" id="ch2vStamp" aria-hidden="true">IT NEVER LIES.</span>
+                  </div>
+                  <div class="ledger-slot">
+                    <button type="button" class="ledger-elena-dest" id="ch2vElenaDest" aria-expanded="false" aria-controls="ch2vDossier" aria-label="ELENA — view the record" hidden>ELENA</button>
+                  </div>
 
-                <div class="name-slot">Julian B.</div>
-                <div class="name-slot">Margot S.</div>
+                  <div class="ledger-slot"><span class="ledger-name">Julian B.</span></div>
+                  <div class="ledger-slot"><span class="ledger-name">Margot S.</span></div>
 
-                <div class="name-slot">David H.</div>
-                <div class="name-slot">Iris L.</div>
+                  <div class="ledger-slot"><span class="ledger-name">David H.</span></div>
+                  <div class="ledger-slot"><span class="ledger-name">Iris L.</span></div>
+                </div>
+              </div>
 
-                <!-- Animated Hero Name -->
-                <div class="hero-elena" id="ch2vHeroElena">ELENA</div>
+              <div class="ledger-scrub" aria-hidden="true">
+                <div class="ledger-scr-track">
+                  <div class="ledger-scr-fill" id="ch2vScrFill"></div>
+                  <span class="ledger-scr-tick" style="left:16.7%"></span>
+                  <span class="ledger-scr-tick" style="left:75%"></span>
+                </div>
+                <div class="ledger-scr-labels">
+                  <span>PRE-SHIFT</span>
+                  <span class="lbl-stamp">STAMP</span>
+                  <span class="lbl-hold">HOLD</span>
+                </div>
               </div>
             </div>
 
-            <div class="verdict-caption" id="ch2vVerdictCaption">IT NEVER LIES.</div>
+            <div class="ledger-note" id="ch2vDossier" hidden>Moved by the List &mdash; Cleared &rarr; Claimed.</div>
+
+            <p class="lead-in">The List never lies. But it can be corrected.<br /><span class="lead-in-2">Every correction buys an answer. Watch the names.</span></p>
+          </div>
+
+          <div class="ch2v-sr" id="ch2vLive" role="status" aria-live="polite"></div>
+
+          <div class="receipt-veil" id="ch2vReceipt" hidden>
+            <div class="receipt-card" role="dialog" aria-label="Ledger receipt">
+              <div class="receipt-tag">CHAPTER 2: THE WRONG LIST</div>
+              <div class="receipt-sub">The Ledger &mdash; As It Stands</div>
+              <div id="ch2vReceiptBody"></div>
+              <div class="receipt-foot">The List never lies.</div>
+              <button type="button" class="receipt-close" id="ch2vReceiptClose">Close</button>
+            </div>
           </div>
 
           <div class="art-controls">
-            <span id="ch2vBeatLabel">V5 BEAT // READY (3.00s)</span>
-            <button type="button" class="play-v5-btn" id="ch2vPlayV5Btn">&#9654; Play v5 Reveal (3s)</button>
+            <span class="beat-label" id="ch2vBeatLabel">V5 BEAT // READY (3.00s)</span>
+            <button type="button" class="play-v5-btn play-v5-btn-ghost" id="ch2vReceiptBtn">Ledger Receipt</button>
+            <button type="button" class="play-v5-btn" id="ch2vPlayV5Btn">Correct the List</button>
           </div>
         </section>
 
@@ -719,55 +1041,191 @@
 
     <script>
       // =========================================
-      // V5 3-SECOND SCROLL REVEAL (24fps BEATS)
-      // Dan's reveal logic verbatim; only the IDs are prefixed
-      // and the handlers are scoped in an IIFE.
+      // THE CORRECTION — 3-SECOND LEDGER REVEAL
+      // (widget upgrade, Dec 24, 2026): Dan's sheet
+      // timings (0.5 / 1.75 / 2.25) drive a FLIP glide
+      // of ELENA from Column I to Column II, the stamp
+      // over her struck name in Column I, the beat
+      // scrubber, the record note, and the receipt.
+      // Handlers are scoped in an IIFE, IDs prefixed.
       // =========================================
       (function () {
         var playBtn = document.getElementById('ch2vPlayV5Btn');
-        var heroElena = document.getElementById('ch2vHeroElena');
-        var verdict = document.getElementById('ch2vVerdictCaption');
+        var srcSlot = document.getElementById('ch2vElenaSrcSlot');
+        var srcName = document.getElementById('ch2vElenaSrc');
+        var stamp = document.getElementById('ch2vStamp');
+        var destBtn = document.getElementById('ch2vElenaDest');
+        var wrap = document.getElementById('ch2vLedgerWrap');
         var beatLabel = document.getElementById('ch2vBeatLabel');
-        if (!playBtn || !heroElena || !verdict || !beatLabel) return;
+        var scrFill = document.getElementById('ch2vScrFill');
+        var dossier = document.getElementById('ch2vDossier');
+        var live = document.getElementById('ch2vLive');
+        var receiptBtn = document.getElementById('ch2vReceiptBtn');
+        var receipt = document.getElementById('ch2vReceipt');
+        var receiptBody = document.getElementById('ch2vReceiptBody');
+        var receiptClose = document.getElementById('ch2vReceiptClose');
+        if (!playBtn || !srcSlot || !srcName || !stamp || !destBtn || !wrap || !beatLabel) return;
+
+        var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         var timers = [];
+        var rafId = null;
 
         function clearTimers() {
           timers.forEach(function (t) { clearTimeout(t); });
           timers = [];
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        }
+        function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+        function setProgress(pct) { if (scrFill) scrFill.style.width = pct + '%'; }
+
+        function startProgress() {
+          if (reduced || !scrFill) return;
+          var t0 = null;
+          function step(ts) {
+            if (!t0) t0 = ts;
+            var p = Math.min((ts - t0) / 3000, 1);
+            scrFill.style.width = (p * 100).toFixed(2) + '%';
+            if (p < 1) rafId = requestAnimationFrame(step);
+          }
+          rafId = requestAnimationFrame(step);
         }
 
-        function runV5Reveal() {
+        function resetReveal() {
           clearTimers();
-          heroElena.classList.remove('sliding', 'settled');
-          verdict.classList.remove('visible');
-          playBtn.disabled = true;
-          beatLabel.textContent = '0.00s – 0.50s // WITNESS HOLD';
-
-          // 0.50s: Begin the slide across the column divider
-          timers.push(setTimeout(function () {
-            heroElena.classList.add('sliding');
-            beatLabel.textContent = '0.50s – 1.75s // THE SLIDE';
-          }, 500));
-
-          // 1.75s: Settle into Column II
-          timers.push(setTimeout(function () {
-            heroElena.classList.add('settled');
-            beatLabel.textContent = '1.75s – 2.25s // THE SETTLE';
-          }, 1750));
-
-          // 2.25s: Verdict line lands
-          timers.push(setTimeout(function () {
-            verdict.classList.add('visible');
-            beatLabel.textContent = '2.25s – 3.00s // "IT NEVER LIES."';
-          }, 2250));
-
-          // 3.00s: Re-enable button
-          timers.push(setTimeout(function () {
-            playBtn.disabled = false;
-          }, 3000));
+          srcSlot.removeAttribute('data-revealed');
+          stamp.setAttribute('aria-hidden', 'true');
+          srcName.classList.remove('is-gone');
+          destBtn.hidden = true;
+          destBtn.setAttribute('aria-expanded', 'false');
+          if (dossier) dossier.hidden = true;
+          if (live) live.textContent = '';
+          setProgress(0);
+          var flip = wrap.querySelector('.ledger-flip');
+          if (flip) flip.remove();
+          playBtn.disabled = false;
+          playBtn.textContent = 'Correct the List';
+          beatLabel.textContent = 'V5 BEAT // READY (3.00s)';
         }
 
-        playBtn.addEventListener('click', runV5Reveal);
+        // FLIP: measure ELENA in Column I and her Column II
+        // slot, clone her, invert, then play the glide.
+        function glide() {
+          var wrapRect = wrap.getBoundingClientRect();
+          var srcRect = srcName.getBoundingClientRect();
+          var slotRect = destBtn.parentElement.getBoundingClientRect();
+          var clone = document.createElement('span');
+          clone.className = 'ledger-flip';
+          clone.setAttribute('aria-hidden', 'true');
+          clone.textContent = 'ELENA';
+          clone.style.left = (srcRect.left - wrapRect.left) + 'px';
+          clone.style.top = (srcRect.top - wrapRect.top) + 'px';
+          wrap.appendChild(clone);
+          srcName.classList.add('is-gone');
+          var dx = (slotRect.left - wrapRect.left + (slotRect.width - srcRect.width) / 2) - (srcRect.left - wrapRect.left);
+          var dy = (slotRect.top - wrapRect.top + (slotRect.height - srcRect.height) / 2) - (srcRect.top - wrapRect.top);
+          void clone.offsetWidth;
+          clone.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+        }
+
+        function runReveal() {
+          resetReveal();
+          playBtn.disabled = true;
+          beatLabel.textContent = '0.00s – 0.50s // PRE-SHIFT';
+          startProgress();
+          if (reduced) setProgress(16.7);
+
+          // 0.50s: the correction begins — ELENA crosses
+          later(function () {
+            beatLabel.textContent = '0.50s – 1.75s // THE CORRECTION';
+            if (reduced) {
+              srcName.classList.add('is-gone');
+              setProgress(58.3);
+            } else {
+              glide();
+            }
+          }, 500);
+
+          // 1.75s: she settles in Column II; the shift is announced
+          later(function () {
+            var flip = wrap.querySelector('.ledger-flip');
+            if (flip) flip.remove();
+            destBtn.hidden = false;
+            beatLabel.textContent = '1.75s – 2.25s // THE SETTLE';
+            if (live) live.textContent = 'ELENA has been moved from Column I to Column II.';
+            if (reduced) setProgress(75);
+          }, 1750);
+
+          // 2.25s: the record is altered — strike + stamp in Column I
+          later(function () {
+            srcName.classList.remove('is-gone');
+            srcSlot.setAttribute('data-revealed', 'true');
+            stamp.setAttribute('aria-hidden', 'false');
+            beatLabel.textContent = '2.25s – 3.00s // THE STAMP';
+            if (reduced) setProgress(100);
+          }, 2250);
+
+          // 3.00s: hold — the button offers the replay
+          later(function () {
+            playBtn.disabled = false;
+            playBtn.textContent = 'Show me again.';
+            beatLabel.textContent = 'V5 BEAT // CORRECTED (3.00s)';
+          }, 3000);
+        }
+
+        playBtn.addEventListener('click', runReveal);
+
+        // The settled ELENA opens the one-line record
+        destBtn.addEventListener('click', function () {
+          if (!dossier) return;
+          var open = dossier.hidden;
+          dossier.hidden = !open;
+          destBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        // Ledger Receipt: the columns as they stand, cloned
+        // from the live ledger — no timecode, chapter tag on top.
+        function buildReceipt() {
+          if (!receiptBody) return;
+          receiptBody.innerHTML = '';
+          var scroll = wrap.closest('.scroll-wrapper');
+          var head = scroll ? scroll.querySelector('.scroll-header') : null;
+          if (head) {
+            var h = head.cloneNode(true);
+            h.removeAttribute('id');
+            receiptBody.appendChild(h);
+          }
+          var grid = document.getElementById('ch2vLedger').cloneNode(true);
+          grid.removeAttribute('id');
+          grid.setAttribute('aria-hidden', 'true');
+          var idNodes = grid.querySelectorAll('[id]');
+          for (var i = 0; i < idNodes.length; i++) idNodes[i].removeAttribute('id');
+          var d = grid.querySelector('.ledger-elena-dest');
+          if (d) {
+            var s = document.createElement('span');
+            s.className = d.className;
+            s.textContent = d.textContent;
+            if (d.hidden) s.style.display = 'none';
+            d.parentElement.replaceChild(s, d);
+          }
+          var st = grid.querySelector('.ledger-stamp');
+          if (st) st.setAttribute('aria-hidden', 'true');
+          receiptBody.appendChild(grid);
+        }
+
+        if (receiptBtn && receipt) {
+          receiptBtn.addEventListener('click', function () {
+            buildReceipt();
+            receipt.hidden = false;
+          });
+          receipt.addEventListener('click', function (e) {
+            if (e.target === receipt) receipt.hidden = true;
+          });
+        }
+        if (receiptClose && receipt) {
+          receiptClose.addEventListener('click', function () {
+            receipt.hidden = true;
+          });
+        }
       })();
     </script>
   </div>
