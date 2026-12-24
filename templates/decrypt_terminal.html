@@ -256,6 +256,95 @@
        mono tracking before anything wraps (spacing first). */
     html.mq .relay-telemetry { font-size: 10px; letter-spacing: .08em; gap: 8px; }
   }
+
+  /* ================================================================
+     V2 PASS (Dan, Dec 24 12:20–12:24 ET) — layered at the END of the
+     stylesheet per Dan's ordering principle (later rules win; class
+     names and the status element's role unchanged). The relay card
+     now carries Dan's own markup of record (.terminal-shell /
+     .relay-card / .relay-header / .relay-prompt / .relay-status /
+     .relay-actions / .btn-terminal). Changes: each copy spot has one
+     job (markup), the actions STACK — full-width field, DECRYPT
+     below it — the field gets an inset treatment instead of the
+     ghost-button look, ONE frame layer is removed (the outer panel
+     keeps its chamfer; the relay card becomes a quiet inset), the
+     small grey text is brightened, and the stack above the field is
+     tightened so input + button show without competing text.
+     ================================================================ */
+
+  /* --- structure (both skins, house vars) --- */
+  .terminal-shell { position: relative; margin-top: 12px; }
+  .relay-card { background: var(--term); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .relay-header { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 900; letter-spacing: .22em; text-transform: uppercase; color: var(--acc); margin-bottom: 12px; }
+  .relay-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acc); flex: none; }
+  .relay-prompt { font-size: 14.5px; line-height: 1.5; letter-spacing: .04em; color: var(--acc2); white-space: normal; overflow-wrap: anywhere; margin-bottom: 12px; }
+  .relay-prompt .relay-warning { color: var(--gold); }
+  .relay-cursor { display: inline-block; width: 9px; height: 1em; vertical-align: -.15em; margin-left: 4px; background: var(--acc); animation: blink 1.1s steps(1) infinite; }
+  /* the status line now sits between the prompt and the actions */
+  .relay-status { margin: 0 0 12px; }
+  .relay-actions { position: relative; display: flex; flex-direction: column; gap: 12px; }
+  .btn-terminal { width: 100%; height: 46px; padding: 0 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; border-radius: 999px; }
+  .btn-code { background: rgba(0, 0, 0, .35); border: 1.5px solid var(--line); color: var(--ink); text-align: left; box-shadow: inset 0 2px 10px rgba(0, 0, 0, .45); }
+  .btn-code::placeholder { color: var(--muted); letter-spacing: .12em; }
+  .btn-code:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .btn-decrypt { border: none; cursor: pointer; color: var(--btn-ink); background: linear-gradient(90deg, var(--acc), var(--acc2)); box-shadow: 0 6px 22px var(--glow); }
+  .btn-decrypt:active { transform: scale(.98); }
+  .btn-decrypt[disabled] { opacity: .55; cursor: wait; }
+  /* blinking block cursor inside the empty, unfocused field */
+  .relay-actions.show-cursor::after { content: ""; position: absolute; top: 14px; right: 14px; width: 9px; height: 18px; background: var(--acc); animation: blink 1.1s steps(1) infinite; pointer-events: none; }
+  .allgames { white-space: nowrap; }
+  /* a fresh unlock lands in Your Intercepts with a highlight */
+  .intercept-card.just-recovered { animation: recovered 2.4s ease; }
+  @keyframes recovered {
+    0%, 55% { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 26px var(--glow); }
+    100% { border-color: var(--line); box-shadow: none; }
+  }
+
+  /* --- Aurora skin: Dan's drop-in values on his real classes --- */
+  html.mq { --abf-muted: #9fc4bb; } /* small grey text, brightened */
+  html.mq .relay-card {
+    /* inner framing simplified: a recessed inset surface inside the
+       chamfered outer panel — no second chamfer, no L-ticks */
+    background: rgba(3, 9, 11, .62);
+    border: 1px solid rgba(94, 242, 208, .16);
+    border-radius: 4px; clip-path: none;
+    box-shadow: inset 0 2px 14px rgba(0, 0, 0, .55);
+    padding: 16px;
+  }
+  html.mq .relay-header { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--abf-cyan); }
+  html.mq .relay-dot { width: 6px; height: 6px; background: var(--abf-cyan); }
+  html.mq .relay-prompt { font-size: 13.5px; line-height: 1.48; letter-spacing: .04em; color: var(--abf-text); }
+  html.mq .relay-prompt .relay-warning { color: var(--abf-amber); }
+  html.mq .relay-cursor { width: 8px; background: var(--abf-cyan); animation: abf-blink 1.1s steps(1) infinite; }
+  html.mq .relay-status { font-size: 12px; color: var(--abf-amber); }
+  html.mq .relay-status.bad { color: var(--abf-amber); }
+  html.mq .relay-status.good { color: var(--abf-cyan); }
+  html.mq .btn-terminal { border-radius: 0; }
+  html.mq .btn-code {
+    background: rgba(0, 0, 0, .55);
+    border: 1px solid var(--abf-border);
+    border-radius: 3px; clip-path: none;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .7);
+    color: var(--abf-text); caret-color: var(--abf-cyan);
+  }
+  html.mq .btn-code::placeholder { color: #b9dcd4; opacity: 1; }
+  html.mq .btn-code:focus { outline: 2px solid var(--abf-cyan); outline-offset: 1px; }
+  html.mq .btn-decrypt {
+    background: var(--abf-cyan-solid); color: #04100d;
+    border: 1px solid var(--abf-cyan);
+    box-shadow: inset 0 0 0 1px rgba(4, 16, 13, .25);
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  }
+  html.mq .btn-decrypt:active { transform: none; opacity: .88; }
+  html.mq .relay-actions.show-cursor::after { background: var(--abf-cyan); animation: abf-blink 1.1s steps(1) infinite; }
+  /* the input rides higher: tighten the stack above the field */
+  html.mq .panel { padding-top: 18px; padding-bottom: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .relay-cursor, .relay-actions.show-cursor::after,
+    html.mq .relay-cursor, html.mq .relay-actions.show-cursor::after { animation: none !important; }
+    .intercept-card.just-recovered { animation: none !important; border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  }
 </style>
 <script>
   /* Brand skin (both-brand page): Aurora hosts and ?brand=merryquest
@@ -269,7 +358,7 @@
       document.documentElement.classList.add("mq");
       document.addEventListener("DOMContentLoaded", function () {
         var wm = document.getElementById("wordmark");
-        if (wm) wm.textContent = "Aurora Bitfrost · Decrypt Terminal";
+        if (wm) wm.textContent = "Aurora BitFrost";
         var back = document.getElementById("allGames");
         if (back && back.search.indexOf("brand=") < 0) back.search = "?brand=merryquest";
       });
@@ -289,21 +378,42 @@
   <section class="panel">
     <div class="pip">
       <img src="/static/img/pip-tech.jpg" alt="Pip, your host">
-      <div class="bubble"><b>Pip:</b> Signals hide at the end of things — the last seconds of an episode, the beat after the win — and sometimes inside the story itself. Catch a code out there, bring it here, and I&rsquo;ll open what it opens. Wrong signals get nothing. The List only answers true ones.</div>
+      <div class="bubble"><b>Pip:</b> Signals hide at the end of things: an episode&rsquo;s last seconds, the beat after a win, sometimes inside the story itself. Bring me a code and I&rsquo;ll open what it unlocks. The List only answers true ones.</div>
     </div>
 
-    <div class="console" style="margin-top:14px;">
-      <div class="relay-telemetry" aria-hidden="true"><span>SEC-07 // Relay</span><span>PKT 0417 · Sync</span><span class="link"><span class="linkdot"></span>Link</span></div>
-      <div class="alertbar"><span class="dot"></span> Signal Intercept · Channel Open</div>
-      <div class="readout" id="readout">Establishing secure relay&hellip;<span class="cursor"></span></div>
-      <form class="entryrow" id="redeemForm" autocomplete="off">
-        <input id="codeInput" type="text" inputmode="text" autocapitalize="characters"
-               autocomplete="off" spellcheck="false" maxlength="24" placeholder="ENTER CODE" aria-label="Signal code">
-        <button class="decryptbtn" id="btnDecrypt" type="submit">Decrypt</button>
-      </form>
-      <div class="relay-status" id="relayStatus" aria-live="polite"></div>
+    <div class="terminal-shell">
+      <div class="relay-card">
+        <div class="relay-header">
+          <span class="relay-dot"></span>
+          <span>Signal Intercept · Channel Open</span>
+        </div>
+
+        <div class="relay-prompt">
+          <div>&gt; AURORABITFROST SECURE RELAY v1.4</div>
+          <div class="relay-warning">&gt; WARNING: UNAUTHORIZED ACCESS LOGGED.</div>
+          <div>&gt; ENTER INTERCEPTED CIPHER: <span class="relay-cursor" aria-hidden="true"></span></div>
+        </div>
+
+        <div class="relay-status" id="relay-status" aria-live="polite"></div>
+
+        <div class="relay-actions" id="relayActions">
+          <input
+            id="codeInput"
+            class="btn-terminal btn-code"
+            type="text"
+            aria-label="Code"
+            placeholder="ENTER CODE"
+            autocapitalize="characters"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+          />
+          <button id="btnDecrypt" class="btn-terminal btn-decrypt" type="button">DECRYPT</button>
+        </div>
+      </div>
     </div>
-    <p class="hint">Signals hide in the stingers — and sometimes inside the story. New signals drop with new episodes.</p>
+    <p class="hint">New signals drop with new episodes.</p>
   </section>
 
   <section class="panel reward" id="rewardPanel" aria-live="polite">
@@ -316,7 +426,7 @@
   <section class="panel intercepts">
     <h2>Your <span class="acc">Intercepts</span></h2>
     <div id="interceptList"></div>
-    <p class="empty-note" id="interceptEmpty">Nothing recovered yet. Your unlocked intercepts will live here, on this device, whenever you come back.</p>
+    <p class="empty-note" id="interceptEmpty">Nothing recovered yet. Try the last few seconds of your latest episode.</p>
   </section>
 
   <p class="foot">Terminal run by Pip · Guardian Channel<br>Stay to the end of things. That&rsquo;s where the signals hide.</p>
@@ -332,11 +442,12 @@
      saved here so "Your intercepts" survives a reload. Standing
      itself is marked through GuardianStanding.unlockIntercept. */
   var CACHE_KEY = "decrypt-rewards-v1";
-  var form = document.getElementById("redeemForm");
   var input = document.getElementById("codeInput");
   var btn = document.getElementById("btnDecrypt");
-  var readout = document.getElementById("readout");
-  var statusEl = document.getElementById("relayStatus");
+  var statusEl = document.getElementById("relay-status");
+  var actionsEl = document.getElementById("relayActions");
+  var REDUCED_MOTION = !!(window.matchMedia
+    && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -352,26 +463,48 @@
   function saveCache(c) {
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
   }
-  /* Feedback goes to the status line; the prompt in the readout
-     stays put (relay reskin structure: prompt + status are separate
-     lines, so a state change never wipes the cipher prompt). */
+  /* Feedback goes to the status line; the prompt register above it
+     is static markup (Dan's relay card of record), so a state change
+     never wipes the cipher prompt. */
   function say(text, cls) {
     statusEl.className = "relay-status" + (cls ? " " + cls : "");
     statusEl.textContent = text;
   }
-  function prompt() {
-    var relay = window.__MQ ? "AURORABITFROST" : "HAUNTMAP";
-    readout.textContent = "";
-    readout.appendChild(document.createTextNode("> " + relay + " SECURE RELAY v1.4\n> "));
-    var warn = document.createElement("span");
-    warn.className = "relay-warning";
-    warn.textContent = "WARNING: UNAUTHORIZED ACCESS LOGGED.";
-    readout.appendChild(warn);
-    readout.appendChild(document.createTextNode(
-      "\n> ENTER INTERCEPTED CIPHER FROM EPISODE STINGERS, STORY FRAMES, OR LIVE TRANSMISSIONS:"));
-    var cur = document.createElement("span");
-    cur.className = "cursor";
-    readout.appendChild(cur);
+  /* The big moment for a fresh unlock: the success line decodes in
+     the status area (~0.9s of scramble resolving left to right),
+     then the caller lands the reward. Reduced motion (and any
+     non-animated run) gets the plain text immediately. */
+  function scrambleStatus(finalText, cls, done) {
+    statusEl.className = "relay-status" + (cls ? " " + cls : "");
+    if (REDUCED_MOTION) {
+      statusEl.textContent = finalText;
+      if (done) done();
+      return;
+    }
+    var glyphs = "!<>-_\\/[]{}=+*^?#01";
+    var frames = 30, frame = 0;
+    var timer = setInterval(function () {
+      frame++;
+      var reveal = Math.floor(finalText.length * frame / frames);
+      var out = finalText.slice(0, reveal);
+      for (var i = reveal; i < finalText.length; i++) {
+        out += (finalText[i] === " ")
+          ? " " : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+      }
+      statusEl.textContent = out;
+      if (frame >= frames) {
+        clearInterval(timer);
+        statusEl.textContent = finalText;
+        if (done) done();
+      }
+    }, 30);
+  }
+  /* The field's blinking block cursor shows only while the field is
+     empty and unfocused (once it has focus, the real caret speaks). */
+  function syncFieldCursor() {
+    if (!actionsEl) return;
+    var show = !input.value && document.activeElement !== input;
+    actionsEl.classList.toggle("show-cursor", show);
   }
   function rewardBodyHTML(r) {
     if (r.kind === "wallpapers" && Array.isArray(r.files)) {
@@ -415,14 +548,15 @@
       "<a class=\"elevatebtn\" href=\"/plus\">Unlock Level-7 Access &rarr;</a>";
     panel.classList.add("on");
   }
-  function renderIntercepts() {
+  function renderIntercepts(newId) {
     var cache = loadCache();
     var ids = Object.keys(cache);
     var list = document.getElementById("interceptList");
     document.getElementById("interceptEmpty").style.display = ids.length ? "none" : "block";
     list.innerHTML = ids.map(function (id) {
       var r = cache[id];
-      return "<div class=\"intercept-card\" data-id=\"" + esc(id) + "\">" +
+      return "<div class=\"intercept-card" + (id === newId ? " just-recovered" : "")
+        + "\" data-id=\"" + esc(id) + "\">" +
         "<div class=\"ic-head\"><span class=\"ic-title\">" + esc(r.title) + "</span>" +
         "<span class=\"ic-kind\">" + esc(r.kind) + " · recovered</span></div>" +
         "<div class=\"ic-body\">" + rewardBodyHTML(r) + "</div></div>";
@@ -434,10 +568,22 @@
     });
   }
 
-  form.addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var code = (input.value || "").trim();
+  /* One redeem flow, two triggers: the DECRYPT button (type=button
+     in Dan's markup of record) and the Enter/Go key in the field
+     (enterkeyhint="go" only relabels the key — this keydown handler
+     is what actually fires the same flow). inFlight guards both
+     against a double submit. */
+  var inFlight = false;
+  function finishAttempt() {
+    inFlight = false;
+    btn.disabled = false;
+    syncFieldCursor();
+  }
+  function attemptRedeem() {
+    if (inFlight) return;
+    const code = input.value.trim().toUpperCase();
     if (!code) { say("NO SIGNAL ENTERED — the terminal is listening.", "bad"); input.focus(); return; }
+    inFlight = true;
     btn.disabled = true;
     say("Listening on the Guardian Channel…");
     fetch("/api/decrypt/redeem", {
@@ -447,20 +593,21 @@
     }).then(function (resp) {
       return resp.json().then(function (data) { return { status: resp.status, data: data }; });
     }).then(function (res) {
-      btn.disabled = false;
       var data = res.data || {};
       if (data.state === "expired") {
         /* V2 flash state: the cipher is real, its window is not. */
-        say("CIPHER RECOGNIZED: [" + code.toUpperCase() + "]\n" +
+        say("CIPHER RECOGNIZED: [" + code + "]\n" +
             "STATUS: " + (data.error || "SIGNAL EXPIRED") +
             (data.next ? "\n" + data.next : ""), "");
         input.value = "";
+        finishAttempt();
       } else if (data.state === "plus_required") {
         /* V2 pass gate: the payload stays server-side; all the
            terminal can show is that the signal exists. */
         say((data.error || "SIGNAL DETECTED — LEVEL-7 CLEARANCE REQUIRED TO EXTRACT"), "bad");
         showLocked();
         input.value = "";
+        finishAttempt();
       } else if (data.ok && data.reward) {
         var cache = loadCache();
         var already = !!cache[data.reward.id];
@@ -469,30 +616,69 @@
         if (window.GuardianStanding && GuardianStanding.unlockIntercept) {
           GuardianStanding.unlockIntercept(data.reward.id);
         }
-        say(already
-          ? "TRUE SIGNAL — already in your intercepts. Pip keeps the channel open."
-          : "TRUE SIGNAL — intercept recovered and filed under your name.", "good");
-        showReward(data.reward, already);
-        renderIntercepts();
         input.value = "";
+        var msg = already
+          ? "TRUE SIGNAL — already in your intercepts. Pip keeps the channel open."
+          : "TRUE SIGNAL — intercept recovered and filed under your name.";
+        if (already) {
+          say(msg, "good");
+          showReward(data.reward, already);
+          renderIntercepts(null);
+          finishAttempt();
+        } else {
+          /* Fresh unlock = the big moment: the status line decodes
+             (~0.9s scramble), then the reward panel opens and the
+             intercept lands in Your Intercepts, highlighted. All
+             reward texts/payloads are the server's, byte-identical. */
+          scrambleStatus(msg, "good", function () {
+            showReward(data.reward, false);
+            renderIntercepts(data.reward.id);
+            var cards = document.querySelectorAll(".intercept-card");
+            for (var i = 0; i < cards.length; i++) {
+              if (cards[i].getAttribute("data-id") === data.reward.id) {
+                if (cards[i].scrollIntoView) {
+                  cards[i].scrollIntoView({ block: "nearest",
+                    behavior: REDUCED_MOTION ? "auto" : "smooth" });
+                }
+                (function (card) {
+                  setTimeout(function () { card.classList.remove("just-recovered"); }, 2800);
+                })(cards[i]);
+                break;
+              }
+            }
+            finishAttempt();
+          });
+        }
+      } else if (res.status === 429) {
+        /* The throttle's own message stands (the channel going
+           quiet is a state, not a wrong code). */
+        say(data.error || "THE CHANNEL HAS GONE QUIET — too many false signals. The grid will listen again shortly.", "bad");
+        finishAttempt();
       } else {
-        say(data.error || "SIGNAL NOT RECOGNIZED — the List only answers true signals.", "bad");
+        /* A wrong code shouldn't feel broken (Dan, Dec 24 12:20):
+           the terminal simply doesn't answer. The server's generic
+           refusal string is superseded by this line, front-end only. */
+        say("NO RESPONSE. Check the spelling and try again.", "bad");
+        finishAttempt();
       }
     }).catch(function () {
-      btn.disabled = false;
       say("THE CHANNEL DROPPED — the grid hiccuped. Try the signal again.", "bad");
+      finishAttempt();
     });
-  });
-
-  /* Terminal idle screen (v2): the secure-relay register. The
-     relay name follows the brand skin, like the wordmark. */
-  function idle() {
-    prompt();
-    say("", "");
   }
+  btn.addEventListener("click", attemptRedeem);
+  input.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" || ev.keyCode === 13) {
+      ev.preventDefault();
+      attemptRedeem();
+    }
+  });
+  input.addEventListener("input", syncFieldCursor);
+  input.addEventListener("focus", syncFieldCursor);
+  input.addEventListener("blur", syncFieldCursor);
 
-  idle();
-  renderIntercepts();
+  syncFieldCursor();
+  renderIntercepts(null);
 })();
 </script>
 </body>
