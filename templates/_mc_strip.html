@@ -283,7 +283,9 @@
    the roster's shadow lives on its img; here the whole card is
    the surging unit, so the stack sits on the card (the .dcard
    hover-match pattern). No clipping ancestor (.mc-panel /
-   .mc-strip-wrap carry no overflow). */
+   .mc-strip-wrap carry no overflow).
+   (Dec 23, later: the surge shrank ~30% together with the display
+   cards — translateY(-11px) scale(1.12); ring/halo/scanlines as-is.) */
 @media (hover: hover) and (pointer: fine) {
   .mc-ch-card {
     position: relative;
@@ -299,7 +301,7 @@
     transition: opacity 0.3s ease;
   }
   .mc-ch-card:hover {
-    transform: translateY(-16px) scale(1.17);
+    transform: translateY(-11px) scale(1.12);
     z-index: 5;
     box-shadow: 0 26px 54px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 200, 44, 0.8), 0 0 46px rgba(64, 200, 255, 0.6);
   }

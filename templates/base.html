@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:wght@600&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/style.css?v=20261223z274">
+<link rel="stylesheet" href="/static/css/style.css?v=20261223z275">
 {% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261223r155">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261223r155">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
@@ -1060,6 +1060,64 @@ document.addEventListener('keydown', function (ev) {
   ev.preventDefault(); ev.stopPropagation();
   hmLoadTikTok(f);
 }, true);
+
+// Hover autoplay (Dan, Dec 23, 2026, from the Fresh-on-the-Map rail:
+// "auto play video on hover"): on hover-capable devices, resting the
+// pointer on a display card that carries a TikTok video loads
+// TikTok's player — the same player URL + params hmLoadTikTok swaps
+// in on tap, autoplay + muted — INSIDE the card's facade after a
+// ~200ms intent delay, so sweeping across a rail fires nothing.
+// Unlike the tap path the facade is never replaced: the frame is
+// appended into it (CSS .tt-hover-frame fills the 4/3 box under the
+// card's pills / + Tour button, which stay clickable), and
+// mouseleave removes the frame, restoring the static thumbnail
+// exactly. Only one card plays at a time — starting another (or
+// scrolling the page away) unloads the previous. No hmTrack
+// 'video_play' here: a hover is not a deliberate play, and the
+// metric stays honest. Touch devices have no hover (the media query
+// below never matches), so tap behaviour is untouched; reduced-motion
+// visitors are excluded too. If a visitor taps mid-hover the tap
+// handler above still wins — it marks the facade loaded and swaps it
+// out, and the guards below then leave that player alone.
+var hmHoverCard = null, hmHoverTimer = 0, hmHoverFrame = null;
+function hmHoverStop() {
+  if (hmHoverTimer) { clearTimeout(hmHoverTimer); hmHoverTimer = 0; }
+  if (hmHoverFrame) { hmHoverFrame.remove(); hmHoverFrame = null; }
+  hmHoverCard = null;
+}
+function hmHoverStart(card) {
+  var facade = card.querySelector('.tt-facade');
+  if (!facade || facade.dataset.loaded || !facade.isConnected) return;
+  var vid = facade.getAttribute('data-tt-id');
+  if (!vid) return;
+  var frame = document.createElement('iframe');
+  frame.className = 'tt-player-frame tt-hover-frame';
+  frame.src = 'https://www.tiktok.com/player/v1/' + vid +
+    '?music_info=1&description=1&autoplay=1&muted=1';
+  frame.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share');
+  frame.setAttribute('allowfullscreen', '');
+  frame.setAttribute('scrolling', 'no');
+  frame.setAttribute('title', 'TikTok video player');
+  facade.appendChild(frame);
+  hmHoverFrame = frame;
+}
+if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.addEventListener('mouseover', function (ev) {
+    var card = ev.target && ev.target.closest ? ev.target.closest('.dcard, a.card') : null;
+    if (card === hmHoverCard) return;
+    hmHoverStop();
+    if (!card || !card.querySelector('.tt-facade')) return;
+    hmHoverCard = card;
+    hmHoverTimer = setTimeout(function () { hmHoverTimer = 0; hmHoverStart(card); }, 200);
+  });
+  document.addEventListener('mouseout', function (ev) {
+    if (!hmHoverCard) return;
+    if (ev.relatedTarget && hmHoverCard.contains(ev.relatedTarget)) return;
+    if (ev.target && hmHoverCard.contains(ev.target)) hmHoverStop();
+  });
+  window.addEventListener('scroll', function () { if (hmHoverFrame) hmHoverStop(); }, { passive: true });
+}
 </script>
 {# The seen system (hmSeenList / hmMarkSeen / hmSeenStrip + the Item 4
    cookie mirror + passport helpers) lives BEFORE <main> above — the

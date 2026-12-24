@@ -352,7 +352,9 @@
    Supersedes the retired cyan-ring chapter-hover staging.
    No ancestor of the row clips (checked .ab-card / .ab-hero-col /
    .mcx-phases-in — no overflow), so the surge paints over the hero
-   banner's lower edge on z-index 5, exactly like the roster's. */
+   banner's lower edge on z-index 5, exactly like the roster's.
+   (Dec 23, later: the surge shrank ~30% together with the display
+   cards — translateY(-11px) scale(1.12); ring/halo/scanlines as-is.) */
 @media (hover: hover) and (pointer: fine) {
   .ab-chapter {
     position: relative;
@@ -368,7 +370,7 @@
     transition: opacity 0.3s ease;
   }
   .ab-chapter:hover {
-    transform: translateY(-16px) scale(1.17);
+    transform: translateY(-11px) scale(1.12);
     z-index: 5;
     box-shadow: 0 26px 54px rgba(0, 0, 0, 0.55), 0 0 0 1.5px rgba(255, 200, 44, 0.8), 0 0 46px rgba(64, 200, 255, 0.6);
   }
