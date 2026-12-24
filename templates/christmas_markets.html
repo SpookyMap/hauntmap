@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Christmas Markets &middot; {{ site_name }}{% endblock %}
-{% block head %}<meta name="description" content="New York's Christmas markets for 2026 — Macy's Holiday Square, Bryant Park Winter Village, Grand Central Holiday Fair, Union Square, Watermark and Columbus Circle, with dates, addresses and a featured look inside the season's newest market.">
+{% block head %}<meta name="description" content="Christmas markets across America for 2026 — search {{ market_total }} verified holiday markets by city, from Christkindlmarkets and European-style villages to farm markets and Santa's villages, with dates, addresses and map links.">
 <style>
 .cm-hero { text-align: center; margin: 0 auto 1.2rem; max-width: 640px; }
 .cm-hero .cm-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; opacity: .85; }
@@ -8,27 +8,37 @@
 .cm-featured h2 { margin-top: .2rem; }
 .cm-embed { display: flex; justify-content: center; margin: .8rem auto; }
 .cm-credit { text-align: center; font-size: .85rem; opacity: .85; }
-.cm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1rem; margin: 1rem 0 1.6rem; }
+.cm-search { position: sticky; top: .5rem; z-index: 30; max-width: 680px; margin: 0 auto 1.4rem; padding: .9rem; border: 1px solid rgba(255,200,44,.45); border-radius: 14px; background: rgba(10,20,16,.96); box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+.cm-search-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+.cm-search input[type="search"] { flex: 1 1 240px; padding: .7rem .9rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: inherit; font-size: 1rem; }
+.cm-search select { padding: .7rem .6rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: inherit; font-size: 1rem; }
+.cm-count { text-align: center; font-size: .9rem; opacity: .85; margin: .6rem 0 0; }
+.cm-state-group > h2 { margin: 1.8rem 0 .2rem; border-bottom: 1px solid rgba(255,200,44,.35); padding-bottom: .3rem; }
+.cm-city-group > h3 { margin: 1.1rem 0 .4rem; opacity: .95; }
+.cm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1rem; margin: .6rem 0 1.2rem; }
 .cm-card { border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 1rem; background: rgba(255,255,255,.04); }
-.cm-card h3 { margin: .1rem 0 .4rem; }
+.cm-card h4 { margin: .1rem 0 .4rem; }
 .cm-meta { font-size: .9rem; opacity: .9; margin: .15rem 0; }
 .cm-dates { font-weight: 600; }
 .cm-hook { margin: .5rem 0 .7rem; }
 .cm-card .btn { display: inline-block; margin-top: .2rem; }
 .cm-featured-img { display: block; width: calc(100% + 2rem); max-width: none; margin: -1rem -1rem .9rem; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px 14px 0 0; }
-.cm-card-img { display: block; width: calc(100% + 2rem); max-width: none; margin: -1rem -1rem .7rem; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px 12px 0 0; }
+.cm-card-img { display: block; width: calc(100% + 2rem); max-width: none; margin: -1rem -1rem .7rem; aspect-ratio: 1/1; object-fit: cover; border-radius: 12px 12px 0 0; }
+.cm-noresults { display: none; text-align: center; padding: 1.4rem 1rem; border: 1px dashed rgba(255,255,255,.3); border-radius: 12px; margin: 1rem 0 1.6rem; }
 </style>{% endblock %}
 {% block content %}
-{# Christmas Markets (Dan, Nov 26, 2026): Aurora Bitfrost's own markets
-   page. The old HauntMap flea-market listing (/markets) is gone —
-   HauntMap 404s it and /markets here redirects to this page.
-   CROSS-LINK TODO: when the staged NYC Christmas To-Do List page
-   ships, its Markets section should link here (/christmas-markets),
-   and a reciprocal link back belongs under the grid below. #}
+{# Christmas Markets (Dan, Nov 26, 2026; rebuilt Dec 24, 2026): Aurora
+   Bitfrost's markets index. Dan's Dec 24 direction supersedes the old
+   NYC-only framing: the page is now searchable by city (type a city or
+   market name and matching markets float up), browsable by state and
+   city, and fed from app/markets_data.py — every market there was
+   verified on the organizer's own site (name, address/venue, 2026
+   dates) before it was added. Aurora-only: HauntMap 404s this page and
+   /markets redirects here. #}
 <div class="cm-hero">
-  <p class="cm-kicker">&#x1F384; Aurora Bitfrost &middot; New York City</p>
+  <p class="cm-kicker">&#x1F384; Aurora Bitfrost &middot; Coast to Coast</p>
   <h1>&#x1F6D2; Christmas Markets</h1>
-  <p class="lede">The season&rsquo;s markets in one place &mdash; gift stalls, holiday treats and warm drinks, from the newest indoor market in Herald Square to the classics at Bryant Park, Grand Central and Union Square.</p>
+  <p class="lede">{{ market_total }} Christmas markets across the country, verified one by one &mdash; Christkindlmarkets, European-style villages, farm markets and Santa&rsquo;s villages. Search by city, or browse state by state.</p>
 </div>
 
 <section class="cm-featured" aria-label="Featured market">
@@ -49,67 +59,88 @@
   <p class="cm-credit">Video by <a href="https://www.tiktok.com/@explorewithdasom" target="_blank" rel="noopener">@explorewithdasom</a> on TikTok</p>
 </section>
 
-<h2>More markets to wander</h2>
-<div class="cm-grid">
-  <article class="cm-card">
-    {# Thumb (Nov 27 staging): official Bryant Park photo (Colin Miller,
-       via bryantpark.org) — the Winter Village kiosks and rink. #}
-    <img class="cm-card-img" src="/static/img/markets/bryant-park-winter-village.jpg" alt="The Winter Village at Bryant Park &mdash; jewel-box holiday kiosks around the ice rink">
-    <h3>Bank of America Winter Village at Bryant Park</h3>
-    <p class="cm-meta">&#x1F4CD; Bryant Park, 40th&ndash;42nd St &amp; Fifth&ndash;Sixth Ave, New York, NY 10018</p>
-    <p class="cm-meta cm-dates">&#x1F4C5; Holiday Shops: Oct 28, 2026 &ndash; Jan 3, 2027</p>
-    <p class="cm-hook">More than 180 jewel-box kiosks line the park around the city&rsquo;s only free-admission ice rink &mdash; the full European-style market, food stalls and all.</p>
-    <a class="btn" href="/?town=New%20York%2C%20NY">See New York displays &rarr;</a>
-  </article>
-  <article class="cm-card">
-    {# Thumb (Nov 27 staging): the fair itself in Vanderbilt Hall —
-       Metropolitan Transportation Authority, CC BY 2.0, via Wikimedia
-       Commons. Credit line under the grid. #}
-    <img class="cm-card-img" src="/static/img/markets/grand-central-holiday-fair.jpg" alt="Inside the Grand Central Holiday Fair &mdash; artisan stalls beneath the chandeliers of Vanderbilt Hall">
-    <h3>Grand Central Holiday Fair</h3>
-    <p class="cm-meta">&#x1F4CD; Vanderbilt Hall, Grand Central Terminal &middot; 89 E 42nd St, New York, NY 10017</p>
-    <p class="cm-meta cm-dates">&#x1F4C5; Nov 9 &ndash; Dec 24, 2026</p>
-    <p class="cm-hook">Thirty-five-plus artisan makers inside soaring Vanderbilt Hall &mdash; the rainy-day market, and the city&rsquo;s longest-running indoor fair.</p>
-    <a class="btn" href="/?town=New%20York%2C%20NY">See New York displays &rarr;</a>
-  </article>
-  <article class="cm-card">
-    {# Thumb (Nov 27 staging): the market's red-and-white stalls at
-       night — edenpictures, CC BY 2.0, via Flickr/Openverse. Credit
-       line under the grid. #}
-    <img class="cm-card-img" src="/static/img/markets/union-square-holiday-market.jpg" alt="Union Square Holiday Market stalls at night, strung with garlands and lights">
-    <h3>Union Square Holiday Market</h3>
-    <p class="cm-meta">&#x1F4CD; Union Square Park, E 14th St, New York, NY 10003</p>
-    <p class="cm-meta cm-dates">&#x1F4C5; Nov 12 &ndash; Dec 24, 2026</p>
-    <p class="cm-hook">The city&rsquo;s oldest holiday market &mdash; nearly 200 vendors fill the south end of Union Square Park with gifts, crafts and treats.</p>
-    <a class="btn" href="/?town=New%20York%2C%20NY">See New York displays &rarr;</a>
-  </article>
-  <article class="cm-card">
-    {# Thumb (Nov 27 staging): official venue photo from
-       santaswinterwonderlandnyc.com (the event's own site) — the lit
-       pier and glasshouses under the Brooklyn Bridge. #}
-    <img class="cm-card-img" src="/static/img/markets/watermark-winter-wonderland.jpg" alt="Santa&rsquo;s Winter Wonderland at Watermark &mdash; the lit pier and glasshouses under the Brooklyn Bridge at night">
-    <h3>Santa&rsquo;s Winter Wonderland at Watermark</h3>
-    <p class="cm-meta">&#x1F4CD; Pier 15, Watermark &middot; 78 South St, New York, NY 10038</p>
-    <p class="cm-meta cm-dates">&#x1F4C5; Nov 13 &ndash; Dec 27, 2026 &middot; ticketed</p>
-    <p class="cm-hook">A waterfront winter village on the pier &mdash; Santa seven days a week, heated glasshouses, games and Brooklyn Bridge views over the East River.</p>
-    <a class="btn" href="/?town=New%20York%2C%20NY">See New York displays &rarr;</a>
-  </article>
-  <article class="cm-card">
-    {# Thumb (Nov 27 staging): the market's stalls with the Maine
-       Monument behind — Charley Lhasa, CC BY-SA 2.0, via
-       Flickr/Openverse; pre-cropped to 16/9 (camera date stamp in the
-       corner cropped out). Credit line under the grid. The market
-       opens Dec 1, 2026 — swap in a genuine 2026 still after opening. #}
-    <img class="cm-card-img" src="/static/img/markets/columbus-circle-holiday-market.jpg" alt="Columbus Circle Holiday Market stalls with the Maine Monument behind">
-    <h3>Columbus Circle Holiday Market</h3>
-    <p class="cm-meta">&#x1F4CD; Columbus Circle at Central Park South &amp; 8th Ave, New York, NY 10019</p>
-    <p class="cm-meta cm-dates">&#x1F4C5; Dec 1 &ndash; 31, 2026</p>
-    <p class="cm-hook">Gift stalls at the corner of Central Park &mdash; pair the browse with the Holiday Under the Stars display right across the circle.</p>
-    <a class="btn" href="/d/9711">Nearby display: Holiday Under the Stars &rarr;</a>
-  </article>
+<div class="cm-search" role="search">
+  <div class="cm-search-row">
+    <input type="search" id="cm-q" list="cm-cities" placeholder="Search by city or market name — try &quot;Chicago&quot;" aria-label="Search Christmas markets by city or name" autocomplete="off">
+    <datalist id="cm-cities">
+      {% for c in market_cities %}<option value="{{ c }}">{% endfor %}
+    </datalist>
+    <select id="cm-state-sel" aria-label="Filter by state">
+      <option value="">All states</option>
+      {% for code, sname in market_state_options %}<option value="{{ code }}">{{ sname }}</option>{% endfor %}
+    </select>
+  </div>
+  <p class="cm-count" id="cm-count">Showing all {{ market_total }} markets</p>
 </div>
+
+<div class="cm-noresults" id="cm-noresults">
+  <p>No markets match that search yet. Try another city &mdash; or <a href="/nearby">browse the lights map</a> for what&rsquo;s lit up near you.</p>
+</div>
+
+{% for st in market_states %}
+<section class="cm-state-group" data-state-group="{{ st.code }}">
+  <h2>{{ st.name }}</h2>
+  {% for cg in st.cities %}
+  <div class="cm-city-group">
+    <h3>{{ cg.name }}</h3>
+    <div class="cm-grid">
+      {% for m in cg.markets %}
+      <article class="cm-card" data-state="{{ m.state }}" data-search="{{ m.search }}">
+        {% if m.img %}<img class="cm-card-img" src="{{ m.img }}" alt="{{ m.alt }}" loading="lazy">{% endif %}
+        <h4>{{ m.name }}</h4>
+        <p class="cm-meta">&#x1F4CD; {{ m.venue }}</p>
+        <p class="cm-meta cm-dates">&#x1F4C5; {{ m.dates }}</p>
+        <p class="cm-hook">{{ m.hook }}</p>
+        {% if m.pin %}<a class="btn" href="/d/{{ m.pin }}">See it on the map &rarr;</a>
+        {% else %}<a class="btn" href="/?town={{ (m.city ~ ', ' ~ m.state)|urlencode }}">See {{ m.city }} displays &rarr;</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
 
 <p class="cm-credit">Market photos: Bryant Park &mdash; Bryant Park Corporation; Grand Central Holiday Fair &mdash; <a href="https://commons.wikimedia.org/wiki/File:Grand_Central_Holiday_Fair_2014_(15201891804).jpg" target="_blank" rel="noopener">Metropolitan Transportation Authority</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>; Union Square &mdash; <a href="https://www.flickr.com/photos/10485077@N06/8191413203" target="_blank" rel="noopener">edenpictures</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>; Columbus Circle &mdash; <a href="https://www.flickr.com/photos/58745253@N00/8268253360" target="_blank" rel="noopener">Charley Lhasa</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>; Watermark &mdash; Santa&rsquo;s Winter Wonderland.</p>
 
 <p class="music-crosslink">&#x1F39F;&#xFE0F; Looking for parties, tree lightings and holiday events instead? <a href="/events">All Events &rarr;</a></p>
+
+<script>
+(function () {
+  var q = document.getElementById('cm-q'),
+      sel = document.getElementById('cm-state-sel'),
+      count = document.getElementById('cm-count'),
+      nores = document.getElementById('cm-noresults'),
+      cards = Array.prototype.slice.call(document.querySelectorAll('.cm-card')),
+      cityGroups = Array.prototype.slice.call(document.querySelectorAll('.cm-city-group')),
+      stateGroups = Array.prototype.slice.call(document.querySelectorAll('.cm-state-group')),
+      total = cards.length;
+  function norm(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function apply() {
+    var query = norm(q.value), state = sel.value, shown = 0;
+    var tokens = query ? query.split(' ') : [];
+    cards.forEach(function (card) {
+      var hay = card.getAttribute('data-search') || '';
+      var ok = (!state || card.getAttribute('data-state') === state) &&
+               tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    cityGroups.forEach(function (g) {
+      var any = Array.prototype.some.call(g.querySelectorAll('.cm-card'), function (c) { return c.style.display !== 'none'; });
+      g.style.display = any ? '' : 'none';
+    });
+    stateGroups.forEach(function (g) {
+      var any = Array.prototype.some.call(g.querySelectorAll('.cm-card'), function (c) { return c.style.display !== 'none'; });
+      g.style.display = any ? '' : 'none';
+    });
+    count.textContent = (shown === total && !query && !state)
+      ? 'Showing all ' + total + ' markets'
+      : 'Showing ' + shown + ' of ' + total + ' markets';
+    nores.style.display = shown ? 'none' : 'block';
+  }
+  q.addEventListener('input', apply);
+  sel.addEventListener('change', apply);
+})();
+</script>
 {% endblock %}

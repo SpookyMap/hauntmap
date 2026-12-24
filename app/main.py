@@ -7,6 +7,7 @@ voting, not determined abuse. See the vote route below.
 """
 import asyncio
 from app.social_config import SOCIAL_CONFIG, CHANNELS as SOCIAL_CHANNELS, social_config as _social_config
+from app.markets_data import MARKETS as CHRISTMAS_MARKETS, STATE_NAMES as MARKET_STATE_NAMES
 import base64
 import calendar
 import functools
@@ -5647,14 +5648,45 @@ def events_page(request: Request, type: str = "", genre: str = "",
 
 @app.get("/christmas-markets", response_class=HTMLResponse)
 def christmas_markets_page(request: Request):
-    # Christmas Markets (Dan, Nov 26, 2026): MerryQuest's own unique
-    # markets page — a curated guide (featured TikTok + verified NYC
-    # market cards), NOT the old HauntMap flea-market listing. MQ-only:
-    # 404 on HauntMap, same brand separation as the other MQ surfaces.
+    # Christmas Markets (Dan, Nov 26, 2026; rebuilt Dec 24, 2026):
+    # Aurora's searchable markets index — search by city/name, browse
+    # by state and city. Data lives in app/markets_data.py (every
+    # market verified on the organizer's own site before it was
+    # added). MQ-only: 404 on HauntMap, same brand separation as the
+    # other MQ surfaces.
     if _brand_of(request) != "merryquest":
         raise HTTPException(status_code=404)
+    grouped = {}
+    for m in CHRISTMAS_MARKETS:
+        mm = dict(m)
+        mm["search"] = " ".join([
+            m["name"], m["city"], m["state"],
+            MARKET_STATE_NAMES.get(m["state"], ""), m["venue"],
+        ]).lower()
+        grouped.setdefault(m["state"], {}).setdefault(m["city"], []).append(mm)
+    market_states = []
+    for code in sorted(grouped, key=lambda c: MARKET_STATE_NAMES.get(c, c)):
+        cities = [
+            {"name": city, "markets": sorted(ms, key=lambda x: x["name"])}
+            for city, ms in sorted(grouped[code].items())
+        ]
+        market_states.append({
+            "code": code,
+            "name": MARKET_STATE_NAMES.get(code, code),
+            "cities": cities,
+        })
     return templates.TemplateResponse(
-        request, "christmas_markets.html", {"site_name": SITE_NAME},
+        request, "christmas_markets.html", {
+            "site_name": SITE_NAME,
+            "market_states": market_states,
+            "market_total": len(CHRISTMAS_MARKETS),
+            "market_cities": sorted(
+                {m["city"] + ", " + m["state"] for m in CHRISTMAS_MARKETS}
+            ),
+            "market_state_options": [
+                (s["code"], s["name"]) for s in market_states
+            ],
+        },
     )
 
 
