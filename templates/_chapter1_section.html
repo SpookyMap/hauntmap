@@ -633,6 +633,11 @@
      Trailer → the hero's #videoContainer player, Preview Chapter 2
      → /chapter-2) — no toast-only buttons. The closing mantra
      stays in the .ch1x-foot below, verbatim, not duplicated here.
+     Dec 24 follow-ups (Dan, same day): the Dec 2 written story is
+     restored verbatim as the .ch1h-story panel under this log, and
+     the two lore cards are replaced by the single .ch1h-roster
+     archive bar linking to /celestial-hub (Santa's "Patriarch of
+     the North" title lives on his Hub dossier now).
      Share Tech Mono is not self-hosted on this site; the mono
      stack falls back to ui-monospace/Consolas (Orbitron, Rajdhani
      and Inter resolve to the hero's self-hosted @font-face). #}
@@ -840,6 +845,13 @@
       font-family: var(--ch1h-font-mono); font-size: 0.64rem; letter-spacing: 0.12em;
       color: var(--ch1h-orange); text-transform: uppercase; margin-bottom: 4px;
     }
+    /* Restored written story (Dan's Dec 2 prose, restored Dec 24) —
+       quiet prose treatment inside the HUD frame. */
+    .ch1h .ch1h-story p {
+      font-size: 0.98rem; line-height: 1.75; color: var(--ch1h-text);
+      margin-bottom: 14px;
+    }
+    .ch1h .ch1h-story p:last-child { margin-bottom: 0; }
     .ch1h .ch1h-heading {
       font-family: var(--ch1h-font-display); font-size: 1.08rem; font-weight: 700;
       letter-spacing: 0.05em; color: #ffe0b2; text-transform: uppercase; margin-bottom: 14px;
@@ -904,6 +916,29 @@
       color: var(--ch1h-amber-glow); letter-spacing: 0.04em; margin-bottom: 4px;
     }
     .ch1h .ch1h-lore-text { font-size: 0.86rem; color: var(--ch1h-muted); line-height: 1.5; }
+    /* Roster archive bar (Dan, Dec 24): replaces the two lore
+       cards — one chamfered link to the Celestial Hub. */
+    .ch1h .ch1h-roster {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px 12px; text-decoration: none;
+      background: rgba(255, 109, 0, 0.08); border: 1px solid var(--ch1h-copper-strong);
+      padding: 14px 16px; clip-path: var(--ch1h-chamfer-md);
+      box-shadow: 0 0 18px rgba(255, 109, 0, 0.12);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ch1h .ch1h-roster:hover, .ch1h .ch1h-roster:focus-visible {
+      background: rgba(255, 109, 0, 0.16); box-shadow: 0 0 26px rgba(255, 109, 0, 0.25);
+    }
+    .ch1h .ch1h-roster:focus-visible { outline: 2px solid var(--ch1h-amber); outline-offset: 2px; }
+    .ch1h .ch1h-roster-label {
+      font-family: var(--ch1h-font-mono); font-size: 0.72rem; letter-spacing: 0.1em;
+      color: var(--ch1h-hud); text-transform: uppercase;
+    }
+    .ch1h .ch1h-roster-cta {
+      font-family: var(--ch1h-font-sub); font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.06em; color: var(--ch1h-amber-glow); text-transform: uppercase;
+      white-space: nowrap;
+    }
     .ch1h .ch1h-ch2 {
       background: linear-gradient(145deg, rgba(40, 20, 6, 0.94), rgba(16, 10, 5, 0.98));
       border: 1px solid var(--ch1h-copper-strong);
@@ -985,6 +1020,15 @@
       </div>
 
       <div class="ch1h-frame">
+        <section class="ch1h-panel ch1h-story" aria-label="The Story So Far">
+          <div class="ch1h-eyebrow">// THE STORY SO FAR</div>
+          <p>Santa needs your help. Follow The Lights - They will lead you to The Guardians of the Glow hidden in your town.</p>
+          <p>Every Christmas display still burning in the real world is a light the blackout could not take. Hidden inside them are The Luminaries, The Guardians of The Glow, your legends of the season. Santa is out there. So are the others. They're on your street, in your town, behind real lights you can visit. Capture them all.</p>
+          <p>Pip the Star Pin is your guide. Roll up to a glowing display and she marks your arrival, springs the encounter, and tucks every capture safely into Santa’s Sack.</p>
+        </section>
+      </div>
+
+      <div class="ch1h-frame">
         <section class="ch1h-panel" aria-label="The Quest in Three Steps">
           <div class="ch1h-eyebrow">// FIELD PROTOCOL</div>
           <h2 class="ch1h-heading">The Quest, in Three Steps</h2>
@@ -1044,22 +1088,13 @@
 
       <div class="ch1h-frame">
         <section class="ch1h-panel" aria-label="Guardians of the Glow">
-          <div class="ch1h-eyebrow">// ARCHIVE: 32 LEGENDS</div>
           <h2 class="ch1h-heading">Guardians of the Glow</h2>
-          <p class="ch1h-copy" style="margin-bottom: 14px; font-size: 0.86rem; color: var(--ch1h-muted);">
-            Thirty-two legends are hiding in the lights. Capture one and it’s yours to keep.
-          </p>
 
           <div class="ch1h-cards">
-            <article class="ch1h-lore">
-              <h3 class="ch1h-lore-title">Santa Claus</h3>
-              <p class="ch1h-lore-text">Patriarch of the North. The legend of Chapter 1.</p>
-            </article>
-
-            <article class="ch1h-lore">
-              <h3 class="ch1h-lore-title" style="color: #ffe0b2;">The Rest of the Cast</h3>
-              <p class="ch1h-lore-text">All 32 Guardians of the Glow are revealed — every legend in the light, hiding in real displays across the map.</p>
-            </article>
+            <a class="ch1h-roster" href="/celestial-hub">
+              <span class="ch1h-roster-label">// Archive: All 32 Luminaries Unlocked</span>
+              <span class="ch1h-roster-cta">&rarr; View Roster</span>
+            </a>
 
             <article class="ch1h-ch2">
               <div class="ch1h-eyebrow" style="margin-bottom: 6px;">

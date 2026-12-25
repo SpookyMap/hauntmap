@@ -117,11 +117,27 @@
     text-transform: uppercase; letter-spacing: .015em; line-height: 1.12;
     font-size: clamp(27px, 4.2vw, 42px); margin-bottom: 8px; }
   .mcx-h2-lead { color: #fdf6e0; }
-  .mcx-h2-gold { color: #f5c542; font-style: italic; }
+  .mcx-h2-gold { color: #f5c542; font-style: italic;
+    /* Dec 24 (Dan): no glow, but keep the 3D lettering — hard zero-blur
+       stacked drop-shadows only (drop-shadow follows the clipped
+       gradient's alpha; text-shadow would show through the transparent
+       fill). Strengthened Dec 24 15:58 (Dan: "can't see 3d"): six
+       layers of 0 1px 0 — drop-shadow filters chain, so each 1px layer
+       extends the extrusion exactly 1px, giving a true stepped stack
+       down to 6px (increasing offsets would compound into a smeared
+       trail). Blur 0 on every layer, full-opacity near-black browns,
+       lightest at the glyph stepping down to near-black — a stepped
+       metal edge that reads at phone size. Zero halo, zero colored
+       glow: depth only. */
+    filter: drop-shadow(0 1px 0 #4a2a02)
+            drop-shadow(0 1px 0 #3a1e00)
+            drop-shadow(0 1px 0 #2b1500)
+            drop-shadow(0 1px 0 #1e0e00)
+            drop-shadow(0 1px 0 #140900)
+            drop-shadow(0 1px 0 #0d0500); }
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .mcx-h2-gold { background: linear-gradient(180deg, #ffedb0 0%, #f5c542 58%, #dd9a1e 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 2px 8px rgba(245,197,66,.35)); }
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
   }
   .mcx-sub { margin: 0 0 20px; font-size: 15.5px; line-height: 1.45; color: #c9d4ea; }
   .mcx-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
