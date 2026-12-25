@@ -188,13 +188,36 @@
       }
       .ab-comic .trailer-banner {
         background: #112233;
-        color: #f6c95e;
+        color: #e6f4ff;
         font-size: 0.85rem;
         font-weight: 800;
         letter-spacing: 1.5px;
         padding: 0.45rem 1rem;
         border-top: 2px solid #ffffff;
         margin: 0 -1.5rem;
+      }
+      /* Header-stack status pills (Dan, Dec 24, 2026): the live chapter
+         leads the header, the next chapter carries its true status.
+         Tokens mirror the house chapter pills (.mc-pill): LIVE green
+         #39d98a, PREVIEW LIVE gold #f5c542. */
+      .ab-comic .chapter-sub .status-live,
+      .ab-comic .trailer-banner .status-preview {
+        display: inline-block;
+        border: 1px solid;
+        border-radius: 999px;
+        padding: 0.1em 0.55em;
+        line-height: 1.25;
+        white-space: nowrap;
+      }
+      .ab-comic .chapter-sub .status-live {
+        color: #39d98a;
+        border-color: rgba(57,217,138,.55);
+        background: rgba(57,217,138,.14);
+      }
+      .ab-comic .trailer-banner .status-preview {
+        color: #f5c542;
+        border-color: rgba(245,197,66,.6);
+        background: rgba(245,197,66,.14);
       }
       /* Two-Column Comic Grid */
       .ab-comic .panel-grid {
@@ -430,10 +453,10 @@
             <header class="panel-header">
               <div class="brand-logo">AURORA BITFROST</div>
               <div class="chapter-sub">
-                <span>CHAPTER 2: THE WRONG LIST</span>
+                <span>CHAPTER 1: HORIZON LOST &middot; <span class="status-live">LIVE NOW</span></span>
               </div>
               <div class="trailer-banner">
-                CHAPTER 1: HORIZON LOST &bull; OFFICIAL TRAILER
+                NEXT: CHAPTER 2 &mdash; THE WRONG LIST &middot; <span class="status-preview">PREVIEW LIVE</span>
               </div>
             </header>
             <!-- Two-Column Split Grid -->
