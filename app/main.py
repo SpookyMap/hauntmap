@@ -18734,11 +18734,11 @@ SITE_ANNOUNCEMENTS = [
              "Universe, then go find them in the lights. 🎄",
      "href": "/#mqx-universe"},
     {"date": "2026-12-18", "emoji": "🌟", "brand": "merryquest",
-     "title": "Tonight is a Golden Night",
-     "body": "Tonight — Friday, Dec 18 — a golden Luminary hides "
-             "at displays across the map, out for one night only, "
-             "5 to 11 PM Eastern. Pick your town and be out there "
-             "when it glows. ✨",
+     "title": "Golden Nights: the run is complete",
+     "body": "All three Golden Nights — Dec 18, Christmas Eve "
+             "and Christmas Day — are in the books. The Sack "
+             "remembers who was out there. Chapter 2 preview "
+             "is live. ✨",
      "href": "/golden-night"},
     {"date": "2026-12-02", "emoji": "🗺️", "brand": "merryquest",
      "title": "New towns join the map",

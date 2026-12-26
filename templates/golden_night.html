@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Golden Night Hunt &middot; {{ site_name }}{% endblock %}
-{% block head %}<meta name="description" content="The Golden Night Hunt: one night, one set, gone by morning. On a Golden Night the three Legendaries step out in their golden forms at the best display in every town — Friday, December 18, 5–11 PM ET, with Christmas Eve and Christmas Day still to come.">
+{% block head %}<meta name="description" content="The Golden Night Hunt: three numbered nights — December 18, Christmas Eve and Christmas Day — now complete. The three Legendaries stepped out in their golden forms at the best display in every town. The Sack remembers who was out there.">
 <style>
 .gn-hero { text-align: center; margin: 0 auto 1rem; max-width: 700px; }
 .gn-subhead { font-family: 'Cinzel', 'Cinzel Decorative', serif; font-size: clamp(1.15rem, 3.4vw, 1.5rem); font-weight: 700; color: #ffd75e; margin: .15rem 0 .4rem; line-height: 1.3; }
@@ -114,7 +114,7 @@ body.brand-merryquest .gn-sec-head { font-family: 'Cinzel', 'Cinzel Decorative',
 {% endif %}
 
 <h2 class="gn-sec-head">The Golden Set</h2>
-<p class="gn-sec-sub">Three Legendaries in their golden forms — the Golden Set. They do not come out on ordinary nights — a Golden Night is the only time they walk at all. Catch one while the window is open and it lands in your Sack as a Golden Edition, marked with the night.</p>
+<p class="gn-sec-sub">Three Legendaries in their golden forms — the Golden Set. They do not come out on ordinary nights — a Golden Night is the only time they walk at all. Anyone who caught one while a window was open holds it in their Sack as a Golden Edition, marked with the night.</p>
 <div class="gn-set">
   {% for m in gn_members %}
   <div class="gn-card">
@@ -134,12 +134,12 @@ body.brand-merryquest .gn-sec-head { font-family: 'Cinzel', 'Cinzel Decorative',
 <div class="gn-steps">
   <div class="gn-step"><span class="gn-step-n">1</span><h3>Pick your display</h3><p>Open the map and pick a display near you. On a Golden Night, the best display in every town is where a Legendary hides.</p></div>
   <div class="gn-step"><span class="gn-step-n">2</span><h3>Check in within 150 feet</h3><p>Stand at the display and tap Check In. The Legendary, its story and its seal land in your Sack. Check-ins are open to every hunter — no pass, no gate.</p></div>
-  <div class="gn-step"><span class="gn-step-n">3</span><h3>Beat the close</h3><p>The window shuts at 11:00 PM ET. When it closes, the set goes back into the dark until the next Golden Night.</p></div>
+  <div class="gn-step"><span class="gn-step-n">3</span><h3>Beat the close</h3><p>Each window shut at 11:00 PM ET, and the set went back into the dark. All three windows are now closed.</p></div>
 </div>
 <p class="gn-fairplay">Driver? Park first. Checking in is for passengers and parked cars.</p>
 
 <h2 class="gn-sec-head">The three nights</h2>
-<p class="gn-sec-sub">Miss Friday and two chances remain. Miss Christmas Day and the numbered run is over.</p>
+<p class="gn-sec-sub">The three nights are in the books — the numbered run is over.</p>
 <ul class="gn-nights">
   {% for nt in gn_nights %}
   <li>
