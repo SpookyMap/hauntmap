@@ -10,10 +10,10 @@
    (3) the Guardians of the Glow unlock roster row; (4) Mission
    Control's faction meter, included as-is; (5) the reading
    section restyled as Nordic grimoire cards; (6) the Golden
-   Night Social box. REVEAL DISCIPLINE IS HARD LAW: only the five
-   revealed Guardians appear; Chapter 5 and slot 33 are "???"
-   silhouettes — never named, never depicted. Pip appears once,
-   as guide and host — never a sixth Guardian, never a dossier.
+   Night Social box. FULL CAST REVEALED (Dan, Dec 24, 2026;
+   confirmed Dec 26): all 32 Guardians appear in the unlock row;
+   Chapter 5 and slot 33 stay "???" — never named, never
+   depicted. Pip appears once in the row, as guide and host.
    Chapter states match the live site exactly (Ch.1 LIVE,
    Ch.2 PREVIEW LIVE, Ch.3/4 COMING SOON, Ch.5 CLASSIFIED).
    Self-contained CSS (hub- prefix). #}
@@ -174,9 +174,9 @@
   {# ============ 3 · GUARDIANS OF THE GLOW — UNLOCK ROW ============ #}
   <section class="hub-sec" aria-label="Guardians of the Glow — the unlock roster">
     <p class="hub-eyebrow">Guardians of the Glow &middot; The Roster</p>
-    <h2 class="hub-h2">Unlocked So Far</h2>
-    <p class="hub-secsub">Five Guardians have stepped into the light. Pip keeps the gate list &mdash;
-      when a new Guardian is revealed, their portrait lights up here.</p>
+    <h2 class="hub-h2">The Full Roster &mdash; All Unlocked</h2>
+    <p class="hub-secsub">All thirty-two Guardians stand in the light &mdash; every portrait lit, every
+      dossier open. Pip keeps the gate list.</p>
     <div class="hub-unlocks">
       <a class="hub-face" href="/characters/santa-claus">
         <img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy" decoding="async">
@@ -196,16 +196,44 @@
       <span class="hub-face hub-face-guide">
         <img src="/static/img/pip-portrait.jpg" alt="Pip" loading="lazy" decoding="async">
         <span class="hub-face-name">Pip</span><span class="hub-face-tag hub-tag-guide">Your Guide</span></span>
-      {% for i in range(6) %}
-      <span class="hub-face hub-face-sealed" aria-hidden="true">
-        <span class="hub-face-sil"><svg class="hub-sil" viewBox="0 0 100 120"><path d="M50,6 C39,6 31,17 31,31 C31,41 35,48 40,52 C28,58 19,71 17,92 L16,114 L84,114 L83,92 C81,71 72,58 60,52 C65,48 69,41 69,31 C69,17 61,6 50,6 Z"/></svg></span>
-        <span class="hub-face-name hub-face-name-sealed">Sealed</span><span class="hub-face-tag hub-tag-sealed">Classified</span></span>
+      {% set hub_faces = [
+        ("jacob-marley", "Jacob Marley", "/static/img/cotd/jacob-marley-v2.jpg?v=20261211r1"),
+        ("ghost-of-christmas-past", "Ghost of Christmas Past", "/static/img/cotd/ghost-of-christmas-past.jpg?v=20261211r1"),
+        ("ghost-of-christmas-present", "Ghost of Christmas Present", "/static/img/cotd/ghost-of-christmas-present.jpg?v=20261211r1"),
+        ("ghost-of-christmas-yet-to-come", "Ghost of Christmas Yet to Come", "/static/img/cotd/ghost-of-christmas-yet-to-come.jpg?v=20261211r1"),
+        ("sugar-plum-fairy", "Sugar Plum Fairy", "/static/img/cotd/sugar-plum-fairy-v2.jpg?v=20261211r1"),
+        ("mouse-king", "Mouse King", "/static/img/cotd/mouse-king.jpg?v=20261210r1"),
+        ("dasher", "Dasher", "/static/img/cotd/dasher.jpg?v=20261210r1"),
+        ("dancer", "Dancer", "/static/img/cotd/dancer.jpg?v=20261130r1"),
+        ("prancer", "Prancer", "/static/img/cotd/prancer.jpg?v=20261130r1"),
+        ("vixen", "Vixen", "/static/img/cotd/vixen.jpg?v=20261210r1"),
+        ("comet", "Comet", "/static/img/cotd/comet.jpg?v=20261211r1"),
+        ("cupid", "Cupid", "/static/img/cotd/cupid.jpg?v=20261211r1"),
+        ("donner", "Donner", "/static/img/cotd/donner.jpg?v=20261211r1"),
+        ("blitzen", "Blitzen", "/static/img/cotd/blitzen.jpg?v=20261130r1"),
+        ("mrs-claus", "Mrs. Claus", "/static/img/cotd/mrs-claus.jpg?v=20261211r1"),
+        ("jack-frost", "Jack Frost", "/static/img/cotd/jack-frost.jpg?v=20261211r1"),
+        ("nutcracker-prince", "Nutcracker Prince", "/static/img/cotd/nutcracker-prince.jpg?v=20261211r1"),
+        ("belsnickel", "Belsnickel", "/static/img/cotd/belsnickel.jpg?v=20261211r1"),
+        ("tiny-tim", "Tiny Tim", "/static/img/cotd/tiny-tim.jpg?v=20261211r1"),
+        ("toy-soldier", "Toy Soldier", "/static/img/cotd/toy-soldier.jpg?v=20261211r1"),
+        ("christmas-caroler", "Christmas Caroler", "/static/img/cotd/christmas-caroler.jpg?v=20261211r1"),
+        ("elf-helper", "Elf Helper", "/static/img/cotd/elf-helper.jpg?v=20261211r1"),
+        ("gingerbread-scout", "Gingerbread Scout", "/static/img/cotd/gingerbread-scout.jpg?v=20261211r1"),
+        ("snow-sprite", "Snow Sprite", "/static/img/cotd/snow-sprite-v2.jpg?v=20261211r1"),
+        ("candy-cane-sprite", "Candy Cane Sprite", "/static/img/cotd/candy-cane-sprite.jpg?v=20261211r1"),
+        ("pinecone-imp", "Pinecone Imp", "/static/img/cotd/pinecone-imp.jpg?v=20261211r1")
+      ] %}
+      {% for slug, name, img in hub_faces %}
+      <a class="hub-face" href="/characters/{{ slug }}">
+        <img src="{{ img }}" alt="{{ name }}" loading="lazy" decoding="async">
+        <span class="hub-face-name">{{ name }}</span><span class="hub-face-tag hub-tag-open">Unlocked</span></a>
       {% endfor %}
       <span class="hub-face hub-face-mystery">
         <span class="hub-face-q">???</span>
         <span class="hub-face-name hub-face-name-q">???</span><span class="hub-face-tag hub-tag-q">Unaccounted</span></span>
     </div>
-    <p class="hub-unlock-foot">Twenty-seven dossiers still classified &mdash; and one slot nobody can account for.
+    <p class="hub-unlock-foot">Every dossier is open &mdash; and one slot nobody can account for.
       <a class="hub-inline-link" href="/roster">Open the full Roster &rarr;</a></p>
   </section>
 

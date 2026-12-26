@@ -23391,12 +23391,22 @@ _QUEST_TIER_LABEL = {"legendary": "LEGENDARY", "epic": "EPIC", "rare": "RARE",
 
 
 _QUEST_PUBLIC_SLUGS = {
-    # Revealed means REVEALED (Dan, Nov 19, 2026): only the five on
-    # the cast wall are named in public. The seven background
-    # characters show as faces but stay unnamed until their reveal
-    # day. Pip is the public mascot/guide, named everywhere already.
+    # Full cast revealed (Dan, Dec 24, 2026 — confirmed again
+    # Dec 26, "All are unlocked"): the Dec 1–6 reveal batches all
+    # landed and Dan closed the reveal run — every one of the 32
+    # is public, character pages included. Only the 33rd slot
+    # (Yule Tomte) stays sealed, and he was never in the cast
+    # list to begin with.
     "santa-claus", "krampus", "ded-moroz", "ebenezer-scrooge",
     "la-befana", "pip-the-star-pin",
+    "jacob-marley", "ghost-of-christmas-past",
+    "ghost-of-christmas-present", "ghost-of-christmas-yet-to-come",
+    "sugar-plum-fairy", "mouse-king", "dasher", "dancer", "prancer",
+    "vixen", "comet", "cupid", "donner", "blitzen", "mrs-claus",
+    "jack-frost", "nutcracker-prince", "belsnickel", "tiny-tim",
+    "toy-soldier", "christmas-caroler", "elf-helper",
+    "gingerbread-scout", "snow-sprite", "candy-cane-sprite",
+    "pinecone-imp",
 }
 _QUEST_GHOST_SLUGS = {"ghost-of-christmas-past",
                       "ghost-of-christmas-present",
@@ -24261,7 +24271,10 @@ async def merryquest_character(request: Request, slug: str):
         "char_tier": _QUEST_TIER_LABEL.get(tier, tier.upper()),
         "char_tier_class": tier,
         "char_flavor": flavor,
-        "char_story": _QUEST_STORIES[slug],
+        # Dossiers are taglines until Dan writes the full stories
+        # (canon rule): the six originals carry their reveal-kit
+        # stories; everyone else's page opens on their cast tagline.
+        "char_story": _QUEST_STORIES.get(slug, flavor),
         "char_portrait": _QUEST_PORTRAITS.get(slug, f"/static/img/neon/{slug}.jpg"),
         "char_video": (f"/static/img/story/{slug}.mp4"
                        if slug != "pip-the-star-pin" else None),

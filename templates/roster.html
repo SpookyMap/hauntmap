@@ -1,15 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Guardians of the Glow — The Roster | {{ site_name | default('Aurora Bitfrost') }}{% endblock %}
-{% block meta_description %}The Guardians of the Glow, all 32 — the revealed five with their dossiers, twenty-seven still classified, and one slot nobody can account for.{% endblock %}
+{% block meta_description %}The Guardians of the Glow, all 32 — every dossier open, every Guardian revealed, and one slot nobody can account for.{% endblock %}
 {% block content %}
-{# The Roster (Dan's design directive #1, Dec 16, 2026; STAGED for
-   preview). REVEAL DISCIPLINE IS HARD LAW on this page: only the
-   five revealed Guardians — Santa, Krampus, Scrooge, Ded Moroz,
-   La Befana — get faces, names, tags and taglines, all of it canon
-   copy already public on their character pages. Slots 06–32 are
-   sealed silhouettes: a number and CLASSIFIED, nothing that hints
-   at an identity. Slot 33 is the "???" — silhouette only. Pip
-   hosts the page and is never a slot, never a sixth dossier. #}
+{# The Roster (Dan's design directive #1, Dec 16, 2026). FULL
+   CAST REVEALED (Dan, Dec 24, 2026; confirmed Dec 26, "All are
+   unlocked"): all 32 Guardians get faces, names, tags and
+   taglines — canon copy from the cast list and their character
+   pages. Slot 33 is the "???" — silhouette only, still sealed.
+   Pip hosts the page and closes the grid as slot 32, the Guide. #}
 {% set _mq = brand | default('haunt') == 'merryquest' %}
 {% include "_mc_status_strip.html" %}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -21,10 +19,10 @@
   <header class="rst-head">
     <p class="rst-eyebrow">Mission Control &middot; The Roster</p>
     <h1 class="rst-h1">Guardians of the Glow</h1>
-    <p class="rst-sub">Thirty-two Guardians hold the Glow. Five have stepped into the light. The rest are still out there.</p>
+    <p class="rst-sub">Thirty-two Guardians hold the Glow — and every one of them stands in the light now. All dossiers open.</p>
     <div class="rst-host">
       <img class="rst-host-img" src="/static/img/pip-portrait.jpg" alt="Pip">
-      <p class="rst-host-line"><strong>Pip</strong> — your guide to the roster. When a Guardian is revealed, their dossier opens here. I will be the first to know, and so will you.</p>
+      <p class="rst-host-line"><strong>Pip</strong> — your guide to the roster. The full cast is revealed: every Guardian's dossier is open below. All but one slot, anyway.</p>
     </div>
   </header>
 
@@ -39,28 +37,71 @@
       {"n": "04", "name": "Ded Moroz", "img": "/static/img/neon/ded-moroz-v3.jpg", "slug": "ded-moroz",
        "tags": ["Grandfather Frost", "Chapter 4 · One Flake"], "line": "Grandfather Frost, striding out of the Siberian snow."},
       {"n": "05", "name": "La Befana", "img": "/static/img/neon/la-befana-v2.jpg", "slug": "la-befana",
-       "tags": ["Threshold & Ledger Arbiter"], "line": "Italy's gift-bearing witch, sweeping in on her broom."}
+       "tags": ["Threshold & Ledger Arbiter"], "line": "Italy's gift-bearing witch, sweeping in on her broom."},
+      {"n": "06", "name": "Jacob Marley", "img": "/static/img/cotd/jacob-marley-v2.jpg?v=20261211r1", "slug": "jacob-marley",
+       "tags": ["Epic"], "line": "Bound in chains he forged in life. He rattles first."},
+      {"n": "07", "name": "Ghost of Christmas Past", "img": "/static/img/cotd/ghost-of-christmas-past.jpg?v=20261211r1", "slug": "ghost-of-christmas-past",
+       "tags": ["Epic"], "line": "She carries the light of a thousand remembered winters."},
+      {"n": "08", "name": "Ghost of Christmas Present", "img": "/static/img/cotd/ghost-of-christmas-present.jpg?v=20261211r1", "slug": "ghost-of-christmas-present",
+       "tags": ["Epic"], "line": "A giant of joy, here for one glorious night only."},
+      {"n": "09", "name": "Ghost of Christmas Yet to Come", "img": "/static/img/cotd/ghost-of-christmas-yet-to-come.jpg?v=20261211r1", "slug": "ghost-of-christmas-yet-to-come",
+       "tags": ["Epic"], "line": "Silent. Hooded. Already waiting at the last display."},
+      {"n": "10", "name": "Sugar Plum Fairy", "img": "/static/img/cotd/sugar-plum-fairy-v2.jpg?v=20261211r1", "slug": "sugar-plum-fairy",
+       "tags": ["Epic"], "line": "The Mouse King's sworn enemy, dancing on air."},
+      {"n": "11", "name": "Mouse King", "img": "/static/img/cotd/mouse-king.jpg?v=20261210r1", "slug": "mouse-king",
+       "tags": ["Epic"], "line": "Seven crowns, one grudge, zero fear of nutcrackers."},
+      {"n": "12", "name": "Dasher", "img": "/static/img/cotd/dasher.jpg?v=20261210r1", "slug": "dasher",
+       "tags": ["Rare"], "line": "Fastest hooves in the northern sky. First out of the gate."},
+      {"n": "13", "name": "Dancer", "img": "/static/img/cotd/dancer.jpg?v=20261130r1", "slug": "dancer",
+       "tags": ["Rare"], "line": "Grace at 30,000 feet."},
+      {"n": "14", "name": "Prancer", "img": "/static/img/cotd/prancer.jpg?v=20261130r1", "slug": "prancer",
+       "tags": ["Rare"], "line": "All pride, all polish, all season."},
+      {"n": "15", "name": "Vixen", "img": "/static/img/cotd/vixen.jpg?v=20261210r1", "slug": "vixen",
+       "tags": ["Rare"], "line": "Clever enough to find the displays before the map does."},
+      {"n": "16", "name": "Comet", "img": "/static/img/cotd/comet.jpg?v=20261211r1", "slug": "comet",
+       "tags": ["Rare"], "line": "A streak of light over the rooftops — look up."},
+      {"n": "17", "name": "Cupid", "img": "/static/img/cotd/cupid.jpg?v=20261211r1", "slug": "cupid",
+       "tags": ["Rare"], "line": "Small wings, perfect aim, endless cheer."},
+      {"n": "18", "name": "Donner", "img": "/static/img/cotd/donner.jpg?v=20261211r1", "slug": "donner",
+       "tags": ["Rare"], "line": "Thunder in a harness."},
+      {"n": "19", "name": "Blitzen", "img": "/static/img/cotd/blitzen.jpg?v=20261130r1", "slug": "blitzen",
+       "tags": ["Rare"], "line": "Lightning, twice as bright. Last to land."},
+      {"n": "20", "name": "Mrs. Claus", "img": "/static/img/cotd/mrs-claus.jpg?v=20261211r1", "slug": "mrs-claus",
+       "tags": ["Rare"], "line": "Runs the North Pole. And, quietly, the whole quest."},
+      {"n": "21", "name": "Jack Frost", "img": "/static/img/cotd/jack-frost.jpg?v=20261211r1", "slug": "jack-frost",
+       "tags": ["Rare"], "line": "He paints the windows. He chills the route. He never RSVPs."},
+      {"n": "22", "name": "Nutcracker Prince", "img": "/static/img/cotd/nutcracker-prince.jpg?v=20261211r1", "slug": "nutcracker-prince",
+       "tags": ["Rare"], "line": "Cursed, courageous, and first into the fray."},
+      {"n": "23", "name": "Belsnickel", "img": "/static/img/cotd/belsnickel.jpg?v=20261211r1", "slug": "belsnickel",
+       "tags": ["Rare"], "line": "Rusty chains, a switch of sticks, and gifts for the good."},
+      {"n": "24", "name": "Tiny Tim", "img": "/static/img/cotd/tiny-tim.jpg?v=20261211r1", "slug": "tiny-tim",
+       "tags": ["Common"], "line": "The heart of the whole quest. God bless us, every one."},
+      {"n": "25", "name": "Toy Soldier", "img": "/static/img/cotd/toy-soldier.jpg?v=20261211r1", "slug": "toy-soldier",
+       "tags": ["Common"], "line": "Stands guard at the nutcracker gate. Never blinks."},
+      {"n": "26", "name": "Christmas Caroler", "img": "/static/img/cotd/christmas-caroler.jpg?v=20261211r1", "slug": "christmas-caroler",
+       "tags": ["Common"], "line": "Her song drifts from the brightest porch on the block."},
+      {"n": "27", "name": "Elf Helper", "img": "/static/img/cotd/elf-helper.jpg?v=20261211r1", "slug": "elf-helper",
+       "tags": ["Common"], "line": "Small hands, enormous deadlines."},
+      {"n": "28", "name": "Gingerbread Scout", "img": "/static/img/cotd/gingerbread-scout.jpg?v=20261211r1", "slug": "gingerbread-scout",
+       "tags": ["Common"], "line": "First to the display, first to report back. Smells amazing."},
+      {"n": "29", "name": "Snow Sprite", "img": "/static/img/cotd/snow-sprite-v2.jpg?v=20261211r1", "slug": "snow-sprite",
+       "tags": ["Common"], "line": "Appears wherever the first flakes of the night are falling."},
+      {"n": "30", "name": "Candy Cane Sprite", "img": "/static/img/cotd/candy-cane-sprite.jpg?v=20261211r1", "slug": "candy-cane-sprite",
+       "tags": ["Common"], "line": "Leaves a peppermint shimmer on every railing she touches."},
+      {"n": "31", "name": "Pinecone Imp", "img": "/static/img/cotd/pinecone-imp.jpg?v=20261211r1", "slug": "pinecone-imp",
+       "tags": ["Common"], "line": "Mischief, pocket-sized. Check the wreaths twice."},
+      {"n": "32", "name": "Pip the Star Pin", "img": "/static/img/pip-portrait.jpg", "slug": "pip-the-star-pin",
+       "tags": ["Your Guide"], "line": "Your guide, your mascot — the star on top of the quest.", "status": "Guide"}
     ] %}
     {% for d in dossiers %}
     <article class="rst-card rst-revealed">
       <span class="rst-card-media"><img src="{{ d.img }}" alt="{{ d.name }}" loading="lazy" decoding="async"></span>
       <span class="rst-card-body">
-        <span class="rst-card-top"><span class="rst-num">{{ d.n }}</span><span class="rst-status rst-status-open">Revealed</span></span>
+        <span class="rst-card-top"><span class="rst-num">{{ d.n }}</span>{% if d.status %}<span class="rst-status rst-status-guide">{{ d.status }}</span>{% else %}<span class="rst-status rst-status-open">Revealed</span>{% endif %}</span>
         <span class="rst-name">{{ d.name }}</span>
         <span class="rst-tags">{% for t in d.tags %}<span class="rst-tag">{{ t }}</span>{% endfor %}</span>
         <span class="rst-line">{{ d.line }}</span>
         {% if _mq %}<a class="rst-link" href="/characters/{{ d.slug }}">Open dossier &rarr;</a>{% else %}<a class="rst-link" href="https://aurorabitfrost.com/characters/{{ d.slug }}" target="_blank" rel="noopener">Open dossier &rarr;</a>{% endif %}
-      </span>
-    </article>
-    {% endfor %}
-
-    {% for i in range(6, 33) %}
-    <article class="rst-card rst-sealed">
-      <span class="rst-card-media rst-silmedia"><svg class="rst-sil" aria-hidden="true"><use href="#rst-sil"></use></svg></span>
-      <span class="rst-card-body">
-        <span class="rst-card-top"><span class="rst-num">{{ "%02d" | format(i) }}</span><span class="rst-status rst-status-sealed">Classified</span></span>
-        <span class="rst-name rst-name-sealed">Guardian {{ "%02d" | format(i) }}</span>
-        <span class="rst-line rst-line-sealed">Identity sealed. Dossier opens on reveal.</span>
       </span>
     </article>
     {% endfor %}
@@ -94,7 +135,7 @@
     </article>
   </div>
 
-  <p class="rst-foot">Five dossiers open. Twenty-seven sealed. One slot unaccounted for. Watch the chapters — every reveal opens a dossier here.</p>
+  <p class="rst-foot">Thirty-two dossiers open. One slot unaccounted for. Watch the chapters — the story is still being written.</p>
 </div>
 <style>
   .rst-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 16px 48px; color: #e8ecf4; }
@@ -127,6 +168,7 @@
   .rst-status { font-size: 9.5px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase;
     padding: 2px 7px; border-radius: 999px; }
   .rst-status-open { background: rgba(57,217,138,.14); color: #39d98a; border: 1px solid rgba(57,217,138,.45); }
+  .rst-status-guide { background: rgba(86,200,232,.12); color: #56c8e8; border: 1px solid rgba(86,200,232,.5); }
   .rst-status-sealed { background: rgba(147,164,196,.1); color: #93a4c4; border: 1px solid rgba(147,164,196,.35); }
   .rst-status-q { background: rgba(245,197,66,.13); color: #f5c542; border: 1px solid rgba(245,197,66,.5); }
   .rst-name { font-size: 16.5px; font-weight: 900; color: #fff; line-height: 1.2; }
