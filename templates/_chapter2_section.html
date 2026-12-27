@@ -294,35 +294,98 @@
   /* =========================================
      TWO-COLUMN COMIC PANEL GRID
      ========================================= */
-  /* Official trailer panel (Dan, Dec 26, 2026): the Chapter 2
-     YouTube trailer as the hero media directly under the
-     masthead, in the page's own comic chrome — ink border,
-     caption-yellow box, hard offset shadow. Tap-to-play via
-     YouTube's own poster, never autoplay. */
-  .ch2x .ch2v .trailer-panel {
-    border: 4px solid var(--ink-black);
-    background: var(--slate-deep);
-    padding: 0.9rem;
-    box-shadow: 6px 6px 0 var(--ink-black);
-    margin-bottom: 12px;
+  /* Official teaser facade (Dan, Dec 26, 2026): Dan supplied
+     this click-to-play facade (HTML/CSS/JS) the same evening —
+     built verbatim but for scoping every rule under
+     .ch2x .ch2v and the badge word: at 0:20 the piece is a
+     TEASER, Dan ruled, so the badge reads OFFICIAL TEASER and
+     "Official Trailer" stays saved for the film's trailer.
+     The poster loads from YouTube's image CDN; the iframe is
+     injected only on click, so the page carries no YouTube
+     weight until a visitor plays it. His main.chapter2-page
+     padding block is not carried: this app has no such
+     element and the sticky header / December Pass bar are
+     handled globally. */
+  .ch2x .ch2v .chapter2-trailer-panel {
+    background: #0d212b;
+    border: 4px solid #091318;
+    box-shadow: 0 0 0 3px #e8dec5, 6px 6px 0 rgba(0, 0, 0, 0.45);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto 24px;
   }
-  .ch2x .ch2v .trailer-cap {
+  .ch2x .ch2v .chapter2-badge {
     display: inline-block;
-    background: linear-gradient(180deg, var(--caption-yellow) 0%, var(--caption-amber) 100%);
-    border: 3px solid var(--ink-black);
-    color: var(--ink-black);
-    font-family: 'Oswald', sans-serif;
-    font-weight: 700;
-    letter-spacing: 0.14em;
+    background: #f0c94b;
+    color: #11181c;
+    font-weight: 800;
+    font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    font-size: 0.95rem;
-    padding: 0.3rem 0.75rem;
-    margin-bottom: 0.7rem;
+    padding: 8px 14px;
+    margin-bottom: 14px;
+    border: 2px solid #091318;
+    white-space: nowrap;
   }
   .ch2x .ch2v .trailer-frame {
     position: relative;
+    width: 100%;
     aspect-ratio: 16 / 9;
     background: #000;
+    border: 3px solid #091318;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .ch2x .ch2v .trailer-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .ch2x .ch2v .trailer-frame:hover .trailer-poster {
+    transform: scale(1.02);
+    opacity: 0.92;
+  }
+  .ch2x .ch2v .trailer-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 68px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    background: rgba(13, 33, 43, 0.9);
+    border: 2px solid #f0c94b;
+    border-radius: 10px;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .ch2x .ch2v .trailer-play-btn::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 54%;
+    transform: translate(-50%, -50%);
+    border-style: solid;
+    border-width: 10px 0 10px 18px;
+    border-color: transparent transparent transparent #f0c94b;
+  }
+  .ch2x .ch2v .trailer-frame:hover .trailer-play-btn {
+    background: #f0c94b;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  .ch2x .ch2v .trailer-frame:hover .trailer-play-btn::after {
+    border-color: transparent transparent transparent #0d212b;
+  }
+  .ch2x .ch2v .trailer-duration {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
   }
   .ch2x .ch2v .trailer-frame iframe {
     position: absolute;
@@ -330,7 +393,6 @@
     width: 100%;
     height: 100%;
     border: 0;
-    display: block;
   }
 
   .ch2x .ch2v .panel-grid {
@@ -1152,14 +1214,66 @@
         </div>
       </header>
 
-      <!-- Official Trailer (Dan, Dec 26, 2026): the Chapter 2
-           YouTube trailer as hero media under the masthead. -->
-      <section class="trailer-panel" aria-label="Chapter 2 Official Trailer">
-        <span class="trailer-cap">Chapter 2 &bull; Official Trailer</span>
-        <div class="trailer-frame">
-          <iframe src="https://www.youtube-nocookie.com/embed/FBl31AHxVLQ" title="Chapter 2: THE WRONG LIST — It Never Lies | Aurora Bitfrost" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <!-- Official Teaser facade (Dan, Dec 26, 2026): his
+           supplied click-to-play facade, verbatim but for the
+           badge word (TEASER, his ruling) and the aria-label. -->
+      <section class="chapter2-trailer-panel">
+        <div class="chapter2-badge">
+          CHAPTER 2 &bull; OFFICIAL TEASER
+        </div>
+
+        <!-- Click-to-play 16:9 YouTube facade -->
+        <div
+          class="trailer-frame"
+          id="chapter2Trailer"
+          data-youtube-id="FBl31AHxVLQ"
+          role="button"
+          tabindex="0"
+          aria-label="Play Chapter 2: The Wrong List official teaser"
+        >
+          <img
+            src="https://i.ytimg.com/vi/FBl31AHxVLQ/maxresdefault.jpg"
+            alt="Chapter 2: The Wrong List — It Never Lies"
+            class="trailer-poster"
+            loading="lazy"
+            onerror="this.src='https://i.ytimg.com/vi/FBl31AHxVLQ/hqdefault.jpg'"
+          />
+          <span class="trailer-play-btn" aria-hidden="true"></span>
+          <span class="trailer-duration">0:20</span>
         </div>
       </section>
+      <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const trailer = document.getElementById("chapter2Trailer");
+        if (!trailer) return;
+
+        const loadYouTubeEmbed = () => {
+          const videoId = trailer.dataset.youtubeId;
+          if (!videoId || trailer.dataset.loaded === "true") return;
+
+          const iframe = document.createElement("iframe");
+          iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+          iframe.title = "Chapter 2: THE WRONG LIST — It Never Lies";
+          iframe.allow =
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+          iframe.allowFullscreen = true;
+
+          trailer.innerHTML = "";
+          trailer.appendChild(iframe);
+          trailer.dataset.loaded = "true";
+          trailer.removeAttribute("role");
+          trailer.removeAttribute("tabindex");
+        };
+
+        trailer.addEventListener("click", loadYouTubeEmbed);
+        trailer.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            loadYouTubeEmbed();
+          }
+        });
+      });
+      </script>
 
       <!-- Two-Column Comic Layout -->
       <div class="panel-grid">
