@@ -24183,7 +24183,7 @@ async def merryquest_chapter1(request: Request):
 # carries a dead link. THE SWAP: set the CHAPTER2_TRAILER_URL env
 # var and the button becomes a live "Watch the Trailer" link with
 # no code or template change.
-CHAPTER2_TRAILER_URL = os.environ.get("CHAPTER2_TRAILER_URL", "https://youtu.be/Il_9ahAe5T0").strip()
+CHAPTER2_TRAILER_URL = os.environ.get("CHAPTER2_TRAILER_URL", "https://youtu.be/FBl31AHxVLQ").strip()
 
 
 @app.get("/chapter-2")

@@ -43,6 +43,18 @@
       <a class="mqx-char-ch1box-btn" href="/chapter-1">Read More</a>
     </section>
     {% endif %}
+    {% if char_slug == "krampus" %}
+    {# Krampus Trailer (Dan, Dec 26, 2026): the Chapter 2 YouTube
+       trailer at the top of his page, mirroring Santa's trailer
+       block — same gold-trimmed 16:9 frame, KRAMPUS TRAILER
+       kicker, directly under the hero. #}
+    <section class="mqx-char-ch1trailer" aria-label="Krampus Trailer">
+      <p class="mqx-char-ch1trailer-kicker">Krampus Trailer</p>
+      <div class="mqx-char-ch1trailer-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/FBl31AHxVLQ" title="Aurora Bitfrost — Chapter 2: The Wrong List (Official Trailer)" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </section>
+    {% endif %}
     {% if char_film %}
     <div class="mqx-char-film">
       <h2 class="mqx-h2 mqx-char-film-h">{{ char_film_title }}</h2>

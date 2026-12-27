@@ -294,6 +294,45 @@
   /* =========================================
      TWO-COLUMN COMIC PANEL GRID
      ========================================= */
+  /* Official trailer panel (Dan, Dec 26, 2026): the Chapter 2
+     YouTube trailer as the hero media directly under the
+     masthead, in the page's own comic chrome — ink border,
+     caption-yellow box, hard offset shadow. Tap-to-play via
+     YouTube's own poster, never autoplay. */
+  .ch2x .ch2v .trailer-panel {
+    border: 4px solid var(--ink-black);
+    background: var(--slate-deep);
+    padding: 0.9rem;
+    box-shadow: 6px 6px 0 var(--ink-black);
+    margin-bottom: 12px;
+  }
+  .ch2x .ch2v .trailer-cap {
+    display: inline-block;
+    background: linear-gradient(180deg, var(--caption-yellow) 0%, var(--caption-amber) 100%);
+    border: 3px solid var(--ink-black);
+    color: var(--ink-black);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    padding: 0.3rem 0.75rem;
+    margin-bottom: 0.7rem;
+  }
+  .ch2x .ch2v .trailer-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .ch2x .ch2v .trailer-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
   .ch2x .ch2v .panel-grid {
     display: grid;
     grid-template-columns: 360px 1fr;
@@ -1112,6 +1151,15 @@
           <span>Authority</span>
         </div>
       </header>
+
+      <!-- Official Trailer (Dan, Dec 26, 2026): the Chapter 2
+           YouTube trailer as hero media under the masthead. -->
+      <section class="trailer-panel" aria-label="Chapter 2 Official Trailer">
+        <span class="trailer-cap">Chapter 2 &bull; Official Trailer</span>
+        <div class="trailer-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/FBl31AHxVLQ" title="Chapter 2: THE WRONG LIST — It Never Lies | Aurora Bitfrost" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </section>
 
       <!-- Two-Column Comic Layout -->
       <div class="panel-grid">
