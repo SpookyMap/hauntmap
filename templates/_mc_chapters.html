@@ -21,6 +21,236 @@
 {% set _mcv = mc_story_variant() %}
 <section class="mcx-phases" aria-label="The story so far">
   <div class="mcx-phases-in">
+    {% if not _mq %}
+    {# Dan, Dec 28, 2026: Mission Control story band restyle —
+       Dan's supplied .mc-story section (HTML + CSS verbatim, glow
+       approved by Dan for this block as a scoped exception to the
+       no-glow rule) replaces the eyebrow/headline/sub header on
+       the HauntMap homepage. Plumbing over the paste: the two
+       header buttons get real targets (Watch Chapter 1 -> the
+       bento hero CTA's exact Aurora Chapter 1 URL incl. the
+       funnel UTM set; Chapter 2 Preview -> /chapter-2), the
+       button / card-label / card-type styles the paste omitted
+       are authored in its palette, and .mc-story takes the
+       HauntMart width rule (.hero-split: >=1000px breakout at
+       min(1060px, calc(100vw - 2rem)); natural container width
+       below that). The Aurora promo bento still renders directly
+       below (its START CHAPTER 1 CTA untouched) and the grid's
+       partner card carries its "From Aurora Bitfrost" label.
+       Aurora (merryquest) keeps the header below unchanged.
+       STAGED for preview — not shipped. #}
+    <section class="mc-story" aria-labelledby="mc-story-title">
+      <div class="mc-story__header">
+        <div class="mc-story__meta">
+          <span class="mc-kicker">Mission Control · The Story</span>
+          <span class="mc-badge">Chapter 1 Live</span>
+        </div>
+        <h2 id="mc-story-title" class="mc-title">Christmas Will Never Be the Same.</h2>
+        <p class="mc-subtitle">Chapter 1 is live. Follow the story, one chapter at a time.</p>
+        <div class="mc-actions">
+          <a class="mc-btn mc-btn--primary" href="https://aurorabitfrost.com/chapter-1?utm_source=hauntmap&utm_medium=house_banner&utm_campaign=mission_control">Watch Chapter 1</a>
+          <a class="mc-btn mc-btn--ghost" href="/chapter-2">Chapter 2 Preview</a>
+        </div>
+      </div>
+
+      <div class="mc-grid">
+        <article class="mc-card">
+          <span class="mc-card__label">Mission Control · The Story</span>
+          <h3>Horizon Lost</h3>
+          <p>Track the blackout dossier and field logs.</p>
+        </article>
+        <article class="mc-card mc-card--partner">
+          <span class="mc-card__label">From Aurora Bitfrost</span>
+          <h3>Light Tour Dispatch</h3>
+          <p>Verified stops and seasonal route notes.</p>
+        </article>
+        <article class="mc-card">
+          <span class="mc-card__label">The Faction War · Live</span>
+          <h3>Who Holds the Gate?</h3>
+          <p>The Warden carries the List; the Arbiter keeps the Ledger.</p>
+        </article>
+      </div>
+    </section>
+    <style>
+      /* Mission Control story band restyle (Dan, Dec 28, 2026).
+         Dan's pasted CSS verbatim, plus the plumbing he approved:
+         the HauntMart width breakout, box-sizing so the width
+         rule measures like .hero-split's, the button / card-label
+         / card-type styles the paste omitted (authored in the
+         paste's pine/mint palette), and the scroll-dimming rules
+         for the sub-nav pills strip + ticker. */
+      .mc-story {
+        margin: 24px auto;
+        padding: 28px;
+        border-radius: 16px;
+        box-sizing: border-box;
+        background:
+          radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.16), transparent 55%),
+          linear-gradient(180deg, rgba(9, 42, 40, 0.95), rgba(6, 31, 30, 0.98));
+        border: 1px solid rgba(61, 245, 200, 0.18);
+      }
+      /* HauntMart width rule (.hero-split, style.css): desktop
+         breakout only; below 1000px the section takes the band
+         container's natural width, same as the promo on phone. */
+      @media (min-width: 1000px) {
+        .mc-story {
+          width: min(1060px, calc(100vw - 2rem));
+          position: relative;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+      }
+
+      .mc-story__header {
+        text-align: center;
+        max-width: 720px;
+        margin: 0 auto 24px;
+      }
+
+      .mc-story__meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .mc-kicker {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #cbd5e1;
+      }
+
+      .mc-badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(61, 245, 200, 0.16);
+        color: #3df5c8;
+        border: 1px solid rgba(61, 245, 200, 0.35);
+      }
+
+      .mc-title {
+        margin: 0;
+        font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+        line-height: 1.08;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #fbbf24;
+      }
+
+      .mc-subtitle {
+        margin: 10px 0 18px;
+        font-size: 1rem;
+        color: #e2e8f0;
+      }
+
+      .mc-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      /* Buttons — authored plumbing (the paste named the classes
+         but carried no styles): the paste's mint pill family. */
+      .mc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+        text-decoration: none;
+        transition: filter 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      }
+      .mc-btn:active { transform: scale(0.97); }
+      .mc-btn--primary { background: #3df5c8; color: #061f1e; }
+      .mc-btn--primary:hover { filter: brightness(1.07); }
+      .mc-btn--ghost { background: transparent; color: #3df5c8; border-color: rgba(61, 245, 200, 0.45); }
+      .mc-btn--ghost:hover { background: rgba(61, 245, 200, 0.1); }
+
+      .mc-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .mc-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 160px;
+        padding: 18px;
+        border-radius: 12px;
+        background: rgba(13, 56, 53, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* Card label + type — authored plumbing in the paste's
+         palette (muted mint/slate label, near-white title, slate
+         body — the subtitle's tones). */
+      .mc-card__label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #89a8a3;
+      }
+      .mc-card h3 {
+        margin: 10px 0 6px;
+        font-size: 1.3rem;
+        line-height: 1.15;
+        color: #f8fafc;
+      }
+      .mc-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.45;
+        color: #cbd5e1;
+      }
+
+      @media (max-width: 900px) {
+        .mc-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Scroll dimming (Dan approved, Dec 28, 2026): while the
+         story band is in view, the sub-nav pills strip and the
+         ticker fade to ~25% and go inert; both restore when the
+         band leaves view. Transition lives here so the fade is
+         smooth both ways; no layout shift (opacity only). */
+      .vt-tv-strip, .news-ticker { transition: opacity 0.45s ease; }
+      body.mc-dim .vt-tv-strip,
+      body.mc-dim .news-ticker { opacity: 0.25; pointer-events: none; }
+    </style>
+    <script>
+    /* Scroll dimming (Dan, Dec 28, 2026): IntersectionObserver on
+       the story band toggles body.mc-dim; the CSS above dims the
+       sub-nav pills strip (.vt-tv-strip) and the ticker
+       (.news-ticker) while the class is on. HauntMap homepage
+       only — this block renders only in the not-merryquest
+       branch of this partial, which index.html includes once. */
+    (function () {
+      "use strict";
+      var band = document.querySelector(".mc-story");
+      if (!band || !("IntersectionObserver" in window)) return;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          document.body.classList.toggle("mc-dim", e.isIntersecting);
+        });
+      }, { threshold: 0 });
+      io.observe(band);
+    })();
+    </script>
+    {% else %}
     <p class="mcx-eyebrow">Mission Control &middot; The Story</p>
     {% if _mcv == 'tonight' %}
     <h2 class="mcx-h2 mcx-h2-story"><span class="mcx-h2-lead">After tonight,</span> <span class="mcx-h2-gold">Christmas will never be the same.</span></h2>
@@ -28,6 +258,7 @@
     {% else %}
     <h2 class="mcx-h2 mcx-h2-story"><span class="mcx-h2-gold">Christmas will never be the same.</span></h2>
     <p class="mcx-sub">Chapter 1 is live. Follow the story, one chapter at a time.</p>
+    {% endif %}
     {% endif %}
     {% include "_abf_poster_ad.html" %}
     {# Dan, Dec 23, 2026 (11:48 ET): "Don't see a need for the bottom

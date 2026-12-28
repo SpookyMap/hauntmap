@@ -76,7 +76,13 @@
    reduced to one tight shadow, fonts self-hosted only, and the
    tonight/evergreen variant behavior is untouched. The paste's
    CSS/SVG aurora scenery replaces the painted-terrain hero
-   backdrop. NOT shipped — awaiting Dan's preview. #}
+   backdrop. NOT shipped — awaiting Dan's preview.
+   REVISION (Dan, Dec 28, 2026): wrapper width matched to the
+   HauntMart block — desktop breakout is now the .hero-split rule
+   (min-width: 1000px, width min(1060px, calc(100vw - 2rem))) and
+   max-width drops 1280px -> 1060px. Desktop view ONLY: phone
+   rendering is unchanged (no below-breakpoint width rules added).
+   STAGED for preview — not shipped. #}
 {% if brand | default('haunt') != 'merryquest' %}
 {% set _utm = '?utm_source=hauntmap&utm_medium=house_banner&utm_campaign=mission_control' %}
 {# Dan, Dec 24, 2026: the hero hook line is date-aware live text
@@ -318,7 +324,7 @@
   --abm-text: #f8fafc;
   --abm-text-soft: #d2e4e4;
   --abm-mono: "Share Tech Mono", ui-monospace, Menlo, Consolas, monospace;
-  max-width: 1280px;
+  max-width: 1060px;
   margin: 0 auto 24px;
   padding: 0;
   color: var(--abm-text);
@@ -906,12 +912,15 @@
 }
 
 /* Desktop breakout: the funnel slot's column is ~656px wide, so
-   past the stacking breakpoint the wrapper reclaims its designed
-   1280px measure with the homepage's own breakout move (the
-   .hero-split / .tonight-band pattern in style.css). */
-@media (min-width: 981px) {
+   past the desktop breakpoint the wrapper reclaims the HauntMart
+   block's measure with the homepage's own breakout move (the
+   .hero-split rule in style.css: min-width 1000px, width
+   min(1060px, calc(100vw - 2rem))). Dan, Dec 28, 2026: match
+   HauntMart on desktop view only — phone keeps its current
+   in-column rendering, no width rules below the breakpoint. */
+@media (min-width: 1000px) {
   .ab-bento-wrapper {
-    width: min(1280px, calc(100vw - 2rem));
+    width: min(1060px, calc(100vw - 2rem));
     position: relative;
     left: 50%;
     transform: translateX(-50%);
