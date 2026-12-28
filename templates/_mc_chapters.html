@@ -45,7 +45,7 @@
           <span class="mc-kicker">Mission Control · The Story</span>
           <span class="mc-badge">Chapter 1 Live</span>
         </div>
-        <h2 id="mc-story-title" class="mc-title">Christmas Will Never Be the Same.</h2>
+        <h2 id="mc-story-title" class="mc-title--gold">Christmas Will Never Be the Same.</h2>
         <p class="mc-subtitle">Chapter 1 is live. Follow the story, one chapter at a time.</p>
         <div class="mc-actions">
           <a class="mc-btn mc-btn--primary" href="https://aurorabitfrost.com/chapter-1?utm_source=hauntmap&utm_medium=house_banner&utm_campaign=mission_control">Watch Chapter 1</a>
@@ -80,14 +80,16 @@
          paste's pine/mint palette), and the scroll-dimming rules
          for the sub-nav pills strip + ticker. */
       .mc-story {
+        position: relative;
+        overflow: hidden;
         margin: 24px auto;
-        padding: 28px;
+        padding: 36px 28px;
         border-radius: 16px;
         box-sizing: border-box;
         background:
-          radial-gradient(circle at 50% 10%, rgba(245, 158, 11, 0.16), transparent 55%),
-          linear-gradient(180deg, rgba(9, 42, 40, 0.95), rgba(6, 31, 30, 0.98));
-        border: 1px solid rgba(61, 245, 200, 0.18);
+          radial-gradient(ellipse 65% 45% at 50% 34%, rgba(217, 119, 6, 0.24), transparent 72%),
+          linear-gradient(180deg, rgba(10, 36, 35, 0.96), rgba(6, 23, 23, 0.99));
+        border: 1px solid rgba(245, 158, 11, 0.22);
       }
       /* HauntMart width rule (.hero-split, style.css): desktop
          breakout only; below 1000px the section takes the band
@@ -102,8 +104,10 @@
       }
 
       .mc-story__header {
+        position: relative;
+        z-index: 1;
         text-align: center;
-        max-width: 720px;
+        max-width: 860px;
         margin: 0 auto 24px;
       }
 
@@ -116,51 +120,60 @@
 
       .mc-kicker {
         font-size: 12px;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: #cbd5e1;
+        color: rgba(245, 158, 11, 0.72);
       }
 
       .mc-badge {
         font-size: 11px;
         font-weight: 600;
-        padding: 3px 8px;
+        padding: 3px 9px;
         border-radius: 999px;
-        background: rgba(61, 245, 200, 0.16);
         color: #3df5c8;
+        background: rgba(61, 245, 200, 0.14);
         border: 1px solid rgba(61, 245, 200, 0.35);
       }
 
-      .mc-title {
+      /* Dan, Dec 28, 2026 (14:16 ruling, supersedes the 3D extrusion
+         above): "Use the paste exactly as-is" — gradient-gold fill
+         (ochre -> honey gold -> amber) with a soft layered glow,
+         replacing the six-layer 3D extrusion. Alpha stays 0.42 and
+         the top stop stays #f6c453 (Dan did not adopt the suggested
+         0.62 / #ffd166 tweak). text-shadow: none is kept on this
+         title only: the generic brand h2 rule in style.css lays an
+         amber-glow text-shadow under every h2, and with
+         background-clip: text the shadow paints over the gradient
+         fill and washes it out — clearing it is what lets the
+         paste's own look render. */
+      .mc-title--gold {
         margin: 0;
-        font-size: clamp(1.75rem, 3.4vw, 2.75rem);
-        line-height: 1.08;
-        letter-spacing: 0.02em;
+        font-family: "Impact", "Arial Black", "Helvetica Neue", sans-serif;
+        font-weight: 900;
+        font-style: italic;
+        font-size: clamp(2rem, 4.4vw, 3.35rem);
+        line-height: 1.04;
+        letter-spacing: 0.03em;
         text-transform: uppercase;
-        color: #fbbf24;
-        /* 3D lettering restored (Dan, Dec 28: "Don't lose 3d effect"):
-           the house treatment ported verbatim from .mcx-h2-gold in this
-           same partial — six chained zero-blur drop-shadows, each 1px
-           layer extending the extrusion exactly 1px (6px stepped metal
-           edge, near-black browns stepping down), no glow. Same stack
-           at phone size, exactly as the house rule carries it. Fill
-           stays Dan's pasted flat amber #fbbf24. The generic brand h2
-           amber-glow text-shadow is cleared on this title only — the
-           house headline carries depth only, zero halo (its own code
-           comment), and the inherited glow smeared the extrusion. */
+        background: linear-gradient(
+          180deg,
+          #f6c453 0%,
+          #e09b2d 48%,
+          #b86b19 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
         text-shadow: none;
-        filter: drop-shadow(0 1px 0 #4a2a02)
-                drop-shadow(0 1px 0 #3a1e00)
-                drop-shadow(0 1px 0 #2b1500)
-                drop-shadow(0 1px 0 #1e0e00)
-                drop-shadow(0 1px 0 #140900)
-                drop-shadow(0 1px 0 #0d0500);
+        filter:
+          drop-shadow(0 0 10px rgba(234, 158, 42, 0.42))
+          drop-shadow(0 0 28px rgba(196, 108, 22, 0.32));
       }
 
       .mc-subtitle {
-        margin: 10px 0 18px;
+        margin: 14px 0 20px;
         font-size: 1rem;
-        color: #e2e8f0;
+        color: rgba(226, 232, 240, 0.88);
       }
 
       .mc-actions {
@@ -170,27 +183,25 @@
         flex-wrap: wrap;
       }
 
-      /* Buttons — authored plumbing (the paste named the classes
-         but carried no styles): the paste's mint pill family. */
+      /* Buttons — Dan's paste, exactly as-is (Dec 28, 2026 ruling). */
       .mc-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 12px 24px;
+        padding: 10px 18px;
         border-radius: 999px;
-        border: 1px solid transparent;
-        font-size: 0.95rem;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        line-height: 1.2;
+        font-weight: 600;
         text-decoration: none;
-        transition: filter 0.15s ease, background 0.15s ease, transform 0.12s ease;
       }
-      .mc-btn:active { transform: scale(0.97); }
-      .mc-btn--primary { background: #3df5c8; color: #061f1e; }
-      .mc-btn--primary:hover { filter: brightness(1.07); }
-      .mc-btn--ghost { background: transparent; color: #3df5c8; border-color: rgba(61, 245, 200, 0.45); }
-      .mc-btn--ghost:hover { background: rgba(61, 245, 200, 0.1); }
+      .mc-btn--primary {
+        background: #10b981;
+        color: #042019;
+      }
+      .mc-btn--ghost {
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.04);
+      }
 
       .mc-grid {
         display: grid;
