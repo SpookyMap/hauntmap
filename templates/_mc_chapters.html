@@ -138,6 +138,23 @@
         letter-spacing: 0.02em;
         text-transform: uppercase;
         color: #fbbf24;
+        /* 3D lettering restored (Dan, Dec 28: "Don't lose 3d effect"):
+           the house treatment ported verbatim from .mcx-h2-gold in this
+           same partial — six chained zero-blur drop-shadows, each 1px
+           layer extending the extrusion exactly 1px (6px stepped metal
+           edge, near-black browns stepping down), no glow. Same stack
+           at phone size, exactly as the house rule carries it. Fill
+           stays Dan's pasted flat amber #fbbf24. The generic brand h2
+           amber-glow text-shadow is cleared on this title only — the
+           house headline carries depth only, zero halo (its own code
+           comment), and the inherited glow smeared the extrusion. */
+        text-shadow: none;
+        filter: drop-shadow(0 1px 0 #4a2a02)
+                drop-shadow(0 1px 0 #3a1e00)
+                drop-shadow(0 1px 0 #2b1500)
+                drop-shadow(0 1px 0 #1e0e00)
+                drop-shadow(0 1px 0 #140900)
+                drop-shadow(0 1px 0 #0d0500);
       }
 
       .mc-subtitle {
