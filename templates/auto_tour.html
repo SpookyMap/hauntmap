@@ -202,7 +202,7 @@ document.getElementById('at-locate').onclick = () => {
 </section>
 {% endfor %}
 
-<p class="at-note">Stops are ranked by what {% if brand | default('haunt') == 'merryquest' %}questers{% else %}haunters{% endif %} actually view (the same ranking as <a href="/leaderboard/top-100">Top 100 Nationwide</a>) and ordered to keep the driving short. Every stop has a verified street address. Wrong starting point? <a href="/auto-tour?size={{ size }}">Start over with a ZIP or town &rarr;</a></p>
+<p class="at-note">Stops are ranked by what visitors actually view (the same ranking as <a href="/leaderboard/top-100">Top 100 Nationwide</a>) and ordered to keep the driving short. Every stop has a verified street address. Wrong starting point? <a href="/auto-tour?size={{ size }}">Start over with a ZIP or town &rarr;</a></p>
 
 <script>
 document.querySelectorAll('.at-open-btn').forEach(btn => {

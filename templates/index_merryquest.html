@@ -532,7 +532,7 @@
         <div class="abf-feature-body">
           <span class="abf-feature-kicker">GOLDEN NIGHTS &bull; DEC 18, 24 &amp; 25 — COMPLETE</span>
           <h3 class="abf-feature-heading">Double Aurora Drops Lit Up All {{ "{:,}".format(mq_display_total) }} Displays</h3>
-          <p class="abf-feature-sub">Golden Night check-ins boosted the odds of catching rare Aurora Edition legends. The displays are still glowing — the quest goes on.</p>
+          <p class="abf-feature-sub">On Golden Nights the three Legendaries stepped out in gold at the best display in every town. The displays are still glowing — go stand in front of one.</p>
         </div>
         <div class="abf-feature-footer">
           <div class="abf-feature-meta">
@@ -1152,7 +1152,7 @@
         {% for chip in cast_chips %}<span{% if chip.cls %} class="{{ chip.cls }}"{% endif %}>{{ chip.label }}</span>{% endfor %}
       </div>
     </div>
-    <a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Aurora Bitfrost Quest has begun</a>
+    <a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Luminaries are in the lights</a>
   </section>
   {# Virtual Tour / Aurora Bitfrost TV strip (Dan, Dec 2, 2026): the
      Christmas homepage's seat for the same button row HauntMap's
@@ -1514,7 +1514,7 @@
 
   <section class="mqx-drive mqx-bleed">
     <video class="mqx-drive-video" autoplay muted loop playsinline preload="auto"><source src="/static/video/mq-drive-v19.mp4" type="video/mp4"></video>
-    <p class="mqx-drive-cap">Drive to your favorite displays <span>capture them all</span> before they disappear</p>
+    <p class="mqx-drive-cap">Drive to your favorite displays before they disappear</p>
   </section>
   {# Just Added ticker (Dan, Nov 26): the HauntMap homepage crawl
      (.news-ticker in style.css, shared) wearing the MQ brand vars —
@@ -1691,8 +1691,8 @@
   {% include "_route_demo.html" %}
 
   <section class="mqx-try mqx-haunted" id="mqx-try">
-    <p class="mqx-eyebrow">✦ How to play ✦</p>
-    <h2 class="mqx-h2">The quest, in three steps</h2>
+    <p class="mqx-eyebrow">✦ Watch · Find · Drive ✦</p>
+    <h2 class="mqx-h2">How it works</h2>
     <p class="mqx-p mqx-try-lead">The story doesn't finish on the couch. Watch a two-minute chapter, and it points you to a real display in your town — the lights themselves are what get you out of the car. Thirty-two legends are hiding in those lights, and the display the chapter names is lit tonight, in real life, down a real street. Nothing to buy, nothing to win — just the drive.</p>
 
     <h3 class="mqx-try-h">1 · Open a chapter</h3>
@@ -1714,13 +1714,13 @@
       <li>The warm-up house — first lights on the route</li>
       <li>The big synchronized show everyone talks about</li>
       <li>The quiet stunner down the side street</li>
-      <li class="mqx-try-final">⭐ Final stop: <span id="tryFinal">a rooftop sleigh scene — that's where <b>Santa</b> is hiding tonight. Check in within 150 ft to claim the episode's reward.</span></li>
+      <li class="mqx-try-final">⭐ Final stop: <span id="tryFinal">a rooftop sleigh scene — that's where <b>Santa</b>'s chapter points tonight.</span></li>
     </ol>
 
-    <h3 class="mqx-try-h">3 · Claim your legend</h3>
-    <p class="mqx-try-line">Tap a display on the map and check in within 150 ft — the legend, its story, and its seal land in your Sack.</p>
+    <h3 class="mqx-try-h">3 · Stand in front of it</h3>
+    <p class="mqx-try-line">Drive out, park, and stand in front of the real display — the legend from the film, glowing in real life.</p>
     <p class="mqx-try-line"><a class="mqx-ghost-btn" href="/map">Open the map</a></p>
-    <p class="mqx-try-line">🚗 Driver? Park first — checking in is for passengers and parked cars.</p>
+    <p class="mqx-try-line">🚗 Driver? Park first — eyes on the lights once you're stopped.</p>
   </section>
   <script>
   (function () {
@@ -1734,7 +1734,7 @@
   })();
   </script>
 
-  <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Check in <b>&#x2605;</b> Capture <b>&#x2605;</b> Collect <b>&#x2605;</b> Golden nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
+  <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Watch <b>&#x2605;</b> Find <b>&#x2605;</b> Drive <b>&#x2605;</b> Golden nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
 
 
 
@@ -1784,7 +1784,7 @@
   <section class="mqx-golden">
     <p class="mqx-eyebrow">✦ Golden Nights</p>
     <h2 class="mqx-h2">Some nights shine brighter</h2>
-    <p class="mqx-p">On Golden Nights, a <b>Legendary</b> character hides at the best display in every town — the rarest captures of the season, out for one night only.</p>
+    <p class="mqx-p">On Golden Nights, a <b>Legendary</b> character hides at the best display in every town — the rarest sightings of the season, out for one night only.</p>
     <div class="mqx-golden-chips"><span>Dec 1 · Launch night</span><span>Every Friday in December</span><span>Dec 24 · Christmas Eve</span><span>Dec 25 · Christmas Day</span><span>Jan 6 · Epiphany</span></div>
   </section>
 
@@ -1793,9 +1793,8 @@
     <h2 class="mqx-h2">Before your quest</h2>
     <details class="mqx-faq-item"><summary>What if I miss a display tonight?</summary><p>Nothing's gone. Legends rotate from display to display all season — there's always another night, and another house.</p></details>
     <details class="mqx-faq-item"><summary>Are Golden Nights the only way to get rares?</summary><p>No — rares hide out on regular nights too. Golden Nights raise the odds, and they're when a Legendary waits at the best display in town.</p></details>
-    <details class="mqx-faq-item"><summary>Does my progress survive the season?</summary><p>Yes. Your Sack, captures and badges live on your account year-round. Next season adds to your collection — it never erases it.</p></details>
-    <details class="mqx-faq-item"><summary>Can kids play without an account?</summary><p>Anyone can browse the map. Capturing takes an account so your Sack can save.</p></details>
-    <details class="mqx-faq-item"><summary>What about my privacy?</summary><p>Your location is used only at the moment you check in — never tracked while you drive, never sold. The full note is on our <a href="/privacy">Privacy page</a>.</p></details>
+    <details class="mqx-faq-item"><summary>Can kids play without an account?</summary><p>Anyone can browse the map — no account needed. Join only if you want tours saved and alerts.</p></details>
+    <details class="mqx-faq-item"><summary>What about my privacy?</summary><p>Your location is used only when you tap Near Me or a display's directions — never tracked while you drive, never sold. The full note is on our <a href="/privacy">Privacy page</a>.</p></details>
     <details class="mqx-faq-item"><summary>Do I have to drive tonight?</summary><p>No. Plan from the couch, build your tour, go when you feel like it. The displays are up all season.</p></details>
   </section>
   
@@ -1816,7 +1815,7 @@
       <p class="mqx-p">A new batch of legends steps into the light today. New legends are revealed in batches every day through Dec 14 — all 32 Guardians of the Glow in the light by Dec 14.</p>
       <a class="mqx-cta" href="/signup">Join for launch day</a>
       {% else %}
-      <p class="mqx-p">Hiding somewhere out there tonight. Check in at a display to find out who's waiting.</p>
+      <p class="mqx-p">Glowing somewhere out there tonight. Find their display on the map and go stand in front of it.</p>
       <a class="mqx-cta" href="/map">Find displays near you</a>
       {% endif %}
     </div>
@@ -1837,7 +1836,7 @@
         <input type="hidden" name="interest" value="Christmas">
         <button type="submit">Join</button>
       </form>
-      <p class="mqx-finale-note">Location is used to confirm a check-in at a display, not to track the drive between stops.</p>
+      <p class="mqx-finale-note">Location is used to show you the displays near you, not to track the drive between stops.</p>
     </div>
   </section>
 

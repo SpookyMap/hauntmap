@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Operative Dossier — Field Profile</title>
-<meta name="description" content="Your field record on the Guardian Channel: assigned Guardian, faction allegiance, Golden Night captures, decrypted logs, and the stamps you have earned. Transmit it anywhere.">
+<meta name="description" content="Your field record on the Guardian Channel: assigned Guardian, faction allegiance, decrypted logs, and the stamps you have earned. Transmit it anywhere.">
 <meta property="og:title" content="Operative Dossier">
 <meta property="og:description" content="Cleared for Season 1. Claim your dossier.">
 <meta property="og:type" content="website">
@@ -219,7 +219,6 @@
           <div class="trow"><span class="k">Clearance</span><span class="v" id="dClearance">Recruit</span></div>
           <div class="trow"><span class="k">Faction Allegiance</span><span class="v" id="dFaction">Undeclared</span></div>
           <div class="trow"><span class="k">Region Sector</span><span class="v" id="dRegion">Unassigned</span></div>
-          <div class="trow"><span class="k">Golden Night Captures</span><span class="v gold" id="dGolden">00 / 03</span></div>
           <div class="trow"><span class="k">Decrypted Logs</span><span class="v" id="dLogs">00 files unlocked</span></div>
         </div>
         <div class="stamps">
@@ -263,7 +262,7 @@
     <p class="sharemsg" id="shareMsg"></p>
   </section>
 
-  <p class="foot">Field Command · Guardian Channel<br>Your record updates as you play — captures, stamps, and signals all land here.</p>
+  <p class="foot">Field Command · Guardian Channel<br>Your record updates as signals land — stamps and decrypted logs live here.</p>
 </div>
 
 <script src="/static/js/episode_frame.js?v=20261216z3"></script>
@@ -477,7 +476,7 @@
         "ID " + view.opId + " · " + (view.level7 ? "LEVEL-7 CLEARANCE" : "RECRUIT"),
         "FACTION: " + (view.allegiance ? view.allegiance.toUpperCase() : "UNDECLARED"),
         "SECTOR: " + (view.region || "UNASSIGNED"),
-        "GOLDEN CAPTURES " + view.golden + "/3 · LOGS " + view.logs
+        "LOGS " + view.logs
       ];
       var yy = bandH + 330;
       rows.forEach(function (r) { ctx.fillText(r, W / 2, yy); yy += 54; });

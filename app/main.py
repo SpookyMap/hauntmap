@@ -3012,14 +3012,14 @@ def _christmas_countdown(today) -> str:
     md = (today.month, today.day)
     if today.month == 11:
         if today.day == 25:
-            return "\U0001F384 The Quest is LIVE — golden night"
+            return "\U0001F384 The season is LIVE — golden night"
         if today.day < 25:
             n = (date(today.year, 11, 25) - today).days
-            return (f"\U0001F384 The Quest opens in {n} day"
+            return (f"\U0001F384 The season opens in {n} day"
                     f"{'s' if n != 1 else ''} — Nov 25")
-        return "\U0001F384 The Quest is LIVE"
+        return "\U0001F384 The season is LIVE"
     if md == (12, 1):
-        return "\U0001F384 The Quest is LIVE — golden night"
+        return "\U0001F384 The season is LIVE — golden night"
     if _quest_is_golden_night(today):
         return "\u2728 Golden night — Legendaries are out"
     if today.month == 12 and today.day < 25:
@@ -18509,8 +18509,8 @@ SITE_ANNOUNCEMENTS = [
     {"date": "2026-12-18", "emoji": "🌟", "brand": "merryquest",
      "title": "Golden Nights: the run is complete",
      "body": "All three Golden Nights — Dec 18, Christmas Eve "
-             "and Christmas Day — are in the books. The Sack "
-             "remembers who was out there. Chapter 2 preview "
+             "and Christmas Day — are in the books. Chapter 2 "
+             "preview "
              "is live. ✨",
      "href": "/golden-night"},
     {"date": "2026-12-02", "emoji": "🗺️", "brand": "merryquest",
@@ -19263,12 +19263,12 @@ def _social_system_post(body, channel="general"):
 def _social_on_checkin(member, entry, note=""):
     """Create check-in card in sightings + system pulse in general + badges. Called from real quest_checkin."""
     try:
-        body=(note or "")[:180] or f"Checked in at {entry['title']}"
+        body=(note or "")[:180] or f"Sighting at {entry['title']}"
         with get_conn(DB_PATH) as conn:
             conn.execute("INSERT INTO chat_messages (user_id, body, kind, channel, pin_id, created_at) VALUES (?,?, 'checkin','sightings',?,?)", (member["id"], body, entry["id"], _now_iso()))
             _sync_badges(conn, member["id"])
             conn.commit()
-        _social_system_post(f"📍 @{member['handle']} just checked in at {entry['title']} — /d/{entry['id']}")
+        _social_system_post(f"📍 @{member['handle']} is out at {entry['title']} — /d/{entry['id']}")
     except Exception:
         pass
 
@@ -23193,7 +23193,7 @@ _QUEST_GHOST_SLUGS = {"ghost-of-christmas-past",
 # their reveal day makes them public. Story text is the reveal kit's,
 # verbatim (files/reveal-kit/stories.md).
 _QUEST_STORIES = {
-    "krampus": "He keeps the naughty list, and he checks it himself. While Santa rewards the good, Krampus handles the other column — bells, chains, and consequences, Alpine-style. Pray your name isn't on it. Then check in anyway. Fortune favors the bold.",
+    "krampus": "He keeps the naughty list, and he checks it himself. While Santa rewards the good, Krampus handles the other column — bells, chains, and consequences, Alpine-style. Pray your name isn't on it. Then go stand in front of his lights anyway. Fortune favors the bold.",
     "santa-claus": "The legend himself. Golden nights only. All season the others hid in the lights — Santa IS the light the rest of them orbit. When a Golden Night falls and the best display in town starts to glow a little too warmly, drive. He's there. Catch the magic.",
     "ded-moroz": "Grandfather Frost strides out of the Siberian snow with a staff that freezes the ground it touches, delivering gifts in the deepest cold of the year. He respects one thing: endurance. If you're out hunting on the coldest night, so is he.",
     "ebenezer-scrooge": "The hardest catch in the cast, because his heart thaws slowly and he trusts no one — not even Christmas. He starts the season hiding from all of it. Catch him anyway. Everybody in this story gets a second chance; that's the entire point of him.",
@@ -23495,7 +23495,7 @@ _DECRYPT_REWARDS = {
         "id": "intercept-transmission-1",
         "kind": "transmission",
         "type": "standard",
-        "stamp": "SIGNAL HUNTER",
+        "stamp": "SIGNAL KEEPER",
         "title": "Intercepted Transmission // Pip",
         "line": "A signal log from the Guardian Channel, recovered "
                 "whole. Read it before the next drop.",
@@ -23509,9 +23509,9 @@ _DECRYPT_REWARDS = {
             "has been failing ever since — a street here, a window "
             "there, the dark taking one more corner every time we "
             "look away.\n\n"
-            "That's why the Hunt matters. Every display you check in "
-            "on is a light held. Every capture is a name the dark "
-            "doesn't get. And the Golden Nights are nearly here — "
+            "That's why the watching matters. Every display you stand "
+            "in front of is a light held. And the Golden Nights are "
+            "nearly here — "
             "December 18, Christmas Eve, Christmas Day — when the "
             "Golden Set walks and the Glow burns brightest.\n\n"
             "Stay to the end of things. That's where the signals "
@@ -23527,7 +23527,7 @@ _DECRYPT_REWARDS = {
         "id": "flash-demo-lumen11",
         "kind": "note",
         "type": "flash",
-        "stamp": "FLASH CATCHER",
+        "stamp": "FLASH KEEPER",
         "title": "Flash Signal // Lumen",
         "line": "A live-window signal, caught while the operation ran.",
         "text": (
@@ -23556,19 +23556,19 @@ _DECRYPT_REWARDS = {
         "id": "golden-night-lumen18",
         "kind": "transmission",
         "type": "flash",
-        "stamp": "GOLDEN NIGHT HUNTER",
+        "stamp": "GOLDEN NIGHT WITNESS",
         "title": "Intercepted Transmission // Golden Night #1",
         "line": "Caught on the Glow during Golden Night #1 and "
                 "redeemed while the window was lit.",
         "text": (
             "INTERCEPT // GOLDEN NIGHT #1 — PIP, GUARDIAN CHANNEL\n\n"
             "The Glow burns brightest tonight, and the Warden "
-            "walks. Find a display. Check in within 150 feet. "
-            "Capture the Golden Krampus before the lights go out "
+            "walks. Find a display. Stand in its glow. "
+            "The Golden Krampus walks before the lights go out "
             "at 11.\n\n"
             "You caught this signal while its night was still "
-            "burning — that makes you a Golden Night Hunter. The "
-            "Sack remembers who was out there.\n\n"
+            "burning — that makes you a Golden Night Witness. The "
+            "nights remember who was out there.\n\n"
             "— Pip"
         ),
         "starts_at": "2026-12-18T17:00:00-05:00",

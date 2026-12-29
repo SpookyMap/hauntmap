@@ -25,7 +25,7 @@ SOCIAL_CONFIG = {
         },
         "reactions": ["🎃", "👻", "🔥"],
         "badges": {
-            "first_checkin": "First Scout",
+            "first_checkin": "First Sighting",
             "road_warrior": "Road Warrior",
             "spotter": "Spotter",
             "day_one": "Day One",
@@ -52,7 +52,7 @@ SOCIAL_CONFIG = {
         },
         "reactions": ["✨", "🌌", "🔥"],
         "badges": {
-            "first_checkin": "First Capture",
+            "first_checkin": "First Sighting",
             "road_warrior": "Road Warrior",
             "spotter": "Spotter",
             "day_one": "Day One",

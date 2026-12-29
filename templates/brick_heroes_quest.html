@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_display_card.html" import display_card with context %}
 {% block title %}Brick Heroes: The Great Re-Lighting &middot; {{ site_name }}{% endblock %}
-{% block head %}<meta name="description" content="A season quest from the Brick Heroes crew: visit real displays on the route, check in at each stop, and help push the Gloom back — one brick at a time.">
+{% block head %}<meta name="description" content="A season quest from the Brick Heroes crew: visit real displays on the route, stand at each stop, and help push the Gloom back — one brick at a time.">
 <style>
 .bh-hero { text-align: center; margin: 0 auto 1rem; max-width: 680px; }
 .bh-hero .bh-kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; opacity: .85; }
@@ -46,7 +46,7 @@ body.brand-merryquest .bh-btn { color: #06231f; }
 <div class="bh-hero">
   <p class="bh-kicker">&#x1F9F1; Brick Heroes &middot; Season Quest</p>
   <h1>The Great Re-Lighting</h1>
-  <p class="lede">{% if _mq %}The Gloom is dimming the season&rsquo;s displays one brick at a time, and the Brick Heroes can&rsquo;t rebuild them all from headquarters. {% else %}The Gloom is dimming the season&rsquo;s haunts one brick at a time, and the Brick Heroes can&rsquo;t rebuild them all from headquarters. {% endif %}{% if _mq %}Pip has marked the route{% else %}Frank has marked the route{% endif %} &mdash; the crew needs boots on the ground. Visit the real displays below, check in at each stop, and help push the Gloom back before the season ends.</p>
+  <p class="lede">{% if _mq %}The Gloom is dimming the season&rsquo;s displays one brick at a time, and the Brick Heroes can&rsquo;t rebuild them all from headquarters. {% else %}The Gloom is dimming the season&rsquo;s haunts one brick at a time, and the Brick Heroes can&rsquo;t rebuild them all from headquarters. {% endif %}{% if _mq %}Pip has marked the route{% else %}Frank has marked the route{% endif %} &mdash; the crew needs boots on the ground. Visit the real displays below — every stop you stand in front of pushes the Gloom back before the season ends.</p>
   <span class="bh-dates">&#x1F4C5; December 15, 2026 &ndash; January 5, 2027</span>
   {% if total_stops %}<p style="margin-top:.6rem; opacity:.88;">{{ total_stops }} real displays on the map are part of the season&rsquo;s push &mdash; the crew&rsquo;s featured route is below.</p>{% endif %}
 </div>
@@ -85,13 +85,13 @@ body.brand-merryquest .bh-btn { color: #06231f; }
   </div>
   <div class="bh-step">
     <span class="bh-step-n">3</span>
-    <h3>Check in at each stop</h3>
-    <p>When you&rsquo;re standing there, open the display&rsquo;s page and check in &mdash; the same check-in as always, open to everyone. Every check-in is one more brick relit.</p>
+    <h3>Stand at each stop</h3>
+    <p>Open the display&rsquo;s page when you&rsquo;re standing there. Every visit is one more brick relit.</p>
   </div>
 </div>
 
 <h2 class="bh-sec-head">&#x1F5FA;&#xFE0F; The Featured Route</h2>
-<p class="bh-sec-sub">Hand-picked heavy hitters from the live map &mdash; tap any stop for its page, directions and check-in.</p>
+<p class="bh-sec-sub">Hand-picked heavy hitters from the live map &mdash; tap any stop for its page and directions.</p>
 
 {% if stops %}
 <div class="bh-grid">

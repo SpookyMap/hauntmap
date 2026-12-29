@@ -73,10 +73,10 @@
     <h3>{{ social_cfg.social_name }}</h3>
     <p style="color:#9ca3af">{{ social_cfg.member_noun }} HQ</p>
     {% for ch in social_channels %}<a class="chan-link {% if social_channel==ch %}active{% endif %}" href="/chat?channel={{ch}}{% if brand=='merryquest' %}&brand=merryquest{% endif %}">{{ social_cfg.channels[ch] }}</a>{% endfor %}
-    <a class="new-checkin" href="/map">📍 New Check-In</a>
+    <a class="new-checkin" href="/map">📍 New Sighting</a>
     <div class="profile-card"><strong>@{{ member.handle }}</strong>{% if is_plus_member %} <span class="badge-pill plus-pill">Plus</span>{% endif %}<br>
     {% for b in my_badges %}<span class="badge-pill">{{ b.label }}</span>{% endfor %}<br>
-    <span>{{ my_checkins }} check-ins</span><br><a href="/@{{ member.handle }}">Profile</a></div>
+    <span>{{ my_checkins }} sightings</span><br><a href="/@{{ member.handle }}">Profile</a></div>
   </aside>
   <div class="chat-main">
   {% if pinned_poll %}<div class="pinned-poll chat-poll" data-poll="{{ pinned_poll.id }}"><strong>📌 Quick Poll</strong><p class="chat-poll-q">{{ pinned_poll.question }}</p>
@@ -135,7 +135,7 @@
           {% elif m.kind == 'poll' %}<p class="chat-text">📊 Poll: {{ m.body }}</p><p class="chat-poll-teaser">Join to vote!</p>
           {% endif %}{# plain text rides the .chat-line above (z203) #}
           {% if m.link %}<p class="chat-linkrow"><a class="chat-link" href="{{ m.link }}">👉 View it on the map</a></p>{% endif %}
-          {% if m.kind == 'checkin' %}<div class="checkin-card">📍 <strong>Check-in</strong>{% if m.pin_id %} · <a href="/d/{{ m.pin_id }}">{{ m.pin_title or 'View pin' }}</a>{% endif %}<p>{{ m.body }}</p><p>💬 {{ m.reply_count|default(0) }} replies</p></div>{% elif m.kind == 'system' %}<div class="checkin-card">📡 {{ m.body }}</div>{% endif %}
+          {% if m.kind == 'checkin' %}<div class="checkin-card">📍 <strong>Sighting</strong>{% if m.pin_id %} · <a href="/d/{{ m.pin_id }}">{{ m.pin_title or 'View pin' }}</a>{% endif %}<p>{{ m.body }}</p><p>💬 {{ m.reply_count|default(0) }} replies</p></div>{% elif m.kind == 'system' %}<div class="checkin-card">📡 {{ m.body }}</div>{% endif %}
           <div class="chat-reacts" data-reacts="{{ m.id }}">
             {% for sticker, n in m.reactions.counts.items() %}{% if member %}<button type="button" class="chat-react-chip{% if sticker in m.reactions.mine %} mine{% endif %}" data-react="{{ m.id }}" data-sticker="{{ sticker }}">{{ sticker }} {{ n }}</button>{% else %}<span class="chat-react-chip">{{ sticker }} {{ n }}</span>{% endif %}{% endfor %}
             {% if member %}<button type="button" class="chat-react-add" data-addreact="{{ m.id }}" title="Add a treat" aria-label="Add a treat reaction">🎃+</button>{% endif %}
@@ -170,7 +170,7 @@
     </div>
     <div class="chat-presence-users chat-rail-users" id="presenceUsers"></div>
     <div class="social-board"><h4>🏆 {{ social_cfg.board_title }}</h4>
-    {% for t in top_scouts %}<p>{{ loop.index }}. @{{ t.handle }} — {{ t.count }} check-ins</p>{% else %}<p>No check-ins yet — be the first.</p>{% endfor %}
+    {% for t in top_scouts %}<p>{{ loop.index }}. @{{ t.handle }} — {{ t.count }} sightings</p>{% else %}<p>No sightings yet — be the first.</p>{% endfor %}
     <p><a href="/map">🗺️ Open the live map</a></p>
     {% if pinned_poll %}<p>📌 Quick poll is at the top of the feed.</p>{% endif %}
     </div>
@@ -180,7 +180,7 @@
   <div class="chat-typingbar"><span class="chat-typing" id="typingLine" aria-live="polite"></span></div>
   {% endif %}
 
-  <nav class="bottom-nav"><a href="/chat">Feed</a><a href="/map">Map</a><a href="/map">Check-In</a><a href="/@{{ member.handle if member else '' }}">Profile</a></nav>
+  <nav class="bottom-nav"><a href="/chat">Feed</a><a href="/map">Map</a><a href="/map">Sighting</a><a href="/@{{ member.handle if member else '' }}">Profile</a></nav>
   <script src="/static/js/push.js?v=20261027z198" defer></script>
   <script>
   // Every visitor gets local times (the server renders a UTC fallback

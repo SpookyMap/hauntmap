@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Golden Nights &middot; {{ site_name }}{% endblock %}
-{% block head %}<meta name="description" content="HauntMap Golden Nights: the final Friday, final Saturday and Halloween night of October, the haunts burn brightest. The featured Top Haunts carry the Golden Night mark — check in within 150 feet during the window and earn the night's Golden Haunt badge.">
+{% block head %}<meta name="description" content="HauntMap Golden Nights: the final Friday, final Saturday and Halloween night of October, the haunts burn brightest. The featured Top Haunts carry the Golden Night mark — stand in front of one during the window on the season's brightest nights.">
 <style>
 .hgn-hero { text-align: center; margin: 0 auto 1rem; max-width: 700px; }
 .hgn-hero h1 { font-family: 'Creepster', 'Rubik Wet Paint', cursive; font-weight: 400; letter-spacing: .03em; color: #ffa53d; }
@@ -64,7 +64,7 @@
   <p class="hgn-kicker">&#x1F383; {% if hgn_state == 'live' and hgn_night %}{{ hgn_night.label }} &middot; Live now{% elif hgn_next %}{{ hgn_next.label }} &middot; {{ hgn_next.day_label }}{% else %}The Golden Nights{% endif %}</p>
   <h1>Golden Nights</h1>
   <p class="hgn-subhead">Three nights. The haunts burn brightest. Then Halloween takes them back.</p>
-  <p class="hgn-lede">All October, the haunts smolder. But on the last weekend of the season — the final Friday, the final Saturday, and Halloween night itself — they burn brightest. On those three nights the featured Top Haunts carry the Golden Night mark, and any hunter who checks in at a marked haunt while the window is open earns that night&rsquo;s Golden Haunt badge.</p>
+  <p class="hgn-lede">All October, the haunts smolder. But on the last weekend of the season — the final Friday, the final Saturday, and Halloween night itself — they burn brightest. On those three nights the featured Top Haunts carry the Golden Night mark, and anyone standing in front of a marked haunt while the window is open sees it at its brightest.</p>
   <span class="hgn-window">&#x1F4C5; {% if hgn_state == 'live' and hgn_night %}{{ hgn_night.day_label }} &middot; until 11:00 PM ET{% elif hgn_next %}{{ hgn_next.day_label }} &middot; 5:00&ndash;11:00 PM ET{% else %}The final Friday &middot; final Saturday &middot; Halloween night{% endif %}</span>
   {% if hgn_target_iso %}
   <div class="hgn-count">
@@ -95,7 +95,7 @@
 </div>
 
 <h2 class="hgn-sec-head">The Marked Haunts</h2>
-<p class="hgn-sec-sub">Golden Edition haunt honors: the featured Top Haunts — the board every hunter already races — carry the Golden Night mark on all three nights. Check in at any of them inside a window and the night&rsquo;s badge is yours.</p>
+<p class="hgn-sec-sub">Golden Edition haunt honors: the featured Top Haunts carry the Golden Night mark on all three nights. Stand in front of any of them inside a window.</p>
 <div class="hgn-set">
   {% for m in hgn_marked %}
   <div class="hgn-card">
@@ -114,10 +114,10 @@
 <h2 class="hgn-sec-head">How a Golden Night works</h2>
 <div class="hgn-steps">
   <div class="hgn-step"><span class="hgn-step-n">1</span><h3>Pick a marked haunt</h3><p>Open the map or the Top Haunts board and pick a haunt carrying the Golden Night mark. The mark only counts on the three Golden Nights.</p></div>
-  <div class="hgn-step"><span class="hgn-step-n">2</span><h3>Check in within 150 feet</h3><p>Stand at the haunt during the window and tap Check In on its page. Check-ins are open to every hunter — no pass, no gate.</p></div>
-  <div class="hgn-step"><span class="hgn-step-n">3</span><h3>Earn the night&rsquo;s badge</h3><p>A marked check-in inside the window earns that night&rsquo;s Golden Haunt badge — a title in your honors. One badge per night, three on the season.</p></div>
+  <div class="hgn-step"><span class="hgn-step-n">2</span><h3>Stand at the haunt</h3><p>During the window. Open to everyone — no pass, no gate.</p></div>
+  <div class="hgn-step"><span class="hgn-step-n">3</span><h3>See it at its peak</h3><p>A marked haunt inside the window is the brightest sight of the season.</p></div>
 </div>
-<p class="hgn-fairplay">Driver? Park first. Checking in is for passengers and parked cars.</p>
+<p class="hgn-fairplay">Driver? Park first — the lights are for passengers and parked cars until you're stopped.</p>
 
 <h2 class="hgn-sec-head">The three nights</h2>
 <p class="hgn-sec-sub">Miss the final Friday and two chances remain. Miss Halloween night and the season&rsquo;s run is over.</p>
