@@ -1245,7 +1245,6 @@ hmTourSync();
    the partial itself arms Dec 16 and stands down after the
    Christmas Day window). All markup, styling, trigger and
    suppression logic live in the partial. #}
-{% if brand | default('haunt') == 'merryquest' %}{% include "_golden_night_banner.html" %}{% endif %}
 {# PWA service worker registration (Wave 1, Oct 27): push handling +
    a network-first fetch layer — see static/js/sw.js. Registration
    is passive: no permission prompts, no install prompts here. #}

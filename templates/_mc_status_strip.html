@@ -26,10 +26,6 @@
         {% if _mq %}<a class="mcx-msg" href="/chapter-2">CHAPTER 2 &middot; THE WRONG LIST &mdash; PREVIEW LIVE <span class="mcx-go" aria-hidden="true">&rsaquo;</span></a>{% else %}<span class="mcx-msg">CHAPTER 2 &middot; THE WRONG LIST &mdash; PREVIEW LIVE</span>{% endif %}
       </span>
     </div>
-    <a class="mcx-count" href="{% if _mq %}/golden-night{% else %}/golden-nights{% endif %}">
-      <span class="mcx-count-label" id="mcx-count-label">GOLDEN NIGHT #1</span>
-      <span class="mcx-count-digits" id="mcx-count-digits">FRI DEC 18 &middot; 5:00 PM ET</span>
-    </a>
   </div>
 </div>
 <style>
@@ -74,43 +70,5 @@
       msgs[cur].classList.add("mcx-on");
     }, 5000);
   }
-  // Golden Night countdown — Dec 18 / Dec 24 / Dec 25, 2026, 5–11 PM ET.
-  var label = document.getElementById("mcx-count-label");
-  var digits = document.getElementById("mcx-count-digits");
-  if (!label || !digits) return;
-  var box = label.parentNode;
-  var nights = [
-    { n: 1, start: Date.parse("2026-12-18T17:00:00-05:00"), end: Date.parse("2026-12-18T23:00:00-05:00") },
-    { n: 2, start: Date.parse("2026-12-24T17:00:00-05:00"), end: Date.parse("2026-12-24T23:00:00-05:00") },
-    { n: 3, start: Date.parse("2026-12-25T17:00:00-05:00"), end: Date.parse("2026-12-25T23:00:00-05:00") }
-  ];
-  function pad(x) { return (x < 10 ? "0" : "") + x; }
-  function tick() {
-    var now = Date.now();
-    for (var i = 0; i < nights.length; i++) {
-      var g = nights[i];
-      if (now >= g.start && now < g.end) {
-        label.textContent = "GOLDEN NIGHT #" + g.n;
-        digits.textContent = "LIVE NOW — UNTIL 11 PM ET";
-        box.classList.add("mcx-live");
-        return;
-      }
-      if (now < g.start) {
-        var s = Math.floor((g.start - now) / 1000);
-        var d = Math.floor(s / 86400); s -= d * 86400;
-        var h = Math.floor(s / 3600); s -= h * 3600;
-        var m = Math.floor(s / 60); s -= m * 60;
-        label.textContent = "GOLDEN NIGHT #" + g.n;
-        digits.textContent = pad(d) + "D " + pad(h) + "H " + pad(m) + "M " + pad(s) + "S";
-        box.classList.remove("mcx-live");
-        return;
-      }
-    }
-    label.textContent = "GOLDEN NIGHTS";
-    digits.textContent = "ALL THREE NIGHTS COMPLETE";
-    box.classList.remove("mcx-live");
-  }
-  tick();
-  setInterval(tick, 1000);
 })();
 </script>

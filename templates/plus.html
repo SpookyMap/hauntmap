@@ -113,8 +113,8 @@
       <p>Includes full access to both Christmas Lights and Halloween Haunts. Your membership unlocks premium routing, secret community drops, and custom tour saving across both our winter holiday map and our October haunt map.</p>
     </div>
     <div class="plus-card">
-      <h3>&#x1F319; Golden Night intel, first</h3>
-      <p>Three nights this December, a limited set steps out for a few hours only — then it&rsquo;s gone. Inner Circle members see each Golden Night&rsquo;s window and set before the public announcement, so your drive is planned before anyone else knows.</p>
+      <h3>&#x1F319; Big-night intel, first</h3>
+      <p>Three nights this December, a limited set steps out for a few hours only — then it&rsquo;s gone. Inner Circle members see each big night&rsquo;s window and set before the public announcement, so your drive is planned before anyone else knows.</p>
     </div>
   </div>
   {% else %}
@@ -140,8 +140,8 @@
          exclusive Gold Pin profile theme.</p>
     </div>
     <div class="plus-card">
-      <h3>&#x1F319; Golden Night intel, first</h3>
-      <p>Three nights this December, a limited set steps out for a few hours only — then it&rsquo;s gone. Inner Circle members see each Golden Night&rsquo;s window and set before the public announcement, so your drive is planned before anyone else knows.</p>
+      <h3>&#x1F319; Big-night intel, first</h3>
+      <p>Three nights this December, a limited set steps out for a few hours only — then it&rsquo;s gone. Inner Circle members see each big night&rsquo;s window and set before the public announcement, so your drive is planned before anyone else knows.</p>
     </div>
   </div>
   {% endif %}
@@ -165,16 +165,16 @@
   {% if is_plus %}
   {% if gn_intel %}
   <div class="plus-card" style="margin-bottom:14px;border-color:#E6B16D">
-    <h3>&#x1F4E1; Inner Circle intel — Golden Nights</h3>
+    <h3>&#x1F4E1; Inner Circle intel — the big nights</h3>
     {% if gn_intel.state == "live" %}
     <p><strong>{{ gn_intel.label }} is live now.</strong> The window is open until 11:00 PM ET tonight — the limited set is out.</p>
     {% elif gn_intel.state == "upcoming" %}
     <p><strong>Next: {{ gn_intel.label }} — {{ gn_intel.day_label }}.</strong> Prime window: {{ gn_intel.window }}. You&rsquo;re seeing this before the public announcement.</p>
     {% else %}
-    <p>The numbered Golden Night run has closed for this season. The next drop of intel reaches the Inner Circle first, as always.</p>
+    <p>The numbered big-night run has closed for this season. The next drop of intel reaches the Inner Circle first, as always.</p>
     {% endif %}
     {% if gn_intel.state != "done" %}
-    <p>The limited set: <strong>{{ gn_intel.set | join(" · ") }}</strong> — the same three Legendaries the golden nights have always kept for themselves.</p>
+    <p>The limited set: <strong>{{ gn_intel.set | join(" · ") }}</strong> — the same three Legendaries the big nights have always kept for themselves.</p>
     {% endif %}
   </div>
   {% endif %}
@@ -220,7 +220,7 @@
      is promised, and prices/links/entitlements are untouched. #}
   <div class="plus-elevate">
     <h2>Elevate Your Clearance</h2>
-    <p>Level-7 Clearance opens the full planning layer — tours from the third stop on, Maps export and Pro Filters — and story intel reaches the Inner Circle first: dossier drops, chapter intel, and every Golden Night&rsquo;s window and set before the public announcement.</p>
+    <p>Level-7 Clearance opens the full planning layer — tours from the third stop on, Maps export and Pro Filters — and story intel reaches the Inner Circle first: dossier drops, chapter intel, and every big night&rsquo;s window and set before the public announcement.</p>
   </div>
   <div class="plus-price">
     {# Seasonal-pass slot (brand-aware, Dan, Dec 16, 2026): Aurora's
@@ -264,7 +264,7 @@
       <h3>Season Pass &#x2B50; Best Value</h3>
       <div class="amt">$14.99</div>
       <div class="per">per year</div>
-      <p style="margin-top:8px">Covers both this Christmas season and next October's Halloween Haunt season. Priority access to new city packs and seasonal quests. This is the Inner Circle tier — Level-7 Clearance, with Golden Night intel before the public announcement.</p>
+      <p style="margin-top:8px">Covers both this Christmas season and next October's Halloween Haunt season. Priority access to new city packs and seasonal quests. This is the Inner Circle tier — Level-7 Clearance, with big-night intel before the public announcement.</p>
       {% if links.yearly %}
       <a class="plus-btn" href="{{ links.yearly }}">Start Free Trial</a>
       {% elif member %}
@@ -306,7 +306,7 @@
     <p><strong>Do I need the app?</strong> No. Plus bought here works on the website
        today and in the apps the day they launch — just sign in.</p>
     {% endif %}
-    <p><strong>What is the Inner Circle?</strong> It&rsquo;s our name for Plus members — Level-7 Clearance. Clearance opens the full planning layer: tours from the third stop on, Maps export and Pro Filters — and story intel first: dossier drops, chapter news, and every Golden Night&rsquo;s window and limited set before the public announcement.</p>
+    <p><strong>What is the Inner Circle?</strong> It&rsquo;s our name for Plus members — Level-7 Clearance. Clearance opens the full planning layer: tours from the third stop on, Maps export and Pro Filters — and story intel first: dossier drops, chapter news, and every big night&rsquo;s window and limited set before the public announcement.</p>
   </div>
 
   {% if brand | default('haunt') == 'merryquest' and not is_plus %}

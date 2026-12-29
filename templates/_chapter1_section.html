@@ -1065,27 +1065,6 @@
       </div>
 
       <div class="ch1h-frame">
-        <section class="ch1h-panel" aria-label="Golden Nights Schedule">
-          <div class="ch1h-eyebrow">// RARE SIGNAL WINDOWS</div>
-          <h2 class="ch1h-heading">Golden Nights</h2>
-          <p class="ch1h-copy" style="margin-bottom: 12px; font-size: 0.86rem; color: var(--ch1h-muted);">
-            Golden Editions of the three Legendaries — Krampus, Santa and Ded Moroz — step out only on the Golden Nights, from 5 to 11 PM ET.
-          </p>
-
-          <div class="ch1h-tabs" role="tablist">
-            <button class="ch1h-tab" role="tab" aria-selected="false" data-ch1h-night="dec18">Dec 18 — Krampus</button>
-            <button class="ch1h-tab active" role="tab" aria-selected="true" data-ch1h-night="eve">Christmas Eve — Santa</button>
-            <button class="ch1h-tab" role="tab" aria-selected="false" data-ch1h-night="day">Christmas Day — Ded Moroz</button>
-          </div>
-
-          <div class="ch1h-tab-display" aria-live="polite">
-            <div class="ch1h-tab-title">Golden Night 02 // Christmas Eve — Santa</div>
-            <p>Tonight, 5–11 PM ET. Santa’s Golden Edition glows at displays across the map while the window is open.</p>
-          </div>
-        </section>
-      </div>
-
-      <div class="ch1h-frame">
         <section class="ch1h-panel" aria-label="Guardians of the Glow">
           <h2 class="ch1h-heading">Guardians of the Glow</h2>
 
@@ -1114,53 +1093,11 @@
     </div>
   </div>
   <script>
-    // BR2049 HUD body wiring (Dec 24, 2026): Golden Nights tab
-    // switcher, scoped to .ch1h, plus the Watch the Trailer link —
+    // BR2049 HUD body wiring (Dec 24, 2026):
+    // scoped to .ch1h — the Watch the Trailer link —
     // it anchors to the hero's #videoContainer and starts Dan's
     // click-to-play embed. No toast-only buttons anywhere.
     (function () {
-      var nights = {
-        dec18: {
-          title: "Golden Night 01 // Dec 18 — Krampus",
-          text: "The first Golden Night is complete. Krampus’s Golden Edition stepped out at glowing displays, 5–11 PM ET, for one night only."
-        },
-        eve: {
-          title: "Golden Night 02 // Christmas Eve — Santa",
-          text: "Tonight, 5–11 PM ET. Santa’s Golden Edition glows at displays across the map while the window is open."
-        },
-        day: {
-          title: "Golden Night 03 // Christmas Day — Ded Moroz",
-          text: "The final Golden Night. Ded Moroz’s Golden Edition steps out at glowing displays on Christmas Day, 5–11 PM ET — one night only."
-        }
-      };
-      var tabs = document.querySelectorAll('.ch1h-tab');
-      var display = document.querySelector('.ch1h-tab-display');
-      if (tabs.length && display) {
-        tabs.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            tabs.forEach(function (b) {
-              b.classList.remove('active');
-              b.setAttribute('aria-selected', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-selected', 'true');
-            var info = nights[btn.getAttribute('data-ch1h-night')];
-            if (!info) return;
-            display.style.opacity = '0';
-            setTimeout(function () {
-              display.innerHTML = '';
-              var t = document.createElement('div');
-              t.className = 'ch1h-tab-title';
-              t.textContent = info.title;
-              var p = document.createElement('p');
-              p.textContent = info.text;
-              display.appendChild(t);
-              display.appendChild(p);
-              display.style.opacity = '1';
-            }, 120);
-          });
-        });
-      }
       var trailerLink = document.querySelector('.ch1h-trailer-link');
       if (trailerLink) {
         trailerLink.addEventListener('click', function () {

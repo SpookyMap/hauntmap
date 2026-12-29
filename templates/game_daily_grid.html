@@ -187,7 +187,7 @@
 
   <h1 class="title" id="gameTitle">Daily <span class="acc">Grid</span></h1>
   <div class="dayline"><span class="tag" id="dayTag">Today&rsquo;s board</span></div>
-  <div class="goldribbon" id="goldRibbon">&#x1F31F; Golden Night &middot; The Golden Set Walks Tonight &#x1F31F;</div>
+  <div class="goldribbon" id="goldRibbon">&#x1F31F; The Golden Set Walks Tonight &#x1F31F;</div>
   <p class="presenter" id="presenterLine"></p>
 
   <section class="panel" id="playPanel">
@@ -248,8 +248,8 @@
       </div>
     </div>
     <div class="hunt" id="huntBox">
-      The Golden Night Hunt is live &mdash; the Golden Set walks tonight, and only tonight.
-      <br><a id="huntLink" href="/golden-night">The Golden Nights &rarr;</a>
+      The big-night hunt is live &mdash; the Golden Set walks tonight, and only tonight.
+      <br><a id="huntLink" href="/map">See them on the map &rarr;</a>
     </div>
     <div class="winpresenter" id="winPresenter"></div>
     <img class="cardpreview" id="cardPreview" alt="Your Daily Grid share card">
@@ -548,7 +548,7 @@
     }
     if (isGolden) {
       $("huntBox").style.display = "block";
-      $("huntLink").href = MQ ? "/golden-night" : "https://aurorabitfrost.com/golden-night";
+      $("huntLink").href = MQ ? "/map" : "https://aurorabitfrost.com/map";
     }
     var wp = $("winPresenter");
     var html = "";

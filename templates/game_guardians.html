@@ -284,7 +284,7 @@
     <div class="btnrow">
       <button class="ghostbtn" id="collectionBtn" type="button">The Collection</button>
     </div>
-    <p class="presented">Golden variants are earned in the campaign — and on <a href="/golden-night">Golden Nights</a>, for the Legendaries who walk them.</p>
+    <p class="presented">Golden variants are earned in the campaign — and on the season's biggest nights, for the Legendaries who walk them.</p>
   </section>
 
   <!-- ============ CHAPTER / NODE CHAIN ============ -->
@@ -546,9 +546,9 @@ window.EpisodeFrameConfig = {
      written into GuardianStanding by the Golden Night capture flow,
      and this game reads them from the same record). */
   var GOLDEN_RULES = {
-    "santa":   { variantId: "santa-claus-golden",    text: "Earn 3 stars on the Chapter 1 finale — or meet his golden plate on a Golden Night." },
-    "krampus": { variantId: "krampus-golden",        text: "Earn 3 stars on the Chapter 2 finale — or meet his golden plate on a Golden Night." },
-    "moroz":   { variantId: "ded-moroz-golden",      text: "Earn 3 stars on every Chapter 1 node — or meet his golden plate on a Golden Night. He respects one thing: endurance." },
+    "santa":   { variantId: "santa-claus-golden",    text: "Earn 3 stars on the Chapter 1 finale — or meet his golden plate on one of the season's biggest nights." },
+    "krampus": { variantId: "krampus-golden",        text: "Earn 3 stars on the Chapter 2 finale — or meet his golden plate on one of the season's biggest nights." },
+    "moroz":   { variantId: "ded-moroz-golden",      text: "Earn 3 stars on every Chapter 1 node — or meet his golden plate on one of the season's biggest nights. He respects one thing: endurance." },
     "scrooge": { variantId: "ebenezer-scrooge-golden", text: "Earn 3 stars on every Chapter 2 node. The door only opens all the way for the thorough." },
     "befana":  { variantId: "la-befana-golden",      text: "Clear both chapter finales. Every account settled, every book balanced." }
   };
@@ -784,7 +784,7 @@ window.EpisodeFrameConfig = {
     var standing = window.GuardianStanding ? GuardianStanding.get() : null;
     var held = standing ? standing.goldenNightVariants.length : 0;
     document.getElementById("standLine").innerHTML =
-      "Golden variants held in your standing: <b>" + held + "</b> — earned here and on Golden Nights, and carried across every game on the site." +
+      "Golden variants held in your standing: <b>" + held + "</b> — earned here and on the season's biggest nights, and carried across every game on the site." +
       (standing && standing.allegiance ? " Versus standing: you side with the " + (standing.allegiance === "warden" ? "Warden" : "Arbiter") + "." : "");
     var grid = document.getElementById("collGrid");
     grid.innerHTML = "";

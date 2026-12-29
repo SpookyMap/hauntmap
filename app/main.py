@@ -3012,25 +3012,25 @@ def _christmas_countdown(today) -> str:
     md = (today.month, today.day)
     if today.month == 11:
         if today.day == 25:
-            return "\U0001F384 The season is LIVE — golden night"
+            return "\U0001F384 The season is LIVE"
         if today.day < 25:
             n = (date(today.year, 11, 25) - today).days
             return (f"\U0001F384 The season opens in {n} day"
                     f"{'s' if n != 1 else ''} — Nov 25")
         return "\U0001F384 The season is LIVE"
     if md == (12, 1):
-        return "\U0001F384 The season is LIVE — golden night"
+        return "\U0001F384 The season is LIVE"
     if _quest_is_golden_night(today):
-        return "\u2728 Golden night — Legendaries are out"
+        return "\u2728 The Legendaries are out tonight"
     if today.month == 12 and today.day < 25:
         n = (date(today.year, 12, 25) - today).days
         return (f"\U0001F384 {n} day{'s' if n != 1 else ''} "
                 f"to Christmas")
     if md == (12, 25):
-        return "\U0001F384 Christmas Day — golden night"
+        return "\U0001F384 Christmas Day"
     if (today.month == 12 and today.day > 25) or \
             (today.month == 1 and today.day <= 6):
-        return "\u2728 The season's last golden night is Jan 6"
+        return "\u2728 The season's last night is Jan 6"
     return "\U0001F384 The lights are dimming — see you next season"
 
 
@@ -12190,7 +12190,6 @@ def advertise(request: Request):
                 "Sponsor spot in the email and a monthly click report"],
             "title": [
                 "Everything in Premium, plus:",
-                "Golden Night Presenter: one of December 18, Christmas Eve, or Christmas Day, one sponsor per night, first come first served",
                 "Top billing and banner placement within 25 miles of your location",
                 "Featured story in the email and a social shoutout",
                 "Monthly report with page views and clicks"],
@@ -18506,13 +18505,6 @@ SITE_ANNOUNCEMENTS = [
              "of the Glow in the light by Dec 14. Meet them in the "
              "Universe, then go find them in the lights. 🎄",
      "href": "/#mqx-universe"},
-    {"date": "2026-12-18", "emoji": "🌟", "brand": "merryquest",
-     "title": "Golden Nights: the run is complete",
-     "body": "All three Golden Nights — Dec 18, Christmas Eve "
-             "and Christmas Day — are in the books. Chapter 2 "
-             "preview "
-             "is live. ✨",
-     "href": "/golden-night"},
     {"date": "2026-12-02", "emoji": "🗺️", "brand": "merryquest",
      "title": "New towns join the map",
      "body": "Fresh towns are lighting up on the map — new "
@@ -23006,16 +22998,16 @@ def _quest_is_golden_night(d) -> bool:
 _GOLDEN_NIGHT_ET = timezone(timedelta(hours=-5))
 _GOLDEN_NIGHT_SET = ("santa-claus", "krampus", "ded-moroz")
 _GOLDEN_NIGHTS = [
-    {"n": 1, "label": "Golden Night #1",
+    {"n": 1, "label": "Big Night #1",
      "day_label": "Friday, December 18", "short_label": "Fri, Dec 18",
      "start": datetime(2026, 12, 18, 17, 0, tzinfo=_GOLDEN_NIGHT_ET),
      "end": datetime(2026, 12, 18, 23, 0, tzinfo=_GOLDEN_NIGHT_ET)},
-    {"n": 2, "label": "Golden Night #2",
+    {"n": 2, "label": "Big Night #2",
      "day_label": "Christmas Eve, Thursday, December 24",
      "short_label": "Thu, Dec 24",
      "start": datetime(2026, 12, 24, 17, 0, tzinfo=_GOLDEN_NIGHT_ET),
      "end": datetime(2026, 12, 24, 23, 0, tzinfo=_GOLDEN_NIGHT_ET)},
-    {"n": 3, "label": "Golden Night #3",
+    {"n": 3, "label": "Big Night #3",
      "day_label": "Christmas Day, Friday, December 25",
      "short_label": "Fri, Dec 25",
      "start": datetime(2026, 12, 25, 17, 0, tzinfo=_GOLDEN_NIGHT_ET),
@@ -23095,7 +23087,7 @@ _QUEST_CAST = [
     ("ghost-of-christmas-yet-to-come", "Ghost of Christmas Yet to Come", "epic", "Silent. Hooded. Already waiting at the last display."),
     ("ded-moroz", "Ded Moroz", "legendary", "Grandfather Frost, striding out of the Siberian snow."),
     ("krampus", "Krampus", "legendary", "He keeps the naughty list. Pray your name isn't on it."),
-    ("santa-claus", "Santa Claus", "legendary", "The legend himself. Golden nights only."),
+    ("santa-claus", "Santa Claus", "legendary", "The legend himself. Biggest nights only."),
     ("pip-the-star-pin", "Pip the Star Pin", "original", "Your guide, your mascot — the star on top of the quest."),
 ]
 # Reveal batches (Dan, Nov 26, 2026: "Let's start the new
@@ -23194,7 +23186,7 @@ _QUEST_GHOST_SLUGS = {"ghost-of-christmas-past",
 # verbatim (files/reveal-kit/stories.md).
 _QUEST_STORIES = {
     "krampus": "He keeps the naughty list, and he checks it himself. While Santa rewards the good, Krampus handles the other column — bells, chains, and consequences, Alpine-style. Pray your name isn't on it. Then go stand in front of his lights anyway. Fortune favors the bold.",
-    "santa-claus": "The legend himself. Golden nights only. All season the others hid in the lights — Santa IS the light the rest of them orbit. When a Golden Night falls and the best display in town starts to glow a little too warmly, drive. He's there. Catch the magic.",
+    "santa-claus": "The legend himself. Out on the season's biggest nights only. All season the others hid in the lights — Santa IS the light the rest of them orbit. When the best display in town starts to glow a little too warmly, drive. He's there. Catch the magic.",
     "ded-moroz": "Grandfather Frost strides out of the Siberian snow with a staff that freezes the ground it touches, delivering gifts in the deepest cold of the year. He respects one thing: endurance. If you're out hunting on the coldest night, so is he.",
     "ebenezer-scrooge": "The hardest catch in the cast, because his heart thaws slowly and he trusts no one — not even Christmas. He starts the season hiding from all of it. Catch him anyway. Everybody in this story gets a second chance; that's the entire point of him.",
     "la-befana": "Italy's gift-bearing witch sweeps in on her broom every January 6th, leaving sweets for the good and coal for the rest — centuries before anyone thought to check a map. She hides at the displays with old-world soul. Leave the kitchen window open. Old habits.",
@@ -23510,7 +23502,7 @@ _DECRYPT_REWARDS = {
             "there, the dark taking one more corner every time we "
             "look away.\n\n"
             "That's why the watching matters. Every display you stand "
-            "in front of is a light held. And the Golden Nights are "
+            "in front of is a light held. And the biggest nights are "
             "nearly here — "
             "December 18, Christmas Eve, Christmas Day — when the "
             "Golden Set walks and the Glow burns brightest.\n\n"
@@ -23538,7 +23530,7 @@ _DECRYPT_REWARDS = {
             "the code is recognized, the signal is gone."
         ),
         "expires_at": "2026-12-12T23:59:00-05:00",
-        "next_intercept": "NEXT LIVE INTERCEPT: GOLDEN NIGHT HUNT "
+        "next_intercept": "NEXT LIVE INTERCEPT: THE BIG NIGHT "
                           "— FRI DEC 18, WINDOW 5–11 PM ET",
     },
     # FLASH code (Dan, Dec 17, 2026 — LUMEN-18, Golden Night #1):
@@ -23556,24 +23548,24 @@ _DECRYPT_REWARDS = {
         "id": "golden-night-lumen18",
         "kind": "transmission",
         "type": "flash",
-        "stamp": "GOLDEN NIGHT WITNESS",
-        "title": "Intercepted Transmission // Golden Night #1",
-        "line": "Caught on the Glow during Golden Night #1 and "
+        "stamp": "WITNESS OF THE GLOW",
+        "title": "Intercepted Transmission // The First Night",
+        "line": "Caught on the Glow during the season's first big night and "
                 "redeemed while the window was lit.",
         "text": (
-            "INTERCEPT // GOLDEN NIGHT #1 — PIP, GUARDIAN CHANNEL\n\n"
+            "INTERCEPT // THE FIRST NIGHT — PIP, GUARDIAN CHANNEL\n\n"
             "The Glow burns brightest tonight, and the Warden "
             "walks. Find a display. Stand in its glow. "
             "The Golden Krampus walks before the lights go out "
             "at 11.\n\n"
             "You caught this signal while its night was still "
-            "burning — that makes you a Golden Night Witness. The "
+            "burning — that makes you a Witness of the Glow. The "
             "nights remember who was out there.\n\n"
             "— Pip"
         ),
         "starts_at": "2026-12-18T17:00:00-05:00",
         "expires_at": "2026-12-18T23:59:00-05:00",
-        "next_intercept": "NEXT LIVE INTERCEPT: GOLDEN NIGHT #2 "
+        "next_intercept": "NEXT LIVE INTERCEPT: THE SECOND NIGHT "
                           "— CHRISTMAS EVE, THU DEC 24, WINDOW "
                           "5–11 PM ET",
     },
@@ -23810,114 +23802,6 @@ def brick_heroes_quest_page(request: Request):
         {"site_name": SITE_NAME, "brand": brand,
          "stops": [row_to_dict(r) for r in rows],
          "total_stops": total})
-
-
-@app.get("/golden-night", response_class=HTMLResponse)
-def golden_night_page(request: Request):
-    # Golden Night event page (Dan, Dec 16, 2026 — 48-hour sprint
-    # item 2, STAGED for Dan's preview; the announcement flip is
-    # his tap). Aurora Bitfrost + quest layer only, mirroring
-    # /sack's gating. The page is a frame around the EXISTING
-    # golden-night plumbing (see _GOLDEN_NIGHTS): the limited set
-    # is the three Legendaries, whose names/flavor/portraits come
-    # straight from the cast data — nothing here invents a
-    # mechanic, a prize, or a line of lore. Public page: no login
-    # (the Sack it points to keeps its own login gate).
-    if not _quest_on(request) or _brand_of(request) != "merryquest":
-        raise HTTPException(status_code=404)
-    state = _golden_night_state()
-    now = datetime.now(_GOLDEN_NIGHT_ET)
-    by_slug = {s: (n, t, f) for s, n, t, f in _QUEST_CAST}
-    members = []
-    for slug in _GOLDEN_NIGHT_SET:
-        name, tier, flavor = by_slug[slug]
-        members.append({"slug": slug, "name": name, "tier": tier,
-                        "flavor": flavor,
-                        "img": _QUEST_PORTRAITS[slug]})
-    nights = []
-    for nt in _GOLDEN_NIGHTS:
-        nights.append({
-            **nt,
-            "status": ("past" if now > nt["end"] else
-                       "live" if nt["start"] <= now else "next")})
-    # Countdown target: while a window is live it counts down to
-    # the close (11 PM); before a night it counts down to the
-    # open (5 PM). Night #1's open is Dec 18, 2026, 5:00 PM ET.
-    target = None
-    target_label = ""
-    if state["state"] == "live":
-        target = state["night"]["end"]
-        target_label = "The window closes at 11:00 PM ET"
-    elif state["state"] == "upcoming":
-        target = state["next"]["start"]
-        target_label = (state["next"]["day_label"]
-                        + " · 5:00 PM ET")
-    return templates.TemplateResponse(
-        request, "golden_night.html",
-        {"site_name": SITE_NAME, "brand": "merryquest",
-         "gn_state": state["state"], "gn_night": state["night"],
-         "gn_next": state["next"], "gn_nights": nights,
-         "gn_members": members,
-         "gn_target_iso": target.isoformat() if target else "",
-         "gn_target_label": target_label,
-         # LUMEN-18 plant (Dan, Dec 17, 2026): Pip's transmission
-         # renders only inside the Night #1 flash window.
-         "gn_lumen18": _lumen18_live(now)})
-
-
-@app.get("/golden-nights", response_class=HTMLResponse)
-def golden_nights_haunt_page(request: Request):
-    # HauntMap GOLDEN NIGHTS event page (Dan, Dec 16, 2026 —
-    # STAGED for Dan's preview; nothing ships, the banner flip
-    # is his tap). HauntMap brand only — the mirror of
-    # /golden-night's gating on the other brand. A frame around
-    # existing plumbing: the marked set is the Top Haunts board
-    # itself (detail-page views, editor's picks lead — the same
-    # _rank_with_featured currency /leaderboard uses), check-in
-    # is the ordinary 150-foot check-in on the pin pages, and
-    # the Golden Haunt badge is a title/honor in the existing
-    # badge register. No new mechanic, currency, or character is
-    # promised here. Public page: no login (the pin pages keep
-    # their own gates).
-    if _brand_of(request) != "haunt":
-        raise HTTPException(status_code=404)
-    state = _haunt_golden_night_state()
-    now = datetime.now(_HAUNT_GOLDEN_TZ)
-    nights = []
-    for nt in state["nights"]:
-        nights.append({
-            **nt,
-            "status": ("past" if now > nt["end"] else
-                       "live" if nt["start"] <= now else "next")})
-    with get_conn(DB_PATH) as conn:
-        top = _rank_with_featured(
-            _entries_with_views(conn, "halloween"), 6)
-    marked = [{"id": e["id"],
-               "title": e.get("_title_short") or e.get("title") or "",
-               "town": e.get("town_label") or e.get("town") or "",
-               "thumb": e.get("thumb_card_url") or e.get("thumb_url"),
-               "featured": bool(e.get("is_featured")),
-               "views": e.get("_views") or 0} for e in top]
-    # Countdown target: while a window is live it counts down to
-    # the close (11 PM); before a night it counts down to the
-    # open (5 PM). Next open: Friday, October 29, 2027, 5 PM ET.
-    target = None
-    target_label = ""
-    if state["state"] == "live":
-        target = state["night"]["end"]
-        target_label = "The window closes at 11:00 PM ET"
-    elif state["state"] == "upcoming" and state["next"]:
-        target = state["next"]["start"]
-        target_label = (state["next"]["day_label"]
-                        + " · 5:00 PM ET")
-    return templates.TemplateResponse(
-        request, "golden_nights_haunt.html",
-        {"site_name": SITE_NAME, "brand": "haunt",
-         "hgn_state": state["state"], "hgn_night": state["night"],
-         "hgn_next": state["next"], "hgn_nights": nights,
-         "hgn_marked": marked,
-         "hgn_target_iso": target.isoformat() if target else "",
-         "hgn_target_label": target_label})
 
 
 @app.get("/chapter-1")
@@ -25646,7 +25530,7 @@ def _live_ops_badge():
     if not on:
         return {"on": False, "url": "", "text": "", "suffix": ""}
     url = (cfg.get("url") or "").strip() or _LIVE_OPS_DEFAULT_URL
-    suffix = " \u2014 Golden Night Hunt briefing"
+    suffix = " \u2014 tonight's hunt briefing"
     try:
         state = _golden_night_state()
     except Exception:

@@ -463,7 +463,6 @@
             <div class="panel-grid">
               <!-- Left Panel: Search & Info -->
               <section class="panel-left">
-                <div class="badge-yellow">GOLDEN NIGHT #2</div>
                 <h1 class="headline">
                   DISCOVER THE BEST HOLIDAY LIGHTS NEAR YOU
                 </h1>
@@ -527,12 +526,12 @@
     <section class="ab3-band ab3-band2">
       <div class="ab-glass ab3-b2-cell">
       <article class="abf-aurora-feature-card">
-        <div class="abf-feature-tab"><span class="abf-feature-dot"></span><span id="abfFeatureTabText">GOLDEN NIGHTS COMPLETE</span></div>
+        <div class="abf-feature-tab"><span class="abf-feature-dot"></span><span id="abfFeatureTabText">THE SEASON IS LIVE</span></div>
         <img class="abf-feature-art" src="/static/img/feature-scene.jpg?v=20261209z1" alt="Santa in his sleigh cockpit, reindeer team ahead under the aurora" loading="lazy">
         <div class="abf-feature-body">
-          <span class="abf-feature-kicker">GOLDEN NIGHTS &bull; DEC 18, 24 &amp; 25 — COMPLETE</span>
+          <span class="abf-feature-kicker">DOUBLE AURORA DROPS &bull; ALL SEASON LONG</span>
           <h3 class="abf-feature-heading">Double Aurora Drops Lit Up All {{ "{:,}".format(mq_display_total) }} Displays</h3>
-          <p class="abf-feature-sub">On Golden Nights the three Legendaries stepped out in gold at the best display in every town. The displays are still glowing — go stand in front of one.</p>
+          <p class="abf-feature-sub">All season long, the three Legendaries stepped out in gold at the best display in every town. The displays are still glowing — go stand in front of one.</p>
         </div>
         <div class="abf-feature-footer">
           <div class="abf-feature-meta">
@@ -574,20 +573,6 @@
       </div>
       </div>
     </section>
-      <script>
-        // Golden Night tab (Dan, Dec 9, 2026): the tab may only
-        // say HAPPENING NOW on the night itself. December Fridays
-        // are Golden Nights; every other day it reads COMING
-        // FRIDAY. Client-side so it flips on its own Dec 11.
-        (function () {
-          var el = document.getElementById('abfFeatureTabText');
-          if (!el) return;
-          var now = new Date();
-          if (now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDay() === 5) {
-            el.textContent = 'HAPPENING NOW';
-          }
-        })();
-      </script>
       <style>
         .abf-feature-wrap { display: flex; gap: 18px; align-items: stretch; max-width: 1060px; margin: 26px auto 8px; }
         .abf-aurora-feature-card { --abf-pine-deep: #061f1e; --abf-pine-mid: #0b3533; --abf-aurora-mint: #3df5c8; --abf-crimson-glow: #f43f5e; position: relative; flex: 1 1 auto; min-width: 0; text-align: left; border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 72% 28%, rgba(244, 63, 94, 0.22), transparent 46%), linear-gradient(165deg, var(--abf-pine-mid) 0%, var(--abf-pine-deep) 100%); border: 1px solid rgba(61, 245, 200, 0.35); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 34px rgba(244, 63, 94, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.12); color: #ffffff; }
@@ -746,7 +731,7 @@
       color: #fff; font-size: 13.5px; font-weight: 800; letter-spacing: .03em;
       text-decoration: none; box-shadow: 0 6px 22px rgba(99, 102, 241, .45); }
     /* Band 2 — 2-column split (Dan, Dec 23, 2026, his blueprint):
-       the Golden Night hero takes the left column full height
+       the feature hero takes the left column full height
        (1.25fr); Luminaries + Get Launch Alerts stack vertically
        on the right (0.85fr) instead of all three cards fighting
        for width in one 3-column row. Luminaries flexes to fill
@@ -1674,7 +1659,6 @@
       <p class="mqx-qs-step"><b>3</b>Drive the tour</p>
     </div>
     <p class="mqx-qs-stats"><b>{{ '{:,}'.format((mq_display_total // 10) * 10) }}+</b> displays &middot; <b>{{ '{:,}'.format((mq_town_total // 10) * 10) }}+</b> towns &middot; <b>43</b> states</p>
-    <p class="mqx-qs-golden">Golden Nights: December Fridays, Christmas Eve and Christmas Day</p>
   </section>
 
 
@@ -1734,7 +1718,7 @@
   })();
   </script>
 
-  <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Watch <b>&#x2605;</b> Find <b>&#x2605;</b> Drive <b>&#x2605;</b> Golden nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
+  <div class="mqx-marquee" aria-hidden="true"><div class="mqx-marquee-track" style="animation-duration: {{ [32, (ticker_towns|length * 2.4)|round|int]|max }}s">{% for i in range(2) %}<span>{% if ticker_towns %}{% for t in ticker_towns %}{{ t }} <b>&#x2605;</b> {% endfor %}{% else %}Watch <b>&#x2605;</b> Find <b>&#x2605;</b> Drive <b>&#x2605;</b> Big nights <b>&#x2605;</b> 32 characters <b>&#x2605;</b> Every town <b>&#x2605;</b> {% endif %}</span>{% endfor %}</div></div>
 
 
 
@@ -1781,12 +1765,6 @@
   @media (max-width: 960px) { .abf-steps-v2 .steps-grid { grid-template-columns: 1fr; max-width: 420px; } .abf-steps-band { padding: 4px 14px 30px; } }
 </style>
 
-  <section class="mqx-golden">
-    <p class="mqx-eyebrow">✦ Golden Nights</p>
-    <h2 class="mqx-h2">Some nights shine brighter</h2>
-    <p class="mqx-p">On Golden Nights, a <b>Legendary</b> character hides at the best display in every town — the rarest sightings of the season, out for one night only.</p>
-    <div class="mqx-golden-chips"><span>Dec 1 · Launch night</span><span>Every Friday in December</span><span>Dec 24 · Christmas Eve</span><span>Dec 25 · Christmas Day</span><span>Jan 6 · Epiphany</span></div>
-  </section>
 
   
 
