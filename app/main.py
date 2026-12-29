@@ -23357,21 +23357,6 @@ def _dec_ordinal(n: int) -> str:
 CHAPTER1_TRAILER_URL = os.environ.get("CHAPTER1_TRAILER_URL", "https://youtu.be/Il_9ahAe5T0").strip()
 
 
-@app.get("/play")
-async def play_capture(request: Request):
-    # Aurora Bitfrost Capture, self-hosted (Dan, Dec 7, 2026): the
-    # exported game as one self-contained HTML file, served at /play
-    # on the merryquest brand only. Day-long cache header so repeat
-    # plays do not re-download the 3.2 MB file against the Render
-    # bandwidth allowance.
-    if _brand_of(request) != "merryquest":
-        raise HTTPException(status_code=404)
-    return FileResponse(
-        BASE_DIR / "static" / "capture-game.html",
-        media_type="text/html",
-        headers={"Cache-Control": "no-cache"})
-
-
 # Aurora Arcade mini-games (Dan, Dec 9, 2026 — Lane C of the
 # three-lane system): self-contained game files in templates/, served
 # on the merryquest brand only, each carrying the engaged-time beacon
