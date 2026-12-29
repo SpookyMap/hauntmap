@@ -12185,7 +12185,7 @@ def advertise(request: Request):
                 "Everything in Featured, plus:",
                 "Exclusive Town Sponsorship: your logo at the top of your town's page, with first right to renew",
                 "Display of the Day Presenter: at least two features this season",
-                "Tonight's Quest Location: at least two nights this season, with players checking in within 150 feet of your stop",
+                "Tonight's Feature: at least two nights this season — your business featured on the app",
                 "A custom short video about your business, produced by our team",
                 "Sponsor spot in the email and a monthly click report"],
             "title": [
@@ -12193,7 +12193,7 @@ def advertise(request: Request):
                 "Golden Night Presenter: one of December 18, Christmas Eve, or Christmas Day, one sponsor per night, first come first served",
                 "Top billing and banner placement within 25 miles of your location",
                 "Featured story in the email and a social shoutout",
-                "Monthly report with page views, clicks, and check-ins at your location"],
+                "Monthly report with page views and clicks"],
         }
         business_packages = [
             {**p, **_mq_meta.get(p["id"], {}),
