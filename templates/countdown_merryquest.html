@@ -9,12 +9,12 @@
 <meta property="og:site_name" content="Aurora Bitfrost">
 <meta property="og:title" content="Aurora Bitfrost - The Quest Has Begun">
 <meta property="og:description" content="Aurora Bitfrost: Christmas Lights. Capture the Magic. The quest has begun.">
-<meta property="og:url" content="https://merryquest.app/">
-<meta property="og:image" content="https://merryquest.app/static/img/merryquest-logo-v3-baked.jpg">
+<meta property="og:url" content="https://aurorabitfrost.com/">
+<meta property="og:image" content="https://aurorabitfrost.com/static/img/aurorabitfrost-logo.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aurora Bitfrost - The Quest Has Begun">
 <meta name="twitter:description" content="Aurora Bitfrost: Christmas Lights. Capture the Magic. The quest has begun.">
-<meta name="twitter:image" content="https://merryquest.app/static/img/merryquest-logo-v3-baked.jpg">
+<meta name="twitter:image" content="https://aurorabitfrost.com/static/img/aurorabitfrost-logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@700&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Russo+One&family=Orbitron:wght@700&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
@@ -272,7 +272,7 @@
   </div>
   <div class="grid" aria-hidden="true"></div>
   <main class="wrap">
-    <h1 class="logo"><img class="logo-still" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights, Capture the Magic" width="1017" height="575"><img class="logo-anim" data-src="/static/img/merryquest-logo-v3-animated.webp" alt="" aria-hidden="true" width="640" height="360"><span class="sr-only">Aurora Bitfrost</span></h1>
+    <h1 class="logo"><img class="logo-still" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights, Capture the Magic" width="1017" height="575"><span class="sr-only">Aurora Bitfrost</span></h1>
     {# Countdown digits are SERVER-RENDERED (Dan, Nov 26, 2026),
        same fix as the homepage: the cells used to ship "--" and
        rely on the JS tick alone, so a client that failed to fill
@@ -290,7 +290,7 @@
     </div>
     <p class="cd-done" id="cd-done"{% if not cd_chapter.done %} hidden{% endif %}>Chapter 1 is here!</p>
     <p class="live">The Quest has begun!</p>
-    <p class="live-cta"><a class="cta" href="https://gomerryquest.com/">Start the Quest</a></p>
+    <p class="live-cta"><a class="cta" href="https://aurorabitfrost.com/">Start the Quest</a></p>
     <p class="note">App on iOS &amp; Android · Coming Soon</p>
   </main>
 <script>
@@ -318,24 +318,6 @@
     setTimeout(tick, 1000);
   }
   tick();
-})();
-</script>
-<script>
-(function () {
-  /* Animated splash logo (Nov 25, 2026): fetch the animated WebP
-     only when the visitor hasn't asked for reduced motion, and
-     fade it in over the still once it has actually loaded. If it
-     errors or never arrives, the still simply stays — first
-     paint is never blank and never blocked on the animation. */
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var anim = document.querySelector('.logo-anim');
-  if (!anim) return;
-  var probe = new Image();
-  probe.onload = function () {
-    anim.src = probe.src;
-    anim.classList.add('on');
-  };
-  probe.src = anim.getAttribute('data-src');
 })();
 </script>
 </body>

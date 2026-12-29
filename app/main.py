@@ -883,7 +883,9 @@ async def _appdoor_guard(request: Request, call_next):
     every page on the .app host served the countdown splash so the
     half-built site stayed hidden. DOOR OPENED at launch (Dan, Nov 25,
     2026): the .app host now redirects every page to the live site on
-    gomerryquest.com, same path and query. The kill service worker
+    aurorabitfrost.com, same path and query (retargeted Dec 29, 2026
+    in the MerryQuest purge — the door no longer chains through the
+    retired domain). The kill service worker
     stays (pre-seal browsers still need their ghost caches wiped —
     after the wipe they reload and land on the redirect), and static
     assets still pass through. The ?brand=appdoor override keeps
@@ -902,13 +904,40 @@ async def _appdoor_guard(request: Request, call_next):
         if request.method in ("GET", "HEAD"):
             host = (request.headers.get("host") or "").lower()
             if "merryquest.app" in host:
-                target = "https://gomerryquest.com" + path
+                target = "https://aurorabitfrost.com" + path
                 if request.url.query:
                     target += "?" + request.url.query
                 return RedirectResponse(target, status_code=302)
             return templates.TemplateResponse(
                 request, "countdown_merryquest.html",
                 {"cd_chapter": _countdown_parts(2026, 12, 1)})
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def _gomerryquest_redirect(request: Request, call_next):
+    """MerryQuest purge (Dan, Dec 29, 2026): gomerryquest.com is a
+    retired brand, not a second front door. Every GET/HEAD on that
+    host 301-redirects to the same path+query on aurorabitfrost.com,
+    so already-posted TikTok deep links (/d/{id}, /?town=...) keep
+    working and land on Aurora Bitfrost. POST/API traffic passes
+    through untouched (no body can be lost to a redirect), as do
+    /static/, /favicon.ico, /healthz and /sw.js — assets and the
+    service worker must keep answering on the old host so browsers
+    holding a gomerryquest-era SW/cache can still update and drain
+    instead of being stranded on a cross-origin SW script. Defined
+    after _page_cache so it runs OUTSIDE it: no gomerryquest-baked
+    page (og:url included) ever enters the shared page cache again.
+    Internal brand plumbing (brand key, CSS names) is unchanged."""
+    host = (request.headers.get("host") or "").lower()
+    if "gomerryquest" in host and request.method in ("GET", "HEAD"):
+        path = request.url.path
+        if not (path.startswith("/static/") or path.startswith("/api")
+                or path in ("/favicon.ico", "/healthz", "/sw.js")):
+            target = "https://aurorabitfrost.com" + path
+            if request.url.query:
+                target += "?" + request.url.query
+            return RedirectResponse(target, status_code=301)
     return await call_next(request)
 
 
@@ -18540,13 +18569,14 @@ def privacy_page(request: Request):
 
 @app.get("/manifest.webmanifest")
 def pwa_manifest(request: Request):
-    # Brand-aware (MerryQuest skin): the MerryQuest host installs as
-    # "MerryQuest" with its own colors/description; the HauntMap file
-    # below is served byte-identical on the haunt brand.
+    # Brand-aware (Aurora Bitfrost skin, purged Dec 29, 2026): the
+    # Aurora host installs as "Aurora Bitfrost" with its own
+    # colors/description; the HauntMap file below is served
+    # byte-identical on the haunt brand.
     if _brand_of(request) == "merryquest":
         return JSONResponse({
-            "name": "MerryQuest: Christmas Lights",
-            "short_name": "MerryQuest",
+            "name": "Aurora Bitfrost: Christmas Lights",
+            "short_name": "Aurora Bitfrost",
             "description": "Capture the Magic — find the best "
                            "Christmas light displays near you and build "
                            "your light night.",
