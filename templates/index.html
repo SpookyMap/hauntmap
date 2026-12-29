@@ -106,15 +106,13 @@ function hmFullHomepage() {
   <span class="hm-slimbar-welcome">&#x1F383; Welcome back!</span>
   <a class="hm-slimbar-link" id="hm-slim-events" href="{{ slim_events.href }}">{{ slim_events.text }}</a>
   <a class="hm-slimbar-link" id="hm-slim-fright" href="/daily">&#x1F319; Daily Fright: today&#x27;s drop</a>
-  <span class="hm-slim-group"><a class="hm-slimbar-link" id="hm-slim-passport" href="/passport" hidden></a><button type="button" class="hm-full-btn" onclick="hmFullHomepage()">See full homepage</button></span>
+  <span class="hm-slim-group"><button type="button" class="hm-full-btn" onclick="hmFullHomepage()">See full homepage</button></span>
   <script>
   (function () {
     // Summaries reuse the existing client-side systems: Daily Fright
-    // reads the same cookies hmFrightTouch (base.html) maintains, the
-    // Passport line uses the same hmPassportData/hmPassportSummary as
-    // the homepage chip and /passport. No data yet -> the Fright line
-    // stays a plain link and the Passport line stays hidden (the
-    // normal full sections below carry the visitor from there).
+    // reads the same cookies hmFrightTouch (base.html) maintains.
+    // No data yet -> the Fright line stays a plain link (the normal
+    // full sections below carry the visitor from there).
     try {
       var streak = parseInt(hmFrightGetCookie('hm_fright_streak') || '0', 10) || 0;
       var last = hmFrightGetCookie('hm_fright_last');
@@ -122,18 +120,6 @@ function hmFullHomepage() {
       if (el && streak >= 2 && last === hmFrightTodayET()) {
         el.textContent = '\u{1F525} Daily Fright: Day ' + streak;
       }
-    } catch (e) {}
-    try {
-      if (window.hmPassportData) hmPassportData(function (data) {
-        var s = hmPassportSummary(data);
-        if (!s.pins) return;
-        var p = document.getElementById('hm-slim-passport');
-        if (!p) return;
-        p.textContent = '\u{1F383} Passport: ' + s.pins +
-          ' haunt' + (s.pins === 1 ? '' : 's') + ' \u00B7 ' + s.started +
-          ' town' + (s.started === 1 ? '' : 's');
-        p.hidden = false;
-      });
     } catch (e) {}
   })();
   </script>
@@ -883,28 +869,6 @@ document.addEventListener('click', function (ev) {
    band = the canonical daily drop + streak flame. #}
 {% include "_daily_band.html" %}
 
-{# Wave 4, Item 4: Haunt Passport chip — z216 (Dan, Oct 28): the chip
-   itself now renders INSIDE the Tonight strip at the bar's right end
-   (the combined countdown + Passport bar; see _tonight_strip.html,
-   included with tstrip_passport = True above). Its standalone line
-   under this band is removed — the Passport appears exactly once on
-   the homepage. This script still fills + unhides it: client-side,
-   hidden until the visitor has at least one counted pin seen, so
-   first-timers never see an empty progress nag. #}
-<script>
-(function () {
-  var chip = document.getElementById('hm-passport-chip');
-  if (!chip || !window.hmPassportData) return;
-  hmPassportData(function (data) {
-    var s = hmPassportSummary(data);
-    if (!s.pins) return;
-    chip.querySelector('.pc-text').textContent =
-      s.started + ' town' + (s.started === 1 ? '' : 's') + ' started \u00B7 ' +
-      s.pins + ' haunt' + (s.pins === 1 ? '' : 's') + ' seen';
-    chip.hidden = false;
-  });
-})();
-</script>
 {% if bracket_teaser %}
 {% if bracket_teaser.phase == 'crowned' and bracket_teaser.champion %}
 <section class="bk-home-band bk-home-champ" aria-label="Haunt Bracket champion">

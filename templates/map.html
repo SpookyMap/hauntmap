@@ -88,19 +88,6 @@
 </div>
 <script>
 const pins = {{ pins | tojson }};
-{% if brand | default('haunt') == 'merryquest' %}
-// Quest check-in lives on the Aurora brand only — the capture layer
-// (and the /api/quest/checkin endpoint) is merryquest-gated, and
-// HauntMap detail pages carry no quest panel either, so HauntMap
-// popups get no Check In pill. The category list mirrors
-// QUEST_SPAWN_CATEGORIES in app/main.py — the endpoint re-checks it
-// server-side, so this only decides where the pill renders.
-const QUEST_CHECKIN = true;
-const QUEST_SPAWN_CATS = ['christmas', 'restaurants', 'shops', 'coffee', 'hotels', 'ice_cream'];
-{% else %}
-const QUEST_CHECKIN = false;
-const QUEST_SPAWN_CATS = [];
-{% endif %}
 function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
 function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 const map = L.map('full-map', { zoomControl: false }).setView([40.75, -74.0], 10);
@@ -133,14 +120,9 @@ pins.forEach(p => {
     : `<img src="${thumb}" alt="" loading="lazy">`) : '';
   const m = L.marker([p.lat, p.lng], {icon: thumbIcon(p)});
   // The standard card tour button (base.html's data-tour-btn element,
-  // gate and all) plus, on Aurora spawn-category pins, the Check In
-  // pill wired up in the quest block below.
+  // gate and all).
   const tourBtn = `<span class="tour-add-btn" role="button" tabindex="0" data-tour-btn data-id="${p.id}" data-title="${escAttr(p.title)}" data-town="${escAttr(p.town || '')}" data-lat="${p.lat}" data-lng="${p.lng}" data-thumb="${escAttr(thumb)}">+ Tour</span>`;
-  const checkinBtn = (QUEST_CHECKIN && QUEST_SPAWN_CATS.indexOf(p.category) !== -1)
-    ? `<button type="button" class="pin-checkin-btn" data-checkin-btn data-id="${p.id}">&#x2713; Check In</button>` : '';
-  const checkinMsg = checkinBtn
-    ? `<p class="pin-checkin-msg" data-checkin-msg role="status"></p><div class="pin-checkin-done" data-checkin-done hidden></div>` : '';
-  m.bindPopup(`<div class="pin-popup">${media}<strong>${p.title}</strong>${p.category === 'christmas' && p.lit_status && p.lit_status !== 'lit' ? '<div>🌙 Coming soon — not yet confirmed lit</div>' : ''}${p.votes ? `<div>&#x1F383; ${p.votes} vote${p.votes != 1 ? 's' : ''}</div>` : ''}<a href="/d/${p.id}">{% if brand | default('haunt') == 'merryquest' %}View display{% else %}View haunt{% endif %}</a><div class="pin-actions">${tourBtn}${checkinBtn}</div>${checkinMsg}</div>`);
+  m.bindPopup(`<div class="pin-popup">${media}<strong>${p.title}</strong>${p.category === 'christmas' && p.lit_status && p.lit_status !== 'lit' ? '<div>🌙 Coming soon — not yet confirmed lit</div>' : ''}${p.votes ? `<div>&#x1F383; ${p.votes} vote${p.votes != 1 ? 's' : ''}</div>` : ''}<a href="/d/${p.id}">{% if brand | default('haunt') == 'merryquest' %}View display{% else %}View haunt{% endif %}</a><div class="pin-actions">${tourBtn}</div></div>`);
   allMarkers.push({p: p, m: m});
   cluster.addLayer(m);
 });
@@ -149,108 +131,12 @@ if (pins.length) {
   const b = L.latLngBounds(pins.map(p => [p.lat, p.lng]));
   map.fitBounds(b, {padding: [40, 40]});
 }
-// ---- Quest check-in pill (Aurora popups) ----
-// Reuses the detail pages' flow verbatim: geolocate, then POST
-// /api/quest/checkin with {entry_id, lat, lng}. The server owns the
-// 150 ft rule, the capture and every error state — nothing here is a
-// parallel check-in. Check-ins are never gated: no Plus modal, no
-// cap, no pass prompt ever fires from this pill. The "+ Tour" pill
-// beside it keeps base.html's existing behaviour (Plus gate
-// included) via the standard hmTourBtnActivate handler.
-let questSignedIn = null;
-let questAuthPromise = null;
-// Sign-in state comes from the same /api/plus/status endpoint the
-// Plus gate reads. It is fetched directly here rather than
-// via window.hmPlusGate: base.html includes the gate partial AFTER
-// the content block, so the gate object does not exist yet when this
-// script runs.
-function hmQuestAuth() {
-  if (!questAuthPromise) {
-    questAuthPromise = fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
-      .then(function (r) { return r.json(); })
-      .then(function (s) { questSignedIn = !!(s && s.signed_in); return questSignedIn; })
-      .catch(function () { return null; });
-  }
-  return questAuthPromise;
-}
-if (QUEST_CHECKIN) hmQuestAuth();
-function hmPinLoginSwap(btn) {
-  const a = document.createElement('a');
-  a.className = 'pin-checkin-btn';
-  a.href = '/login?next=/map';
-  a.textContent = 'Log in to capture';
-  btn.replaceWith(a);
-  return a;
-}
-function hmPinCheckin(btn) {
-  const root = btn.closest('.pin-popup');
-  const msg = root ? root.querySelector('[data-checkin-msg]') : null;
-  const done = root ? root.querySelector('[data-checkin-done]') : null;
-  const say = function (t) { if (msg) msg.textContent = t; };
-  const reset = function () { btn.disabled = false; btn.textContent = '✓ Check In'; };
-  if (!navigator.geolocation) { say('Location is not available on this device.'); return; }
-  btn.disabled = true; btn.textContent = 'Finding you…';
-  navigator.geolocation.getCurrentPosition(function (pos) {
-    fetch('/api/quest/checkin' + window.location.search, {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({entry_id: Number(btn.getAttribute('data-id')), lat: pos.coords.latitude, lng: pos.coords.longitude})
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (d.ok && d.character) {
-        let ptsLine = '';
-        if (d.points) {
-          ptsLine = d.points.earned > 0
-            ? '<div>+' + d.points.earned + ' Quest Points</div>'
-            : '<div>Nightly Quest Point cap reached — the catch still counts in your Sack.</div>';
-        }
-        let badgeLine = d.badge_new ? '<div>🏅 County Cleared — ' + escHtml(d.county ? d.county.name : 'county') + ' badge earned!</div>' : '';
-        if (d.story && d.story.category && d.story.category.complete) {
-          badgeLine += '<div>🎉 ' + escHtml(d.story.category.label) + ' group complete — second halves unlocked in your Sack!</div>';
-        } else if (d.story && d.story.story_state === 'complete') {
-          badgeLine += '<div>★ Story complete for this character — read it in your Sack.</div>';
-        }
-        // Reveal discipline: an unrevealed capture carries no name —
-        // show the tier and the unlock day, exactly like the server
-        // response does.
-        const who = d.character.name
-          ? escHtml(d.character.name)
-          : 'a ' + escHtml(d.character.tier || '') + ' character' + (d.character.reveal_label ? ' — name unlocks ' + escHtml(d.character.reveal_label) : '');
-        btn.disabled = true; btn.textContent = '✓ Checked in';
-        say('');
-        if (done) {
-          done.hidden = false;
-          done.innerHTML = '<div>★ Caught ' + who + '!</div>' +
-            '<div>' + (d.duplicate ? 'Another one for the Sack — now × ' + d.sack_count + '.' : 'New in your Sack!') + '</div>' +
-            ptsLine + badgeLine +
-            '<div><a href="/sack">See Santa’s Sack →</a></div>';
-        }
-      } else if (d.ok) {
-        btn.disabled = true; btn.textContent = '✓ Checked in';
-        say('Checked in — no character is hiding here tonight.');
-      } else if (d.error === 'too_far') {
-        reset();
-        say('You are ' + d.distance_ft + ' ft away — step within 150 ft of the display and try again.');
-      } else if (d.error === 'login_required') {
-        hmPinLoginSwap(btn);
-        say('Your session ended — log in and try again.');
-      } else {
-        reset();
-        say('Something went sideways — try again in a moment.');
-      }
-    }).catch(function () {
-      reset();
-      say('No connection — try again in a moment.');
-    });
-  }, function () {
-    reset();
-    say('Location is off — turn it on to check in.');
-  }, {enableHighAccuracy: true, timeout: 12000});
-}
 map.on('popupopen', function (e) {
   if (window.hmTourSync) hmTourSync();
   const root = e.popup.getElement ? e.popup.getElement() : null;
   if (!root) return;
   // Popup-pane clicks can be swallowed before document-level
-  // delegation hears them, so wire both pills directly here;
+  // delegation hears them, so wire the pill directly here;
   // stopPropagation keeps base.html's delegated tour listener from
   // double-firing on browsers where the click does bubble through.
   const tBtn = root.querySelector('[data-tour-btn]');
@@ -265,26 +151,6 @@ map.on('popupopen', function (e) {
       ev.preventDefault(); ev.stopPropagation();
       if (window.hmTourBtnActivate) hmTourBtnActivate(tBtn);
     });
-  }
-  const cBtn = root.querySelector('[data-checkin-btn]');
-  if (cBtn) {
-    const applyAuth = function () {
-      const b = root.querySelector('[data-checkin-btn]');
-      if (!b) return;
-      if (questSignedIn === false) {
-        // Signed out: mirror the detail panel's anchor, never a
-        // button that can only fail.
-        hmPinLoginSwap(b);
-      } else if (!b.dataset.hmPopupWired) {
-        b.dataset.hmPopupWired = '1';
-        b.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          hmPinCheckin(b);
-        });
-      }
-    };
-    if (questSignedIn === null) hmQuestAuth().then(applyAuth);
-    else applyAuth();
   }
 });
 // ---- Pro Filters (Plus gate, Dec 14, 2026) ----
@@ -332,8 +198,8 @@ document.querySelectorAll('#pro-filters .pf-pill').forEach(pill => {
 // AFTER the content block, so the gate object does not exist yet
 // when this script runs and a parse-time `if (window.hmPlusGate)`
 // registration never fires — Plus members kept locked pills (found
-// in the Dec 15 live checkout test). Same pattern as hmQuestAuth
-// above. The click handler's hmPlusGate.show() call is safe: by
+// in the Dec 15 live checkout test). The click handler's
+// hmPlusGate.show() call is safe: by
 // click time the partial has been parsed, so the modal still fires
 // for non-Plus visitors.
 fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})

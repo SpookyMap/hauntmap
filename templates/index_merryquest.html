@@ -936,8 +936,8 @@
     <div class="mqx-guide-copy">
       <p class="mqx-eyebrow">Your guide</p>
       <h2 class="mqx-h2">Meet Pip, the Star Pin</h2>
-      <p class="mqx-p">Pip slipped out of the storybooks first — and she knows where every legend is hiding. Roll up to a glowing display and Pip marks your arrival. When a character is near, she springs the encounter. And every capture you make, she tucks safely into Santa's Sack. You don't catch Pip. Pip catches you.</p>
-      <div class="mqx-guide-steps"><span>📍 She marks your arrival</span><span>✨ She springs the encounter</span><span>🎒 She fills your Sack</span></div>
+      <p class="mqx-p">Pip slipped out of the storybooks first — and she knows where every legend is hiding. She rides along on the map, pointing you to the displays where the story glows brightest, and she always knows which house on the street is the one from the chapter. You don't find Pip. Pip finds you.</p>
+      <div class="mqx-guide-steps"><span>📍 She finds the lights</span><span>🗺️ She plans the route</span><span>✨ She tells the story</span></div>
     </div>
   </section>
     {% include "_mq_new_on_map_rail.html" %}
@@ -946,9 +946,9 @@
   <div class="abf-steps-band">
   <div class="mqx-stats">
     <div><b>{{ '{:,}'.format((mq_display_total // 10) * 10) }}+</b><span>Christmas displays</span></div>
-    <div><b>{{ '{:,}'.format((mq_town_total // 10) * 10) }}+</b><span>Towns</span></div>
-    <div><b>32</b><span>Characters to capture</span></div>
-    <div><b>150 ft</b><span>Check-in radius</span></div>
+    <div><b>32</b><span>Legends in the story</span></div>
+    <div><b>4</b><span>Chapters to watch</span></div>
+    <div><b>All season</b><span>Displays stay lit</span></div>
   </div>
 
   <section class="abf-steps-v2" aria-label="How the quest works">
@@ -978,7 +978,7 @@
       <h3 class="card-title">Collect</h3>
       <p class="card-sub">Unlock the Hidden Story</p>
       <p class="card-text">Every catch becomes a collector card in Santa's Sack. Complete a set to open the Story Vault and read the second half of the tale. Gather all 32 before the season's last night falls.</p>
-      <a class="card-btn" href="/sack" data-popup="collect">How to Collect <span aria-hidden="true">→</span></a>
+      <a class="card-btn" data-popup="collect">How to Collect <span aria-hidden="true">→</span></a>
     </article>
     </div>
   </section>
@@ -1041,7 +1041,6 @@
         <p>Complete a set to open the Story Vault and read the second half.</p>
         <p>Sign in to keep your Sack on every device.</p>
       </div>
-      <a class="abf-pop-btn" href="/sack">Open My Sack →</a>
     </div>
   </div>
   <style>
@@ -1172,13 +1171,13 @@
      old seat under Meet Pip; only its position changed. #}
   <section class="mqx-split mqx-haunted" id="mqx-quest">
     <div class="mqx-split-copy">
-      <p class="mqx-eyebrow">✦ The quest ✦</p>
-      <h2 class="mqx-h2 mqx-h2-magic">Assemble the Guardians of the Glow</h2>
-      <p class="mqx-p">Capture characters at real displays in your city. Arrive, check in, and whoever’s hiding there lands in your Sack — build the whole cast of 32 before the season ends.</p>
+      <p class="mqx-eyebrow">✦ The story ✦</p>
+      <h2 class="mqx-h2 mqx-h2-magic">Watch It Where It Glows</h2>
+      <p class="mqx-p">Every chapter points at a real display in your city. Drive out, park, and stand in front of it — the legend from the film, glowing in real life. All 32 are out there in the lights this season.</p>
       <ol class="mqx-steps">
         <li><b>1</b> Watch a two-minute chapter</li>
-        <li><b>2</b> Drive to the display it points at</li>
-        <li><b>3</b> Check in within 150 ft — claim the episode's reward</li>
+        <li><b>2</b> Find the display on the map</li>
+        <li><b>3</b> Drive the tour — watch the story glow</li>
       </ol>
     </div>
     <div class="mqx-cast-panel">
@@ -1187,21 +1186,8 @@
         {% for chip in cast_chips %}<span{% if chip.cls %} class="{{ chip.cls }}"{% endif %}>{{ chip.label }}</span>{% endfor %}
       </div>
     </div>
-    {% if quest_enabled %}<a class="mqx-cta mqx-cta-join-small" href="/sack">Open Santa's Sack</a>{% else %}<a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Aurora Bitfrost Quest has begun</a>{% endif %}
+    <a class="mqx-cta mqx-cta-join-small" href="/signup">Join Today — the Aurora Bitfrost Quest has begun</a>
   </section>
-  {% if tonight %}
-  <a class="mqx-quest-card" href="/d/{{ tonight.id }}">
-    <span class="mqx-quest-kicker">⭐ Tonight's quest</span>
-    <span class="mqx-quest-title">{{ tonight.title }}</span>
-    {% if tonight.quest_scope_label %}
-    <span class="mqx-quest-meta">{{ tonight.quest_scope_label }} · {{ tonight.quest_character }} is waiting here{% if tonight.quest_golden %} · ✨ Golden night{% endif %}</span>
-    <span class="mqx-quest-meta">Check in within 150 ft to capture · <span style="text-decoration:underline">See tonight's quest →</span></span>
-    {% else %}
-    <span class="mqx-quest-meta">{{ tonight.town_label }} · Check in within 150 ft to capture a character</span>
-    {% endif %}
-  </a>
-  {% if tonight.quest_scope_label %}<a class="mqx-quest-card" href="/quest" style="margin-top:8px"><span class="mqx-quest-meta">🗺️ Open the full {{ tonight.quest_scope_label }} quest — every stop tonight →</span></a>{% endif %}
-  {% endif %}
   {# Virtual Tour / Aurora Bitfrost TV strip (Dan, Dec 2, 2026): the
      Christmas homepage's seat for the same button row HauntMap's
      homepage carries under its hero — only the buttons whose routes
@@ -1723,7 +1709,6 @@
     </div>
     <p class="mqx-qs-stats"><b>{{ '{:,}'.format((mq_display_total // 10) * 10) }}+</b> displays &middot; <b>{{ '{:,}'.format((mq_town_total // 10) * 10) }}+</b> towns &middot; <b>43</b> states</p>
     <p class="mqx-qs-golden">Golden Nights: December Fridays, Christmas Eve and Christmas Day</p>
-    <a class="mqx-qs-cta" href="/quest">Start the Quest</a>
   </section>
 
 
@@ -1742,7 +1727,7 @@
   <section class="mqx-try mqx-haunted" id="mqx-try">
     <p class="mqx-eyebrow">✦ How to play ✦</p>
     <h2 class="mqx-h2">The quest, in three steps</h2>
-    <p class="mqx-p mqx-try-lead">The story doesn't end at home! Watch a quick two-minute chapter, and it'll point you to a real light display near you. Your Sack reward is the perfect reason to hop out of the car and explore. There are 32 legends hiding in the lights, and every one you find is yours to keep: the legend, its story, and its seal, all safe in your Aurora Bitfrost Sack.</p>
+    <p class="mqx-p mqx-try-lead">The story doesn't finish on the couch. Watch a two-minute chapter, and it points you to a real display in your town — the lights themselves are what get you out of the car. Thirty-two legends are hiding in those lights, and the display the chapter names is lit tonight, in real life, down a real street. Nothing to buy, nothing to win — just the drive.</p>
 
     <h3 class="mqx-try-h">1 · Open a chapter</h3>
     <div class="mqx-chapters">

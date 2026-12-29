@@ -164,7 +164,6 @@ two.parentNode.insertBefore(twenty, two);
         <button type="button" class="mqx-drop-trigger{% if _p == '/play' or _p.startswith('/games') or _p == '/sack' or _p.startswith('/characters') or _p.startswith('/chapter') or _p == '/decrypt' %} mqx-nav-on{% endif %}" aria-expanded="false" aria-haspopup="true">The Quest <span class="mqx-caret" aria-hidden="true">▾</span></button>
         <span class="mqx-menu" role="menu">
           <a href="/#how-to-play" role="menuitem"><strong>How to Play &amp; Rules</strong><span>Check in, capture, and collect</span></a>
-          {% if quest_enabled %}<a href="/sack" role="menuitem"><strong>Santa's Sack</strong><span>Your captured cards, stories &amp; seals</span></a>{% endif %}
           <a href="/#mqx-universe" role="menuitem"><strong>The Cast of 32</strong><span>Meet the Guardians of the Glow</span></a>
           <a href="/characters/pip-the-star-pin" role="menuitem"><strong>Meet Pip the Star Pin</strong><span>Your official guide to the hunt</span></a>
           <a href="/games" role="menuitem"><strong>Mini-Games</strong><span>Holiday challenges between stops</span></a>
@@ -377,10 +376,6 @@ function hmMarkSeen(id) {
       if (seen.length > 3000) seen = seen.slice(seen.length - 3000);
       hmSeenSet(seen);
       hmSeenMirrorWrite(seen);
-      // #11: if this browser is a signed-in member's, their account
-      // sync (defined in the member-only block below) wants the grown
-      // set. Anonymous visitors never define it — a no-op for them.
-      if (window.hmPassportSync) { try { window.hmPassportSync(); } catch (e) {} }
     }
   } catch (e) {}
 }
@@ -398,89 +393,7 @@ function hmSeenStrip(el, ids, label) {
       Math.round(100 * n / ids.length) + '%';
   } catch (e) {}
 }
-// --- Item 4: Haunt Passport data + summary (shared by /passport and
-// the homepage chip). Fetched once per page; progress is computed
-// against hm_seen entirely on-device. -------------------------------
-var _hmPassportData = null, _hmPassportWaiters = null;
-function hmPassportData(cb) {
-  if (_hmPassportData) { cb(_hmPassportData); return; }
-  if (_hmPassportWaiters) { _hmPassportWaiters.push(cb); return; }
-  _hmPassportWaiters = [cb];
-  fetch('/api/passport-data').then(function (r) { return r.json(); }).then(function (d) {
-    _hmPassportData = Array.isArray(d) ? d : [];
-    var w = _hmPassportWaiters; _hmPassportWaiters = null;
-    w.forEach(function (f) { f(_hmPassportData); });
-  }).catch(function () {
-    var w = _hmPassportWaiters || []; _hmPassportWaiters = null;
-    w.forEach(function (f) { f([]); });
-  });
-}
-function hmPassportSummary(data) {
-  var have = {};
-  hmSeenList().forEach(function (id) { have[id] = 1; });
-  var pins = 0, started = 0, conquered = 0;
-  var rows = (data || []).map(function (t) {
-    var n = 0;
-    (t.ids || []).forEach(function (id) { if (have[id]) n++; });
-    if (n > 0) started++;
-    if (n > 0 && n === t.total) conquered++;
-    pins += n;
-    return { town: t.town_label || t.town, total: t.total, url: t.url, seen: n };
-  });
-  return { pins: pins, started: started, conquered: conquered, rows: rows };
-}
 </script>
-{% if request.state.member %}
-<script>
-// --- #11: passport → account sync (MEMBERS ONLY) ---------------------
-// This whole block renders only when the request carries a member
-// session (see the _member_context middleware), so anonymous pages
-// contain no sync call at all and the anonymous passport stays
-// device-local, exactly as designed. For a signed-in member, the
-// device set (hm_seen) is union-merged into their account's
-// passport_stamps (POST /api/passport/sync) so their profile can show
-// a Haunt Passport block — and so a second device ADDS to the same
-// collection instead of starting over. Fire-and-forget: sendBeacon
-// first, fetch-keepalive fallback, silent on failure (the next load
-// retries). Cheap: a sessionStorage marker keyed to the set's shape
-// (count + last id, the two things hmMarkSeen growth changes) skips
-// re-posting an unchanged set all session; the marker is written only
-// after a confirmed send, so a failed sync retries on the next load.
-window.hmPassportSync = function () {
-  try {
-    var ids = hmSeenList().filter(function (n) { return Number.isFinite(n); });
-    var key = ids.length + ':' + (ids.length ? ids[ids.length - 1] : 0);
-    try { if (sessionStorage.getItem('hm_pp_synced') === key) return; } catch (e) {}
-    var body = JSON.stringify({ ids: ids });
-    var mark = function () {
-      try { sessionStorage.setItem('hm_pp_synced', key); } catch (e) {}
-    };
-    if (navigator.sendBeacon) {
-      try {
-        if (navigator.sendBeacon('/api/passport/sync',
-              new Blob([body], { type: 'application/json' }))) {
-          mark();
-          return;
-        }
-      } catch (e) {}
-    }
-    fetch('/api/passport/sync', {
-      method: 'POST', keepalive: true,
-      headers: { 'Content-Type': 'application/json' }, body: body
-    }).then(function (r) { if (r.ok) mark(); }).catch(function () {});
-  } catch (e) {}
-};
-// On load, sync whatever this device already collected (retroactive:
-// a member's pre-signup passport history joins their account here).
-// Deferred to DOMContentLoaded so pin pages' inline hmMarkSeen calls
-// from this same parse are already in the set.
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', window.hmPassportSync);
-} else {
-  window.hmPassportSync();
-}
-</script>
-{% endif %}
 <script>
 // --- Item 6: Daily Fright streak-lite (cookies, forgiving) ----------
 // Cookies: hm_fright_streak (int), hm_fright_last (last ET date the
@@ -645,7 +558,6 @@ function hmFrightTouch() {
         <ul class="ab-footer__list">
           <li><a href="/plus">Aurora Bitfrost Plus &#10024;</a></li>
           <li><a href="/shop">MerryMart</a></li>
-          {% if quest_enabled %}<li><a href="/sack">Santa's Sack</a></li>{% endif %}
           <li><a href="/upload">Add Yours</a></li>
         </ul>
       </details>
@@ -674,7 +586,7 @@ function hmFrightTouch() {
     </div>
   </div>
   {% else %}
-  <p>{{ site_name }} &middot; {% if brand | default('haunt') == 'merryquest' %}Follow The Lights &middot; Capture The Magic &middot; Keep Calm and Game on{% else %}Show Off Your Halloween Decorations &middot; Be Kind, Keep It Spooky{% endif %}<br><a href="/watch">Watch</a> &middot; <a href="/map">Map</a> &middot; <a href="/nearby">Nearby</a> &middot; <a href="/tour">Tours</a> &middot; <a href="/plus">Plus</a> &middot; <a href="/shop">{% if brand | default('haunt') == 'merryquest' %}MerryMart{% else %}HauntMart{% endif %}</a>{% if brand | default('haunt') != 'merryquest' %} &middot; <a href="/diy">DIY</a> &middot; <a href="/diy-costumes">DIY Costumes</a>{% endif %} &middot; <a href="/games">Games</a> &middot; <a href="/leaderboard">{% if brand | default('haunt') == 'merryquest' %}Top Displays{% else %}Top Haunts{% endif %}</a>{% if brand | default('haunt') == 'merryquest' %} &middot; <a href="/#mqx-universe">Meet the Luminaries</a> &middot; <a href="/adults-only">Adults Only (21+)</a>{% endif %}{% if brand | default('haunt') == 'merryquest' and quest_enabled %} &middot; <a href="/sack">Santa's Sack</a>{% endif %} &middot; <a href="/upload">Add Yours</a> &middot; <a href="/about">About Us</a> &middot; <a href="/towns">Browse towns</a> &middot; <a href="/advertise">Advertise</a> &middot; <a href="/media-kit">Media kit</a> &middot; <a href="/feedback">Feedback</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; {% if brand | default('haunt') == 'merryquest' %}<a href="mailto:aurorabitfrost@gmail.com">aurorabitfrost@gmail.com</a>{% else %}<a href="mailto:gethauntmap@gmail.com">gethauntmap@gmail.com</a>{% endif %} &middot; <a href="/decrypt" class="sys-override-glyph">// SYS.OVERRIDE</a></p>
+  <p>{{ site_name }} &middot; {% if brand | default('haunt') == 'merryquest' %}Follow The Lights &middot; Capture The Magic &middot; Keep Calm and Game on{% else %}Show Off Your Halloween Decorations &middot; Be Kind, Keep It Spooky{% endif %}<br><a href="/watch">Watch</a> &middot; <a href="/map">Map</a> &middot; <a href="/nearby">Nearby</a> &middot; <a href="/tour">Tours</a> &middot; <a href="/plus">Plus</a> &middot; <a href="/shop">{% if brand | default('haunt') == 'merryquest' %}MerryMart{% else %}HauntMart{% endif %}</a>{% if brand | default('haunt') != 'merryquest' %} &middot; <a href="/diy">DIY</a> &middot; <a href="/diy-costumes">DIY Costumes</a>{% endif %} &middot; <a href="/games">Games</a> &middot; <a href="/leaderboard">{% if brand | default('haunt') == 'merryquest' %}Top Displays{% else %}Top Haunts{% endif %}</a>{% if brand | default('haunt') == 'merryquest' %} &middot; <a href="/#mqx-universe">Meet the Luminaries</a> &middot; <a href="/adults-only">Adults Only (21+)</a>{% endif %} &middot; <a href="/upload">Add Yours</a> &middot; <a href="/about">About Us</a> &middot; <a href="/towns">Browse towns</a> &middot; <a href="/advertise">Advertise</a> &middot; <a href="/media-kit">Media kit</a> &middot; <a href="/feedback">Feedback</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; {% if brand | default('haunt') == 'merryquest' %}<a href="mailto:aurorabitfrost@gmail.com">aurorabitfrost@gmail.com</a>{% else %}<a href="mailto:gethauntmap@gmail.com">gethauntmap@gmail.com</a>{% endif %} &middot; <a href="/decrypt" class="sys-override-glyph">// SYS.OVERRIDE</a></p>
   {% if brand | default('haunt') == 'merryquest' %}<p class="mq-footer-brand">Aurora Bitfrost &middot; aurorabitfrost.com &middot; From the creators of <a href="https://gethauntmap.com" target="_blank" rel="noopener">HauntMap</a></p>{% else %}<p class="footer-social"><a href="https://www.tiktok.com/@gethauntmap" target="_blank" rel="noopener" class="social-btn tiktok-btn">&#x1F3B5; Follow us on TikTok @GetHauntmap</a></p>{% endif %}
   {% endif %}
 </footer>
