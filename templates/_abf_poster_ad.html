@@ -82,7 +82,29 @@
    (min-width: 1000px, width min(1060px, calc(100vw - 2rem))) and
    max-width drops 1280px -> 1060px. Desktop view ONLY: phone
    rendering is unchanged (no below-breakpoint width rules added).
-   STAGED for preview — not shipped. #}
+   STAGED for preview — not shipped.
+   REVISION (Dan, Dec 30, 2026): MOCKUP REBUILD — Dan picked the
+   balanced two-column mockup ("I like this one" / "Just like the
+   picture please") with his CSS grid starter and Option C
+   (Compact Chapter Cards) applied in full. The asymmetric split
+   (tall hero panel vs. the short roster strip + void) is gone:
+   eyebrows sit flush-left ABOVE both panels; grid is his
+   minmax(0,1.5fr) / minmax(0,1fr) with 20px gap and stretch, so
+   both panels are equal height; the roster side is now a full
+   panel — square avatar tiles of the five real portraits + ???,
+   headline/sub split of the settled copy, a roster preview
+   window carrying the roster page's own dossier data, and a
+   GHOST-outline OPEN THE ROSTER button (START CHAPTER 1 is the
+   band's only solid mint pill). Chapter cards: one primary CTA
+   each, pinned to the card bottom so the row lines up, and the
+   secondary actions are icon/text pills, not buttons. Ch 5 gains
+   the mockup's Dossier pill (Celestial Hub, same destination as
+   Ch 3/4) — it had no secondary action before. All other links,
+   data attributes and the tracker script are unchanged. His
+   starter breakpoints govern: <=1024px stacks to one column,
+   chapter row 2-across (phones included — the old 3-across phone
+   row is retired by his starter). STAGED for preview — not
+   shipped. #}
 {% if brand | default('haunt') != 'merryquest' %}
 {% set _utm = '?utm_source=hauntmap&utm_medium=house_banner&utm_campaign=mission_control' %}
 {# Dan, Dec 24, 2026: the hero hook line is date-aware live text
@@ -98,13 +120,15 @@
 <section class="ab-bento-wrapper" aria-label="Aurora Bitfrost Feature" data-mode="{{ 'eve' if _mcv == 'tonight' else 'post_drop' }}">
   <div class="ab-bento-grid">
 
-    <!-- LEFT COLUMN: Hero Banner + 5 Chapters -->
-    <div class="ab-card ab-hero-col">
+    <!-- LEFT COLUMN: eyebrow above the panel (Dan's approved
+         mockup, Dec 30, 2026), then Hero Banner + 5 Chapters -->
+    <div class="ab-col">
       <div class="ab-eyebrow">
         <span class="ab-green">MISSION CONTROL &middot; THE STORY</span>
         <span class="ab-ad-tag">AD &middot; FROM AURORA BITFROST</span>
       </div>
 
+    <div class="ab-card ab-hero-col">
       <div class="ab-hero-banner">
         {# Mint reskin (Dec 24, 2026): the paste's CSS/SVG aurora
            scenery (stars, drifting ribbons, mountain silhouette,
@@ -156,7 +180,7 @@
              data-action="watch_chapter_1" data-launches-video="true">Watch Chapter 1</a>
           <a href="https://aurorabitfrost.com/{{ _utm }}" class="ab-act-link"
              data-event="mc_card_secondary" data-chapter="ch1"
-             data-action="map_pins">Map Pins</a>
+             data-action="map_pins">&#x1F4CD; Map Pins</a>
         </div>
         <div class="ab-chapter" data-chapter="ch2" data-state="preview_live">
           <img src="/static/img/chapter2-krampus-gate.webp" alt="Chapter 2 Krampus" loading="lazy" decoding="async">
@@ -167,7 +191,7 @@
              data-action="watch_teaser" data-launches-video="true">Watch Teaser</a>
           <a href="https://aurorabitfrost.com/decrypt{{ _utm }}" class="ab-act-link ab-act-link--amber"
              data-event="mc_card_secondary" data-chapter="ch2"
-             data-action="scroll_clues">Scroll Clues</a>
+             data-action="scroll_clues">&#x1F4DC; Scroll Clues</a>
         </div>
         <div class="ab-chapter" data-chapter="ch3" data-state="coming_soon">
           <img src="/static/img/neon/scrooge-v2.jpg" alt="Chapter 3 Scrooge" loading="lazy" decoding="async">
@@ -183,7 +207,7 @@
           </form>
           <a href="https://aurorabitfrost.com/celestial-hub{{ _utm }}" class="ab-act-link ab-act-link--muted"
              data-event="mc_card_secondary" data-chapter="ch3"
-             data-action="dossier">Dossier</a>
+             data-action="dossier">&#x1F512; Dossier</a>
         </div>
         <div class="ab-chapter" data-chapter="ch4" data-state="coming_soon">
           <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Chapter 4 Ded Moroz" loading="lazy" decoding="async">
@@ -199,7 +223,7 @@
           </form>
           <a href="https://aurorabitfrost.com/celestial-hub{{ _utm }}" class="ab-act-link ab-act-link--muted"
              data-event="mc_card_secondary" data-chapter="ch4"
-             data-action="dossier">Dossier</a>
+             data-action="dossier">&#x1F512; Dossier</a>
         </div>
         <div class="ab-chapter mystery" data-chapter="ch5" data-state="classified">
           <div class="ab-mystery-box" aria-hidden="true"><span class="ab-mystery-q">???</span></div>
@@ -208,12 +232,22 @@
           <a href="https://aurorabitfrost.com/decrypt{{ _utm }}" class="ab-act ab-act--classified"
              data-event="mc_card_primary" data-chapter="ch5"
              data-action="decode_clue">Decode Clue</a>
+          <a href="https://aurorabitfrost.com/celestial-hub{{ _utm }}" class="ab-act-link ab-act-link--muted"
+             data-event="mc_card_secondary" data-chapter="ch5"
+             data-action="dossier">&#x1F512; Dossier</a>
         </div>
       </div>
     </div>
+    </div><!-- /.ab-col (left) -->
 
-    <!-- RIGHT COLUMN: Roster Card -->
+    <!-- RIGHT COLUMN: eyebrow + Roster panel (Dan's approved
+         mockup, Dec 30, 2026 — balanced against the left column:
+         avatar strip, headline, roster preview window, ghost
+         OPEN THE ROSTER button) -->
     <div class="ab-side-col">
+      <div class="ab-eyebrow">
+        <span class="ab-green">GUARDIANS OF THE GLOW &middot; THE ROSTER</span>
+      </div>
 
       {# Dan, Dec 30, 2026: the "Who Holds the Gate?" Faction War
          card that sat here is REMOVED — the faction meter had zero
@@ -222,23 +256,74 @@
          it. (Extended the same day: the meter came off the
          Celestial Hub too and _faction_meter.html is deleted; the
          /api/faction endpoints stay.) #}
-      <!-- Guardians of the Glow Roster -->
-      <div class="ab-card ab-roster-card">
-        <div class="ab-roster-avatars">
+      <!-- Guardians of the Glow Roster — mockup layout (Dan,
+           Dec 30, 2026): square avatar strip of the five revealed
+           Guardians' real portraits + the ??? tile, the settled
+           roster copy split as headline + sub, a roster PREVIEW
+           window (mini dossier cards carrying the roster page's
+           own data — the first seven dossiers in roster order,
+           names / portraits / first tags copied from
+           templates/roster.html, plus its ??? "File not found."
+           card; the whole window links to the roster), and the
+           OPEN THE ROSTER ghost button. -->
+      <div class="ab-card ab-roster-panel">
+        <div class="ab-roster-tiles">
           <img src="/static/img/neon/santa.jpg" alt="Santa Claus" loading="lazy" decoding="async">
           <img src="/static/img/neon/krampus-v2.jpg" alt="Krampus" loading="lazy" decoding="async">
           <img src="/static/img/neon/scrooge-v2.jpg" alt="Ebenezer Scrooge" loading="lazy" decoding="async">
           <img src="/static/img/neon/ded-moroz-v3.jpg" alt="Ded Moroz" loading="lazy" decoding="async">
           <img src="/static/img/neon/la-befana-v2.jpg" alt="La Befana" loading="lazy" decoding="async">
-          <span class="ab-avatar-more">???</span>
+          <span class="ab-roster-tile-q" aria-hidden="true">???</span>
         </div>
-        <div class="ab-roster-text">
-          <div class="ab-eyebrow">
-            <span class="ab-green">GUARDIANS OF THE GLOW &middot; THE ROSTER</span>
-          </div>
-          <p>32 Guardians. All revealed. Every dossier open — and one slot nobody can account for.</p>
-        </div>
-        <a href="https://aurorabitfrost.com/roster{{ _utm }}" class="btn-start-ch1 sm">
+        <h3 class="ab-roster-headline">32 Guardians. All revealed.</h3>
+        <p class="ab-roster-sub">Every dossier open — and one slot nobody can account for.</p>
+        <a class="ab-roster-preview" href="https://aurorabitfrost.com/roster{{ _utm }}"
+           aria-label="Preview the Guardians of the Glow roster">
+          <span class="ab-rp-chrome" aria-hidden="true"><i class="rp-dot-r"></i><i class="rp-dot-y"></i><i class="rp-dot-g"></i></span>
+          <span class="ab-rp-grid">
+            <span class="ab-rp-card">
+              <img src="/static/img/neon/santa.jpg" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">Santa Claus</span>
+              <span class="ab-rp-tag">Chapter 1 &middot; Horizon Lost</span>
+            </span>
+            <span class="ab-rp-card">
+              <img src="/static/img/neon/krampus-v2.jpg" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">Krampus</span>
+              <span class="ab-rp-tag">The Warden</span>
+            </span>
+            <span class="ab-rp-card">
+              <img src="/static/img/neon/scrooge-v2.jpg" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">Ebenezer Scrooge</span>
+              <span class="ab-rp-tag">Chapter 3 &middot; A Door Left Open</span>
+            </span>
+            <span class="ab-rp-card">
+              <img src="/static/img/neon/ded-moroz-v3.jpg" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">Ded Moroz</span>
+              <span class="ab-rp-tag">Grandfather Frost</span>
+            </span>
+            <span class="ab-rp-card">
+              <img src="/static/img/neon/la-befana-v2.jpg" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">La Befana</span>
+              <span class="ab-rp-tag">Threshold &amp; Ledger Arbiter</span>
+            </span>
+            <span class="ab-rp-card">
+              <img src="/static/img/cotd/jacob-marley-v2.jpg?v=20261211r1" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">Jacob Marley</span>
+              <span class="ab-rp-tag">Epic</span>
+            </span>
+            <span class="ab-rp-card">
+              <img src="/static/img/cotd/ghost-of-christmas-past.jpg?v=20261211r1" alt="" loading="lazy" decoding="async">
+              <span class="ab-rp-name">Ghost of Christmas Past</span>
+              <span class="ab-rp-tag">Epic</span>
+            </span>
+            <span class="ab-rp-card ab-rp-mystery">
+              <span class="ab-rp-q" aria-hidden="true">???</span>
+              <span class="ab-rp-name">???</span>
+              <span class="ab-rp-tag">File not found.</span>
+            </span>
+          </span>
+        </a>
+        <a href="https://aurorabitfrost.com/roster{{ _utm }}" class="btn-roster-open">
           Open the Roster &rarr;
         </a>
       </div>
@@ -300,11 +385,21 @@
   font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* Dan's grid starter (Dec 30, 2026, his mockup message): 1.5fr /
+   1fr columns, 20px gap, stretch — both columns equal height. */
 .ab-bento-grid {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 20px;
   align-items: stretch;
+}
+
+/* Column wrappers (mockup structure): eyebrow flush-left above
+   each panel; the panel fills the column's remaining height. */
+.ab-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .ab-card {
@@ -342,6 +437,7 @@
    drifting ribbons, mountain silhouette, vignette) under the live
    HTML title, hook line and CTA. */
 .ab-hero-col {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -352,7 +448,7 @@
   position: relative;
   border-radius: 14px;
   overflow: hidden;
-  aspect-ratio: 16 / 7; /* Keeps height compact on desktop */
+  aspect-ratio: 51 / 20; /* Mockup measure (~2.55:1), Dec 30, 2026 */
   background: linear-gradient(180deg, #061822 0%, #092a28 52%, #041214 100%);
   border: 1px solid rgba(61, 245, 200, 0.28);
   box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
@@ -471,7 +567,7 @@
 .ab-chapters-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .ab-chapter {
@@ -490,7 +586,7 @@
 .ab-chapter img,
 .ab-mystery-box {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5; /* Mockup's portrait thumbs, Dec 30, 2026 */
   object-fit: cover;
   object-position: 50% 20%;
   border-radius: 8px;
@@ -556,7 +652,10 @@
 .ab-act {
   display: block;
   width: 100%;
-  margin-top: 6px;
+  /* Option C (Dan, Dec 30, 2026): the primary CTA pins to the
+     card bottom (grid stretch equalizes card heights), so all
+     five CTAs — and the pills under them — line up in one row. */
+  margin-top: auto;
   box-sizing: border-box;
   font-size: 0.66rem;
   font-weight: 700;
@@ -576,19 +675,33 @@
 .ab-act--preview { background: var(--abm-amber); color: #1f1302; }
 .ab-act--ghost { background: rgba(126, 154, 155, 0.1); color: var(--abm-text-soft); border: 1px solid rgba(126, 154, 155, 0.25); }
 .ab-act--classified { background: rgba(255, 90, 90, 0.1); color: #ffb3b3; border: 1px solid rgba(255, 90, 90, 0.4); }
+/* Option C (Dan, Dec 30, 2026): secondary actions are subtle
+   icon/text PILLS in a single row under the one primary CTA —
+   never full buttons — keeping the five cards short + uniform. */
 .ab-act-link {
-  display: block;
-  margin-top: 5px;
-  font-size: 0.64rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  margin-top: 6px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  padding: 3px 9px;
+  border: 1px solid rgba(61, 245, 200, 0.35);
+  border-radius: 999px;
+  background: rgba(61, 245, 200, 0.06);
   color: var(--abm-mint);
-  opacity: 0.85;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  opacity: 0.9;
+  text-decoration: none;
   text-align: center;
 }
-.ab-act-link:hover { opacity: 1; }
-.ab-act-link--amber { color: var(--abm-amber); }
-.ab-act-link--muted { color: var(--abm-slate); }
+.ab-act-link:hover { opacity: 1; background: rgba(61, 245, 200, 0.12); }
+.ab-act-link--amber { color: var(--abm-amber); border-color: rgba(245, 185, 66, 0.4); background: rgba(245, 185, 66, 0.06); }
+.ab-act-link--amber:hover { background: rgba(245, 185, 66, 0.12); }
+.ab-act-link--muted { color: var(--abm-slate); border-color: rgba(126, 154, 155, 0.35); background: rgba(126, 154, 155, 0.06); }
+.ab-act-link--muted:hover { background: rgba(126, 154, 155, 0.12); }
 /* Notify Me's revealed form is the site's own /subscribe
    newsletter form, miniaturized for the card. */
 .ab-notify-form {
@@ -670,66 +783,204 @@
 .ab-side-col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
   min-width: 0;
 }
 
-.ab-roster-card {
+/* Roster panel (Dan's mockup, Dec 30, 2026): fills the right
+   column's full height — avatar strip, centered headline + sub,
+   the preview window flexes to fill the middle (no more void),
+   ghost button pinned at the bottom. */
+.ab-roster-panel {
+  flex: 1;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 12px;
-  flex-wrap: wrap;
+  padding: 16px;
 }
 
-.ab-roster-avatars {
+.ab-roster-tiles {
   display: flex;
-  flex-shrink: 0;
+  gap: 8px;
 }
-
-.ab-roster-avatars img,
-.ab-avatar-more {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+.ab-roster-tiles img,
+.ab-roster-tile-q {
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  border: 1px solid rgba(61, 245, 200, 0.18);
+  box-sizing: border-box;
+}
+.ab-roster-tiles img {
   object-fit: cover;
-  object-position: 50% 12%;
-  border: 2px solid #051215;
-  margin-left: -10px;
+  object-position: 50% 15%;
+  display: block;
 }
-.ab-roster-avatars :first-child { margin-left: 0; }
-.ab-avatar-more {
-  background: var(--abm-pine-card);
-  color: var(--abm-amber);
-  font-size: 0.65rem;
-  font-weight: 800;
+.ab-roster-tile-q {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: radial-gradient(circle at 50% 38%, #1c2947 0%, #0a0f1e 70%);
+  color: #f5c542;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 14px rgba(245, 197, 66, 0.55);
+  /* The mockup's ??? tile carries the mint ring — the one
+     highlighted slot in the strip. */
+  border-color: rgba(61, 245, 200, 0.65);
+  box-shadow: 0 0 16px rgba(61, 245, 200, 0.3);
 }
 
-.ab-roster-text {
-  flex: 1;
-  /* Dec 30, 2026 fix: min-width was 0, so this text flex-shrank to
-     a sliver between the fixed avatar stack and the nowrap CTA —
-     the copy stacked a word or two per line down the middle of
-     the card. A 150px floor makes the CTA wrap to its own row
-     (the card already wraps) instead of crushing the text. */
-  min-width: 150px;
+.ab-roster-headline {
+  margin: 2px 0 0;
+  text-align: center;
+  font-family: "Rajdhani", "Inter", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--abm-text);
 }
-.ab-roster-text h3 {
-  margin: 0 0 2px;
-  font-size: 0.95rem;
-}
-.ab-roster-text p {
+.ab-roster-sub {
   margin: 0;
-  font-size: 0.76rem;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--abm-text-soft);
+}
+
+/* Roster preview window — a mini browser-chrome panel holding
+   real dossier cards from the roster page's data; the whole
+   window is the link through to /roster. */
+.ab-roster-preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 148px;
+  text-decoration: none;
+  background: #050d10;
+  border: 1px solid rgba(61, 245, 200, 0.16);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.2s ease;
+}
+.ab-roster-preview:hover {
+  border-color: rgba(61, 245, 200, 0.4);
+  box-shadow: 0 0 22px rgba(61, 245, 200, 0.14);
+}
+.ab-rp-chrome {
+  display: flex;
+  gap: 5px;
+  padding: 7px 10px;
+  background: rgba(61, 245, 200, 0.04);
+  border-bottom: 1px solid rgba(61, 245, 200, 0.12);
+}
+.ab-rp-chrome i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ab-rp-chrome .rp-dot-r { background: #ff5f57; }
+.ab-rp-chrome .rp-dot-y { background: #febc2e; }
+.ab-rp-chrome .rp-dot-g { background: #28c840; }
+.ab-rp-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  align-content: start;
+}
+.ab-rp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  background: var(--abm-inner);
+  border: 1px solid rgba(61, 245, 200, 0.12);
+  border-radius: 8px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+.ab-rp-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border-radius: 5px;
+  display: block;
+}
+.ab-rp-q {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  background: radial-gradient(circle at 50% 38%, #1c2947 0%, #0a0f1e 70%);
+  color: #f5c542;
+  font-size: 0.8rem;
+  font-weight: 900;
+  text-shadow: 0 0 12px rgba(245, 197, 66, 0.55);
+}
+.ab-rp-name {
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--abm-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ab-rp-tag {
+  font-size: 0.47rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--abm-slate);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* OPEN THE ROSTER — ghost/outline teal (Dan's polish rule,
+   Dec 30, 2026): START CHAPTER 1 stays the band's only solid
+   mint pill; the roster action is the outlined full-width bar. */
+.btn-roster-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 20px;
+  border: 1.5px solid rgba(61, 245, 200, 0.7);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--abm-mint);
+  font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+.btn-roster-open:hover {
+  background: rgba(61, 245, 200, 0.08);
+  box-shadow: 0 0 18px rgba(61, 245, 200, 0.25);
+}
+.btn-roster-open:active { transform: scale(0.98); }
+@media (prefers-reduced-motion: reduce) {
+  .btn-roster-open { transition: none; }
+  .btn-roster-open:active { transform: none; }
 }
 
 /* The mint pill — Dan's ruling (Dec 24, 2026): the promo card's
    CTA is the paste's mint pill, not gold. The hero carries the
-   full-size pill with his variant-B flat glyph; the roster card
-   takes the same family scaled down (.sm). */
+   full-size pill with his variant-B flat glyph. (Dec 30, 2026:
+   the roster button left this family for the ghost outline —
+   see .btn-roster-open — so the hero pill is the band's only
+   solid mint button.) */
 .ab-bento-wrapper .btn-start-ch1 {
   display: inline-flex;
   align-items: center;
@@ -757,11 +1008,6 @@
   box-shadow: 0 0 28px rgba(61, 245, 200, 0.62), 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 .ab-bento-wrapper .btn-start-ch1:active { transform: scale(0.97); }
-.ab-bento-wrapper .btn-start-ch1.sm {
-  font-size: .8rem;
-  padding: 10px 18px;
-  gap: 7px;
-}
 @media (prefers-reduced-motion: reduce) {
   .ab-bento-wrapper .btn-start-ch1 { transition: none; }
   .ab-bento-wrapper .btn-start-ch1:hover,
@@ -784,13 +1030,15 @@
   }
 }
 
-/* Tablet & Mobile Stack */
-@media (max-width: 980px) {
+/* Tablet & Mobile Stack — Dan's starter breakpoints (Dec 30,
+   2026): at 1024px the band stacks to one column and the chapter
+   row goes 2-across. */
+@media (max-width: 1024px) {
   .ab-bento-grid {
     grid-template-columns: 1fr;
   }
-  .ab-roster-card {
-    flex-wrap: wrap;
+  .ab-chapters-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -805,15 +1053,13 @@
   /* The mint pill slims down so it never crowds the banner
      edge on narrow phones (checked at 360px). */
   .ab-hero-overlay .btn-start-ch1 { padding: 12px 24px; font-size: .86rem; }
-  /* The mono pills are wider than the paste's micro-badges at
-     some labels ("PREVIEW LIVE"), so the 3-across phone row
-     tightens its gaps/padding to fit the funnel slot's column. */
-  .ab-chapters-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .ab-chapter { padding: 5px; }
+  /* The chapter row is 2-across down here per Dan's starter
+     (Dec 30, 2026); cards tighten their padding to suit. */
+  .ab-chapter { padding: 6px; }
   .ab-badge { padding: 2px 5px; font-size: 8.5px; }
+  /* The preview window's mini grid narrows to 2-across so the
+     real dossier names stay legible on phones. */
+  .ab-rp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
 <script>
