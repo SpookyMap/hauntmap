@@ -460,6 +460,21 @@ body.brand-merryquest {
 .mqx-brand-wordmark { height: 58.8px; width: auto; display: block; }
 .mqx-header .mqx-login, .mqx-header .mqx-join { white-space: nowrap; }
 .mqx-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; min-height: 52px; }
+/* New Aurora logo (Dan, Dec 30, 2026): the adopted logo is a square
+   dark badge lockup (emblem + wordmark baked in), so the header runs
+   it as a rounded app-icon-style chip beside the stacked gradient
+   text wordmark (the same text treatment the phone header already
+   used). A transparent horizontal wordmark cut of the new logo does
+   not exist yet — flagged as the follow-up for a true 1:1 header
+   wordmark swap. */
+.mqx-brand-badge { height: 58px; width: 58px; border-radius: 14px; object-fit: cover; display: block; box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+.mqx-brand-text { display: flex; flex-direction: column;
+  font-family: 'Cinzel Decorative','Cinzel',serif; font-weight: 900;
+  font-size: 23px; line-height: 1.04; letter-spacing: .05em;
+  background: linear-gradient(180deg,#fff6dc 0%,#e7c986 45%,#8ecae6 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(142,202,230,.25)); }
 .mqx-brand .brand-pip { height: 34px; width: 34px; }
 .mqx-wordmark {
   font-family: var(--mq-sans, "Inter", system-ui, sans-serif);
@@ -504,6 +519,7 @@ body.brand-merryquest {
   .mqx-header .mqx-menu { left: 10px; right: 10px; top: calc(100% + 6px); transform: translateY(-5px); min-width: 0; }
   .mqx-header .mqx-drop:hover .mqx-menu, .mqx-header .mqx-drop.is-open .mqx-menu, .mqx-header .mqx-drop:focus-within .mqx-menu { transform: translateY(0); }
   .mqx-brand-wordmark { height: 42px; }
+  .mqx-brand-badge { height: 48px; width: 48px; }
   .mqx-header .mqx-nav {
     justify-content: flex-start; gap: 18px; flex: 1 1 100%; order: 3;
     overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
@@ -531,6 +547,7 @@ body.brand-merryquest {
   /* Phone wordmark +40% too (Dan, 2026-11-26): 42px slot; it passes
      the 40px brand min-height, so the phone brand row grows ~2px. */
   .mqx-brand-wordmark { height: 42px; }
+  .mqx-brand-badge { height: 44px; width: 44px; border-radius: 11px; }
   .mqx-brand { min-height: 40px; }
 }
 
@@ -573,8 +590,8 @@ body.brand-merryquest { overflow-x: clip; }
 @keyframes mqx-loadbtn-out { to { opacity: 0; visibility: hidden; } }
 .mqx-intro-logo {
   position: absolute; left: 50%; top: 50%;
-  width: min(880px, 94vw); height: auto;
-  transform-origin: 58% 48%;
+  width: min(600px, 90vw); height: auto;
+  transform-origin: 50% 47%;
   animation: mqx-intro-zoom 1.6s cubic-bezier(0.55, 0, 0.9, 0.4) 0.95s both;
   filter: drop-shadow(0 10px 34px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 30px rgba(120, 220, 255, 0.25));
 }
@@ -602,7 +619,7 @@ body.brand-merryquest { overflow-x: clip; }
 }
 .mqx-zoomout.on { opacity: 1; transition: opacity 0.18s ease; pointer-events: all; }
 .mqx-zoomout img {
-  width: min(820px, 92vw); height: auto; transform-origin: 58% 48%;
+  width: min(600px, 90vw); height: auto; transform-origin: 50% 47%;
   filter: drop-shadow(0 10px 34px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 30px rgba(120, 220, 255, 0.25));
 }
 .mqx-zoomout.on img { animation: mqx-zoomout-fly 0.68s cubic-bezier(0.55, 0, 0.9, 0.4) both; }

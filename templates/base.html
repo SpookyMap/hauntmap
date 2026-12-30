@@ -17,17 +17,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ self.title() }}">
 <meta name="twitter:description" content="{{ self.meta_description() }}">
+{# New Aurora logo (Dan, Dec 30, 2026): the dark badge art is the
+   Aurora share image sitewide on this brand. HauntMap keeps its
+   current (absent) og:image behavior — untouched. #}
+{% if brand | default('haunt') == 'merryquest' %}<meta property="og:image" content="https://aurorabitfrost.com/static/img/logo-aurora-badge.jpg">
+<meta name="twitter:image" content="https://aurorabitfrost.com/static/img/logo-aurora-badge.jpg">{% endif %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:wght@600&family=Creepster&family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&family=Luckiest+Guy&family=Nosifer&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/css/style.css?v=20261223z276">
-{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261223r155">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261223r155">{% endif %}{% endif %}
+{% if brand | default('haunt') == 'merryquest' %}{% if request.query_params.get('vibe') == 'game' %}<link rel="stylesheet" href="/static/css/merryquest-game.css?v=20261118g2">{% elif request.query_params.get('vibe') == 'duo' %}<link rel="stylesheet" href="/static/css/merryquest-duo.css?v=20261118d1">{% elif request.query_params.get('vibe') == 'abnb' %}<link rel="stylesheet" href="/static/css/merryquest-abnb.css?v=20261118a1">{% elif request.query_params.get('vibe') == 'rail' %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261230z300">{% elif request.query_params.get('vibe') == 'wise' %}<link rel="stylesheet" href="/static/css/merryquest-wise.css?v=20261118w4">{% else %}<link rel="stylesheet" href="/static/css/merryquest-rail.css?v=20261230z300">{% endif %}{% endif %}
 {# PWA (Wave 1, Oct 27): installable HauntMap + the web-push service
    worker. iOS needs the apple-* metas + touch icon for Add to Home
    Screen; push on iOS works only from the installed PWA. #}
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="{% if brand | default('haunt') == 'merryquest' %}#122B1E{% else %}#05080a{% endif %}">
-<link rel="apple-touch-icon" href="/static/img/icons/apple-touch-icon.png">
+{% if brand | default('haunt') == 'merryquest' %}<link rel="apple-touch-icon" href="/static/img/icons/aurora-apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/static/img/icons/aurora-icon-192.png">{% else %}<link rel="apple-touch-icon" href="/static/img/icons/apple-touch-icon.png">{% endif %}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -88,7 +94,7 @@ two.parentNode.insertBefore(twenty, two);
 {% if brand | default('haunt') == 'merryquest' %}
 <header class="mqx-header">
   <div class="mqx-header-in">
-    <a class="mqx-brand" href="/"><img class="mqx-brand-mark" src="/static/img/aurora-lights-mark.webp?v=1" alt="" aria-hidden="true"><img class="mqx-brand-wordmark" src="/static/img/aurorabitfrost-wordmark-clear.webp?v=20261128ab2" alt="Aurora Bitfrost" width="882" height="418"><span class="mqx-brand-text" aria-hidden="true"><span>AURORA</span><span>BITFROST</span></span></a>{% include "_live_ops_badge.html" %}
+    <a class="mqx-brand" href="/"><img class="mqx-brand-badge" src="/static/img/logo-aurora-badge.jpg?v=20261230z300" alt="Aurora Bitfrost" width="1024" height="1024"><span class="mqx-brand-text" aria-hidden="true"><span>AURORA</span><span>BITFROST</span></span></a>{% include "_live_ops_badge.html" %}
     <style>
       /* Phase 1 nav (Dan, Dec 9, 2026 — adopted reorganization
          blueprint): five frosted pine-teal dropdowns (Explore /
@@ -253,7 +259,7 @@ two.parentNode.insertBefore(twenty, two);
   </nav>
 </header>{% endif %}
 <div class="mini-bar" id="hmMiniBar" aria-hidden="true">
-  <a href="/"><img src="{% if brand | default('haunt') == 'merryquest' %}/static/img/aurorabitfrost-wordmark-scene.webp?v=20261128ab1{% else %}/static/img/hauntmap_ghost.webp{% endif %}" alt="{{ site_name }}"></a>
+  <a href="/"><img src="{% if brand | default('haunt') == 'merryquest' %}/static/img/logo-aurora-badge.jpg?v=20261230z300{% else %}/static/img/hauntmap_ghost.webp{% endif %}" alt="{{ site_name }}"></a>
   <a href="/">{{ site_name }}</a>
   <nav class="mini-links">
     <a class="mini-x" href="/events"><span class="mini-ic" aria-hidden="true">&#x1F39F;&#xFE0F;</span> Events</a>
