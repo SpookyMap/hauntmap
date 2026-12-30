@@ -1,0 +1,85 @@
+{# 2027 Season Pass top bar (Dan, Dec 30, 2026): the December Pass
+   promo is retired and replaced by ONE slim promo strip at the very
+   top of the page, ElevenLabs-style — a thin in-flow bar above the
+   header with a short line and a small pill button. It sells the
+   annual pass of record, renamed for the new year: "2027 Season
+   Pass", $14.99/yr, and it runs on BOTH brands — the December
+   Pass's Aurora-only gate is gone, so base.html includes this
+   partial unconditionally, right after <body> opens.
+   The Join button points at /plus, where the Season Pass card
+   carries the real checkout: PLUS_LINK_YEARLY is env-configured
+   and no Season Pass checkout URL is hardcoded anywhere in the
+   codebase, so none is invented here.
+   Behavior mirrors the retired December surfaces (the sticky
+   bottom bar / toast, the top slide-in banner, the homepage pill
+   and the Top-100 micro-pill, all removed with this build):
+   - Plus members never see it (server-side entitlement via
+     /api/plus/status — the gate's own cached answer when the gate
+     plumbing is already on the page, a direct fetch otherwise).
+   - The x dismisses it for the rest of the session
+     (sessionStorage sp27_dismissed), never longer.
+   - Excluded paths: /map (the full-screen app surface, whose own
+     gate triggers live there), /plus* (already the buy surface),
+     /admin*. The bar starts hidden and only the script unhides it,
+     so excluded pages never lay it out at all.
+   Styles are inline in this partial, like every pass promo before
+   it — style.css is untouched, so no ?v= bump. The green is the
+   December surfaces' own dark aurora-green register (the Dec 17,
+   2026 palette), now shared by both brands per Dan's Dec 30 call. #}
+<style>
+  .sp27-bar{display:flex;align-items:center;gap:.6rem;
+    padding:.45rem .8rem;
+    background:linear-gradient(165deg,#0a3524 0%,#06231a 58%,#04170f 100%);
+    border-bottom:1px solid rgba(94,234,178,.45);color:#eafff5}
+  .sp27-bar[hidden]{display:none}
+  .sp27-text{flex:1 1 auto;min-width:0;margin:0;text-align:center;
+    font-size:.88rem;line-height:1.3}
+  .sp27-text strong{color:#34d399;white-space:nowrap}
+  .sp27-btn{flex:none;background:linear-gradient(90deg,#128a63,#2fbf8f);
+    color:#06231a;font-weight:800;font-size:.85rem;border-radius:999px;
+    padding:.38rem .95rem;text-decoration:none;white-space:nowrap}
+  .sp27-x{flex:none;background:none;border:none;color:#c9f5e4;opacity:.85;
+    font-size:1.3rem;line-height:1;padding:.2rem .35rem;cursor:pointer}
+  .sp27-x:hover{opacity:1}
+  @media (max-width:760px){
+    .sp27-text{font-size:.8rem;text-align:left}
+  }
+</style>
+<div class="sp27-bar" id="sp27-bar" hidden>
+  <p class="sp27-text">2027 Season Pass &mdash; both maps, all year &middot; <strong>$14.99/yr</strong></p>
+  <a class="sp27-btn" href="/plus">Join</a>
+  <button type="button" class="sp27-x" id="sp27-x" aria-label="Dismiss 2027 Season Pass bar">&times;</button>
+</div>
+<script>
+(function () {
+  var bar = document.getElementById('sp27-bar');
+  if (!bar) return;
+  var path = location.pathname;
+  // Excluded surfaces: the map, the Plus pages themselves, admin.
+  if (path === '/map' || path === '/plus' || path.indexOf('/plus/') === 0 ||
+      path.indexOf('/admin') === 0) return;
+  try { if (sessionStorage.getItem('sp27_dismissed') === '1') return; } catch (e) {}
+  function show() { bar.hidden = false; }
+  document.getElementById('sp27-x').addEventListener('click', function () {
+    bar.hidden = true;
+    try { sessionStorage.setItem('sp27_dismissed', '1'); } catch (e) {}
+  });
+  function check() {
+    // Plus members never see the bar. Prefer the gate's own cached
+    // /api/plus/status answer (the gate partial renders later in
+    // base.html, so this runs on DOMContentLoaded when it can);
+    // fall back to a direct fetch, exactly like the retired bar.
+    if (window.hmPlusGate && window.hmPlusGate.status) {
+      window.hmPlusGate.status().then(function (s) { if (!s || !s.active) show(); });
+    } else {
+      fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
+        .then(function (r) { return r.json(); })
+        .then(function (s) { if (!s || !s.active) show(); })
+        .catch(function () { show(); });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', check);
+  } else { check(); }
+})();
+</script>

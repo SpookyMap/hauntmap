@@ -64,6 +64,11 @@ two.parentNode.insertBefore(twenty, two);
 </script>
 </head>
 <body class="brand-{{ brand | default('haunt') }}">
+{# 2027 Season Pass top bar (Dan, Dec 30, 2026): slim ElevenLabs-style
+   strip above everything, BOTH brands — it replaces every December
+   Pass promo surface. All markup, styling and suppression logic live
+   in the partial. #}
+{% include "_season_pass_bar.html" %}
 <div id="hide-grow-widget"></div>
 {% if brand | default('haunt') == 'merryquest' %}
 <div class="spooky-side spooky-left" aria-hidden="true">
@@ -1228,18 +1233,12 @@ hmTourSync();
    route builder / export / Pro Filters. All markup and logic live in
    the partial; this include is its only base.html footprint. #}
 {% include "_plus_gate.html" %}
-{# Sticky December Pass bar (Dec 15, 2026): pointer to the gate above;
-   all markup, styling and suppression logic live in the partial.
-   Aurora-only at first ship; ported to the HauntMap skin later the
-   same day (Dan approved) — the partial carries a body.brand-haunt
-   skin block so each brand renders in its own register. #}
-{% include "_sticky_pass_bar.html" %}
-{# Top slide-in December Pass banner (Dec 15, 2026): the top-of-screen
-   companion to the bar above, Aurora ONLY (Dan approved the shape:
-   slim banner, timed/scroll trigger, coordinated with the bar so a
-   visitor gets one pitch at a time). All markup, styling, trigger
-   and suppression logic live in the partial. #}
-{% if brand | default('haunt') == 'merryquest' %}{% include "_top_pass_banner.html" %}{% endif %}
+{# December Pass promo surfaces REMOVED (Dan, Dec 30, 2026): the
+   sticky bottom bar/toast (_sticky_pass_bar.html) and the Aurora
+   top slide-in banner (_top_pass_banner.html) are retired with the
+   December Pass itself; the single 2027 Season Pass top bar at the
+   top of <body> (above) is the only pass promo now. The gate modal
+   above stays — it is the feature-gating plumbing, not a promo. #}
 {# Golden Night Hunt banner (Dec 16, 2026 — Dan's "Go on Kit"):
    the announcement flip. Aurora ONLY (the Hunt is an Aurora event;
    the partial itself arms Dec 16 and stands down after the

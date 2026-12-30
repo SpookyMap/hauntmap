@@ -10,11 +10,12 @@
    (the shared _text_alerts.html partial, restyled page-locally —
    its presence on the page also suppresses the mid-browse capture
    sheet via retention2.js's no-duplication rule, so the floating
-   center card no longer lands on the rows), and the December Pass
-   becomes a single-line inline pill under row #3 instead of the
-   fixed bottom-right toast (the sticky bar excludes this path —
-   see _sticky_pass_bar.html). All styles are scoped to .t100 so
-   the shared boards (Top Haunts, Top 10 by State) are untouched. #}
+   center card no longer lands on the rows). All styles are scoped
+   to .t100 so the shared boards (Top Haunts, Top 10 by State) are
+   untouched. (The December Pass inline pill that sat under row #3
+   was removed Dec 30, 2026 with the rest of the December Pass
+   promo surfaces — the 2027 Season Pass top bar in base.html is
+   the only pass promo now.) #}
 <style>
   @media (min-width: 761px) {
     .t100 { width: min(1120px, calc(100vw - 2rem)); position: relative; left: 50%; transform: translateX(-50%); }
@@ -53,7 +54,6 @@
      push every row past the phone viewport. */
   .t100 .leader-list { grid-template-columns: minmax(0, 1fr); }
   .t100 .leader-list > li { min-width: 0; }
-  .lb-pass-pill { max-width: 100%; }
   /* Compact rows (Dan, Dec 23, later): at 1120px each row was a long
      bar around a small thumb + short text. The ranked list (and the
      states CTA under it) now sit in a centered 860px column and the
@@ -70,17 +70,6 @@
     .t100 .leader-list { gap: 0.6rem; }
     .t100 .leader-list li a { padding-top: 0.6rem; padding-bottom: 0.6rem; }
   }
-  /* December Pass micro-pill, inline under row #3 (Aurora only —
-     the markup itself is brand-guarded below). Single line, ~40px. */
-  .lb-pass-li { list-style: none; }
-  .lb-pass-pill { display: flex; align-items: center; gap: 0.6rem; min-height: 40px; box-sizing: border-box; background: linear-gradient(165deg, #0a3524 0%, #06231a 58%, #04170f 100%); border: 1px solid rgba(94,234,178,.45); border-radius: 999px; padding: 0.35rem 0.5rem 0.35rem 0.95rem; color: #eafff5; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
-  .lb-pass-dot { font-family: Cinzel, serif; font-weight: 700; font-size: 0.62rem; letter-spacing: 0.14em; color: #5eeab2; white-space: nowrap; }
-  .lb-pass-line { flex: 1 1 auto; min-width: 0; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lb-pass-line strong { color: #34d399; white-space: nowrap; }
-  .lb-pass-btn { flex: none; background: linear-gradient(90deg, #128a63, #2fbf8f); color: #06231a; font-weight: 800; font-size: 0.85rem; border: none; border-radius: 999px; padding: 0.42rem 0.9rem; white-space: nowrap; cursor: pointer; }
-  .lb-pass-x { flex: none; background: none; border: none; color: #c9f5e4; opacity: .85; font-size: 1.25rem; line-height: 1; padding: 0.2rem 0.35rem; cursor: pointer; }
-  .lb-pass-x:hover { opacity: 1; }
-  @media (max-width: 760px) { .lb-pass-dot { display: none; } .lb-pass-line { font-size: 0.82rem; } }
 </style>
 {# Brand toggle = cross-site switch (Dan, Nov 26, 2026): since the
    Christmas transfer there is no christmas board on the HauntMap host
@@ -120,49 +109,8 @@
       </span>
     </a>
   </li>
-  {% if loop.index == 3 and top|length > 3 and brand | default('haunt') == 'merryquest' %}
-  <li class="lb-pass-li" id="lb-pass-li" hidden>
-    <div class="lb-pass-pill">
-      <span class="lb-pass-dot">December Pass</span>
-      <span class="lb-pass-line">Route optimization + offline town packs, all December &mdash; <strong>$3.99</strong></span>
-      <button type="button" class="lb-pass-btn" id="lb-pass-open">Unlock &rarr;</button>
-      <button type="button" class="lb-pass-x" id="lb-pass-x" aria-label="Dismiss December Pass">&times;</button>
-    </div>
-  </li>
-  {% endif %}
   {% endfor %}
 </ol>
-{% if brand | default('haunt') == 'merryquest' %}
-<script>
-(function () {
-  // Inline December Pass pill: mirrors the sticky bar's behavior —
-  // Plus members never see it (same /api/plus/status answer), a tap
-  // on the x dismisses it for the session under the SAME
-  // sessionStorage key the bar uses (dismissing either surface
-  // dismisses both), and Unlock opens the shared gate modal with
-  // /plus as the fallback, exactly like the bar.
-  var li = document.getElementById('lb-pass-li');
-  if (!li) return;
-  try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
-  document.getElementById('lb-pass-x').addEventListener('click', function () {
-    li.hidden = true;
-    try { sessionStorage.setItem('spb_dismissed', '1'); } catch (e) {}
-  });
-  document.getElementById('lb-pass-open').addEventListener('click', function () {
-    if (window.hmPlusGate) window.hmPlusGate.show('route');
-    else location.href = '/plus';
-  });
-  if (window.hmPlusGate && window.hmPlusGate.status) {
-    window.hmPlusGate.status().then(function (s) { if (!s || !s.active) li.hidden = false; });
-  } else {
-    fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
-      .then(function (r) { return r.json(); })
-      .then(function (s) { if (!s || !s.active) li.hidden = false; })
-      .catch(function () { li.hidden = false; });
-  }
-})();
-</script>
-{% endif %}
 <div class="states-cta">
   <a href="/leaderboard/states?cat={{ cat }}">&#x1F5FA;&#xFE0F; <strong>Top 10 by state</strong> &mdash; the best {{ cat_labels[cat]|lower }} {% if brand | default('haunt') == 'merryquest' %}displays{% else %}haunts{% endif %} in every state &rarr;</a>
 </div>

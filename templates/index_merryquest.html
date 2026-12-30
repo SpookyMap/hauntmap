@@ -632,43 +632,9 @@
       {% include "_mc_strip.html" %}
     </section>
 
-    {# December Pass — single-line pill (audit fix): replaces the
-       sticky bottom-right bar ON THIS PAGE ONLY (the bar's own
-       script excludes "/"; every other Aurora page keeps it).
-       Same gate, same dismissal key, same member suppression as
-       the bar; the copy is the pass's real benefit wording. #}
-    <div class="ab3-passrow">
-      <div class="ab3-pass-pill" id="ab3-pass-pill" hidden>
-        <span class="ab3-pass-kicker">DECEMBER PASS</span>
-        <span class="ab3-pass-line">Route optimization + offline town packs, all December — <strong>$3.99</strong></span>
-        <button type="button" class="ab3-pass-btn" id="ab3-pass-open">Unlock &rarr;</button>
-        <button type="button" class="ab3-pass-x" id="ab3-pass-x" aria-label="Dismiss December Pass">&times;</button>
-      </div>
-    </div>
-    <script>
-    (function () {
-      var pill = document.getElementById('ab3-pass-pill');
-      if (!pill) return;
-      try { if (sessionStorage.getItem('spb_dismissed') === '1') return; } catch (e) {}
-      function show() { pill.hidden = false; }
-      document.getElementById('ab3-pass-x').addEventListener('click', function () {
-        pill.hidden = true;
-        try { sessionStorage.setItem('spb_dismissed', '1'); } catch (e) {}
-      });
-      document.getElementById('ab3-pass-open').addEventListener('click', function () {
-        if (window.hmPlusGate) window.hmPlusGate.show('route');
-        else location.href = '/plus';
-      });
-      if (window.hmPlusGate && window.hmPlusGate.status) {
-        window.hmPlusGate.status().then(function (s) { if (!s || !s.active) show(); });
-      } else {
-        fetch('/api/plus/status', {headers: {'Accept': 'application/json'}})
-          .then(function (r) { return r.json(); })
-          .then(function (s) { if (!s || !s.active) show(); })
-          .catch(function () { show(); });
-      }
-    })();
-    </script>
+    {# December Pass homepage pill REMOVED (Dan, Dec 30, 2026): the
+       December Pass promo is retired; the 2027 Season Pass top bar
+       in base.html is the only pass promo on this page now. #}
   </div>
 
   <style>
@@ -779,23 +745,6 @@
       .ab3-band3 .mc-faction-panel { order: 3; position: static; }
       .ab3-band3 .mc-ch-card img, .ab3-band3 .mc-mystery-thumb { aspect-ratio: 4 / 5; }
     }
-    /* Pass pill */
-    .ab3-passrow { display: flex; justify-content: flex-start; }
-    .ab3-pass-pill { display: inline-flex; align-items: center; gap: 10px;
-      max-width: 100%; padding: 7px 8px 7px 14px; border-radius: 999px;
-      background: rgba(10, 40, 29, 0.82);
-      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-      border: 1px solid rgba(72, 214, 162, 0.45); color: #e8fff6;
-      font-size: 0.82rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
-    .ab3-pass-pill[hidden] { display: none; }
-    .ab3-pass-kicker { font-family: Cinzel, serif; font-weight: 700;
-      font-size: 0.66rem; letter-spacing: 0.14em; color: #5eeab2; white-space: nowrap; }
-    .ab3-pass-line strong { color: #34d399; white-space: nowrap; }
-    .ab3-pass-btn { flex: none; padding: 5px 12px; border: none; cursor: pointer;
-      border-radius: 999px; background: linear-gradient(90deg, #128a63, #2fbf8f);
-      color: #06231a; font-weight: 800; font-size: 0.8rem; white-space: nowrap; }
-    .ab3-pass-x { flex: none; background: none; border: 0; cursor: pointer;
-      color: rgba(255, 255, 255, 0.65); font-size: 1rem; line-height: 1; padding: 0 4px; }
     @media (max-width: 1100px) {
       .ab3-band1 { grid-template-columns: minmax(0, 1fr); }
       .ab3-band1 .mqx-epic-art { margin: 0 auto 12px; }
