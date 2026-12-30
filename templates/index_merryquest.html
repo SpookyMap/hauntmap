@@ -624,7 +624,7 @@
 </style>
 
     {# BAND 3 — Mission Control bento: the staged MC strip build
-       (real faction wiring, roster, chapter cards) re-skinned
+       (roster, chapter cards) re-skinned
        into the glass band via the .ab3-band3 overrides in the
        style block below. It replaces the _mc_chapters.html +
        _faction_meter.html stack that used to sit here. #}
@@ -727,7 +727,7 @@
     /* Band 3 — MC strip re-skin: the strip keeps its own markup/JS;
        inside the band it sheds its breakout width and opaque panels,
        and the >=1240px flank reorder/sticky is neutralized so the
-       band keeps the mockup's chapters | roster | faction order. */
+       band keeps the mockup's chapters | roster order. */
     .ab3-band3 { padding: 14px; }
     .ab3-band3 .mc-strip-wrap { width: 100%; margin: 0; }
     .ab3-band3 .mc-panel { background: rgba(11, 19, 36, 0.55);
@@ -738,11 +738,10 @@
        inside their cards. */
     .ab3-band3 .mc-pill { font-size: 8.5px; padding: 3px 6px; letter-spacing: .05em; }
     @media (min-width: 1240px) {
-      .ab3-band3 .mc-strip-grid { grid-template-columns: 1.55fr 0.85fr 1.1fr;
+      .ab3-band3 .mc-strip-grid { grid-template-columns: 1.55fr 0.85fr;
         gap: 14px; align-items: stretch; }
       .ab3-band3 .mc-chapters-panel { order: 1; }
       .ab3-band3 .mc-roster-panel { order: 2; position: static; }
-      .ab3-band3 .mc-faction-panel { order: 3; position: static; }
       .ab3-band3 .mc-ch-card img, .ab3-band3 .mc-mystery-thumb { aspect-ratio: 4 / 5; }
     }
     @media (max-width: 1100px) {

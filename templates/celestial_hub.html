@@ -7,10 +7,13 @@
    sheet: (1) the celestial quest map — five chapter nodes on a
    glowing route across an aurora sky; (2) the chapters as
    cinematic gaming-dashboard cards with the unified status pill;
-   (3) the Guardians of the Glow unlock roster row; (4) Mission
-   Control's faction meter, included as-is; (5) the reading
-   section restyled as Nordic grimoire cards; (6) the Golden
-   Night Social box. FULL CAST REVEALED (Dan, Dec 24, 2026;
+   (3) the Guardians of the Glow unlock roster row; (4) the reading
+   section restyled as Nordic grimoire cards; (5) the Golden
+   Night Social box. (Mission Control's faction meter, which sat
+   between the roster row and the reading room, is REMOVED —
+   Dan, Dec 30, 2026, with the homepages' copies: zero recorded
+   declarations. _faction_meter.html is deleted; the /api/faction
+   endpoints and the faction_declarations table stay.) FULL CAST REVEALED (Dan, Dec 24, 2026;
    confirmed Dec 26): all 32 Guardians appear in the unlock row;
    Chapter 5 and slot 33 stay "???" — never named, never
    depicted. Pip appears once in the row, as guide and host.
@@ -236,8 +239,12 @@
       <a class="hub-inline-link" href="/roster">Open the full Roster &rarr;</a></p>
   </section>
 
-  {# ============ 4 · MISSION CONTROL — FACTION METER ============ #}
-  {% include "_faction_meter.html" %}
+  {# ============ 4 · FACTION METER — REMOVED (Dan, Dec 30, 2026) ============ #}
+  {# The "Who Holds the Gate?" Faction War meter section that sat
+     here is REMOVED, with the homepages' copies — zero recorded
+     declarations on the gate (faction_declarations is empty).
+     _faction_meter.html is deleted; the /api/faction endpoints
+     stay (backend only, no visible surface). #}
 
   {# ============ 5 · THE READING ROOM — GRIMOIRE CARDS ============ #}
   <section class="hub-sec hub-reading" aria-label="The reading room">
