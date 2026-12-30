@@ -28,7 +28,7 @@
 {% if is_tv %}
 <section class="vt-picker" id="vt-picker" hidden aria-label="{{ site_name }} TV channels">
   <h2 class="vt-picker-title">&#x1F4FA; Pick a channel</h2>
-  <p class="vt-picker-sub">Every channel is a non-stop ride through real {% if brand | default('haunt') == 'merryquest' %}displays.{% else %}haunts.{% endif %} Pick one and it plays stop after stop — every video starts on its own and rolls straight into the next house. If one ever doesn't start, tap it — or hit the big &#x25B6; Next button to ride on. A few All America stops are photos — states where video hasn't reached yet; the ride pauses on the picture a few seconds, then rolls on.</p>
+  <p class="vt-picker-sub">Every channel is a ride through real {% if brand | default('haunt') == 'merryquest' %}displays,{% else %}haunts,{% endif %} stop after stop. Tap &#x25B6; Play to start each video — when it ends, the ride rolls straight into the next house, and the big &#x25B6; Next button moves on whenever you like. A few All America stops are photos — states where video hasn't reached yet; the ride pauses on the picture a few seconds, then rolls on.</p>
   <div class="vt-picker-grid">
     {% for c in channels if c.featured %}
     <article class="vt-channel" data-vt-channel="{{ c.id }}">
@@ -67,7 +67,8 @@
     <div class="vt-frame" id="vt-frame">
     <div class="vt-stage" id="vt-stage">{% if is_tv %}<video id="vt-video" controls playsinline preload="metadata" hidden></video><iframe id="vt-tt" hidden allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" title="TikTok video player"></iframe><img id="vt-photo" hidden alt="">{% endif %}</div>
     <div class="vt-tv-next" id="vt-tv-next" hidden>
-      <p class="vt-tv-next-note">&#x1F4FA; <strong>{{ site_name }} TV:</strong> this video didn't start on its own — tap it to watch, or ride on:</p>
+      <p class="vt-tv-next-note">&#x1F4FA; <strong>{{ site_name }} TV:</strong> videos start when you tap Play — or ride on:</p>
+      <button type="button" class="btn vt-tv-next-btn" id="vt-tv-play-btn">&#x25B6; Play video</button>
       <button type="button" class="btn vt-tv-next-btn" id="vt-tv-next-btn">&#x25B6; {% if brand | default('haunt') == 'merryquest' %}Next quest{% else %}Next haunt{% endif %}</button>
     </div>
     {% if is_tv %}
@@ -237,11 +238,12 @@
   .vt-stage .tt-facade img { width: 100%; max-height: 62vh; object-fit: contain; display: block; background: #0d0916; }
   .vt-stage video { width: 100%; max-height: 62vh; display: block; background: #000; }
   .vt-stage .tiktok-embed { margin: 0 auto; }
-  /* TikTok Embed Player (player/v1) wrap, regular mode: the player
-     keeps a portrait stage inside the wide tour frame — width capped
-     so its 9/16 height never exceeds the stage's 62vh — with the
-     stop's poster behind it while it loads and a tap overlay that
-     appears only if autoplay is refused. */
+  /* TikTok stop wrap, regular mode: the player keeps a portrait
+     stage inside the wide tour frame — width capped so its 9/16
+     height never exceeds the stage's 62vh. Until the visitor
+     taps, the wrap holds the poster facade (Dec 30 tap-to-play);
+     the tap swaps the facade for the player iframe, which fills
+     the same box. */
   .vt-tt-wrap {
     position: relative; margin: 0 auto; background: #000;
     width: min(400px, 100%, 34.875vh); aspect-ratio: 9 / 16;
@@ -251,12 +253,18 @@
     object-fit: cover; display: block; background: #0d0916;
   }
   .vt-tt-frame {
-    position: relative; width: 100%; height: 100%; border: 0; display: block; background: #000;
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000;
   }
-  .vt-tt-tap {
-    position: absolute; inset: 0; cursor: pointer; background: rgba(5, 3, 10, 0.25);
+  /* The facade deliberately does NOT use the sitewide .tt-facade
+     class: base.html's global tap handler would load its own
+     iframe and fight the tour's player controller (which needs
+     to hear the player's 'ended' to advance the tour). The tour
+     loads its player itself, in renderRegTt. */
+  .vt-tt-facade {
+    position: absolute; inset: 0; cursor: pointer; background: #000; overflow: hidden;
   }
-  .vt-tt-tap .tt-facade-label { z-index: 2; }
+  .vt-tt-facade .tt-facade-blank { height: 100%; }
+  .vt-tt-facade .tt-facade-label { z-index: 2; }
   .vt-info h2 { margin: 0.7rem 0 0.2rem; font-size: 1.35rem; }
   .vt-info h2 a { color: var(--ink); text-decoration: none; }
   .vt-info .meta { margin: 0.1rem 0; }
@@ -656,15 +664,16 @@ var VT_SCARE = {
   }
 
   // ---- Play-all ride mode (regular mode only; TV mode already leans
-  // back). Uploaded videos advance on their real 'ended' event;
-  // TikTok stops advance on the Embed Player's own 'ended' (the
-  // message listener above, with its clock-based insurance), so a
-  // ride now plays TikTok houses for real instead of dwelling past
-  // them. Photo stops — and any stop whose video can't start at
-  // all — get a fixed dwell, then the ride moves on. The visitor
-  // stays in control: any manual navigation (Prev/Next, rail,
-  // keys, swipe), +Tour, Share, switching route, or hiding the tab
-  // pauses the ride instead of fighting it.
+  // back). Uploaded videos advance on their real 'ended' event.
+  // TikTok stops follow the Dec 30 tap-to-play rule even here: an
+  // untapped one dwells on its facade for the fixed dwell, then
+  // the ride moves on; a tapped one advances on the Embed
+  // Player's own 'ended' (the message listener above, with its
+  // clock-based insurance). Photo stops get the same fixed
+  // dwell. The visitor stays in control: any manual navigation
+  // (Prev/Next, rail, keys, swipe), +Tour, Share, switching
+  // route, or hiding the tab pauses the ride instead of
+  // fighting it.
   var RIDE_DWELL_MS = 8000;
   var riding = false, rideTimer = null;
   function setRideUI() {
@@ -689,12 +698,12 @@ var VT_SCARE = {
     if (!riding) return;
     var s = stops[idx];
     if (s && isTtStop(s)) {
-      // The Embed Player is already autoplaying this stop (or the
-      // tap fallback is up); the ride advances on its 'ended'.
-      // This long backstop only fires if the player goes
-      // completely silent, so a dead embed can never stall the
-      // ride forever.
-      rideTimer = setTimeout(rideAdvance, 300000);
+      // Tap-to-play (Dec 30): nothing starts unasked, even in a
+      // ride — an untapped TikTok stop dwells on its facade like
+      // a photo stop, then the ride moves on. If the visitor taps
+      // play, the facade's handler clears this dwell and the
+      // video's real 'ended' advances the ride instead.
+      armRideDwell();
       return;
     }
     var v = stage.querySelector('video');
@@ -800,35 +809,41 @@ var VT_SCARE = {
     return !!(s && s.tiktok_url && s.tiktok_url.indexOf('/video/') !== -1);
   }
 
-  // ---- Autoplay + TikTok Embed Player control (both modes) ----
-  // Dan (Nov 26): the tour's videos must PLAY — start on their own
-  // and roll into the next stop — the way they do on HauntMap.
-  // Two halves:
-  //  * Uploaded videos: every stop render now attempts playback
-  //    (previously regular mode waited for a tap or the Play-all
-  //    ride). Sound is attempted once the visitor has interacted
-  //    with the page; a refused play() falls back to muted
-  //    autoplay — a moving picture with a visible mute control
-  //    beats a frozen poster — and the fallback remembers that WE
-  //    muted it, so the visitor's first touch hands the sound
-  //    back and later stops don't inherit a mute nobody chose.
-  //  * TikTok stops run TikTok's official Embed Player
-  //    (player/v1) — the one TikTok documents a control channel
-  //    for — instead of the embed.js blockquote (regular mode) or
-  //    the bare embed/v2 page (TV mode), neither of which exposes
-  //    any play/ended control to the page. player/v1 takes
-  //    autoplay=1 in the URL and speaks postMessage
+  // ---- Tap-to-play + TikTok Embed Player control (both modes) ----
+  // Dan (Dec 30, 2026): "virtual tour videos dont work" + "dont
+  // autoplay tik tok videos" — the Nov 26 autoplay design below is
+  // REPLACED by the sitewide tap-to-play rule. Root cause of the
+  // breakage: the tour was the only surface that loaded TikTok's
+  // player at page load with autoplay=1 and NO muted=1. Unmuted
+  // autoplay inside a cross-origin iframe is blocked by Chrome's
+  // and Safari's autoplay policies (on iOS, categorically), so the
+  // video could never start on its own, and the recovery path —
+  // postMessage commands into a player that had already errored —
+  // was the fragile part Dan kept hitting. Everywhere else on the
+  // site (pin pages, listing cards — hmLoadTikTok in base.html)
+  // the player iframe is created ONLY on a tap, with TikTok's own
+  // oEmbed params (music_info=1&description=1&autoplay=1&muted=1 —
+  // muted is what makes the tap-initiated start permissible), and
+  // those players work. The tour now does exactly the same:
+  //  * No player iframe exists before a tap. A TikTok stop shows
+  //    its poster facade (regular mode) or its poster + the big
+  //    Play bar (TV mode); the tap creates/loads the player.
+  //  * Uploaded videos likewise wait: the element renders with
+  //    its poster and native controls and starts on the visitor's
+  //    tap. (The Play-all ride is the one exception — pressing
+  //    "Play all" IS the visitor's start command, so ride mode
+  //    still starts uploaded stops itself; TikTok stops in a
+  //    ride dwell on their facade until tapped or the ride
+  //    moves on.)
+  //  * The Embed Player (player/v1) postMessage channel
   //    ({'x-tiktok-player': true, type, value}): play / pause /
   //    mute / unMute commands out, onPlayerReady / onStateChange
   //    (-1 init, 0 ended, 1 playing, 2 paused, 3 buffering) /
-  //    onCurrentTime / onMute / onPlayerError events in. That is
-  //    what lets the page hear 'ended' and roll on, and lets the
-  //    TV remote's Sound button reach TikTok stops at last. When
-  //    a browser refuses the start (onPlayerError 3002
-  //    AUTOPLAY_ERROR, or no 'playing' within the watchdog
-  //    window), the fallback is honest and unmissable: the whole
-  //    player area becomes the tap target (regular mode) or the
-  //    big Next bar appears (TV mode).
+  //    onCurrentTime / onMute / onPlayerError events in) is kept
+  //    for what it is still needed for once a tapped player is
+  //    running: hearing 'ended' so the tour rolls to the next
+  //    stop (Dan, Dec 30: keep the advance — just never START a
+  //    video unasked), and the TV remote's Sound button.
   var userGestured = false;
   document.addEventListener('pointerdown', function () { onFirstGesture(); }, true);
   document.addEventListener('keydown', function () { onFirstGesture(); }, true);
@@ -864,7 +879,16 @@ var VT_SCARE = {
   var ttFrame = null, ttReady = false, ttPlaying = false, ttEnded = false,
       ttMuted = true, ttWatchdog = null, ttArmedAt = 0, ttTracked = false;
   function ttPlayerUrl(id) {
-    return 'https://www.tiktok.com/player/v1/' + id + '?autoplay=1&loop=0&rel=0';
+    // The exact URL the rest of the site loads on tap (and the
+    // one TikTok's oEmbed endpoint hands out): autoplay+muted,
+    // because the iframe carrying it is only ever created by a
+    // visitor's tap — the tap is the play intent, and muted is
+    // what lets the start through browser autoplay policy. The
+    // old tour URL (autoplay=1&loop=0&rel=0, no muted) asked a
+    // page-load player to start WITH sound, which browsers
+    // refuse — the Dec 30 "videos dont work" report.
+    return 'https://www.tiktok.com/player/v1/' + id +
+      '?music_info=1&description=1&autoplay=1&muted=1';
   }
   function ttIdOf(s) {
     return s.tiktok_url.split('/video/')[1].split('?')[0];
@@ -880,28 +904,33 @@ var VT_SCARE = {
     return userGestured && !(regVol && regVol.m);
   }
   function ttShowFallback() {
-    if (VT_TV) { if (tvNext) tvNext.hidden = false; }
-    else {
-      var tap = stage.querySelector('.vt-tt-tap');
-      if (tap) tap.hidden = false;
-    }
+    if (VT_TV) { if (tvNext) tvNext.hidden = false; return; }
+    // Regular mode: a tapped player that errored (or never even
+    // became ready) hands the stop back to its facade, so the
+    // visitor can tap to retry or simply move on — never a dead
+    // black box.
+    var s = stops[idx];
+    if (s && isTtStop(s)) renderRegTt(s);
   }
   function ttHideFallback() {
     if (VT_TV) { if (tvNext && isTtStop(stops[idx])) tvNext.hidden = true; }
-    else {
-      var tap = stage.querySelector('.vt-tt-tap');
-      if (tap) tap.hidden = true;
-    }
+    // Regular mode has no fallback overlay anymore: the facade IS
+    // the pre-play state, and once the player is swapped in,
+    // TikTok's own in-player controls are the surface.
   }
-  // Arm one TikTok stop: called by both renderers right after the
-  // stop's iframe carries its player URL.
+  // Arm one TikTok stop: called by both modes right after a tap
+  // has loaded the stop's iframe with its player URL.
   function ttArm(frame) {
     ttFrame = frame; ttReady = false; ttPlaying = false; ttEnded = false;
     ttTracked = false; ttArmedAt = Date.now();
     clearTimeout(ttWatchdog);
     ttWatchdog = setTimeout(function () {
-      if (!ttPlaying && !ttEnded) ttShowFallback();
-    }, 4000);
+      // Only a player that never even said 'ready' is treated as
+      // failed. A ready-but-paused player is showing TikTok's own
+      // play button inside the frame — a working surface, left
+      // alone.
+      if (!ttReady && !ttPlaying && !ttEnded) ttShowFallback();
+    }, 9000);
   }
   function ttDisarm() {
     ttFrame = null; ttReady = false; ttPlaying = false; ttEnded = false;
@@ -921,7 +950,12 @@ var VT_SCARE = {
     if (d.type === 'onPlayerReady') {
       ttReady = true;
       ttSend('play');
-      if (ttWantsSound()) ttSend('unMute');
+      // Sound: TV mode unmutes a tapped player when the viewer's
+      // sound setting asks for it (the remote's Sound button is
+      // the standing control there). Regular mode follows the pin
+      // pages: the tapped player starts muted and the visitor
+      // unmutes inside TikTok's own player controls.
+      if (VT_TV && ttWantsSound()) ttSend('unMute');
       return;
     }
     // A src swap can surface the previous video's last messages —
@@ -1005,7 +1039,8 @@ var VT_SCARE = {
       // Persistent-element listeners, attached ONCE: the element
       // outlives every stop, so its handlers do too.
       tvVideo.setAttribute('controlslist', 'nofullscreen');
-      tvVideo.autoplay = true;
+      // No autoplay attribute (Dec 30 tap-to-play): the element's
+      // own controls are the start button until the visitor taps.
       tvVideo.addEventListener('ended', function () {
         if (idx < stops.length - 1) go(idx + 1); else finish();
       });
@@ -1124,8 +1159,9 @@ var VT_SCARE = {
   // and the timed re-entry then died in WebKit's gesture window).
   // TikTok stops use TikTok's official Embed Player (player/v1)
   // in the immortal iframe — the player with the documented
-  // postMessage control channel (see the controller above), so a
-  // TikTok stop starts on its own and its 'ended' rolls the
+  // postMessage control channel (see the controller above). Per
+  // the Dec 30 tap-to-play rule the iframe stays blank until the
+  // visitor taps ▶ Play; once running, its 'ended' rolls the
   // channel on, exactly like an uploaded stop.
   function renderTvMedia(s, isTikTok) {
     if (endOverlay) endOverlay.hidden = true;
@@ -1152,23 +1188,24 @@ var VT_SCARE = {
         }, TV_PHOTO_MS);
       }
     } else if (isTikTok) {
-      if (tvPhoto) tvPhoto.hidden = true;
+      // Tap-to-play (Dec 30): the player is NOT loaded at render
+      // — loading it unasked was the breakage (unmuted autoplay
+      // is refused by the browser, and the player errored before
+      // anyone touched it). The stop's poster fills the frame
+      // and the big bar offers ▶ Play (tvPlayTt loads the player)
+      // or Next. Once a tapped player is running, the controller
+      // hears its 'ended' and rolls the ride on, as before.
       try { tvVideo.pause(); } catch (e) {}
       tvVideo.hidden = true;
       if (tvVideo.getAttribute('src')) { tvVideo.removeAttribute('src'); try { tvVideo.load(); } catch (e) {} }
-      var url = ttPlayerUrl(ttIdOf(s));
-      if (tvTt.getAttribute('src') !== url) {
-        tvTt.src = url;
-      } else {
-        // Re-render of the same stop (replay, rail tap on the
-        // current house): the player is sitting at its end, so
-        // reload it to play the stop again from the top.
-        tvTt.src = 'about:blank';
-        setTimeout(function () { if (stops[idx] === s) tvTt.src = url; }, 60);
+      var ttSrc0 = tvTt.getAttribute('src');
+      if (ttSrc0 && ttSrc0 !== 'about:blank') tvTt.src = 'about:blank';
+      tvTt.hidden = true;
+      if (tvPhoto) {
+        if (s.thumb_url && tvPhoto.getAttribute('src') !== s.thumb_url) tvPhoto.src = s.thumb_url;
+        tvPhoto.hidden = !s.thumb_url;
       }
-      tvTt.hidden = false;
-      if (tvNext) tvNext.hidden = true; // the controller unhides it only if the start is refused
-      ttArm(tvTt);
+      if (tvNext) tvNext.hidden = false;
     } else {
       if (tvPhoto) tvPhoto.hidden = true;
       var ttSrc = tvTt.getAttribute('src');
@@ -1180,25 +1217,70 @@ var VT_SCARE = {
       // The viewer's sound setting rides to the next video — a TV
       // doesn't make you re-set the volume every stop.
       if (tvVol) { try { tvVideo.volume = tvVol.v; tvVideo.muted = tvVol.m; } catch (e) {} }
-      // Lean-back: uploaded videos play straight through and roll
-      // into the next stop on 'ended' (the persistent listener
-      // attached at init). If the browser refuses an unmuted start
-      // (no interaction yet), fall back to muted autoplay so the
-      // channel still rolls; the mute is marked as ours so it is
-      // neither carried forward as a choice nor left unexplained —
-      // the remote's Sound button hands the sound back.
-      try {
-        var pr = tvVideo.play();
-        if (pr && pr.catch) pr.catch(function () {
-          try {
-            tvVideo.muted = true;
-            tvVideo.dataset.autoMuted = '1';
-            var pr2 = tvVideo.play(); if (pr2 && pr2.catch) pr2.catch(function () {});
-          } catch (e) {}
-        });
-      } catch (e) {}
+      // Tap-to-play (Dec 30): no play() attempt at render — the
+      // video waits on its poster with its native controls up;
+      // the visitor's tap on the video starts it, and 'ended'
+      // (the persistent listener attached at init) still rolls
+      // the ride into the next stop.
     }
     setMuteUI();
+  }
+
+  // TV TikTok Play button: the tap that loads the current stop's
+  // player. A fresh src every time, so re-tapping after an error
+  // (the bar returns via ttShowFallback) retries cleanly.
+  function tvPlayTt() {
+    var s = stops[idx];
+    if (!s || !isTtStop(s) || !tvTt) return;
+    userGestured = true;
+    if (tvPhoto) tvPhoto.hidden = true;
+    tvTt.src = ttPlayerUrl(ttIdOf(s));
+    tvTt.hidden = false;
+    if (tvNext) tvNext.hidden = true;
+    ttArm(tvTt);
+  }
+
+  // Regular-mode TikTok stop (Dec 30 tap-to-play): a poster
+  // facade and NOTHING else — no iframe exists until the tap,
+  // exactly like the pin pages (hmLoadTikTok). The tap swaps in
+  // TikTok's player iframe (site-standard URL via ttPlayerUrl)
+  // and arms the controller, whose 'ended' still advances the
+  // tour. ttShowFallback also lands here: a tapped player that
+  // failed hands the stop back to this facade for a retry.
+  function renderRegTt(s) {
+    stage.innerHTML = '';
+    ttDisarm();
+    var wrap = document.createElement('div');
+    wrap.className = 'vt-tt-wrap';
+    var facade = document.createElement('div');
+    facade.className = 'vt-tt-facade';
+    facade.setAttribute('role', 'button');
+    facade.setAttribute('tabindex', '0');
+    facade.setAttribute('aria-label', 'Play TikTok video');
+    facade.innerHTML =
+      (s.thumb_url ? '<img class="vt-tt-poster" src="' + s.thumb_url + '" alt="">' : '<div class="tt-facade-blank">&#x1F383;</div>') +
+      '<span class="tt-play">&#x25B6;</span>' +
+      '<span class="tt-facade-label">&#x1F3B5; Tap to play video</span>';
+    wrap.appendChild(facade);
+    stage.appendChild(wrap);
+    var start = function () {
+      userGestured = true;
+      // A tapped video advances on its real 'ended' (ttAdvance),
+      // never on the ride dwell that was ticking over its facade.
+      if (riding) clearRideTimer();
+      var frame = document.createElement('iframe');
+      frame.className = 'vt-tt-frame';
+      frame.src = ttPlayerUrl(ttIdOf(s));
+      frame.setAttribute('allowfullscreen', '');
+      frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      frame.setAttribute('title', 'TikTok video player');
+      wrap.replaceChild(frame, facade);
+      ttArm(frame);
+    };
+    facade.addEventListener('click', start);
+    facade.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); }
+    });
   }
 
   function renderStage() {
@@ -1207,41 +1289,7 @@ var VT_SCARE = {
     if (VT_TV) {
       renderTvMedia(s, isTikTok);
     } else if (isTikTok) {
-      // The Embed Player loads directly — no facade, no embed.js
-      // rescan — and starts on its own (autoplay=1 + the
-      // controller's play command on ready). The poster sits
-      // behind it while it loads; the tap overlay appears only if
-      // the start is refused, and then the whole player area is
-      // the tap target.
-      stage.innerHTML = '';
-      var wrap = document.createElement('div');
-      wrap.className = 'vt-tt-wrap';
-      wrap.innerHTML =
-        (s.thumb_url ? '<img class="vt-tt-poster" src="' + s.thumb_url + '" alt="">' : '') +
-        '<iframe class="vt-tt-frame" src="' + ttPlayerUrl(ttIdOf(s)) + '" allowfullscreen ' +
-        'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" title="TikTok video player"></iframe>' +
-        '<div class="vt-tt-tap" hidden role="button" tabindex="0" aria-label="Play TikTok video">' +
-        '<span class="tt-play">&#x25B6;</span><span class="tt-facade-label">&#x1F3B5; Tap to play video</span></div>';
-      stage.appendChild(wrap);
-      var tap = wrap.querySelector('.vt-tt-tap');
-      var tapPlay = function () {
-        userGestured = true;
-        tap.hidden = true;
-        ttSend('play');
-        if (ttWantsSound()) ttSend('unMute');
-        // If the player still hasn't started shortly after, hand
-        // the tap target back — and with the overlay hidden in the
-        // meantime, the player's own play button is reachable too.
-        clearTimeout(ttWatchdog);
-        ttWatchdog = setTimeout(function () {
-          if (!ttPlaying && !ttEnded) tap.hidden = false;
-        }, 2500);
-      };
-      tap.addEventListener('click', tapPlay);
-      tap.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapPlay(); }
-      });
-      ttArm(wrap.querySelector('iframe'));
+      renderRegTt(s);
     } else if (s.kind === 'photo') {
       stage.innerHTML = '';
       ttDisarm();
@@ -1283,16 +1331,19 @@ var VT_SCARE = {
         regVol = { v: v.volume, m: v.muted };
       });
       stage.appendChild(v);
-      // Autoplay: the stop starts on its own (playUpload handles
-      // the sound/muted policy and the refusal fallback).
-      playUpload(v);
+      // Tap-to-play (Dec 30): no play() at render — the video
+      // waits on its poster with native controls up, and the
+      // visitor's tap starts it. The Play-all ride is the one
+      // exception: rideStep calls playUpload for a ride the
+      // visitor explicitly started.
     }
-    // TV mode: the big Next bar is the fallback now, not the
-    // routine — TikTok stops start and auto-advance through the
-    // Embed Player, so the bar stays hidden unless the controller
-    // reports a refused start (ttShowFallback unhides it).
+    // TV mode: the big bar is a TikTok stop's pre-play surface
+    // (▶ Play loads the player; Next rides on) — renderTvMedia
+    // has already set its visibility for this stop, so here we
+    // only refresh the Next button's label. In regular mode the
+    // bar element exists in the markup but is never used.
     if (tvNext) {
-      tvNext.hidden = true;
+      if (!VT_TV) tvNext.hidden = true;
       var nb = document.getElementById('vt-tv-next-btn');
       if (nb) nb.textContent = idx === stops.length - 1 ? '▶ Finish channel ✓' : '▶ {% if brand | default('haunt') == 'merryquest' %}Next quest{% else %}Next haunt{% endif %}';
     }
@@ -1541,6 +1592,8 @@ var VT_SCARE = {
   if (tvNextBtn) tvNextBtn.addEventListener('click', function () {
     if (idx < stops.length - 1) go(idx + 1); else finish();
   });
+  var tvPlayBtn = document.getElementById('vt-tv-play-btn');
+  if (tvPlayBtn) tvPlayBtn.addEventListener('click', tvPlayTt);
   var channelsBtn = document.getElementById('vt-channels');
   if (channelsBtn) channelsBtn.addEventListener('click', function () { showPicker(true); });
   document.addEventListener('keydown', function (e) {
