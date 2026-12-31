@@ -788,7 +788,7 @@ document.addEventListener('click', function (ev) {
 {# Item 5 "Tonight" strip: directly above Tonight's Display band, so
    the countdown + on-tonight counts sit adjacent to the band on every
    homepage view (the band itself only renders when a pick exists). #}
-{% with tstrip_wide = True, tstrip_passport = True %}{% include "_tonight_strip.html" %}{% endwith %}
+{% with tstrip_wide = True %}{% include "_tonight_strip.html" %}{% endwith %}
 {% endif %}
 
 {% if tonight %}

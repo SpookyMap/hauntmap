@@ -3041,15 +3041,6 @@ body.has-tourbar.has-radio { padding-bottom: 124px; }
    and the passport link inside the pin page's seen-strip. Existing
    language only: the signup panels' purple gradient, Tonight's gold
    (#e6b16d), the orange progress fill the seen-strip already uses. */
-.passport-chip {
-  display: inline-block; margin: 0.15rem 0 0.6rem;
-  background: linear-gradient(135deg, #182630 0%, #33284e 100%);
-  border: 1px solid #402f54; border-radius: 999px;
-  padding: 0.42rem 0.9rem; color: #f3eefc; text-decoration: none;
-  font-size: 0.9rem; font-weight: 700;
-}
-.passport-chip[hidden] { display: none; }
-.passport-chip:hover { border-color: #e6b16d; text-decoration: underline; }
 .seen-passport { margin: 0.35rem 0 0; font-size: 0.85rem; }
 .seen-passport a { color: #ff7518; font-weight: 700; text-decoration: none; }
 .seen-passport a:hover { text-decoration: underline; }
@@ -4042,7 +4033,7 @@ a { color: #8fd8ff; }
   border-color: #8fd8ff; color: #8fd8ff;
   box-shadow: 0 0 14px rgba(143, 216, 255, 0.35), inset 0 0 12px rgba(87, 168, 255, 0.15);
 }
-.tonight-kicker, .passport-chip { color: #8fd8ff; font-family: var(--font-game); text-transform: uppercase; letter-spacing: 0.07em; text-shadow: 0 0 12px rgba(143, 216, 255, 0.4); }
+.tonight-kicker { color: #8fd8ff; font-family: var(--font-game); text-transform: uppercase; letter-spacing: 0.07em; text-shadow: 0 0 12px rgba(143, 216, 255, 0.4); }
 .header-nav a, .hm-slimbar-link { font-family: var(--font-game); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; }
 .vt-label { font-family: var(--font-game); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; color: #f9e5c2; }
 input, select, textarea { background: rgba(16, 37, 45, 0.62); border: 1px solid rgba(143, 216, 255, 0.30); color: #f9e5c2; }
@@ -4947,12 +4938,6 @@ a.soc-top8-card:hover { border-color: var(--accent2); }
    unstamped profile is unchanged. Anonymous passport progress stays
    device-local and never appears here. Rides the theme variables
    like every .soc-* block before it. */
-.soc-passport-total { font-weight: 700; margin: 0 0 0.4rem; }
-.soc-passport-list { list-style: none; margin: 0; padding: 0; }
-.soc-passport-list li { padding: 0.3rem 0;
-  border-top: 1px dashed #33254f; overflow-wrap: anywhere; }
-.soc-passport-list a { color: var(--accent2); font-weight: 700; }
-.soc-passport-town { color: var(--muted); font-size: 0.85rem; }
 
 /* ============ z142: GHOST MAZE (Dan, Oct 25) ====
    HauntMap's own maze-chase arcade game at /games/ghost-maze. The
@@ -7524,11 +7509,6 @@ a.wn-fbtn:hover, summary.wn-fbtn:hover { border-color: #57a8ff; }
    and the block gets the longest spacing in the category stack —
    main row -> label 0.4rem -> 0.9rem, buttons -> feed controls
    0.8rem -> 1.5rem (phone: a smaller bump, 0.65rem / 1.1rem). */
-.tonight-strip .passport-chip--inbar {
-  margin: 0 0 0 auto; flex: 0 0 auto;
-  font-size: 0.86rem; padding: 0.36rem 0.75rem;
-  background: rgba(87, 168, 255, 0.10); border-color: #5a478a;
-}
 @media (min-width: 1200px) {
   .tonight-strip.ts-wide { flex-wrap: nowrap; column-gap: 0.75rem; }
   .tonight-strip.ts-wide .ts-note { min-width: 0; }
