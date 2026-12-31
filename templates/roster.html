@@ -113,19 +113,10 @@
         <span class="rst-name rst-name-q">???</span>
         <span class="rst-line rst-line-sealed">File not found.</span>
         {# Active tease (Dan approved Dec 16, 2026 — Quick Wins;
-           STAGED). The decryption percentage is REAL: computed
-           server-side from community captures + game plays in
-           the DB against the season target (see
-           _slot33_decryption in app/main.py) — never a canned
-           number. The clue slots below are EMPTY placeholders:
+           STAGED). The clue slots below are EMPTY placeholders:
            Dan approves each fragment's text himself after each
            Golden Night before anything fills them. Nothing here
            names, shows, or hints at who slot 33 is. #}
-        <span class="rst-decrypt">
-          <span class="rst-decrypt-top"><span>Decryption</span><span class="rst-decrypt-pct">{{ slot33.pct }}%</span></span>
-          <span class="rst-decrypt-bar"><span style="width: {{ slot33.pct }}%"></span></span>
-          <span class="rst-decrypt-sub">{{ slot33.actions }} community field actions logged &middot; target {{ slot33.target_label }}</span>
-        </span>
         <span class="rst-clues">
           <span class="rst-clue">&#x1F512; Signal fragment &mdash; sealed until its night</span>
           <span class="rst-clue">&#x1F512; Signal fragment &mdash; sealed until its night</span>
@@ -221,18 +212,6 @@
     .rst-mystery:active .rst-glitch, .rst-mystery:active .rst-glitch::before,
     .rst-mystery:active .rst-glitch::after, .rst-mystery:active .rst-qmedia {
       animation: none; } }
-  .rst-decrypt { display: flex; flex-direction: column; gap: 4px; margin-top: 6px;
-    border-top: 1px dashed rgba(245,197,66,.35); padding-top: 8px; }
-  .rst-decrypt-top { display: flex; justify-content: space-between; align-items: baseline;
-    font-size: 10px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase;
-    color: #93a4c4; }
-  .rst-decrypt-pct { font-size: 15px; color: #f5c542; letter-spacing: .04em; }
-  .rst-decrypt-bar { display: block; height: 6px; border-radius: 999px;
-    background: #1b2742; overflow: hidden; }
-  .rst-decrypt-bar > span { display: block; height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, #b98a1e, #f5c542);
-    box-shadow: 0 0 10px rgba(245,197,66,.55); }
-  .rst-decrypt-sub { font-size: 10.5px; color: #71809e; line-height: 1.4; }
   .rst-clues { display: flex; flex-direction: column; gap: 3px; margin-top: 7px; }
   .rst-clue { font-size: 10.5px; color: #5f708f; letter-spacing: .02em; line-height: 1.4; }
   .rst-foot { margin: 24px 0 0; font-size: 13.5px; color: #93a4c4; text-align: center; }
