@@ -18319,9 +18319,8 @@ def pwa_manifest(request: Request):
         return JSONResponse({
             "name": "Aurora Bitfrost: Christmas Lights",
             "short_name": "Aurora Bitfrost",
-            "description": "Capture the Magic — find the best "
-                           "Christmas light displays near you and build "
-                           "your light night.",
+            "description": "Find the best Christmas light displays "
+                           "near you and build your light night.",
             "id": "/",
             "start_url": "/",
             "scope": "/",

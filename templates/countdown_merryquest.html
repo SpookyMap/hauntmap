@@ -102,7 +102,7 @@
   }
   .tag { margin: 0 0 34px; font-size: clamp(14px, 2.4vw, 18px); color: #ffe9b0; font-weight: 600; letter-spacing: 0.04em; }
   /* Cinematic Tron frame (Dan, Nov 19, 2026): the chrome logo (unchanged,
-     just larger) over big CHRISTMAS LIGHTS / CAPTURE THE MAGIC lines and a
+     just larger) over big CHRISTMAS LIGHTS lines and a
      glowing grid horizon. */
   .grid {
     position: fixed; left: -25%; right: -25%; bottom: -6%; height: 46%; z-index: 0;
@@ -139,9 +139,9 @@
     color: #ffc82c; text-shadow: 0 0 14px rgba(255, 200, 44, 0.55), 0 0 40px rgba(235, 122, 44, 0.35);
   }
   .follow {
-    /* Campaign line, first half (Dan, Nov 20, 2026): "Follow the
-       lights. Capture the magic." — Russo One to match the Capture
-       the Magic line under it (the first pass used Anton and read as
+    /* Campaign line (Dan, Nov 20, 2026): "Follow the
+       lights." — Russo One to match the campaign
+       line under it (the first pass used Anton and read as
        a mismatched font), gold with a lighting effect: a warm bulb
        highlight sweeps the letters and the whole line glows. */
     margin: 6px 0 0; font-family: "Russo One", "Inter", sans-serif; font-weight: 400; text-transform: uppercase;
@@ -162,8 +162,8 @@
     font-size: clamp(19px, 4.8vw, 40px); letter-spacing: 0.3em; text-indent: 0.3em;
     color: #ffffff; text-shadow: 0 0 12px rgba(120, 230, 255, 0.8), 0 0 38px rgba(0, 180, 255, 0.5), 0 4px 0 rgba(10, 6, 34, 0.5);
   }
-  /* Phone lockup (Dan, Nov 19, 2026): star + line smaller, CAPTURE THE
-     MAGIC pulled up tight to the logo. */
+  /* Phone lockup (Dan, Nov 19, 2026): star + line smaller, the
+     campaign line pulled up tight to the logo. */
   @media (max-width: 760px) {
     .rule { font-size: 22px; gap: 12px; margin: 0 auto 4px; width: min(560px, 88vw); }
     .rule::before, .rule::after { height: 3px; }
@@ -272,7 +272,7 @@
   </div>
   <div class="grid" aria-hidden="true"></div>
   <main class="wrap">
-    <h1 class="logo"><img class="logo-still" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights, Capture the Magic" width="1017" height="575"><span class="sr-only">Aurora Bitfrost</span></h1>
+    <h1 class="logo"><img class="logo-still" src="/static/img/aurorabitfrost-logo-clear.webp?v=20261128ab2" alt="Aurora Bitfrost — Follow the Lights" width="1017" height="575"><span class="sr-only">Aurora Bitfrost</span></h1>
     {# Countdown digits are SERVER-RENDERED (Dan, Nov 26, 2026),
        same fix as the homepage: the cells used to ship "--" and
        rely on the JS tick alone, so a client that failed to fill

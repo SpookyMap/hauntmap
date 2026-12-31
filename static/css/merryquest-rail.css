@@ -2466,7 +2466,7 @@ body.brand-merryquest .state-top10 .leader-list .tour-add-btn{
   filter: drop-shadow(0 6px 22px rgba(6, 10, 30, 0.4)) drop-shadow(0 0 24px rgba(120, 220, 255, 0.2));
 }
 /* Splash lockup (Dan, Nov 19, 2026): the merryquest.app splash's Tron
-   rule + CAPTURE THE MAGIC in Russo One, seated under the hero wordmark
+   rule + campaign line in Russo One, seated under the hero wordmark
    and above the headline — same treatment as the app door. */
 .mqx-hero-rule {
   /* One continuous line (Dan, Nov 19, 2026): the center break is gone —
@@ -2477,10 +2477,9 @@ body.brand-merryquest .state-top10 .leader-list .tour-add-btn{
   box-shadow: 0 0 10px rgba(64, 200, 255, 0.6);
 }
 .mqx-hero-follow {
-  /* Campaign line, first half (Dan, Nov 20, 2026): "Follow the
-     lights" in front of Capture the Magic on BOTH sites — Russo One
-     to match the lockup, gold with the same light-sweep + glow the
-     splash carries. */
+  /* Campaign line (Dan, Nov 20, 2026): "Follow the lights" on
+     BOTH sites — Russo One to match the lockup, gold with the same
+     light-sweep + glow the splash carries. */
   font-family: "Russo One", sans-serif; font-weight: 400;
   font-size: clamp(16px, 2.7vw, 29px); letter-spacing: 0.14em; text-indent: 0.14em;
   text-transform: uppercase; text-align: center;
@@ -2922,7 +2921,7 @@ body.brand-merryquest .mqx-newmap .wn-rail-all {
    rail must render at that same 252px — Dan, on the piprow
    screenshot: "new on the map has to thinner like on the
    HauntMap site." The rail's seat (.mqx-piprow, below) renders
-   at zoom 0.8 (the Capture the Magic seat), so the rail's
+   at zoom 0.8 (the campaign-line seat), so the rail's
    layout width is 252 / 0.8 = 315px and its layout min-height
    526 / 0.8 = 657.5px, rendering at 252 x 526 with its rows
    scrolling internally under the fixed head (Pip badge + title
@@ -3293,9 +3292,9 @@ body.brand-merryquest .mqx-newmap .wn-rail-scroll::-webkit-scrollbar-track { bac
 /* ---------- Meet Pip + rail row (Dan, Nov 26, later) ----------
    Dan: "the new on the map block goes down by the pip intro
    block" — then, on seeing it seated right: "Left side of pip
-   the start block" — and the row itself takes the Capture the
-   Magic block's width ("make Pip the Star block the same width
-   as Capture the Magic block"). So the row wears the .mqx-split
+   the start block" — and the row itself takes the campaign
+   block's width ("make Pip the Star block the same width
+   as the campaign block"). So the row wears the .mqx-split
    seat verbatim: width min(1100px, 100vw - 2rem) at zoom 0.8,
    centered by the left-50% / translateX recipe, phone at zoom 1
    and calc(100vw - 12px) — the two blocks render at the same
