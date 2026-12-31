@@ -23080,7 +23080,7 @@ _QUEST_CAST = [
     ("sugar-plum-fairy", "Sugar Plum Fairy", "epic", "The Mouse King's sworn enemy, dancing on air."),
     ("mouse-king", "Mouse King", "epic", "Seven crowns, one grudge, zero fear of nutcrackers."),
     ("jacob-marley", "Jacob Marley", "epic", "Bound in chains he forged in life. He rattles first."),
-    ("ebenezer-scrooge", "Ebenezer Scrooge", "epic", "The hardest catch in the cast — his heart thaws slowly."),
+    ("ebenezer-scrooge", "Ebenezer Scrooge", "epic", ""),
     ("ghost-of-christmas-past", "Ghost of Christmas Past", "epic", "She carries the light of a thousand remembered winters."),
     ("ghost-of-christmas-present", "Ghost of Christmas Present", "epic", "A giant of joy, here for one glorious night only."),
     ("ghost-of-christmas-yet-to-come", "Ghost of Christmas Yet to Come", "epic", "Silent. Hooded. Already waiting at the last display."),
@@ -23185,9 +23185,9 @@ _QUEST_GHOST_SLUGS = {"ghost-of-christmas-past",
 # verbatim (files/reveal-kit/stories.md).
 _QUEST_STORIES = {
     "krampus": "He keeps the naughty list, and he checks it himself. While Santa rewards the good, Krampus handles the other column — bells, chains, and consequences, Alpine-style. Pray your name isn't on it. Then go stand in front of his lights anyway. Fortune favors the bold.",
-    "santa-claus": "The legend himself. Out on the season's biggest nights only. All season the others hid in the lights — Santa IS the light the rest of them orbit. When the best display in town starts to glow a little too warmly, drive. He's there. Catch the magic.",
+    "santa-claus": "The legend himself. Out on the season's biggest nights only. All season the others hid in the lights — Santa IS the light the rest of them orbit. When the best display in town starts to glow a little too warmly, drive. He's there.",
     "ded-moroz": "Grandfather Frost strides out of the Siberian snow with a staff that freezes the ground it touches, delivering gifts in the deepest cold of the year. He respects one thing: endurance. If you're out hunting on the coldest night, so is he.",
-    "ebenezer-scrooge": "The hardest catch in the cast, because his heart thaws slowly and he trusts no one — not even Christmas. He starts the season hiding from all of it. Catch him anyway. Everybody in this story gets a second chance; that's the entire point of him.",
+    "ebenezer-scrooge": "He starts the season hiding from all of it. Everybody in this story gets a second chance; that's the entire point of him.",
     "la-befana": "Italy's gift-bearing witch sweeps in on her broom every January 6th, leaving sweets for the good and coal for the rest — centuries before anyone thought to check a map. She hides at the displays with old-world soul. Leave the kitchen window open. Old habits.",
     "pip-the-star-pin": "Your guide, your mascot — the star on top of the quest. Pip was the first light placed this season and will be the last one taken down, and in between, Pip rides along on every hunt, pointing the way.\n\nYou don't catch Pip. Pip catches you. Welcome to Aurora Bitfrost.",
 }
