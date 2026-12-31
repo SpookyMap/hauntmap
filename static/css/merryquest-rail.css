@@ -567,7 +567,12 @@ body.brand-merryquest { overflow-x: clip; }
    to skip. Artwork swapped Nov 25, 2026 to Dan's purple/gold
    MERRYQUEST wordmark banner (baked starfield, wordmark only) —
    transform-origin 58% 48% is the measured center of the Q in QUEST
-   (bowl spans x 53.5–63.5%, y-center 47.5% of the 1170×653 art). */
+   (bowl spans x 53.5–63.5%, y-center 47.5% of the 1170×653 art).
+   Artwork swapped again Dec 31, 2026 (Dan's call) to his clear
+   AURORA BITFROST lockup — a transparent WebP keyed from his
+   white-background source so the emblem's glow survives on the dark
+   splash — and transform-origin 57% 37% is the measured crossing of
+   the compass star in the O of AURORA on the 954×641 art. */
 .mqx-intro {
   position: fixed; inset: 0; z-index: 80; overflow: hidden;
   background: radial-gradient(120% 120% at 50% 40%, #24104d 0%, #0a0518 72%);
@@ -590,8 +595,8 @@ body.brand-merryquest { overflow-x: clip; }
 @keyframes mqx-loadbtn-out { to { opacity: 0; visibility: hidden; } }
 .mqx-intro-logo {
   position: absolute; left: 50%; top: 50%;
-  width: min(600px, 90vw); height: auto;
-  transform-origin: 50% 47%;
+  width: min(680px, 92vw); height: auto;
+  transform-origin: 57% 37%;
   animation: mqx-intro-zoom 1.6s cubic-bezier(0.55, 0, 0.9, 0.4) 0.95s both;
   filter: drop-shadow(0 10px 34px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 30px rgba(120, 220, 255, 0.25));
 }
