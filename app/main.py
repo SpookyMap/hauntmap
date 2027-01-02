@@ -16974,6 +16974,7 @@ def admin_page_views_stats(request: Request):
     return {"page_views_total": total,
             "page_views_older_than_retention": old,
             "retention_days": _PV_RETENTION_DAYS,
+            "prune_batch": _PV_PRUNE_BATCH,
             "cutoff": cutoff,
             "db_bytes": DB_PATH.stat().st_size if DB_PATH.exists() else 0,
             "sponsor_click_events": click_rows,
