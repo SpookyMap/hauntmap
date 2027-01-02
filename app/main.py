@@ -615,6 +615,13 @@ def _startup() -> None:
     except Exception:
         logger.exception("page_views stamp backfill start failed")
     try:
+        # Enforce the 30-day page_views retention window in the
+        # background (see the retention block below); a failure here
+        # must never break boot.
+        _start_pv_retention()
+    except Exception:
+        logger.exception("page_views retention start failed")
+    try:
         _hauntsocial_boot()
     except Exception:
         # The mascot host is a courtesy layer — never break boot over it.
@@ -637,6 +644,7 @@ def _shutdown() -> None:
     # Stop the hot-cache refresher (daemon thread; the stop event is
     # enough — no join, it never holds request state).
     _hot_stop.set()
+    _pv_retention_stop.set()
     # Drain the analytics queue so a graceful deploy/restart loses no
     # page-view counts (the writer flushes what remains, then exits).
     _analytics_stop.set()
@@ -1246,6 +1254,81 @@ def _start_pv_stamp_backfill() -> None:
             target=_pv_stamp_backfill_worker, name="pv-stamp-backfill",
             daemon=True)
         _pv_stamp_thread.start()
+
+
+# --------------------------------------------- page_views retention
+# Cost cut (Jan 2, 2027 — render-cost-cut-plan-2027-01-02): page_views
+# is ~98% of the database (4.19M raw rows ≈ 2.07 GB of the 2.11 GB
+# file), and the nightly backup pulls the whole DB through Render's
+# metered egress, so raw tracker history is a recurring bandwidth
+# bill that grows ~9 MB/day on its own. Dan approved a 30-day
+# retention window for the raw rows (Jan 2, 2027). The reporting Dan
+# uses runs on sponsor_click_events and the sponsors.clicks counters —
+# separate tables this prune NEVER touches. Deletes run in small
+# committed batches so the write lock is only ever held briefly; the
+# one-time catch-up prune + VACUUM are driven through the admin
+# maintenance endpoints below, and this thread then keeps the window
+# enforced nightly on its own (deletes only — freed pages are reused
+# by new inserts, so the file holds its post-VACUUM size).
+_PV_RETENTION_DAYS = 30
+_PV_PRUNE_BATCH = 20000
+_PV_PRUNE_YIELD_SECONDS = 0.25
+_pv_retention_stop = threading.Event()
+_pv_retention_thread: threading.Thread | None = None
+
+
+def _pv_retention_cutoff() -> str:
+    return (datetime.now(timezone.utc)
+            - timedelta(days=_PV_RETENTION_DAYS)).isoformat()
+
+
+def _prune_page_views_batch(conn, cutoff: str, limit: int) -> int:
+    cur = conn.execute(
+        "DELETE FROM page_views WHERE id IN "
+        "(SELECT id FROM page_views WHERE viewed_at < ? LIMIT ?)",
+        (cutoff, limit))
+    conn.commit()
+    return cur.rowcount
+
+
+def _pv_retention_worker() -> None:
+    # First pass an hour after boot: stays out of the boot-warm path,
+    # and on ship day leaves room for the manual catch-up prune to go
+    # first. Then one pass a day, forever, with no human involvement.
+    try:
+        if _pv_retention_stop.wait(3600):
+            return
+        while not _pv_retention_stop.is_set():
+            cutoff = _pv_retention_cutoff()
+            total = 0
+            while not _pv_retention_stop.is_set():
+                with get_conn(DB_PATH) as conn:
+                    n = _prune_page_views_batch(
+                        conn, cutoff, _PV_PRUNE_BATCH)
+                total += n
+                if n < _PV_PRUNE_BATCH:
+                    break
+                time.sleep(_PV_PRUNE_YIELD_SECONDS)
+            if total:
+                logger.info(
+                    "page_views retention: deleted %d rows older "
+                    "than %s", total, cutoff)
+            if _pv_retention_stop.wait(24 * 3600):
+                return
+    except Exception:
+        # Never fatal: the window just slips until the next pass or
+        # boot; raw history growing a few extra days costs pennies.
+        logger.exception("page_views retention pass failed")
+
+
+def _start_pv_retention() -> None:
+    global _pv_retention_thread
+    if _pv_retention_thread is None or not _pv_retention_thread.is_alive():
+        _pv_retention_stop.clear()
+        _pv_retention_thread = threading.Thread(
+            target=_pv_retention_worker, name="pv-retention",
+            daemon=True)
+        _pv_retention_thread.start()
 
 
 def _device_bucket(ua: str) -> str:
@@ -16856,6 +16939,99 @@ def admin_backup_manifest(request: Request):
         "db_size": DB_PATH.stat().st_size if DB_PATH.exists() else 0,
         "files": files,
     })
+
+
+@app.get("/admin/maintenance/page-views")
+def admin_page_views_stats(request: Request):
+    """Tracker-prune bookkeeping (Jan 2, 2027 cost cut). Admin only.
+
+    Reports the page_views total, how many rows sit outside the
+    30-day retention window, the DB file size, and the counts of the
+    data the prune must never touch (sponsor_click_events rows,
+    sponsors.clicks total, engagement_events rows) so a prune can be
+    verified against them before and after.
+    """
+    _require_admin(request)
+    cutoff = _pv_retention_cutoff()
+    with get_conn(DB_PATH) as conn:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM page_views").fetchone()[0]
+        old = conn.execute(
+            "SELECT COUNT(*) FROM page_views WHERE viewed_at < ?",
+            (cutoff,)).fetchone()[0]
+        click_rows = conn.execute(
+            "SELECT COUNT(*) FROM sponsor_click_events").fetchone()[0]
+        click_total = conn.execute(
+            "SELECT COALESCE(SUM(clicks), 0) FROM sponsors").fetchone()[0]
+        engaged = conn.execute(
+            "SELECT COUNT(*) FROM engagement_events").fetchone()[0]
+    return {"page_views_total": total,
+            "page_views_older_than_retention": old,
+            "retention_days": _PV_RETENTION_DAYS,
+            "cutoff": cutoff,
+            "db_bytes": DB_PATH.stat().st_size if DB_PATH.exists() else 0,
+            "sponsor_click_events": click_rows,
+            "sponsors_clicks_total": click_total,
+            "engagement_events": engaged}
+
+
+@app.post("/admin/maintenance/prune-page-views")
+def admin_prune_page_views(request: Request, limit: int = 200000):
+    """Delete page_views rows older than the retention window, in
+    committed batches (same chunked/resumable pattern as
+    /admin/rethumb). Call repeatedly until
+    page_views_older_than_retention reaches 0, then POST
+    /admin/maintenance/vacuum so the file actually shrinks.
+    Touches page_views ONLY. Admin only."""
+    _require_admin(request)
+    cutoff = _pv_retention_cutoff()
+    deleted = 0
+    while deleted < limit:
+        with get_conn(DB_PATH) as conn:
+            n = _prune_page_views_batch(
+                conn, cutoff, min(_PV_PRUNE_BATCH, limit - deleted))
+        deleted += n
+        if n == 0:
+            break
+        time.sleep(_PV_PRUNE_YIELD_SECONDS)
+    with get_conn(DB_PATH) as conn:
+        remaining = conn.execute(
+            "SELECT COUNT(*) FROM page_views WHERE viewed_at < ?",
+            (cutoff,)).fetchone()[0]
+    return {"deleted": deleted, "remaining_old": remaining,
+            "cutoff": cutoff}
+
+
+@app.post("/admin/maintenance/vacuum")
+def admin_vacuum(request: Request):
+    """VACUUM the database so pages freed by the page_views prune
+    return to the filesystem and the file actually shrinks. VACUUM
+    needs a moment with no competing write transaction; retries a
+    few times on lock contention. Admin only."""
+    _require_admin(request)
+    before = DB_PATH.stat().st_size if DB_PATH.exists() else 0
+    error = None
+    for _attempt in range(5):
+        try:
+            conn = sqlite3.connect(str(DB_PATH), timeout=30.0)
+            try:
+                conn.execute("PRAGMA busy_timeout=30000")
+                conn.execute("VACUUM")
+                conn.commit()
+                # Flush + truncate the WAL so the on-disk footprint
+                # (and the db_bytes the backup manifest reports)
+                # reflects the shrunken file immediately.
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            finally:
+                conn.close()
+            error = None
+            break
+        except sqlite3.OperationalError as exc:
+            error = str(exc)
+            time.sleep(3)
+    after = DB_PATH.stat().st_size if DB_PATH.exists() else 0
+    return {"ok": error is None, "error": error,
+            "bytes_before": before, "bytes_after": after}
 
 
 @app.post("/admin/rethumb")
