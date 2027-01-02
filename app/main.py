@@ -1271,7 +1271,13 @@ def _start_pv_stamp_backfill() -> None:
 # enforced nightly on its own (deletes only — freed pages are reused
 # by new inserts, so the file holds its post-VACUUM size).
 _PV_RETENTION_DAYS = 30
-_PV_PRUNE_BATCH = 20000
+# Batch size is small on purpose: measured live (Jan 2, 2027), a
+# 20k-row batch DELETE on this instance holds the SQLite write lock
+# for tens of seconds (2.1 GB DB, six indexes to maintain, disk-bound)
+# — long enough to stall the analytics writer and time out admin
+# calls behind Cloudflare. 2k rows keeps each lock hold to a few
+# seconds; the catch-up prune just needs more calls.
+_PV_PRUNE_BATCH = 2000
 _PV_PRUNE_YIELD_SECONDS = 0.25
 _pv_retention_stop = threading.Event()
 _pv_retention_thread: threading.Thread | None = None
